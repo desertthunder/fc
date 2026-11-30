@@ -24,22 +24,11 @@ export const createConfig = (rootDir) =>
 				parserOptions: { projectService: true, tsconfigRootDir: rootDir },
 				globals: { ...globals.browser, ...globals.node }
 			},
-			rules: {
-				'no-undef': 'off'
-			}
+			rules: { 'no-undef': 'off' }
 		},
 		{
 			files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
-			languageOptions: {
-				parserOptions: {
-					projectService: true,
-					extraFileExtensions: ['.svelte'],
-					parser: ts.parser
-				}
-			}
+			languageOptions: { parserOptions: { projectService: true, extraFileExtensions: ['.svelte'], parser: ts.parser } }
 		},
-		{
-			files: ['**/*.js'],
-			extends: [ts.configs.disableTypeChecked]
-		}
+		{ files: ['**/*.js'], extends: [ts.configs.disableTypeChecked] }
 	);
