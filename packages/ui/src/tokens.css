@@ -1,8 +1,25 @@
+/* Oxocarbon, dark only. The four ring colours come from the mark. */
 :root {
-	--fc-bg: #0b0d10;
-	--fc-fg: #e8eaed;
-	--fc-muted: #8a9099;
+	--fc-bg: #161616;
+	--fc-raised: #262626;
+	--fc-line: #393939;
+	--fc-fg: #f2f4f8;
+	--fc-muted: #a2a9b0;
+
+	--fc-blue: #78a9ff;
+	--fc-sky: #33b1ff;
+	--fc-cyan: #3ddbd9;
+	--fc-purple: #be95ff;
+
 	--fc-font-ui: 'Geist', system-ui, sans-serif;
 	--fc-font-mono: 'Geist Mono', ui-monospace, monospace;
 	--fc-font-title: 'Geist Pixel', var(--fc-font-mono);
+
+	/* Motion. Every app moves: use these so it moves the same way everywhere. */
+	--fc-ease: cubic-bezier(0.16, 1, 0.3, 1);
+	--fc-fast: 140ms;
+	--fc-base: 260ms;
+	--fc-slow: 700ms;
+
+	color-scheme: dark;
 }
