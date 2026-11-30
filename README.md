@@ -1,1 +1,39 @@
-# fc_ide
+# fc
+
+Apps and shared packages for [functionalcomposer.dev](https://functionalcomposer.dev): tools for
+writing, learning and performing live-coded music with [Strudel](https://strudel.cc).
+
+## Layout
+
+| Path               | What it is                                              |
+| ------------------ | ------------------------------------------------------- |
+| `apps/home`        | The homepage, served at functionalcomposer.dev          |
+| `packages/ui`      | Shared Svelte components and design tokens              |
+| `packages/strudel` | Shared Strudel engine setup, voices, samples and export |
+| `packages/theory`  | Scales, chords, progressions and riff seeds             |
+| `packages/config`  | Shared ESLint, Prettier and TypeScript settings         |
+
+Each app is a SvelteKit site built to static files and gets its own subdomain. Packages are used
+from source inside the workspace and are not published to npm.
+
+## Develop
+
+Needs Node 22 or newer and pnpm 10.
+
+```sh
+pnpm install
+pnpm dev      # run the homepage
+pnpm build    # build every app
+pnpm check    # typecheck every workspace
+pnpm lint     # prettier and eslint
+```
+
+## Versions
+
+Every app and package has its own version and changelog, managed with
+[Changesets](.changeset/README.md). Add one with `pnpm changeset` in any PR that changes an app or
+package.
+
+## License
+
+[AGPL-3.0](LICENSE). Samples and soundfonts keep their own licenses; see [CREDITS.md](CREDITS.md).

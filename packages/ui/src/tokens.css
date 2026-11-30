@@ -1,0 +1,8 @@
+:root {
+	--fc-bg: #0b0d10;
+	--fc-fg: #e8eaed;
+	--fc-muted: #8a9099;
+	--fc-font-ui: 'Geist', system-ui, sans-serif;
+	--fc-font-mono: 'Geist Mono', ui-monospace, monospace;
+	--fc-font-title: 'Geist Pixel', var(--fc-font-mono);
+}

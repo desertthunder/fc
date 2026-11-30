@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+LICENSE
+.changeset/*.md
+**/static/
+**/.svelte-kit/
+**/build/
