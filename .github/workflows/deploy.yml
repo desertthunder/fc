@@ -1,0 +1,56 @@
+name: deploy
+
+on:
+  push:
+    tags: ['@fc/*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: deploy
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # "@fc/home@0.1.0" -> app "home", Pages project "fc-home". Package tags have no app and stop here.
+      - id: app
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          workspace="${TAG%@*}"
+          app="${workspace#@fc/}"
+          if [ -d "apps/$app" ]; then
+            echo "name=$app" >> "$GITHUB_OUTPUT"
+          else
+            echo "$TAG is not an app, nothing to deploy"
+          fi
+
+      - if: steps.app.outputs.name
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - if: steps.app.outputs.name
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - if: steps.app.outputs.name
+        run: pnpm install --frozen-lockfile
+
+      - name: Build
+        if: steps.app.outputs.name
+        run: pnpm --filter "@fc/${{ steps.app.outputs.name }}" build
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.app.outputs.name
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          APP: ${{ steps.app.outputs.name }}
+        run: pnpm exec wrangler pages deploy "apps/$APP/build" --project-name "fc-$APP" --branch main --commit-hash "$GITHUB_SHA"
