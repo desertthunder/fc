@@ -16,8 +16,8 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"changeset": "changeset",
-		"version": "changeset version && pnpm install --lockfile-only",
-		"tag": "changeset tag"
+		"release:version": "changeset version && pnpm install --lockfile-only",
+		"release:tag": "changeset git-tag"
 	},
 	"devDependencies": {
 		"@changesets/cli": "^3.1.0",
