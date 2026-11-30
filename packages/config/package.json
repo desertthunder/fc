@@ -1,0 +1,26 @@
+{
+	"name": "@fc/config",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Shared lint, format and TypeScript settings",
+	"license": "AGPL-3.0-only",
+	"exports": {
+		"./eslint": "./eslint.js",
+		"./prettier": "./prettier.js",
+		"./tsconfig.json": "./tsconfig.json"
+	},
+	"dependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.14.0",
+		"typescript-eslint": "^8.72.2"
+	},
+	"peerDependencies": {
+		"eslint": "^10.0.0",
+		"prettier": "^3.0.0",
+		"prettier-plugin-svelte": "^4.0.0",
+		"typescript": "^6.0.0"
+	}
+}

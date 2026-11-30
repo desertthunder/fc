@@ -155,3 +155,9 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# SvelteKit and deploy output
+.svelte-kit/
+build/
+.wrangler/
+.DS_Store
