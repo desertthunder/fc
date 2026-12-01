@@ -26,7 +26,11 @@ pnpm dev      # run the homepage
 pnpm build    # build every app
 pnpm check    # typecheck every workspace
 pnpm lint     # prettier and eslint
+
+pnpm --filter @fc/ui storybook   # browse the UI library at localhost:6006
 ```
+
+The UI library's Storybook is published at [desertthunder.github.io/fc](https://desertthunder.github.io/fc).
 
 ## Versions
 

@@ -161,3 +161,6 @@ vite.config.ts.timestamp-*
 build/
 .wrangler/
 .DS_Store
+
+# Storybook
+storybook-static/
