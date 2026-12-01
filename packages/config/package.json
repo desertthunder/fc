@@ -3,15 +3,19 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"description": "Shared lint, format and TypeScript settings",
+	"description": "Shared lint, format, TypeScript and icon settings",
 	"license": "AGPL-3.0-only",
 	"exports": {
 		"./eslint": "./eslint.js",
 		"./prettier": "./prettier.js",
-		"./tsconfig.json": "./tsconfig.json"
+		"./tsconfig.json": "./tsconfig.json",
+		"./uno": "./uno.js"
 	},
 	"dependencies": {
 		"@eslint/js": "^10.0.1",
+		"@iconify-json/arcticons": "^1.2.62",
+		"@iconify-json/bi": "^1.2.7",
+		"@iconify-json/ri": "^1.2.10",
 		"eslint-config-prettier": "^10.1.8",
 		"eslint-plugin-svelte": "^3.24.1",
 		"globals": "^17.14.0",
@@ -21,6 +25,7 @@
 		"eslint": "^10.0.0",
 		"prettier": "^3.0.0",
 		"prettier-plugin-svelte": "^4.0.0",
-		"typescript": "^6.0.0"
+		"typescript": "^6.0.0",
+		"unocss": "^66.0.0"
 	}
 }
