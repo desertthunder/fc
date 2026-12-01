@@ -18,15 +18,23 @@
 		"./tokens.css": "./src/tokens.css"
 	},
 	"scripts": {
-		"check": "svelte-check --tsconfig ./tsconfig.json"
+		"check": "svelte-check --tsconfig ./tsconfig.json",
+		"storybook": "storybook dev -p 6006 --no-open",
+		"storybook:build": "storybook build -o storybook-static"
 	},
 	"peerDependencies": {
 		"svelte": "^5.0.0"
 	},
 	"devDependencies": {
 		"@fc/config": "workspace:*",
+		"@storybook/addon-svelte-csf": "^5.1.6",
+		"@storybook/svelte-vite": "^10.6.9",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
+		"storybook": "^10.6.9",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
-		"typescript": "^6.0.3"
+		"typescript": "^6.0.3",
+		"unocss": "^66.13.0",
+		"vite": "^8.4.0"
 	}
 }
