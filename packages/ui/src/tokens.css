@@ -1,19 +1,51 @@
-/* Oxocarbon, dark only. The four ring colours come from the mark. */
+/* Oxocarbon, dark only. One source for colour, type, space, shape and motion across every app. */
 :root {
+	/* Surfaces and text */
 	--fc-bg: #161616;
 	--fc-raised: #262626;
 	--fc-line: #393939;
+	--fc-edge: #6f6f6f;
 	--fc-fg: #f2f4f8;
 	--fc-muted: #a2a9b0;
 
+	/* Accents. The first four are the rings of the mark. */
 	--fc-blue: #78a9ff;
 	--fc-sky: #33b1ff;
 	--fc-cyan: #3ddbd9;
 	--fc-purple: #be95ff;
+	--fc-pink: #ff7eb6;
+	--fc-red: #ee5396;
+	--fc-green: #42be65;
 
+	/* The colour interactive things take when active or focused. */
+	--fc-accent: var(--fc-blue);
+
+	/* Type */
 	--fc-font-ui: 'Geist', system-ui, sans-serif;
 	--fc-font-mono: 'Geist Mono', ui-monospace, monospace;
 	--fc-font-title: 'Geist Pixel', var(--fc-font-mono);
+
+	--fc-text-xs: 0.75rem;
+	--fc-text-sm: 0.875rem;
+	--fc-text-md: 1rem;
+	--fc-text-lg: 1.125rem;
+	--fc-text-xl: 1.5rem;
+	--fc-text-2xl: 2.5rem;
+
+	/* Space, on a 4px step */
+	--fc-space-1: 0.25rem;
+	--fc-space-2: 0.5rem;
+	--fc-space-3: 0.75rem;
+	--fc-space-4: 1rem;
+	--fc-space-6: 1.5rem;
+	--fc-space-8: 2rem;
+	--fc-space-12: 3rem;
+	--fc-space-16: 4rem;
+
+	/* Shape */
+	--fc-radius-sm: 4px;
+	--fc-radius: 6px;
+	--fc-radius-lg: 10px;
 
 	/* Motion. Every app moves: use these so it moves the same way everywhere. */
 	--fc-ease: cubic-bezier(0.16, 1, 0.3, 1);

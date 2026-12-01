@@ -1,0 +1,33 @@
+/* Page-level defaults every app starts from. Import after tokens.css. */
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	background: var(--fc-bg);
+	color: var(--fc-fg);
+	font-family: var(--fc-font-ui);
+	font-size: var(--fc-text-md);
+	-webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+	outline: 2px solid var(--fc-accent);
+	outline-offset: 2px;
+}
+
+::selection {
+	background: var(--fc-blue);
+	color: var(--fc-bg);
+}
+
+button,
+input,
+select,
+textarea {
+	font: inherit;
+	color: inherit;
+}

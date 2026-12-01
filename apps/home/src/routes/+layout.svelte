@@ -2,6 +2,7 @@
 	import 'virtual:uno.css';
 	import '@fc/ui/fonts.css';
 	import '@fc/ui/tokens.css';
+	import '@fc/ui/base.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';
 
@@ -13,12 +14,3 @@
 </svelte:head>
 
 {@render children()}
-
-<style>
-	:global(body) {
-		margin: 0;
-		background: var(--fc-bg);
-		color: var(--fc-fg);
-		font-family: var(--fc-font-ui);
-	}
-</style>
