@@ -1,4 +1,6 @@
 <script lang="ts">
+	import 'virtual:uno.css';
+	import '@fc/ui/fonts.css';
 	import '@fc/ui/tokens.css';
 	import favicon from '#lib/assets/favicon.svg';
 	import type { LayoutProps } from './$types';

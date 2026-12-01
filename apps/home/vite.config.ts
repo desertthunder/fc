@@ -1,9 +1,11 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import unocss from 'unocss/vite';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
 	plugins: [
+		unocss(),
 		sveltekit({
 			compilerOptions: {
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
