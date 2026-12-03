@@ -1,0 +1,23 @@
+{
+	"name": "@fc/drills",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Builds practice drills and grades takes",
+	"license": "AGPL-3.0-only",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@fc/theory": "workspace:*"
+	},
+	"devDependencies": {
+		"@fc/config": "workspace:*",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}

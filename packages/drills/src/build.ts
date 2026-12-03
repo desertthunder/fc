@@ -1,0 +1,160 @@
+import {
+	CHORD_ORDERS,
+	chordSymbol,
+	degreeLabel,
+	diatonicChord,
+	hitSteps,
+	noteNames,
+	parentIntervals,
+	PATTERNS,
+	pitchClass,
+	PROGRESSIONS,
+	RHYTHMS,
+	romanNumeral,
+	SCALES,
+	stepToSemitones,
+	usesSixteenths,
+	voiceChord
+} from '@fc/theory';
+import type {
+	ChordDrillSettings,
+	Drill,
+	DrillEvent,
+	DrillSettings,
+	FootName,
+	ProgressionDrillSettings,
+	RhythmDrillSettings,
+	ScaleDrillSettings
+} from './drill';
+
+const BEATS_PER_BAR = 4;
+/** MIDI note of the C that scale drills on keys start from. */
+const KEYS_BASE = 48;
+/** How many bars a rhythm drill repeats its pattern for. */
+const RHYTHM_BARS = 4;
+/** How many times a progression drill plays its four bars. */
+const PROGRESSION_REPEATS = 2;
+
+const FOOT_STEPS: Readonly<Record<FootName, readonly number[]>> = {
+	all: [0, 4, 8, 12],
+	oneAndThree: [0, 8],
+	twoAndFour: [4, 12],
+	none: []
+};
+
+const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
+	const { key, scale } = settings;
+	const noteLength = settings.noteLength ?? 1;
+	const size = SCALES[scale].intervals.length;
+	const names = noteNames(key, parentIntervals(scale));
+	let steps = PATTERNS[settings.pattern].steps(size);
+	// A pattern that dips below the root starts an octave up, so it stays above the base note.
+	if (Math.min(...steps) < 0) steps = steps.map((step) => step + size);
+
+	return steps.map((step, i) => {
+		const semitones = stepToSemitones(scale, step);
+		const midi = KEYS_BASE + key + semitones;
+		return {
+			beat: i * noteLength,
+			duration: noteLength,
+			midi: [midi],
+			pitchClasses: [pitchClass(midi)],
+			label: names[pitchClass(midi)],
+			detail: degreeLabel(scale, semitones)
+		};
+	});
+};
+
+const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): DrillEvent[] => {
+	const { key, scale } = settings;
+	const names = noteNames(key, parentIntervals(scale));
+	let degrees: readonly number[];
+	if (settings.type === 'progression') {
+		const bars = PROGRESSIONS[settings.progression];
+		degrees = Array.from({ length: PROGRESSION_REPEATS }, () => bars).flat();
+	} else {
+		degrees = typeof settings.order === 'string' ? CHORD_ORDERS[settings.order] : settings.order;
+	}
+
+	let previous: number[] | null = null;
+	return degrees.map((degree, i) => {
+		const chord = diatonicChord(key, scale, degree, settings.sevenths ?? false);
+		const midi = voiceChord(chord, previous, settings.voicing ?? 'led');
+		previous = midi;
+		return {
+			beat: i * BEATS_PER_BAR,
+			duration: BEATS_PER_BAR,
+			midi,
+			pitchClasses: chord.pitchClasses,
+			label: chordSymbol(chord, names),
+			detail: romanNumeral(chord, scale),
+			chord
+		};
+	});
+};
+
+const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
+	const { pattern, sticking } = RHYTHMS[settings.rhythm];
+	const steps = hitSteps(pattern);
+	const sixteenths = usesSixteenths(pattern);
+	// Down strokes fall on the eighth notes when the pattern uses sixteenths, and on the beat when it does not.
+	const isDown = (step: number) => (sixteenths ? step % 2 === 0 : step % 4 === 0);
+	let strokes = 0;
+
+	return Array.from({ length: RHYTHM_BARS }, (_, bar) =>
+		steps.map((step): DrillEvent => {
+			// Without a written sticking the hands alternate, carrying on across the bar line.
+			const hand = sticking ? (sticking[step] as 'R' | 'L') : strokes++ % 2 === 0 ? 'R' : 'L';
+			return {
+				beat: bar * BEATS_PER_BAR + step / 4,
+				duration: 0.25,
+				midi: [],
+				pitchClasses: [],
+				label: isDown(step) ? 'D' : 'U',
+				hit: { step, hand }
+			};
+		})
+	).flat();
+};
+
+/**
+ * Turn a drill's settings into the timed list of notes, chords or hits to play.
+ *
+ * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar.
+ *
+ * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
+ */
+export const buildDrill = (settings: DrillSettings): Drill => {
+	const events =
+		settings.type === 'scale'
+			? scaleEvents(settings)
+			: settings.type === 'rhythm'
+				? rhythmEvents(settings)
+				: chordEvents(settings);
+	if (events.length === 0) throw new Error('A drill needs at least one event');
+
+	const last = events[events.length - 1];
+	const gaps = events.slice(1).map((event, i) => event.beat - events[i].beat);
+	return {
+		settings,
+		names: settings.type === 'rhythm' ? [] : noteNames(settings.key, parentIntervals(settings.scale)),
+		events,
+		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
+		minGap: Math.min(BEATS_PER_BAR, ...gaps),
+		foot: settings.type === 'rhythm' ? [...FOOT_STEPS[settings.foot ?? 'all']] : []
+	};
+};
+
+/**
+ * A random order through all seven chords of a key that starts and ends on the first.
+ *
+ * @param random Returns a number from 0 up to 1. Pass your own for a repeatable order.
+ */
+export const shuffledOrder = (random: () => number = Math.random): number[] => {
+	const middle = [1, 2, 3, 4, 5, 6];
+	for (let i = middle.length - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[middle[i], middle[j]] = [middle[j], middle[i]];
+	}
+	return [0, ...middle, 0];
+};
