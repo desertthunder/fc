@@ -42,10 +42,15 @@
 	--fc-space-12: 3rem;
 	--fc-space-16: 4rem;
 
-	/* Shape */
-	--fc-radius-sm: 4px;
-	--fc-radius: 6px;
-	--fc-radius-lg: 10px;
+	/* Control height: 28px, 22px for small ones, 36px for touch rows on phones. */
+	--fc-control: 1.75rem;
+	--fc-control-sm: 1.375rem;
+	--fc-control-touch: 2.25rem;
+
+	/* Shape: controls are nearly square, containers slightly softer. */
+	--fc-radius-sm: 1px;
+	--fc-radius: 2px;
+	--fc-radius-lg: 4px;
 
 	/* Motion. Every app moves: use these so it moves the same way everywhere. */
 	--fc-ease: cubic-bezier(0.16, 1, 0.3, 1);
