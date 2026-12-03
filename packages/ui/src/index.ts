@@ -1,8 +1,16 @@
 export { default as Button } from './Button.svelte';
+export { default as Dialog } from './Dialog.svelte';
+export { default as Drawer } from './Drawer.svelte';
 export { default as IconButton } from './IconButton.svelte';
 export { default as Panel } from './Panel.svelte';
+export { default as Popover } from './Popover.svelte';
 export { default as RingMark } from './RingMark.svelte';
 export { RINGS, type Ring } from './rings';
+export { default as Select } from './Select.svelte';
+export { default as Sheet } from './Sheet.svelte';
+export { default as Slider } from './Slider.svelte';
+export { default as Tabs } from './Tabs.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toggle } from './Toggle.svelte';
+export { default as Tooltip } from './Tooltip.svelte';
 export { default as Watermark } from './Watermark.svelte';
