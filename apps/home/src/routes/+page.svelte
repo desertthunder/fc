@@ -83,7 +83,7 @@
 		box-sizing: border-box;
 		padding: 0.75rem 1rem;
 		border: 1px solid var(--fc-line);
-		border-radius: 6px;
+		border-radius: var(--fc-radius);
 		color: inherit;
 		text-decoration: none;
 		transition:
