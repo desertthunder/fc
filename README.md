@@ -5,13 +5,14 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 
 ## Layout
 
-| Path               | What it is                                              |
-| ------------------ | ------------------------------------------------------- |
-| `apps/home`        | The homepage, served at functionalcomposer.dev          |
-| `packages/ui`      | Shared Svelte components and design tokens              |
-| `packages/strudel` | Shared Strudel engine setup, voices, samples and export |
-| `packages/theory`  | Scales, chords, progressions and riff seeds             |
-| `packages/config`  | Shared ESLint, Prettier and TypeScript settings         |
+| Path               | What it is                                                 |
+| ------------------ | ---------------------------------------------------------- |
+| `apps/home`        | The homepage, served at functionalcomposer.dev             |
+| `apps/practice`    | Practice drills, served at practice.functionalcomposer.dev |
+| `packages/ui`      | Shared Svelte components and design tokens                 |
+| `packages/strudel` | Shared Strudel engine setup, voices, samples and export    |
+| `packages/theory`  | Scales, chords, progressions and riff seeds                |
+| `packages/config`  | Shared ESLint, Prettier and TypeScript settings            |
 
 Each app is a SvelteKit site built to static files and gets its own subdomain. Packages are used
 from source inside the workspace and are not published to npm.

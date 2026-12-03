@@ -3,7 +3,7 @@
 	import '@fc/ui/fonts.css';
 	import '@fc/ui/tokens.css';
 	import '@fc/ui/base.css';
-	import favicon from '#lib/assets/favicon.svg';
+	import favicon from '@fc/ui/favicon.svg';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
