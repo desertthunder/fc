@@ -13,6 +13,7 @@
 		"dev": "pnpm --filter @fc/home dev",
 		"build": "pnpm -r --if-present build",
 		"check": "pnpm -r --if-present check",
+		"test": "pnpm -r --if-present test",
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"changeset": "changeset",
