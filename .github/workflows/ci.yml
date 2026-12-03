@@ -35,6 +35,9 @@ jobs:
       - name: Typecheck changed workspaces
         run: pnpm --filter "...[$BASE]" --if-present check
 
+      - name: Test changed workspaces
+        run: pnpm --filter "...[$BASE]" --if-present test
+
       - name: Build changed workspaces
         run: pnpm --filter "...[$BASE]" --if-present build
 
