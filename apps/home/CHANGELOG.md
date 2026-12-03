@@ -1,5 +1,17 @@
 # @fc/home
 
+## 0.2.2
+
+### Patch Changes
+
+- f7ef87d: Add the first primitives: `Button`, `IconButton`, `Toggle`, `TextField` and `Panel`. Controls are 28px high with 2px corners, set by new control-size tokens and smaller radii. The homepage link rows take the 2px corners.
+- 76adae4: Move the favicon into `@fc/ui` so every app shares one copy.
+- Updated dependencies [13dc743]
+- Updated dependencies [f7ef87d]
+- Updated dependencies [76adae4]
+- Updated dependencies [9b9403a]
+  - @fc/ui@0.3.0
+
 ## 0.2.1
 
 ### Patch Changes
