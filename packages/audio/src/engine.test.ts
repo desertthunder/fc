@@ -1,0 +1,166 @@
+import { describe, expect, it, vi } from 'vitest';
+import { createAudioEngine } from './engine';
+import { createFakeContext } from './fake-context';
+
+const setup = () => {
+	const fake = createFakeContext();
+	const listeners: (() => void)[] = [];
+	const tab = {
+		visibilityState: 'visible' as DocumentVisibilityState,
+		addEventListener: (_: string, listener: () => void) => listeners.push(listener),
+		removeEventListener: (_: string, listener: () => void) => listeners.splice(listeners.indexOf(listener), 1)
+	};
+	const createContext = vi.fn(() => fake.context as unknown as AudioContext);
+	const engine = createAudioEngine({ createContext, document: tab as unknown as Document });
+	return { fake, tab, listeners, createContext, engine };
+};
+
+describe('unlocking', () => {
+	it('makes nothing and plays nothing until it is unlocked', () => {
+		const { engine, createContext, fake } = setup();
+		engine.tone(60);
+		engine.click();
+		engine.hit();
+		expect(createContext).not.toHaveBeenCalled();
+		expect(fake.of('oscillator')).toHaveLength(0);
+		expect(engine.ready).toBe(false);
+		expect(engine.now()).toBe(0);
+	});
+
+	it('makes one context on the first unlock and resumes it', () => {
+		const { engine, createContext, fake } = setup();
+		expect(engine.unlock()).toBe(true);
+		expect(engine.unlock()).toBe(true);
+		expect(createContext).toHaveBeenCalledTimes(1);
+		expect(fake.context.resumed).toBe(1);
+		expect(engine.ready).toBe(true);
+	});
+
+	it('reports false when the browser has no Web Audio', () => {
+		const engine = createAudioEngine({ createContext: () => null as unknown as AudioContext });
+		expect(engine.unlock()).toBe(false);
+		expect(engine.ready).toBe(false);
+	});
+});
+
+describe('tab visibility', () => {
+	it('resumes when the tab is shown again after the browser suspended it', () => {
+		const { engine, fake, tab, listeners } = setup();
+		engine.unlock();
+		fake.context.state = 'suspended';
+		tab.visibilityState = 'hidden';
+		listeners.forEach((listener) => listener());
+		expect(fake.context.resumed).toBe(1);
+		tab.visibilityState = 'visible';
+		listeners.forEach((listener) => listener());
+		expect(fake.context.resumed).toBe(2);
+		expect(engine.ready).toBe(true);
+	});
+
+	it('resumes from the interrupted state Safari uses', () => {
+		const { engine, fake, listeners } = setup();
+		engine.unlock();
+		fake.context.state = 'interrupted';
+		listeners.forEach((listener) => listener());
+		expect(fake.context.resumed).toBe(2);
+	});
+
+	it('stops watching the tab and closes the context when disposed', () => {
+		const { engine, fake, listeners } = setup();
+		engine.unlock();
+		engine.dispose();
+		expect(listeners).toHaveLength(0);
+		expect(fake.context.closed).toBe(1);
+		expect(engine.context).toBeNull();
+	});
+});
+
+describe('sounds', () => {
+	it('plays a tone at the note frequency with a fast attack and a fade', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		engine.tone(69, { time: 2, duration: 0.5, gain: 0.3 });
+		const [oscillator] = fake.of('oscillator');
+		expect(oscillator.frequency.value).toBe(440);
+		expect(oscillator.type).toBe('triangle');
+		expect(oscillator.calls).toEqual([
+			['start', 2],
+			['stop', 2.55]
+		]);
+		const envelope = oscillator.connections[0];
+		expect(envelope.calls).toEqual([
+			['setValueAtTime', 0.0001, 2],
+			['exponentialRamp', 0.3, 2.008],
+			['exponentialRamp', 0.0001, 2.5]
+		]);
+	});
+
+	it('starts now when no time is given and never plays shorter than 0.18 seconds', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		fake.context.currentTime = 7;
+		engine.tone(60, { duration: 0.05 });
+		expect(fake.of('oscillator')[0].calls).toEqual([
+			['start', 7],
+			['stop', 7 + 0.18 + 0.05]
+		]);
+	});
+
+	it('uses a sine for bass and a filtered saw for plucks', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		engine.tone(36, { voice: 'bass' });
+		engine.tone(52, { voice: 'pluck' });
+		const [bass, pluck] = fake.of('oscillator');
+		expect(bass.type).toBe('sine');
+		expect(pluck.type).toBe('sawtooth');
+		expect(pluck.connections[0].kind).toBe('filter');
+	});
+
+	it('plays a higher, louder click on the first beat of a bar', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		engine.click({ time: 1, strong: true });
+		engine.click({ time: 2 });
+		const [strong, weak] = fake.of('oscillator');
+		expect([strong.frequency.value, weak.frequency.value]).toEqual([1568, 1046]);
+		expect(strong.connections[0].calls[0]).toEqual(['setValueAtTime', 0.16, 1]);
+		expect(weak.connections[0].calls[0]).toEqual(['setValueAtTime', 0.09, 2]);
+		expect(weak.calls).toEqual([
+			['start', 2],
+			['stop', 2.05]
+		]);
+	});
+
+	it('plays a hit from the shared noise burst', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		engine.hit({ time: 3 });
+		const [source] = fake.of('source');
+		expect(source.buffer).toBeDefined();
+		expect(source.calls).toEqual([['start', 3]]);
+		expect(source.connections[0].kind).toBe('filter');
+	});
+});
+
+describe('bus', () => {
+	it('routes sounds through its own gain so they can be silenced together', () => {
+		vi.useFakeTimers();
+		const { engine, fake } = setup();
+		engine.unlock();
+		const bus = engine.bus();
+		engine.click({ time: 1, bus });
+		const envelope = fake.of('oscillator')[0].connections[0];
+		expect(envelope.connections[0]).toBe(bus.node);
+		fake.context.currentTime = 4;
+		bus.stop();
+		expect((bus.node as unknown as { calls: unknown[] }).calls).toEqual([['setTarget', 0, 4, 0.02]]);
+		vi.advanceTimersByTime(300);
+		expect((bus.node as unknown as { calls: unknown[] }).calls).toContainEqual(['disconnect']);
+		vi.useRealTimers();
+	});
+
+	it('cannot be made before unlocking', () => {
+		expect(() => setup().engine.bus()).toThrow();
+	});
+});

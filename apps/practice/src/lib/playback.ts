@@ -1,0 +1,122 @@
+import { type AudioEngine, secondsPerBeat, transportPosition, type TransportPosition, type Voice } from '@fc/audio';
+import type { Drill } from '@fc/drills';
+
+export type PlaybackOptions = {
+	bpm: number;
+	/** Click on every beat of the drill. The count-in always clicks. */
+	metronome: boolean;
+	/** Play the notes, chords or hits of the drill as a guide. */
+	guide: boolean;
+	/** Beats counted before the drill starts. Defaults to one bar. */
+	countIn?: number;
+};
+
+/** One sound of a take, timed in seconds from the first beat of the drill. Count-in sounds have negative times. */
+export type PlannedSound =
+	| { kind: 'click'; time: number; strong: boolean }
+	| { kind: 'tone'; time: number; midi: number; duration: number; voice: Voice; gain: number }
+	| { kind: 'hit'; time: number };
+
+const BEATS_PER_BAR = 4;
+/** Progressions get a bass note under each chord, an octave or two below the keys. */
+const BASS_BASE = 36;
+/** The foot in rhythm drills is a low thump on this note. */
+const FOOT_NOTE = 38;
+/** Guide notes stop just short of the next one, but never last less than this many seconds. */
+const SHORTEST_GUIDE = 0.3;
+/** How long after "now" the count-in starts, so the first click is not cut off. */
+const LEAD_IN = 0.12;
+
+/**
+ * Everything that should sound for one take of a drill, in time order.
+ *
+ * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger.
+ * - A progression always gets a bass note on each root, for two beats.
+ * - With the guide on, notes and chords are played, rhythm hits are noise bursts, and the foot is a low thump.
+ */
+export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
+	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
+	const beat = secondsPerBeat(options.bpm);
+	const sounds: PlannedSound[] = [];
+
+	for (let b = -countIn; b < drill.totalBeats; b++) {
+		const beatInBar = ((b % BEATS_PER_BAR) + BEATS_PER_BAR) % BEATS_PER_BAR;
+		if (b < 0 || metronome) sounds.push({ kind: 'click', time: b * beat, strong: beatInBar === 0 });
+		if (b >= 0 && guide && drill.foot.includes(beatInBar * 4)) {
+			sounds.push({ kind: 'tone', time: b * beat, midi: FOOT_NOTE, duration: 0.14, voice: 'bass', gain: 0.5 });
+		}
+	}
+
+	const single = drill.settings.type === 'scale';
+	for (const event of drill.events) {
+		const time = event.beat * beat;
+		if (drill.settings.type === 'progression' && event.chord) {
+			sounds.push({
+				kind: 'tone',
+				time,
+				midi: BASS_BASE + event.chord.root,
+				duration: 2 * beat,
+				voice: 'bass',
+				gain: 0.3
+			});
+		}
+		if (!guide) continue;
+		if (event.hit) sounds.push({ kind: 'hit', time });
+		const duration = Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
+		for (const midi of event.midi)
+			sounds.push({ kind: 'tone', time, midi, duration, voice: 'keys', gain: single ? 0.22 : 0.12 });
+	}
+
+	return sounds.sort((a, b) => a.time - b.time);
+};
+
+/** A take that is playing. */
+export type Playback = {
+	/** When beat 0 lands, on the audio clock in seconds. */
+	readonly startTime: number;
+	/** The beat reached so far, with fractions. Negative during the count-in. */
+	beat(): number;
+	/** Count-in number, or bar, beat and step, or done. */
+	position(): TransportPosition;
+	/**
+	 * Turn the `performance.now()` time of a key press into milliseconds from the first beat, ready for grading.
+	 * It allows for the delay between scheduling a sound and hearing it.
+	 */
+	toDrillTime(performanceTime: number): number;
+	/** Fade out and drop every sound still to come. */
+	stop(): void;
+};
+
+/**
+ * Schedule a whole take on the audio clock and return a handle to follow it.
+ *
+ * Call it from a click, tap or key press: it unlocks audio, which browsers only allow from a gesture.
+ * Returns `null` when the browser has no Web Audio.
+ *
+ * Everything is scheduled up front on the audio clock, so the click stays steady when the page is busy or the tab
+ * is in the background. The display should poll `position()` rather than count frames.
+ */
+export const startPlayback = (engine: AudioEngine, drill: Drill, options: PlaybackOptions): Playback | null => {
+	if (!engine.unlock()) return null;
+	const countIn = options.countIn ?? BEATS_PER_BAR;
+	const beat = secondsPerBeat(options.bpm);
+	const startTime = engine.now() + LEAD_IN + countIn * beat;
+	const bus = engine.bus();
+
+	for (const sound of planPlayback(drill, options)) {
+		const time = startTime + sound.time;
+		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, bus });
+		else if (sound.kind === 'hit') engine.hit({ time, bus });
+		else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
+	}
+
+	const startedAt = performance.now() + (startTime - engine.now() + engine.latency()) * 1000;
+	const currentBeat = () => (engine.now() - startTime) / beat;
+	return {
+		startTime,
+		beat: currentBeat,
+		position: () => transportPosition(currentBeat(), { totalBeats: drill.totalBeats, countIn }),
+		toDrillTime: (performanceTime) => performanceTime - startedAt,
+		stop: () => bus.stop()
+	};
+};
