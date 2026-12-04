@@ -84,6 +84,8 @@
 		gap: var(--fc-space-2) var(--fc-space-6);
 		padding: var(--fc-space-3) var(--fc-space-8);
 		border-bottom: 1px solid var(--fc-line);
+		/* Named so it holds still while the page under it changes. */
+		view-transition-name: app-header;
 	}
 
 	.brand {

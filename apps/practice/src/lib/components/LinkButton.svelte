@@ -31,11 +31,16 @@
 		white-space: nowrap;
 		transition:
 			background-color var(--fc-fast) var(--fc-ease),
-			border-color var(--fc-fast) var(--fc-ease);
+			border-color var(--fc-fast) var(--fc-ease),
+			scale var(--fc-fast) var(--fc-ease);
 	}
 
 	.link-button:hover {
 		background: var(--fc-raised);
+	}
+
+	.link-button:active {
+		scale: 0.97;
 	}
 
 	.primary {
@@ -51,6 +56,16 @@
 	@media (pointer: coarse) {
 		.link-button {
 			height: var(--fc-control-touch);
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.link-button {
+			transition: none;
+		}
+
+		.link-button:active {
+			scale: none;
 		}
 	}
 </style>

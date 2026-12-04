@@ -96,7 +96,8 @@
 		-webkit-user-select: none;
 		transition:
 			background-color var(--fc-fast) var(--fc-ease),
-			color var(--fc-fast) var(--fc-ease);
+			color var(--fc-fast) var(--fc-ease),
+			scale 80ms var(--fc-ease);
 	}
 
 	.left {
@@ -147,6 +148,11 @@
 		color: var(--fc-bg);
 	}
 
+	/* A hit pad gives a little, then springs back as the light fades. */
+	.lit {
+		scale: 0.985;
+	}
+
 	.pad:focus-visible {
 		outline: 2px solid var(--fc-accent);
 		outline-offset: 2px;
@@ -155,6 +161,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.pad {
 			transition: none;
+		}
+
+		.lit {
+			scale: none;
 		}
 	}
 </style>
