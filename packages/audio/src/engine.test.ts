@@ -235,4 +235,20 @@ describe('samples', () => {
 		await engine.loadSamples(piano);
 		expect(fetch).toHaveBeenCalledTimes(2);
 	});
+
+	it('plays a named sound from its attack, at its own level', async () => {
+		const { engine, fake } = sampled({ 'kick.mp3': file(30) });
+		engine.unlock();
+		expect(engine.sound('kick')).toBe(false);
+		await engine.loadSounds([{ name: 'kick', url: 'kick.mp3', offset: 0.07, gain: 0.5 }]);
+
+		expect(engine.sound('kick', { time: 3 })).toBe(true);
+		const [source] = fake.of('source');
+		expect(source.buffer).toEqual({ decoded: 30 });
+		expect(source.calls).toContainEqual(['start', 3, 0.07]);
+		expect(source.connections[0].gain.value).toBe(0.5);
+		expect(engine.sound('snare')).toBe(false);
+		// A named sound is not a piano note.
+		expect(engine.hasSample(60)).toBe(false);
+	});
 });

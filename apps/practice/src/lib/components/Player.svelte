@@ -5,7 +5,7 @@
 	import { BeatGrid, Button, DrumPads, PianoKeys, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { engine, loadPiano, within } from '#lib/audio.js';
+	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { formatScore } from '#lib/describe.js';
 	import { findDrill, type Lesson, type LessonDrill } from '#lib/lessons/index.js';
@@ -39,7 +39,6 @@
 	/** Semitones above the lowest key for the F and J keys, which play the left and right pads. */
 	const LEFT_KEY = 5;
 	const RIGHT_KEY = 11;
-	const FOOT_NOTE = 38;
 
 	// The page remounts this component for each drill, so the drill is fixed for its whole life.
 	// svelte-ignore state_referenced_locally
@@ -103,10 +102,10 @@
 		frame = requestAnimationFrame(tick);
 	};
 
-	/** How long Start waits for the piano recordings before going ahead with the synth, in milliseconds. */
+	/** How long Start waits for the recordings before going ahead with the synth, in milliseconds. */
 	const SAMPLE_WAIT = 1500;
 	let starting = false;
-	let piano: Promise<void> = Promise.resolve();
+	let recordings: Promise<void> = Promise.resolve();
 
 	const start = async () => {
 		if (starting || playing) return;
@@ -116,7 +115,7 @@
 			return;
 		}
 		starting = true;
-		await within(SAMPLE_WAIT, piano);
+		await within(SAMPLE_WAIT, recordings);
 		starting = false;
 		takeBpm = bpm;
 		playback = startPlayback(engine, built, { bpm, metronome, guide, countIn: countIn ? 4 : 0 });
@@ -184,9 +183,10 @@
 		// Sound can only start from a click, tap or key press. A MIDI note is not one, so it waits for Start.
 		if (note.source !== 'midi') engine.unlock();
 		if (isRhythm) {
-			engine.hit();
+			const pad: Pad = note.midi - from <= (LEFT_KEY + RIGHT_KEY) / 2 ? 'L' : 'R';
+			playPad(pad === 'L' ? 'hit-left' : 'hit-right');
 			// The pads light themselves when tapped. Keys and MIDI pads light the nearer one.
-			if (note.source !== 'pointer') flash(note.midi - from <= (LEFT_KEY + RIGHT_KEY) / 2 ? 'L' : 'R');
+			if (note.source !== 'pointer') flash(pad);
 		} else {
 			engine.tone(note.midi, { duration: 0.7 });
 			if (!held.includes(note.midi)) held = [...held, note.midi];
@@ -203,7 +203,7 @@
 		if (pad === 'F') {
 			// The foot keeps time for you and is not graded.
 			engine.unlock();
-			engine.tone(FOOT_NOTE, { duration: 0.14, voice: 'bass', gain: 0.5 });
+			playPad('foot');
 			return;
 		}
 		input?.press(from + (pad === 'L' ? LEFT_KEY : RIGHT_KEY));
@@ -211,7 +211,7 @@
 
 	onMount(() => {
 		input = createNoteInput({ onNote, onStatus: (status) => (midi = status), base: from, tap: false });
-		if (!isRhythm) piano = loadPiano(from, to, resolve('/'));
+		recordings = isRhythm ? loadPads(resolve('/')) : loadPiano(from, to, resolve('/'));
 		// Ask for MIDI straight away only when the browser will not show a prompt for it.
 		navigator.permissions
 			?.query({ name: 'midi' })
@@ -394,6 +394,10 @@
 						Play along on a real pad: the grid shows the sticking and the take is saved when it ends. To be graded on
 						timing, turn Grade on and tap the pads here.
 					{/if}
+				</p>
+				<p class="credit">
+					Woodblocks and kick drum from the OLPC Berklee Sound Library, from the Tone.js audio files.
+					<a href={resolve('/(app)/credits')}>Credits</a>
 				</p>
 			{:else}
 				<PianoKeys

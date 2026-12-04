@@ -32,7 +32,8 @@ export const createFakeContext = () => {
 			playbackRate: param(calls),
 			connect: (target: FakeNode) => made.connections.push(target),
 			disconnect: () => calls.push(['disconnect']),
-			start: (time: number) => calls.push(['start', time]),
+			start: (time: number, offset?: number) =>
+				calls.push(offset === undefined ? ['start', time] : ['start', time, offset]),
 			stop: (time: number) => calls.push(['stop', time])
 		};
 		nodes.push(made);

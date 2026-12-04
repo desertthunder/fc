@@ -1,5 +1,13 @@
-import { type AudioEngine, secondsPerBeat, transportPosition, type TransportPosition, type Voice } from '@fc/audio';
+import {
+	type AudioEngine,
+	type Bus,
+	secondsPerBeat,
+	transportPosition,
+	type TransportPosition,
+	type Voice
+} from '@fc/audio';
 import type { Drill } from '@fc/drills';
+import type { PadSound } from './samples';
 
 export type PlaybackOptions = {
 	bpm: number;
@@ -15,12 +23,12 @@ export type PlaybackOptions = {
 export type PlannedSound =
 	| { kind: 'click'; time: number; strong: boolean }
 	| { kind: 'tone'; time: number; midi: number; duration: number; voice: Voice; gain: number }
-	| { kind: 'hit'; time: number };
+	| { kind: 'pad'; time: number; sound: PadSound };
 
 const BEATS_PER_BAR = 4;
 /** Progressions get a bass note under each chord, an octave or two below the keys. */
 const BASS_BASE = 36;
-/** The foot in rhythm drills is a low thump on this note. */
+/** Until its recording has loaded, the foot in rhythm drills is a low thump on this note. */
 const FOOT_NOTE = 38;
 /** Guide notes stop just short of the next one, but never last less than this many seconds. */
 const SHORTEST_GUIDE = 0.3;
@@ -32,7 +40,7 @@ const LEAD_IN = 0.12;
  *
  * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger.
  * - A progression always gets a bass note on each root, for two beats.
- * - With the guide on, notes and chords are played, rhythm hits are noise bursts, and the foot is a low thump.
+ * - With the guide on, notes and chords are played, and rhythm drills play a pad sound for each hand and the foot.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
 	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
@@ -43,7 +51,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		const beatInBar = ((b % BEATS_PER_BAR) + BEATS_PER_BAR) % BEATS_PER_BAR;
 		if (b < 0 || metronome) sounds.push({ kind: 'click', time: b * beat, strong: beatInBar === 0 });
 		if (b >= 0 && guide && drill.foot.includes(beatInBar * 4)) {
-			sounds.push({ kind: 'tone', time: b * beat, midi: FOOT_NOTE, duration: 0.14, voice: 'bass', gain: 0.5 });
+			sounds.push({ kind: 'pad', time: b * beat, sound: 'foot' });
 		}
 	}
 
@@ -61,13 +69,23 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 			});
 		}
 		if (!guide) continue;
-		if (event.hit) sounds.push({ kind: 'hit', time });
+		if (event.hit) sounds.push({ kind: 'pad', time, sound: event.hit.hand === 'L' ? 'hit-left' : 'hit-right' });
 		const duration = Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
 		for (const midi of event.midi)
 			sounds.push({ kind: 'tone', time, midi, duration, voice: 'keys', gain: single ? 0.22 : 0.12 });
 	}
 
 	return sounds.sort((a, b) => a.time - b.time);
+};
+
+/**
+ * Play a pad sound: the recording if it has loaded, otherwise a synth stand-in, so a drill never waits on a file.
+ * The left and right hands are a lower and a higher woodblock, and the foot is a kick drum.
+ */
+export const playPad = (engine: AudioEngine, sound: PadSound, options: { time?: number; bus?: Bus } = {}): void => {
+	if (engine.sound(sound, options)) return;
+	if (sound === 'foot') engine.tone(FOOT_NOTE, { ...options, duration: 0.14, voice: 'bass', gain: 0.5 });
+	else engine.hit(options);
 };
 
 /** A take that is playing. */
@@ -106,7 +124,7 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 	for (const sound of planPlayback(drill, options)) {
 		const time = startTime + sound.time;
 		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, bus });
-		else if (sound.kind === 'hit') engine.hit({ time, bus });
+		else if (sound.kind === 'pad') playPad(engine, sound.sound, { time, bus });
 		else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
 	}
 

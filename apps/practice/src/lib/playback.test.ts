@@ -64,15 +64,14 @@ describe('planPlayback', () => {
 
 	it('plays rhythm hits and the foot as a guide', () => {
 		const sounds = planPlayback(rhythm, { bpm: 60, metronome: false, guide: true });
-		expect(
-			of(sounds, 'hit')
-				.slice(0, 3)
-				.map((hit) => hit.time)
-		).toEqual([0, 0.75, 1.5]);
-		expect(of(sounds, 'hit')).toHaveLength(24);
-		const foot = of(sounds, 'tone');
-		expect(foot.map((tone) => tone.time)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
-		expect(foot[0]).toMatchObject({ midi: 38, voice: 'bass' });
+		const pads = of(sounds, 'pad');
+		const hits = pads.filter((pad) => pad.sound !== 'foot');
+		expect(hits.slice(0, 3).map((hit) => hit.time)).toEqual([0, 0.75, 1.5]);
+		expect(hits).toHaveLength(24);
+		// The hands alternate, and each has its own sound.
+		expect(hits.slice(0, 4).map((hit) => hit.sound)).toEqual(['hit-right', 'hit-left', 'hit-right', 'hit-left']);
+		const foot = pads.filter((pad) => pad.sound === 'foot');
+		expect(foot.map((pad) => pad.time)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
 	});
 
 	it('returns sounds in time order', () => {
@@ -87,12 +86,13 @@ describe('planPlayback', () => {
 });
 
 describe('startPlayback', () => {
-	const fakeEngine = (unlocks = true) => {
+	const fakeEngine = (unlocks = true, loaded = false) => {
 		let now = 10;
 		const bus = { node: {} as GainNode, stop: vi.fn() };
 		const unlock = vi.fn(() => unlocks);
 		const tone = vi.fn<AudioEngine['tone']>();
 		const click = vi.fn<AudioEngine['click']>();
+		const sound = vi.fn<AudioEngine['sound']>(() => loaded);
 		const engine: AudioEngine = {
 			context: null,
 			ready: true,
@@ -101,6 +101,8 @@ describe('startPlayback', () => {
 			latency: () => 0.02,
 			bus: () => bus,
 			loadSamples: () => Promise.resolve(),
+			loadSounds: () => Promise.resolve(),
+			sound,
 			hasSample: () => false,
 			tone,
 			click,
