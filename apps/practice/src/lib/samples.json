@@ -43,7 +43,25 @@
 				"Fs7.mp3",
 				"A7.mp3",
 				"C8.mp3"
-			]
+			],
+			"sounds": {}
+		},
+		{
+			"id": "berklee",
+			"folder": "berklee",
+			"title": "OLPC Berklee Sound Library",
+			"author": "Berklee College of Music, for One Laptop per Child",
+			"license": "CC BY 3.0",
+			"licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+			"source": "https://github.com/Tonejs/audio/tree/master/berklee",
+			"usedFor": "The pad sounds in rhythm drills: a woodblock for each hand and a kick drum for the foot.",
+			"changes": "Each recording is played from its attack, skipping the silence before it, and turned down to sit with the click.",
+			"files": ["woodblock_pitched-sol.mp3", "woodblock_pitched-do.mp3", "kick1.mp3"],
+			"sounds": {
+				"hit-left": { "file": "woodblock_pitched-sol.mp3", "offset": 0.019, "gain": 0.3 },
+				"hit-right": { "file": "woodblock_pitched-do.mp3", "offset": 0.006, "gain": 0.3 },
+				"foot": { "file": "kick1.mp3", "offset": 0.09, "gain": 0.6 }
+			}
 		}
 	]
 }

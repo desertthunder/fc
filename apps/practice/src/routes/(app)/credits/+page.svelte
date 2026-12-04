@@ -21,7 +21,7 @@
 		<p>
 			The recorded sounds come from the <a href={SAMPLE_REPOSITORY}>audio files collected for Tone.js</a>, the Web Audio
 			framework by Yotam Mann and contributors. Thank you to <a href="https://tonejs.github.io">Tone.js</a> for gathering
-			them and keeping them available. The metronome, the bass and the pad sounds are made in the browser and are not recordings.
+			them and keeping them available. The metronome and the bass are made in the browser and are not recordings.
 		</p>
 		<ul>
 			{#each SAMPLE_COLLECTIONS as collection (collection.id)}

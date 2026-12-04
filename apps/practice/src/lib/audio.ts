@@ -1,5 +1,6 @@
 import { createAudioEngine } from '@fc/audio';
-import { pianoSamples } from './samples';
+import { playPad as playPadOn } from './playback';
+import { namedSounds, type PadSound, pianoSamples } from './samples';
 
 export const engine = createAudioEngine();
 
@@ -12,6 +13,12 @@ export const engine = createAudioEngine();
  */
 export const loadPiano = (from: number, to: number, root: string): Promise<void> =>
 	engine.loadSamples(pianoSamples(from, to, root));
+
+/** Load the recorded pad sounds: a woodblock for each hand and a kick for the foot. */
+export const loadPads = (root: string): Promise<void> => engine.loadSounds(namedSounds(root));
+
+/** Play a pad sound now: the recording if it has loaded, otherwise the synth. */
+export const playPad = (sound: PadSound): void => playPadOn(engine, sound);
 
 /** Settle after `ms` at the latest, so a slow download delays a take by a moment and never blocks it. */
 export const within = (ms: number, work: Promise<unknown>): Promise<void> =>

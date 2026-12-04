@@ -1,8 +1,27 @@
-import type { SampleSource } from '@fc/audio';
-import manifest from './samples.json';
+import type { SampleSource, SoundSource } from '@fc/audio';
+import raw from './samples.json';
 
 /** One set of recordings from the Tonejs/audio repository, with what its licence asks us to say. */
-export type SampleCollection = (typeof manifest.collections)[number];
+export type SampleCollection = {
+	id: string;
+	/** The folder of the repository the files are in. */
+	folder: string;
+	title: string;
+	author: string;
+	license: string;
+	licenseUrl: string;
+	source: string;
+	usedFor: string;
+	/** What the app does to the recordings. The licence asks for changes to be stated. */
+	changes: string;
+	/** Every file the app ships from this collection. */
+	files: string[];
+	/** Named one-shot sounds, with the silence to skip at the start of each file and the level to play it at. */
+	sounds: Record<string, { file: string; offset: number; gain: number }>;
+};
+
+// The JSON's own type is narrower than this, one shape per collection, so it is widened once here.
+const manifest = raw as unknown as { repository: string; submodule: string; collections: SampleCollection[] };
 
 /** Where the files come from. */
 export const SAMPLE_REPOSITORY = manifest.repository;
@@ -36,3 +55,21 @@ export const pianoSamples = (from: number, to: number, root = '/'): SampleSource
 		return [{ midi, url: `${root}samples/${piano?.id}/${file}` }];
 	});
 };
+
+/** The names of the pad sounds: one for each hand and one for the foot. */
+export type PadSound = 'hit-left' | 'hit-right' | 'foot';
+
+/**
+ * Every named one-shot sound in the manifest, ready for the audio engine.
+ *
+ * @param root The address of the app's home page, ending in a slash.
+ */
+export const namedSounds = (root = '/'): SoundSource[] =>
+	manifest.collections.flatMap((collection) =>
+		Object.entries(collection.sounds).map(([name, sound]) => ({
+			name,
+			url: `${root}samples/${collection.id}/${sound.file}`,
+			offset: sound.offset,
+			gain: sound.gain
+		}))
+	);

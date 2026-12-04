@@ -1,5 +1,5 @@
 import { midiToFrequency } from './clock';
-import { pickSample, type SampleSource } from './sampler';
+import { pickSample, type SampleSource, type SoundSource } from './sampler';
 
 /** `keys` is recorded piano where samples are loaded and a soft triangle where they are not, `bass` a sine, `pluck` a filtered saw for string instruments. */
 export type Voice = 'keys' | 'bass' | 'pluck';
@@ -24,6 +24,7 @@ export type ToneOptions = {
 
 export type ClickOptions = { time?: number; /** The first beat of a bar. */ strong?: boolean; bus?: Bus };
 export type HitOptions = { time?: number; bus?: Bus };
+export type SoundOptions = { time?: number; /** Level, where 1 is the recording as it is. */ gain?: number; bus?: Bus };
 
 /** Just enough of a document to follow tab visibility. */
 type VisibilitySource = Pick<Document, 'visibilityState' | 'addEventListener' | 'removeEventListener'>;
@@ -59,6 +60,16 @@ export type AudioEngine = {
 	 * recording nearby keep using the synth. Safe to call again with more notes.
 	 */
 	loadSamples(samples: readonly SampleSource[]): Promise<void>;
+	/**
+	 * Load named one-shot recordings, such as a drum hit, to play with `sound`. Like `loadSamples`, files are
+	 * fetched now and decoded once audio is unlocked, and a file that fails is skipped.
+	 */
+	loadSounds(sounds: readonly SoundSource[]): Promise<void>;
+	/**
+	 * Play a named recording from its attack. Returns false, and plays nothing, when it is not loaded, so the caller
+	 * can fall back to a synth sound.
+	 */
+	sound(name: string, options?: SoundOptions): boolean;
 	/** Whether a recording is loaded close enough to play this note. */
 	hasSample(midi: number): boolean;
 	/** Play a pitched note. Does nothing before `unlock`. */
@@ -101,8 +112,14 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 	let noise: AudioBuffer | null = null;
 	const load = options.fetch ?? ((url: string) => fetch(url));
 	/** Sample files that have arrived but cannot be decoded until there is a context. */
-	const fetched = new Map<number, ArrayBuffer>();
-	const buffers = new Map<number, AudioBuffer>();
+	const fetched = new Map<string, ArrayBuffer>();
+	/** Decoded recordings, by id: `note:60` for a piano note, `sound:kick` for a named sound. */
+	const buffers = new Map<string, AudioBuffer>();
+	/** The piano notes that have a recording. */
+	const notes = new Set<number>();
+	const trims = new Map<string, { offset: number; gain: number }>();
+	const noteId = (midi: number) => `note:${midi}`;
+	const soundId = (name: string) => `sound:${name}`;
 	let decoding: Promise<void> = Promise.resolve();
 	let waiting: (() => void)[] = [];
 
@@ -113,9 +130,10 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 			const pending = [...fetched];
 			fetched.clear();
 			await Promise.all(
-				pending.map(async ([midi, data]) => {
+				pending.map(async ([id, data]) => {
 					try {
-						buffers.set(midi, await ctx.decodeAudioData(data));
+						buffers.set(id, await ctx.decodeAudioData(data));
+						if (id.startsWith('note:')) notes.add(Number(id.slice(5)));
 					} catch {
 						// A file the browser cannot decode is left out, and that note keeps the synth.
 					}
@@ -156,6 +174,24 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 
 	const out = (bus?: Bus) => bus?.node ?? master!;
 
+	/** Fetch files that are not loaded yet, then decode them now or as soon as audio is unlocked. */
+	const loadFiles = async (files: { id: string; url: string }[]) => {
+		await Promise.all(
+			files
+				.filter((file) => !buffers.has(file.id) && !fetched.has(file.id))
+				.map(async (file) => {
+					try {
+						const response = await load(file.url);
+						if (response.ok) fetched.set(file.id, await response.arrayBuffer());
+					} catch {
+						// Offline or missing: the synth covers for it.
+					}
+				})
+		);
+		if (context) await decodeFetched();
+		else await new Promise<void>((done) => waiting.push(done));
+	};
+
 	return {
 		get context() {
 			return context;
@@ -179,33 +215,36 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 				}
 			};
 		},
-		async loadSamples(samples) {
-			await Promise.all(
-				samples
-					.filter((sample) => !buffers.has(sample.midi) && !fetched.has(sample.midi))
-					.map(async (sample) => {
-						try {
-							const response = await load(sample.url);
-							if (response.ok) fetched.set(sample.midi, await response.arrayBuffer());
-						} catch {
-							// Offline or missing: that note keeps the synth.
-						}
-					})
-			);
-			if (context) await decodeFetched();
-			else await new Promise<void>((done) => waiting.push(done));
+		loadSamples: (samples) => loadFiles(samples.map((sample) => ({ id: noteId(sample.midi), url: sample.url }))),
+		loadSounds(sounds) {
+			for (const sound of sounds) trims.set(sound.name, { offset: sound.offset ?? 0, gain: sound.gain ?? 1 });
+			return loadFiles(sounds.map((sound) => ({ id: soundId(sound.name), url: sound.url })));
 		},
-		hasSample: (midi) => pickSample(midi, buffers.keys()) !== null,
+		sound(name, { time, gain = 1, bus } = {}) {
+			const buffer = buffers.get(soundId(name));
+			if (!context || !buffer) return false;
+			const trim = trims.get(name) ?? { offset: 0, gain: 1 };
+			const source = context.createBufferSource();
+			const level = context.createGain();
+			source.buffer = buffer;
+			level.gain.value = gain * trim.gain;
+			source.connect(level);
+			level.connect(out(bus));
+			// Skip the silence before the attack, so the sound lands on the beat it was scheduled for.
+			source.start(time ?? context.currentTime, trim.offset);
+			return true;
+		},
+		hasSample: (midi) => pickSample(midi, notes) !== null,
 		tone(midi, { time, duration = 1.1, voice = 'keys', gain = 0.22, bus } = {}) {
 			if (!context) return;
 			const start = time ?? context.currentTime;
 			const length = Math.max(duration, SHORTEST_TONE);
-			const sample = voice === 'keys' ? pickSample(midi, buffers.keys()) : null;
+			const sample = voice === 'keys' ? pickSample(midi, notes) : null;
 			if (sample) {
 				// A recorded note, held for its length and then faded, the way a damper stops a string.
 				const source = context.createBufferSource();
 				const envelope = context.createGain();
-				source.buffer = buffers.get(sample.midi) ?? null;
+				source.buffer = buffers.get(noteId(sample.midi)) ?? null;
 				source.playbackRate.value = sample.rate;
 				envelope.gain.setValueAtTime(gain * SAMPLE_LEVEL, start);
 				envelope.gain.setValueAtTime(gain * SAMPLE_LEVEL, start + length);
@@ -277,6 +316,7 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 			noise = null;
 			fetched.clear();
 			buffers.clear();
+			notes.clear();
 		}
 	};
 };

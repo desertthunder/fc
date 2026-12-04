@@ -1,6 +1,6 @@
 import { pickSample } from '@fc/audio';
 import { describe, expect, it } from 'vitest';
-import { pianoSamples, SAMPLE_COLLECTIONS, sampleMidi } from './samples';
+import { namedSounds, pianoSamples, SAMPLE_COLLECTIONS, sampleMidi } from './samples';
 
 describe('sampleMidi', () => {
 	it('reads the note from a file name', () => {
@@ -41,5 +41,17 @@ describe('pianoSamples', () => {
 	it('covers the whole piano', () => {
 		const notes = pianoSamples(21, 108).map((sample) => sample.midi);
 		for (let midi = 21; midi <= 108; midi++) expect(pickSample(midi, notes), String(midi)).not.toBeNull();
+	});
+});
+
+describe('namedSounds', () => {
+	it('has a sound for each hand and the foot, from files the build copies', () => {
+		const sounds = namedSounds('/');
+		expect(sounds.map((sound) => sound.name).sort()).toEqual(['foot', 'hit-left', 'hit-right']);
+		for (const collection of SAMPLE_COLLECTIONS) {
+			for (const sound of Object.values(collection.sounds)) expect(collection.files).toContain(sound.file);
+		}
+		expect(sounds.every((sound) => (sound.offset ?? 0) >= 0 && (sound.gain ?? 1) > 0)).toBe(true);
+		expect(sounds[0].url).toMatch(/^\/samples\/berklee\//);
 	});
 });
