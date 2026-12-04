@@ -3,6 +3,7 @@ export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as IconButton } from './IconButton.svelte';
 export { default as Panel } from './Panel.svelte';
+export { default as PianoKeys, type KeyMark } from './PianoKeys.svelte';
 export { default as Popover } from './Popover.svelte';
 export { default as RingMark } from './RingMark.svelte';
 export { RINGS, type Ring } from './rings';
