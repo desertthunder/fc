@@ -70,6 +70,11 @@
 	<meta
 		name="description"
 		content="One idea at a time, a few short drills a day, and a schedule that brings back what you are about to forget. Free, with nothing to install." />
+	<meta property="og:title" content="practice: how I keep my basics in shape" />
+	<meta
+		property="og:description"
+		content="One idea at a time, a few short drills a day, and a schedule that brings back what you are about to forget." />
+	<meta property="og:url" content="https://practice.functionalcomposer.dev/" />
 </svelte:head>
 
 <header>
