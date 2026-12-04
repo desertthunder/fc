@@ -5,3 +5,4 @@ LICENSE
 **/.svelte-kit/
 **/build/
 **/storybook-static/
+vendor/

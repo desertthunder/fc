@@ -164,3 +164,75 @@ describe('bus', () => {
 		expect(() => setup().engine.bus()).toThrow();
 	});
 });
+
+describe('samples', () => {
+	const file = (bytes: number) => ({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(bytes)) });
+	const sampled = (files: Record<string, { ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>) => {
+		const fake = createFakeContext();
+		const fetch = vi.fn((url: string) =>
+			url in files ? Promise.resolve(files[url]) : Promise.reject(new Error('offline'))
+		);
+		const engine = createAudioEngine({ createContext: () => fake.context as unknown as AudioContext, fetch });
+		return { engine, fake, fetch };
+	};
+	const piano = [
+		{ midi: 60, url: 'C4.mp3' },
+		{ midi: 63, url: 'Ds4.mp3' }
+	];
+
+	it('plays a recorded note for the keys voice, pitched to the note asked for', async () => {
+		const { engine, fake } = sampled({ 'C4.mp3': file(10), 'Ds4.mp3': file(20) });
+		engine.unlock();
+		await engine.loadSamples(piano);
+		engine.tone(61, { time: 2, duration: 1 });
+
+		expect(fake.of('oscillator')).toHaveLength(0);
+		const [source] = fake.of('source');
+		expect(source.buffer).toEqual({ decoded: 10 });
+		expect(source.playbackRate.value).toBeCloseTo(2 ** (1 / 12));
+		expect(source.calls).toContainEqual(['start', 2]);
+	});
+
+	it('waits for unlock before decoding, then settles', async () => {
+		const { engine } = sampled({ 'C4.mp3': file(10), 'Ds4.mp3': file(20) });
+		let settled = false;
+		const loading = engine.loadSamples(piano).then(() => (settled = true));
+		await new Promise((done) => setTimeout(done, 0));
+		expect(settled).toBe(false);
+		expect(engine.hasSample(60)).toBe(false);
+
+		engine.unlock();
+		await loading;
+		expect(engine.hasSample(60)).toBe(true);
+		expect(engine.hasSample(64)).toBe(true);
+		expect(engine.hasSample(72)).toBe(false);
+	});
+
+	it('keeps the synth for notes with no recording, and for other voices', async () => {
+		const { engine, fake } = sampled({ 'C4.mp3': file(10) });
+		engine.unlock();
+		await engine.loadSamples(piano);
+		engine.tone(84);
+		engine.tone(60, { voice: 'bass' });
+		expect(fake.of('oscillator')).toHaveLength(2);
+		expect(fake.of('source')).toHaveLength(0);
+	});
+
+	it('skips files that are missing or will not decode', async () => {
+		const { engine } = sampled({
+			'C4.mp3': { ok: false, arrayBuffer: () => Promise.resolve(new ArrayBuffer(1)) },
+			'Ds4.mp3': file(0)
+		});
+		engine.unlock();
+		await engine.loadSamples([...piano, { midi: 66, url: 'gone.mp3' }]);
+		expect([60, 63, 66].map((midi) => engine.hasSample(midi))).toEqual([false, false, false]);
+	});
+
+	it('fetches each file once', async () => {
+		const { engine, fetch } = sampled({ 'C4.mp3': file(10), 'Ds4.mp3': file(20) });
+		engine.unlock();
+		await engine.loadSamples(piano);
+		await engine.loadSamples(piano);
+		expect(fetch).toHaveBeenCalledTimes(2);
+	});
+});

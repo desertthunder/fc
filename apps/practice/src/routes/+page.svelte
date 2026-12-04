@@ -176,6 +176,7 @@
 	<span>Part of <a href="https://functionalcomposer.dev">functional composer</a></span>
 	<a href="https://github.com/desertthunder/fc">GitHub</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	<a href={resolve('/(app)/credits')}>Credits</a>
 </footer>
 
 <style>

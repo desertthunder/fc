@@ -1,6 +1,7 @@
 import { midiToFrequency } from './clock';
+import { pickSample, type SampleSource } from './sampler';
 
-/** `keys` is a soft triangle, `bass` a sine, `pluck` a filtered saw for string instruments. */
+/** `keys` is recorded piano where samples are loaded and a soft triangle where they are not, `bass` a sine, `pluck` a filtered saw for string instruments. */
 export type Voice = 'keys' | 'bass' | 'pluck';
 
 /** A group of sounds that can be silenced together, such as everything scheduled for one take. */
@@ -32,6 +33,8 @@ export type AudioEngineOptions = {
 	createContext?: () => AudioContext;
 	/** Watched so audio resumes when the tab is shown again. Defaults to the global `document`, when there is one. */
 	document?: VisibilitySource;
+	/** Fetches a sample file. Defaults to the global `fetch`. */
+	fetch?: (url: string) => Promise<{ ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>;
 };
 
 export type AudioEngine = {
@@ -50,6 +53,14 @@ export type AudioEngine = {
 	latency(): number;
 	/** A new group routed to the output. */
 	bus(): Bus;
+	/**
+	 * Give the `keys` voice recorded notes to play. Files are fetched straight away and decoded once audio is
+	 * unlocked, so the promise settles after both. A file that fails to load is skipped, and notes with no
+	 * recording nearby keep using the synth. Safe to call again with more notes.
+	 */
+	loadSamples(samples: readonly SampleSource[]): Promise<void>;
+	/** Whether a recording is loaded close enough to play this note. */
+	hasSample(midi: number): boolean;
 	/** Play a pitched note. Does nothing before `unlock`. */
 	tone(midi: number, options?: ToneOptions): void;
 	/** Play a metronome click. Does nothing before `unlock`. */
@@ -66,6 +77,10 @@ const SHORTEST_TONE = 0.18;
 const CLICK_STRONG = { frequency: 1568, level: 0.16 };
 const CLICK_WEAK = { frequency: 1046, level: 0.09 };
 const NOISE_SECONDS = 0.06;
+/** Recordings peak well below full scale, so they are turned up to sit level with the synth voices. */
+const SAMPLE_LEVEL = 4;
+/** How long a recorded note takes to fade once its time is up, in seconds. */
+const SAMPLE_RELEASE = 0.3;
 
 const defaultContext = (): AudioContext | null => {
 	const scope = globalThis as typeof globalThis & { webkitAudioContext?: typeof AudioContext };
@@ -84,6 +99,31 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 	let context: AudioContext | null = null;
 	let master: GainNode | null = null;
 	let noise: AudioBuffer | null = null;
+	const load = options.fetch ?? ((url: string) => fetch(url));
+	/** Sample files that have arrived but cannot be decoded until there is a context. */
+	const fetched = new Map<number, ArrayBuffer>();
+	const buffers = new Map<number, AudioBuffer>();
+	let decoding: Promise<void> = Promise.resolve();
+	let waiting: (() => void)[] = [];
+
+	const decodeFetched = () => {
+		decoding = decoding.then(async () => {
+			const ctx = context;
+			if (!ctx) return;
+			const pending = [...fetched];
+			fetched.clear();
+			await Promise.all(
+				pending.map(async ([midi, data]) => {
+					try {
+						buffers.set(midi, await ctx.decodeAudioData(data));
+					} catch {
+						// A file the browser cannot decode is left out, and that note keeps the synth.
+					}
+				})
+			);
+		});
+		return decoding;
+	};
 
 	const resume = () => {
 		// 'interrupted' is Safari's state after a phone call or a switch to another app.
@@ -105,6 +145,10 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 			const samples = noise.getChannelData(0);
 			for (let i = 0; i < samples.length; i++) samples[i] = (Math.random() * 2 - 1) * (1 - i / samples.length);
 			visibility?.addEventListener('visibilitychange', onVisibility);
+			void decodeFetched().then(() => {
+				for (const done of waiting) done();
+				waiting = [];
+			});
 		}
 		resume();
 		return true;
@@ -135,10 +179,43 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 				}
 			};
 		},
+		async loadSamples(samples) {
+			await Promise.all(
+				samples
+					.filter((sample) => !buffers.has(sample.midi) && !fetched.has(sample.midi))
+					.map(async (sample) => {
+						try {
+							const response = await load(sample.url);
+							if (response.ok) fetched.set(sample.midi, await response.arrayBuffer());
+						} catch {
+							// Offline or missing: that note keeps the synth.
+						}
+					})
+			);
+			if (context) await decodeFetched();
+			else await new Promise<void>((done) => waiting.push(done));
+		},
+		hasSample: (midi) => pickSample(midi, buffers.keys()) !== null,
 		tone(midi, { time, duration = 1.1, voice = 'keys', gain = 0.22, bus } = {}) {
 			if (!context) return;
 			const start = time ?? context.currentTime;
 			const length = Math.max(duration, SHORTEST_TONE);
+			const sample = voice === 'keys' ? pickSample(midi, buffers.keys()) : null;
+			if (sample) {
+				// A recorded note, held for its length and then faded, the way a damper stops a string.
+				const source = context.createBufferSource();
+				const envelope = context.createGain();
+				source.buffer = buffers.get(sample.midi) ?? null;
+				source.playbackRate.value = sample.rate;
+				envelope.gain.setValueAtTime(gain * SAMPLE_LEVEL, start);
+				envelope.gain.setValueAtTime(gain * SAMPLE_LEVEL, start + length);
+				envelope.gain.exponentialRampToValueAtTime(SILENT, start + length + SAMPLE_RELEASE);
+				source.connect(envelope);
+				envelope.connect(out(bus));
+				source.start(start);
+				source.stop(start + length + SAMPLE_RELEASE + 0.05);
+				return;
+			}
 			const frequency = midiToFrequency(midi);
 			const oscillator = context.createOscillator();
 			const envelope = context.createGain();
@@ -198,6 +275,8 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 			context = null;
 			master = null;
 			noise = null;
+			fetched.clear();
+			buffers.clear();
 		}
 	};
 };

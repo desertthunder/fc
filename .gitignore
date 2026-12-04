@@ -164,3 +164,6 @@ build/
 
 # Storybook
 storybook-static/
+
+# Sample files copied out of vendor/tone-audio by apps/practice/scripts/copy-samples.js
+apps/practice/static/samples/

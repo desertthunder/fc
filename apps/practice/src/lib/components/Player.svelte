@@ -5,7 +5,7 @@
 	import { BeatGrid, Button, DrumPads, PianoKeys, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
-	import { engine } from '#lib/audio.js';
+	import { engine, loadPiano, within } from '#lib/audio.js';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { formatScore } from '#lib/describe.js';
 	import { findDrill, type Lesson, type LessonDrill } from '#lib/lessons/index.js';
@@ -101,7 +101,21 @@
 		frame = requestAnimationFrame(tick);
 	};
 
-	const start = () => {
+	/** How long Start waits for the piano recordings before going ahead with the synth, in milliseconds. */
+	const SAMPLE_WAIT = 1500;
+	let starting = false;
+	let piano: Promise<void> = Promise.resolve();
+
+	const start = async () => {
+		if (starting || playing) return;
+		// Unlock first, while this is still the click: the recordings can only be decoded after it.
+		if (!engine.unlock()) {
+			noAudio = true;
+			return;
+		}
+		starting = true;
+		await within(SAMPLE_WAIT, piano);
+		starting = false;
 		takeBpm = bpm;
 		playback = startPlayback(engine, built, { bpm, metronome, guide, countIn: countIn ? 4 : 0 });
 		if (!playback) {
@@ -194,6 +208,7 @@
 
 	onMount(() => {
 		input = createNoteInput({ onNote, onStatus: (status) => (midi = status), base: from, tap: false });
+		if (!isRhythm) piano = loadPiano(from, to, resolve('/'));
 		// Ask for MIDI straight away only when the browser will not show a prompt for it.
 		navigator.permissions
 			?.query({ name: 'midi' })
@@ -385,6 +400,10 @@
 					Play it on a MIDI keyboard, click or tap it here, or use the home row of a computer keyboard, where A is the lowest
 					C. Any octave counts.
 				</p>
+				<p class="credit">
+					Piano: Salamander Grand Piano by Alexander Holm, from the Tone.js audio files.
+					<a href={resolve('/(app)/credits')}>Credits</a>
+				</p>
 			{/if}
 		</div>
 	</div>
@@ -533,6 +552,10 @@
 
 	.note {
 		max-width: 65ch;
+	}
+
+	.instrument .credit {
+		font-size: var(--fc-text-xs);
 	}
 
 	.strip {

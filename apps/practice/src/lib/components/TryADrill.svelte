@@ -3,7 +3,8 @@
 	import { listenToKeyboard } from '@fc/input';
 	import { PianoKeys } from '@fc/ui';
 	import { onMount } from 'svelte';
-	import { engine } from '#lib/audio.js';
+	import { resolve } from '$app/paths';
+	import { engine, loadPiano } from '#lib/audio.js';
 	import { drillMeta } from '#lib/describe.js';
 	import type { LessonDrill } from '#lib/lessons/index.js';
 
@@ -46,13 +47,14 @@
 		piano.scrollTo({ left: key.offsetLeft - piano.clientWidth / 2, behavior: reduced ? 'auto' : 'smooth' });
 	});
 
-	onMount(() =>
-		listenToKeyboard({
+	onMount(() => {
+		void loadPiano(from, to, resolve('/'));
+		return listenToKeyboard({
 			base: from,
 			tap: false,
 			onNote: (note) => (note.type === 'on' ? press(note.midi) : release(note.midi))
-		})
-	);
+		});
+	});
 </script>
 
 <figure bind:this={figure}>
@@ -79,7 +81,7 @@
 		onrelease={release} />
 	<figcaption>
 		A drill, as it looks while you play. The blue key is next: click or tap it, or use the home row of your keyboard,
-		where A is the lowest C.
+		where A is the lowest C. The piano is the Salamander Grand Piano by Alexander Holm.
 	</figcaption>
 </figure>
 
