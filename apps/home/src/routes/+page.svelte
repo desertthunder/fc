@@ -1,13 +1,15 @@
 <script lang="ts">
 	import { RINGS, RingMark } from '@fc/ui';
-	import { links } from '#lib/links.js';
+	import { apps, type Link, links } from '#lib/links.js';
 
 	let active = $state<number | null>(null);
 </script>
 
 <svelte:head>
 	<title>functional composer</title>
-	<meta name="description" content="Functional Composer on TikTok, YouTube, Instagram, Bandcamp and GitHub." />
+	<meta
+		name="description"
+		content="Functional Composer: a practice app for keys and pad, and where to find the music on TikTok, YouTube, Instagram, Bandcamp and GitHub." />
 </svelte:head>
 
 <main>
@@ -18,27 +20,45 @@
 	<div class="body">
 		<h1 class="sweep">functional<br />composer</h1>
 
-		<ul>
-			{#each links as link, i (link.name)}
-				<li class="sweep" style:--ring={RINGS[link.ring].color} style:--n={i + 1}>
-					<!-- eslint-disable svelte/no-navigation-without-resolve -- these all leave the site -->
-					<a
-						href={link.href}
-						rel="me noopener"
-						onpointerenter={() => (active = link.ring)}
-						onpointerleave={() => (active = null)}
-						onfocus={() => (active = link.ring)}
-						onblur={() => (active = null)}>
-						<span class="icon {link.icon}" aria-hidden="true"></span>
-						<span class="text">
-							<span class="name">{link.name}</span>
-							<span class="handle">{link.handle}</span>
-						</span>
-					</a>
-					<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				</li>
-			{/each}
-		</ul>
+		{#snippet row(link: Link, n: number, rel: string)}
+			<li class="sweep" style:--ring={RINGS[link.ring].color} style:--n={n}>
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- these all leave the site -->
+				<a
+					class:app={link.description}
+					href={link.href}
+					{rel}
+					onpointerenter={() => (active = link.ring)}
+					onpointerleave={() => (active = null)}
+					onfocus={() => (active = link.ring)}
+					onblur={() => (active = null)}>
+					<span class="icon {link.icon}" aria-hidden="true"></span>
+					<span class="text">
+						<span class="name">{link.name}</span>
+						{#if link.description}<span class="description">{link.description}</span>{/if}
+						<span class="handle">{link.handle}</span>
+					</span>
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			</li>
+		{/snippet}
+
+		<section aria-labelledby="apps">
+			<h2 id="apps" class="sweep" style:--n={1}>Apps</h2>
+			<ul>
+				{#each apps as link, i (link.name)}
+					{@render row(link, i + 2, 'noopener')}
+				{/each}
+			</ul>
+		</section>
+
+		<section aria-labelledby="elsewhere">
+			<h2 id="elsewhere" class="sweep" style:--n={apps.length + 2}>Elsewhere</h2>
+			<ul>
+				{#each links as link, i (link.name)}
+					{@render row(link, apps.length + i + 3, 'me noopener')}
+				{/each}
+			</ul>
+		</section>
 	</div>
 </main>
 
@@ -64,6 +84,17 @@
 	h1 {
 		margin: 0 0 2.5rem;
 		font: 500 clamp(2.5rem, 5vw, 4rem) / 1 var(--fc-font-title);
+	}
+
+	section + section {
+		margin-top: 1.5rem;
+	}
+
+	h2 {
+		margin: 0 0 0.625rem;
+		font-size: 0.875rem;
+		font-weight: 400;
+		color: var(--fc-muted);
 	}
 
 	ul {
@@ -96,6 +127,29 @@
 		grid-template-columns: 6rem 1fr;
 		align-items: baseline;
 		gap: 0.125rem 0.875rem;
+	}
+
+	/* An app row has a description, so it is laid out as a title line over its address. */
+	.app {
+		min-height: 4.5rem;
+	}
+
+	.app .text {
+		grid-template-columns: auto 1fr;
+	}
+
+	.app .handle {
+		grid-column: 1 / -1;
+	}
+
+	.description {
+		font-size: 0.875rem;
+		color: var(--fc-muted);
+	}
+
+	.app .icon {
+		font-size: 1.75rem;
+		justify-self: center;
 	}
 
 	.icon {
@@ -168,7 +222,8 @@
 			max-width: min(72vw, 20rem);
 		}
 
-		.text {
+		.text,
+		.app .text {
 			grid-template-columns: 1fr;
 		}
 	}
