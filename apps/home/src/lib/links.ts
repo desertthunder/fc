@@ -1,7 +1,7 @@
 /** A place Functional Composer can be found, or a thing it has made. `ring` is the ring of the mark it lights up. */
 export type Link = {
 	readonly name: string;
-	/** One line on what it is. Apps have one; social links do not need it. */
+	/** One line on what it is. Apps have one; most social links do not need it. */
 	readonly description?: string;
 	readonly handle: string;
 	readonly href: string;
@@ -57,5 +57,13 @@ export const links: readonly Link[] = [
 		href: 'https://github.com/desertthunder/fc',
 		icon: 'i-arcticons-github',
 		ring: 4
+	},
+	{
+		name: 'Email',
+		description: 'Feedback and questions',
+		handle: 'functionalcomposer@gmail.com',
+		href: 'mailto:functionalcomposer@gmail.com?subject=Functional%20Composer%20feedback',
+		icon: 'i-arcticons-mail',
+		ring: 5
 	}
 ];

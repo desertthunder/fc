@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { FEEDBACK_ADDRESS, feedbackLink } from '#lib/feedback.js';
 	import { RingMark } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -175,6 +176,7 @@
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites -->
 	<span>Part of <a href="https://functionalcomposer.dev">functional composer</a></span>
 	<a href="https://github.com/desertthunder/fc">GitHub</a>
+	<span>Feedback: <a href={feedbackLink()}>{FEEDBACK_ADDRESS}</a></span>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	<a href={resolve('/(app)/credits')}>Credits</a>
 </footer>

@@ -3,12 +3,19 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { FEEDBACK_ADDRESS, feedbackLink } from '#lib/feedback.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
 
-	onMount(() => practice.load());
+	// The address of the page, with its drill, is only known in the browser: pages are built ahead of time.
+	let inBrowser = $state(false);
+	onMount(() => {
+		inBrowser = true;
+		practice.load();
+	});
+	const feedback = $derived(feedbackLink(inBrowser ? page.url.href : undefined));
 
 	const sections = [
 		{ name: 'Today', href: resolve('/(app)/today') },
@@ -50,7 +57,11 @@
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 			<a href="https://github.com/Tonejs/audio">Tone.js audio files</a>.
 		</span>
-		<a href={resolve('/(app)/credits')}>Credits</a>
+		<span class="links">
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- opens an email -->
+			<span>Feedback: <a href={feedback}>{FEEDBACK_ADDRESS}</a></span>
+			<a href={resolve('/(app)/credits')}>Credits</a>
+		</span>
 	</footer>
 </div>
 
@@ -75,6 +86,12 @@
 
 	footer a {
 		color: var(--fc-accent);
+	}
+
+	.links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fc-space-2) var(--fc-space-6);
 	}
 
 	header {
