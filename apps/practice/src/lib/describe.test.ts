@@ -8,7 +8,7 @@ import {
 	practiceMinutes,
 	takeSeconds
 } from './describe';
-import { COURSE, findDrill, findLesson } from './lessons';
+import { findDrill, findLesson, LESSONS } from './lessons';
 
 const drill = (id: string) => findDrill(id)!;
 
@@ -50,7 +50,7 @@ describe('small formats', () => {
 	it('lists the instruments of a lesson', () => {
 		expect(lessonInstruments(findLesson('melody-moves')!)).toEqual(['keys']);
 		expect(lessonInstruments(findLesson('flams-and-drags')!)).toEqual(['pad']);
-		expect(COURSE.lessons.every((lesson) => lessonInstruments(lesson).length === 1)).toBe(true);
+		expect(LESSONS.every((lesson) => lessonInstruments(lesson).length === 1)).toBe(true);
 	});
 
 	it('counts drills in words', () => {

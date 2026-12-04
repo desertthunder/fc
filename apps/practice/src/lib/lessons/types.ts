@@ -36,7 +36,7 @@ export type LessonDrill = {
 	settings: DrillSettings;
 };
 
-/** A week's worth of practice: one idea, explained briefly with sources, and the drills that work on it. */
+/** One idea, explained briefly with sources, and the drills that work on it. */
 export type Lesson = {
 	/** Stable id, used in the address of the lesson's page. */
 	id: string;
@@ -48,5 +48,16 @@ export type Lesson = {
 	drills: LessonDrill[];
 };
 
-/** Lessons in the order they are meant to be taken, one a week. */
-export type Course = { id: string; title: string; lessons: Lesson[] };
+export type TrackId = 'keys' | 'drums';
+
+/**
+ * The lessons for one instrument, in the order they are meant to be taken. There is no timetable: each person goes
+ * at their own pace.
+ */
+export type Track = {
+	id: TrackId;
+	title: string;
+	/** One line for lists. */
+	summary: string;
+	lessons: Lesson[];
+};

@@ -1,13 +1,13 @@
 import { buildDrill } from '@fc/drills';
 import { CHORD_ORDERS, PATTERNS, PROGRESSIONS, RHYTHMS, SCALES } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
-import { COURSE, drillIds, findDrill, findLesson, lessonForWeek } from './index';
+import { drillIds, findDrill, findLesson, LESSONS, lessonNumber, trackOf, TRACKS } from './index';
 
-const lessons = COURSE.lessons;
+const lessons = LESSONS;
 const drills = lessons.flatMap((lesson) => lesson.drills);
 const settings = drills.map((drill) => drill.settings);
 
-describe('the course', () => {
+describe('the lessons', () => {
 	it('gives every lesson and every drill a unique id', () => {
 		expect(new Set(lessons.map((lesson) => lesson.id)).size).toBe(lessons.length);
 		expect(new Set(drills.map((drill) => drill.id)).size).toBe(drills.length);
@@ -121,20 +121,47 @@ describe('looking things up', () => {
 		]);
 	});
 
-	it('maps weeks to lessons, staying on the last one once the course is over', () => {
-		expect(lessonForWeek(0).id).toBe('melody-moves');
-		expect(lessonForWeek(1).id).toBe('feeling-the-grid');
-		expect(lessonForWeek(99).id).toBe(lessons.at(-1)!.id);
-		expect(lessonForWeek(-3).id).toBe('melody-moves');
-	});
-
-	it('keeps Week 1 as it was in Practice Room', () => {
-		const week1 = findLesson('melody-moves')!;
-		expect(week1.drills.map((drill) => [drill.title, drill.bpm, drill.settings.type])).toEqual([
+	it('keeps the first lesson as it was in Practice Room', () => {
+		const first = findLesson('melody-moves')!;
+		expect(first.drills.map((drill) => [drill.title, drill.bpm, drill.settings.type])).toEqual([
 			['Sequence down by step', 72, 'scale'],
 			['Sequence up by thirds', 72, 'scale'],
 			['Chord loop for the melody', 72, 'progression'],
 			['Chord tones on strong beats', 66, 'scale']
 		]);
+	});
+});
+
+describe('tracks', () => {
+	it('has a keys track and a drums and rhythm track', () => {
+		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
+			['keys', 'Keys', 9],
+			['drums', 'Drums and rhythm', 4]
+		]);
+	});
+
+	it('puts every lesson in exactly one track', () => {
+		expect(new Set(LESSONS).size).toBe(LESSONS.length);
+		expect(LESSONS).toHaveLength(13);
+	});
+
+	it('keeps keys drills in the keys track and pad drills in the drums track', () => {
+		for (const track of TRACKS) {
+			const instruments = new Set(track.lessons.flatMap((lesson) => lesson.drills.map((drill) => drill.instrument)));
+			expect([...instruments], track.id).toEqual([track.id === 'keys' ? 'keys' : 'pad']);
+		}
+	});
+
+	it('finds the track of a lesson or a drill', () => {
+		expect(trackOf('melody-moves')?.id).toBe('keys');
+		expect(trackOf('flams-and-drags/flam')?.id).toBe('drums');
+		expect(trackOf('nope')).toBeUndefined();
+	});
+
+	it('numbers lessons within their track', () => {
+		expect(lessonNumber(findLesson('melody-moves')!)).toBe(1);
+		expect(lessonNumber(findLesson('feeling-the-grid')!)).toBe(1);
+		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
+		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
 	});
 });

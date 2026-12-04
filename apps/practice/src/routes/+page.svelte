@@ -4,11 +4,11 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
-	import { COURSE, findDrill } from '#lib/lessons/index.js';
+	import { findDrill, LESSONS, TRACKS } from '#lib/lessons/index.js';
 	import { loadPractice } from '#lib/progress-store.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
-	const firstLesson = resolve('/(app)/lessons/[id]', { id: COURSE.lessons[0].id });
+	const firstLesson = resolve('/(app)/lessons/[id]', { id: TRACKS[0].lessons[0].id });
 
 	/**
 	 * This page is for a first visit. Someone with saved progress goes straight to Today, unless they asked for
@@ -24,7 +24,7 @@
 	const steps = [
 		{
 			title: 'Pick one idea',
-			text: 'Each week has a lesson: one concept, explained in a few paragraphs with its sources. The first is how a melody moves.'
+			text: 'A lesson is one concept, explained in a few paragraphs with its sources. Take the next one when the last feels easy.'
 		},
 		{
 			title: 'Play it a little, daily',
@@ -68,7 +68,7 @@
 	<title>practice: how I keep my basics in shape</title>
 	<meta
 		name="description"
-		content="One idea a week, a few short drills a day, and a schedule that brings back what you are about to forget. Free, with nothing to install." />
+		content="One idea at a time, a few short drills a day, and a schedule that brings back what you are about to forget. Free, with nothing to install." />
 </svelte:head>
 
 <header>
@@ -88,7 +88,7 @@
 			<h1>How I keep my basics in shape</h1>
 			<p class="lead">
 				I'm Owais, and I make music as functional composer. This is how I structure my practice to stay up to date with
-				my basics: one idea a week, a few short drills a day, and a schedule that brings back whatever I'm about to
+				my basics: one idea at a time, a few short drills a day, and a schedule that brings back whatever I'm about to
 				forget.
 			</p>
 			<p class="sub">It's the same setup I use, and it's free for anyone. Nothing to install and no account.</p>
@@ -96,16 +96,16 @@
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 				<a class="action" href={firstLesson}>Start with the first lesson</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				<a class="action plain" href={resolve('/(app)/lessons')}>See all {COURSE.lessons.length} lessons</a>
+				<a class="action plain" href={resolve('/(app)/lessons')}>See all {LESSONS.length} lessons</a>
 			</div>
 		</div>
 		<div class="try"><TryADrill {drill} /></div>
 	</section>
 
-	<section aria-labelledby="week">
+	<section aria-labelledby="how">
 		<div class="intro">
-			<h2 id="week">A week of practice</h2>
-			<p>Practice time is short, so it has to go to the right things. Every week runs the same four steps.</p>
+			<h2 id="how">How it works</h2>
+			<p>Practice time is short, so it has to go to the right things. Every lesson runs the same four steps.</p>
 		</div>
 		<ol class="steps">
 			{#each steps as step, i (step.title)}
@@ -122,8 +122,8 @@
 		<div class="intro">
 			<h2 id="basics">The basics I mean</h2>
 			<p>
-				Four things I want under my hands without thinking. Keys and practice pad work today. Guitar and ukulele come
-				next.
+				Four things I want under my hands without thinking. They come in two tracks, keys and drums, so you can follow
+				one or both. Guitar and ukulele come next.
 			</p>
 		</div>
 		<div class="list">

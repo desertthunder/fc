@@ -5,18 +5,18 @@
 
 	type Props = {
 		lesson: Lesson;
-		/** Which week of the course this is, counting from 1. */
-		week: number;
+		/** Where the lesson sits in its track, counting from 1. */
+		number: number;
 		/** Drills of this lesson played at least once. Leave out until saved data has loaded. */
 		played?: number;
 	};
 
-	let { lesson, week, played }: Props = $props();
+	let { lesson, number, played }: Props = $props();
 	const total = $derived(lesson.drills.length);
 </script>
 
 <a class="card" href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>
-	<span class="week">Week {week}</span>
+	<span class="number">Lesson {number}</span>
 	<span class="title">{lesson.title}</span>
 	<span class="summary">{lesson.summary}</span>
 	<span class="foot">
@@ -46,7 +46,7 @@
 		background: var(--fc-raised);
 	}
 
-	.week,
+	.number,
 	.count {
 		font: var(--fc-text-xs) var(--fc-font-mono);
 		color: var(--fc-muted);

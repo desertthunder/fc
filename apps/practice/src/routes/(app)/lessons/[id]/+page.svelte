@@ -5,7 +5,7 @@
 	import { aboutMinutes, countDrills, drillMeta, formatScore, lessonInstruments } from '#lib/describe.js';
 	import { drillIds } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
-	import { bestScore, lastTake, lessonProgress, scheduleDrills, startCourse, unscheduleDrills } from '#lib/progress.js';
+	import { bestScore, lastTake, lessonProgress, scheduleDrills, unscheduleDrills } from '#lib/progress.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -16,7 +16,7 @@
 	/** The first drill not played yet, which gets the main button. */
 	const nextUp = $derived(lesson.drills.find((drill) => !lastTake(practice.data, drill.id))?.id ?? lesson.drills[0].id);
 
-	const add = () => practice.update((saved) => scheduleDrills(startCourse(saved, practice.today), ids, practice.today));
+	const add = () => practice.update((saved) => scheduleDrills(saved, ids, practice.today));
 	const remove = () => practice.update((saved) => unscheduleDrills(saved, ids));
 
 	const status = (id: string) => {
@@ -33,7 +33,9 @@
 
 <main>
 	<div class="head">
-		<nav aria-label="Breadcrumb"><a href={resolve('/(app)/lessons')}>Lessons</a> / Week {data.week}</nav>
+		<nav aria-label="Breadcrumb">
+			<a href={resolve('/(app)/lessons')}>Lessons</a> / {data.track.title} / Lesson {data.number}
+		</nav>
 		<h1>{lesson.title}</h1>
 		<div class="tags">
 			{#each lessonInstruments(lesson) as instrument (instrument)}<span class="tag">{instrument}</span>{/each}
@@ -90,6 +92,12 @@
 					</li>
 				{/each}
 			</ol>
+			{#if data.next}
+				<p class="after">
+					Next in {data.track.title}:
+					<a href={resolve('/(app)/lessons/[id]', { id: data.next.id })}>{data.next.title}</a>
+				</p>
+			{/if}
 			<div class="schedule">
 				{#if practice.ready && onSchedule}
 					<p>This lesson is on your schedule. Its drills show up under Today when they are due.</p>
@@ -286,6 +294,12 @@
 
 	.schedule {
 		align-items: flex-start;
+	}
+
+	.after {
+		margin: 0;
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
 	}
 
 	@media (max-width: 40rem) {

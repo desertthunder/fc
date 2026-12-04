@@ -27,22 +27,18 @@ const isSchedule = (value: unknown): value is DrillSchedule =>
  * Bring saved data of any known version up to the current shape, dropping anything that is not valid.
  * Throws when the data is not practice data at all, or is from a newer version of the app.
  *
- * When the format changes: raise `version` in `PracticeData`, and convert the old shape here before validating.
+ * Version 1 data loads as it is: its course start day is dropped and everything else is the same.
+ * When the format changes again: raise `version` in `PracticeData`, and convert the old shape here before validating.
  */
 export const migrate = (saved: unknown): PracticeData => {
 	if (!isObject(saved) || !isNumber(saved.version)) throw new Error('This is not a practice file.');
-	if (saved.version > 1) throw new Error('This file is from a newer version of the app.');
+	if (saved.version > 2) throw new Error('This file is from a newer version of the app.');
 
 	const fresh = emptyPractice();
-	const course = isObject(saved.course) ? saved.course : {};
 	const settings = isObject(saved.settings) ? saved.settings : {};
 	const schedule = isObject(saved.schedule) ? saved.schedule : {};
 	return {
-		version: 1,
-		course: {
-			started: isDay(course.started) ? course.started : null,
-			weekOffset: isNumber(course.weekOffset) ? Math.trunc(course.weekOffset) : 0
-		},
+		version: 2,
 		schedule: Object.fromEntries(
 			Object.entries(schedule).filter((entry): entry is [string, DrillSchedule] => isSchedule(entry[1]))
 		),

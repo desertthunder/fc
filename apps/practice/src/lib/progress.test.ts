@@ -3,20 +3,17 @@ import {
 	addDays,
 	bestScore,
 	CLEAN_FROM,
-	currentWeek,
 	daysBetween,
 	dueDrills,
 	emptyPractice,
 	lastTake,
 	lessonProgress,
 	LONGEST_INTERVAL,
-	moveWeek,
 	nextInterval,
 	type PracticeData,
 	recordTake,
 	ROUGH_BELOW,
 	scheduleDrills,
-	startCourse,
 	type Take,
 	TAKES_KEPT,
 	toDay,
@@ -59,40 +56,6 @@ describe('days', () => {
 	it('counts days in either direction', () => {
 		expect(daysBetween('2026-12-01', '2026-12-03')).toBe(2);
 		expect(daysBetween('2026-12-03', '2026-12-01')).toBe(-2);
-	});
-});
-
-describe('the course', () => {
-	it('has no current week before it is started', () => {
-		expect(currentWeek(emptyPractice(), today)).toBeNull();
-		expect(moveWeek(emptyPractice(), today, 1)).toEqual(emptyPractice());
-	});
-
-	it('records the start day once', () => {
-		const started = startCourse(emptyPractice(), today);
-		expect(started.course.started).toBe(today);
-		expect(startCourse(started, '2027-01-01').course.started).toBe(today);
-	});
-
-	it('moves to the next week every seven days', () => {
-		const data = startCourse(emptyPractice(), today);
-		expect(currentWeek(data, today)).toBe(0);
-		expect(currentWeek(data, addDays(today, 6))).toBe(0);
-		expect(currentWeek(data, addDays(today, 7))).toBe(1);
-		expect(currentWeek(data, addDays(today, 30))).toBe(4);
-	});
-
-	it('can be moved forward and back by hand, and keeps counting from there', () => {
-		const ahead = moveWeek(startCourse(emptyPractice(), today), today, 2);
-		expect(currentWeek(ahead, today)).toBe(2);
-		expect(currentWeek(ahead, addDays(today, 7))).toBe(3);
-		expect(currentWeek(moveWeek(ahead, today, -1), today)).toBe(1);
-	});
-
-	it('never goes before the first week', () => {
-		const data = moveWeek(startCourse(emptyPractice(), today), today, -3);
-		expect(currentWeek(data, today)).toBe(0);
-		expect(currentWeek(moveWeek(data, today, 1), today)).toBe(1);
 	});
 });
 
