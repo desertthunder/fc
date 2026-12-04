@@ -78,11 +78,10 @@
 
 	.pad {
 		--tone: var(--fc-blue);
+		position: relative;
 		display: flex;
-		flex-direction: column;
 		align-items: center;
 		justify-content: center;
-		gap: var(--fc-space-2);
 		height: var(--fc-pad-height, 9.5rem);
 		padding: 0;
 		border: 1px solid var(--tone);
@@ -110,20 +109,31 @@
 
 	.foot {
 		height: var(--fc-pad-foot-height, 3.25rem);
-		flex-direction: row;
 	}
 
 	.name {
+		padding-top: 0.14em;
 		font-size: var(--fc-text-xl);
 		font-weight: 500;
 		line-height: 1;
+	}
+
+	@supports (text-box: trim-both cap alphabetic) {
+		.name {
+			padding-top: 0;
+			text-box: trim-both cap alphabetic;
+		}
 	}
 
 	.foot .name {
 		font-size: var(--fc-text-lg);
 	}
 
+	/* The key hint sits in the corner, so the pad's letter stays in the middle. */
 	.hint {
+		position: absolute;
+		right: var(--fc-space-3);
+		bottom: var(--fc-space-3);
 		font: var(--fc-text-xs) / 1 var(--fc-font-mono);
 		color: var(--fc-muted);
 	}

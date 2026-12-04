@@ -70,7 +70,9 @@
 			<span class="accent" aria-hidden="true">{step.accent ? '>' : ''}</span>
 			<span class="cell" aria-hidden="true">
 				{#if step.hit}
-					{#if graceText(step)}<span class="grace">{graceText(step)}</span>{/if}{step.hand ?? '×'}
+					<span class="stroke">
+						{#if graceText(step)}<span class="grace">{graceText(step)}</span>{/if}{step.hand ?? '×'}
+					</span>
 				{/if}
 			</span>
 			<span class="note" aria-hidden="true">{notes[index] ?? ''}</span>
@@ -129,12 +131,11 @@
 
 	.cell {
 		display: flex;
-		align-items: baseline;
+		align-items: center;
 		justify-content: center;
 		align-self: stretch;
 		justify-self: stretch;
 		box-sizing: border-box;
-		padding-top: calc(var(--fc-step-height, 3rem) / 2 - 0.7em);
 		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius);
 		font-size: var(--fc-text-lg);
@@ -144,6 +145,22 @@
 		transition:
 			background-color var(--fc-fast) var(--fc-ease),
 			color var(--fc-fast) var(--fc-ease);
+	}
+
+	/*
+	 * The letter is centred on its capital, not on the line: the space a font leaves for descenders would
+	 * otherwise push it up. Browsers without text-box trimming get a small nudge instead.
+	 */
+	.stroke {
+		padding-top: 0.14em;
+		white-space: nowrap;
+	}
+
+	@supports (text-box: trim-both cap alphabetic) {
+		.stroke {
+			padding-top: 0;
+			text-box: trim-both cap alphabetic;
+		}
 	}
 
 	.grace {

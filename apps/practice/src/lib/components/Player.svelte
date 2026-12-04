@@ -60,8 +60,10 @@
 	const bpm = $derived(chosenBpm ?? lastTake(practice.data, drill.id)?.bpm ?? drill.bpm);
 	let metronome = $state(true);
 	let countIn = $state(true);
-	let guide = $state(false);
-	let grade = $state(true);
+	// A pad drill is played along with on a real pad, which the app cannot hear: it plays the pattern and saves
+	// the take without a grade. Keys are graded, since a MIDI or computer keyboard can be heard.
+	let guide = $state(isRhythm);
+	let grade = $state(!isRhythm);
 
 	let playing = $state(false);
 	/** Where the take has got to, in beats. Negative during the count-in, `null` when stopped. */
@@ -145,7 +147,8 @@
 
 	const finish = () => {
 		halt();
-		if (!notes.length) {
+		// A graded take needs notes. A play-along take is saved either way, since it may be on a real instrument.
+		if (grade && !notes.length) {
 			result = null;
 			outcome = 'silent';
 			return;
@@ -382,8 +385,13 @@
 					hints={{ L: 'F', R: 'J' }}
 					onhit={hitPad} />
 				<p>
-					Play the sticking on the grid. Tap the pads, use F and J on a computer keyboard, or hit any MIDI pad. Either
-					hand counts: the letters are for you, and only the timing is graded.
+					{#if grade}
+						Tap the pads, use F and J on a computer keyboard, or hit any MIDI pad. Either hand counts: the letters are
+						for you, and only the timing is graded.
+					{:else}
+						Play along on a real pad: the grid shows the sticking and the take is saved when it ends. To be graded on
+						timing, turn Grade on and tap the pads here.
+					{/if}
 				</p>
 			{:else}
 				<PianoKeys
@@ -413,7 +421,7 @@
 			<h2 id="take">Last take</h2>
 			<div role="status">
 				{#if playing}
-					<p class="quiet">{grade ? 'Grading as you play.' : 'Not grading this one.'}</p>
+					<p class="quiet">{grade ? 'Grading as you play.' : 'Playing along. Finish the take to save it.'}</p>
 				{:else if outcome === 'graded' && result}
 					<div class="stats">
 						<div>
@@ -433,7 +441,7 @@
 					{#if result.extra}<p class="quiet">{result.extra} extra {result.extra === 1 ? 'note' : 'notes'}.</p>{/if}
 					<p class="quiet">{comesBack}</p>
 				{:else if outcome === 'ungraded'}
-					<p>Saved without a grade. {comesBack}</p>
+					<p>Played along and saved, without a grade. {comesBack}</p>
 				{:else if outcome === 'silent'}
 					<p>Nothing was played, so nothing was saved. Check the list below shows how you are playing.</p>
 				{:else}
@@ -441,7 +449,9 @@
 						{#if practice.ready && best !== null}
 							Your best here is {formatScore(best)}. Press Start, wait for the count-in, then play.
 						{:else}
-							Press Start, wait for the count-in, then play along with the click.
+							{isRhythm
+								? 'Press Start, wait for the count-in, then play along on your pad.'
+								: 'Press Start, wait for the count-in, then play along with the click.'}
 						{/if}
 					</p>
 				{/if}
