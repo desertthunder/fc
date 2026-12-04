@@ -287,6 +287,13 @@
 		padding: 0.875rem var(--fc-space-4);
 		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius-lg);
+		transition:
+			border-color var(--fc-fast) var(--fc-ease),
+			background-color var(--fc-fast) var(--fc-ease);
+	}
+
+	.drills li:hover {
+		border-color: var(--fc-edge);
 	}
 
 	.drills li.next {

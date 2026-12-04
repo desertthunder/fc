@@ -179,9 +179,25 @@
 		background: var(--fc-blue);
 	}
 
+	/* A timing note settles in under its step when the stroke is graded. */
+	.note:not(:empty) {
+		animation: note-in var(--fc-base) var(--fc-ease) both;
+	}
+
+	@keyframes note-in {
+		from {
+			opacity: 0;
+			translate: 0 -0.25rem;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.cell {
 			transition: none;
+		}
+
+		.note:not(:empty) {
+			animation: none;
 		}
 	}
 </style>

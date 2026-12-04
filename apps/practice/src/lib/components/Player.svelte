@@ -324,7 +324,9 @@
 			{:else}
 				<Button variant="primary" icon="i-bi-play-fill" onclick={start}>Start</Button>
 			{/if}
-			<span class="position">{playing ? countText : 'Ready'}</span>
+			<span class="position">
+				{#key playing ? countText : 'Ready'}<span class="tick">{playing ? countText : 'Ready'}</span>{/key}
+			</span>
 			<div class="tempo" role="group" aria-label="Tempo">
 				<button
 					type="button"
@@ -608,6 +610,12 @@
 		color: var(--fc-muted);
 	}
 
+	/* A grade settles in under its note as it lands. */
+	.right .timing,
+	.off .timing {
+		animation: arrive var(--fc-base) var(--fc-ease) both;
+	}
+
 	.right .timing {
 		color: var(--fc-cyan);
 	}
@@ -636,6 +644,33 @@
 
 	.grid-bar[hidden] {
 		display: none;
+	}
+
+	.grid-bar,
+	.stats > div,
+	[role='status'] > p {
+		animation: arrive var(--fc-base) var(--fc-ease) both;
+	}
+
+	.stats > div:nth-child(2) {
+		animation-delay: 60ms;
+	}
+
+	.stats > div:nth-child(3) {
+		animation-delay: 120ms;
+	}
+
+	/* The count and the beat number tick over rather than swap. */
+	.tick {
+		display: inline-block;
+		animation: tick var(--fc-fast) var(--fc-ease) both;
+	}
+
+	@keyframes tick {
+		from {
+			opacity: 0.4;
+			translate: 0 -0.2rem;
+		}
 	}
 
 	.transport {
@@ -673,7 +708,13 @@
 		font: inherit;
 		font-size: var(--fc-text-sm);
 		cursor: pointer;
-		transition: background-color 120ms;
+		transition:
+			background-color var(--fc-fast) var(--fc-ease),
+			scale var(--fc-fast) var(--fc-ease);
+	}
+
+	.tempo button:active:not(:disabled) {
+		scale: 0.94;
 	}
 
 	.tempo button:hover:not(:disabled) {
@@ -830,6 +871,14 @@
 		.sources li,
 		.tempo button {
 			transition: none;
+		}
+
+		.timing,
+		.grid-bar,
+		.stats > div,
+		[role='status'] > p,
+		.tick {
+			animation: none !important;
 		}
 	}
 </style>

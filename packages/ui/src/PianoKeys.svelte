@@ -167,7 +167,9 @@
 		font: 500 var(--fc-text-xs) / 1 var(--fc-font-mono);
 		cursor: pointer;
 		touch-action: pan-x;
-		transition: background-color var(--fc-fast) var(--fc-ease);
+		transition:
+			background-color var(--fc-fast) var(--fc-ease),
+			translate 80ms var(--fc-ease);
 	}
 
 	.white {
@@ -216,9 +218,11 @@
 		background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgb(22 22 22 / 0.28) 5px 7px);
 	}
 
+	/* A held key sinks a little, like a real one. */
 	.down {
 		--fill: var(--fc-cyan);
 		--ink: var(--fc-bg);
+		translate: 0 2px;
 	}
 
 	.dot {
@@ -249,6 +253,10 @@
 	@media (prefers-reduced-motion: reduce) {
 		.key {
 			transition: none;
+		}
+
+		.down {
+			translate: none;
 		}
 	}
 </style>

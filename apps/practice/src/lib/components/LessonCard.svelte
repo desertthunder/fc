@@ -38,12 +38,20 @@
 		text-decoration: none;
 		transition:
 			border-color var(--fc-fast) var(--fc-ease),
-			background-color var(--fc-fast) var(--fc-ease);
+			background-color var(--fc-fast) var(--fc-ease),
+			translate var(--fc-fast) var(--fc-ease),
+			scale var(--fc-fast) var(--fc-ease);
 	}
 
 	.card:hover {
 		border-color: var(--fc-accent);
 		background: var(--fc-raised);
+		translate: 0 -2px;
+	}
+
+	.card:active {
+		translate: 0 0;
+		scale: 0.99;
 	}
 
 	.number,
@@ -97,5 +105,18 @@
 		border-radius: var(--fc-radius-sm);
 		background: var(--fc-cyan);
 		transition: width var(--fc-base) var(--fc-ease);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card,
+		.card * {
+			transition: none;
+		}
+
+		.card:hover,
+		.card:active {
+			translate: none;
+			scale: none;
+		}
 	}
 </style>
