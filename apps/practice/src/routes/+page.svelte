@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { RingMark } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -171,35 +172,16 @@
 	</section>
 </main>
 
-<footer>
-	<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites -->
-	<span>Part of <a href="https://functionalcomposer.dev">functional composer</a></span>
-	<a href="https://github.com/desertthunder/fc">GitHub</a>
-	<!-- eslint-enable svelte/no-navigation-without-resolve -->
-	<a href={resolve('/(app)/credits')}>Credits</a>
-</footer>
+<SiteFooter />
 
 <style>
-	header,
-	footer {
+	header {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--fc-space-2) var(--fc-space-6);
 		padding: var(--fc-space-3) var(--fc-space-8);
-	}
-
-	header {
 		border-bottom: 1px solid var(--fc-line);
-	}
-
-	footer {
-		justify-content: space-between;
-		max-width: 67.5rem;
-		margin: 0 auto;
-		padding-block: 1.25rem;
-		font-size: var(--fc-text-sm);
-		color: var(--fc-muted);
 	}
 
 	.brand {
@@ -457,7 +439,6 @@
 
 	@media (max-width: 40rem) {
 		header,
-		footer,
 		section {
 			padding-inline: var(--fc-space-4);
 		}

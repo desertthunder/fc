@@ -11,3 +11,9 @@ declare global {
 }
 
 export {};
+
+/** A Markdown file read as text when the site is built. */
+declare module '*.md?raw' {
+	const text: string;
+	export default text;
+}

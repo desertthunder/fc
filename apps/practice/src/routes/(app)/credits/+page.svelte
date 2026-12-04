@@ -61,9 +61,8 @@
 	<section aria-labelledby="rest">
 		<h2 id="rest">Everything else</h2>
 		<p>
-			The lessons cite their own sources at the end of each one. Fonts, icons and the code this site depends on are
-			listed in
-			<a href="https://github.com/desertthunder/fc/blob/main/CREDITS.md">CREDITS.md</a>, in the
+			The lessons cite their own sources at the end of each one. Fonts, icons and everything else are on the
+			<a href="https://functionalcomposer.dev/credits">functional composer credits page</a>, and the code is in the
 			<a href="https://github.com/desertthunder/fc">source</a>.
 		</p>
 	</section>
