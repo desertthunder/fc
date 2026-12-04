@@ -20,6 +20,7 @@
 	"dependencies": {
 		"@fc/audio": "workspace:*",
 		"@fc/drills": "workspace:*",
+		"@fc/theory": "workspace:*",
 		"@fc/ui": "workspace:*"
 	},
 	"devDependencies": {

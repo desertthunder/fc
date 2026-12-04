@@ -1,0 +1,52 @@
+import type { DrillSettings } from '@fc/drills';
+import type { Instrument } from '../progress';
+
+/** Something a lesson's text relies on. Every source has been opened and read. */
+export type Source = {
+	title: string;
+	/** Who wrote it, when the page says. */
+	author?: string;
+	/** The book or site it is part of. */
+	publisher: string;
+	url: string;
+};
+
+export type Paragraph = {
+	text: string;
+	/** The sources this paragraph draws on, as numbers counting from 1 in the lesson's `sources`. */
+	cites?: number[];
+};
+
+export type Section = {
+	/** Left out for the opening section. */
+	heading?: string;
+	paragraphs: Paragraph[];
+};
+
+/** One drill of a lesson. */
+export type LessonDrill = {
+	/** Stable id, `lesson-id/drill-id`. Saved takes and schedules refer to it, so never change one that has shipped. */
+	id: string;
+	title: string;
+	/** One or two sentences on what to listen or watch for. */
+	note: string;
+	instrument: Instrument;
+	/** Suggested tempo. */
+	bpm: number;
+	settings: DrillSettings;
+};
+
+/** A week's worth of practice: one idea, explained briefly with sources, and the drills that work on it. */
+export type Lesson = {
+	/** Stable id, used in the address of the lesson's page. */
+	id: string;
+	title: string;
+	/** One line for lists. */
+	summary: string;
+	sections: Section[];
+	sources: Source[];
+	drills: LessonDrill[];
+};
+
+/** Lessons in the order they are meant to be taken, one a week. */
+export type Course = { id: string; title: string; lessons: Lesson[] };
