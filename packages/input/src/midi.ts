@@ -64,7 +64,7 @@ export const parseMidiMessage = (
 
 /** Listen to every connected MIDI keyboard, and keep up as keyboards are plugged in and removed. */
 export const createMidiInput = (options: MidiInputOptions): MidiInput => {
-	const nav = options.navigator ?? (typeof navigator === 'undefined' ? {} : (navigator as MidiNavigator));
+	const nav = options.navigator ?? (typeof navigator === 'undefined' ? {} : navigator);
 	const now = options.now ?? (() => performance.now());
 	let status: MidiStatus = { state: 'idle', devices: [] };
 	let access: MIDIAccess | null = null;
