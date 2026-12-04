@@ -14,7 +14,7 @@ export const engine = createAudioEngine();
 export const loadPiano = (from: number, to: number, root: string): Promise<void> =>
 	engine.loadSamples(pianoSamples(from, to, root));
 
-/** Load the recorded pad sounds: a woodblock for each hand and a kick for the foot. */
+/** Load the recorded pad sounds: a snare and a tom for the hands and a kick for the foot. */
 export const loadPads = (root: string): Promise<void> => engine.loadSounds(namedSounds(root));
 
 /** Play a pad sound now: the recording if it has loaded, otherwise the synth. */
