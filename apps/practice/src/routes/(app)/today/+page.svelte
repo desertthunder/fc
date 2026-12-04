@@ -4,7 +4,15 @@
 	import LessonCard from '#lib/components/LessonCard.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { aboutMinutes, countDrills, drillMeta, formatScore } from '#lib/describe.js';
-	import { COURSE, drillIds, findDrill, findLesson, type LessonDrill } from '#lib/lessons/index.js';
+	import {
+		drillIds,
+		findDrill,
+		findLesson,
+		type LessonDrill,
+		lessonNumber,
+		type Track,
+		TRACKS
+	} from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { exportFileName, exportPractice, importPractice } from '#lib/progress-store.js';
 	import { dueDrills, lastTake, lessonProgress, type PracticeData, weekActivity } from '#lib/progress.js';
@@ -15,6 +23,9 @@
 			.filter((drill): drill is LessonDrill => drill !== undefined)
 	);
 	const scheduled = $derived(Object.keys(practice.data.schedule).length);
+	/** The drill that gets the main button: the most overdue one in the first track with anything due. */
+	const nextUp = $derived(TRACKS.map((track) => dueIn(track)[0]).find(Boolean)?.id);
+
 	const week = $derived(weekActivity(practice.data, practice.today));
 	const daysPracticed = $derived(week.filter((day) => day.practiced).length);
 	const dateLine = $derived(
@@ -24,6 +35,17 @@
 			month: 'long'
 		})
 	);
+
+	const inTrack = (track: Track, drillId: string) =>
+		track.lessons.some((lesson) => drillId.startsWith(`${lesson.id}/`));
+	const dueIn = (track: Track) => due.filter((drill) => inTrack(track, drill.id));
+	/** Whether anything from this track is on the schedule or has been played. */
+	const started = (track: Track) =>
+		Object.keys(practice.data.schedule).some((id) => inTrack(track, id)) ||
+		practice.data.takes.some((take) => inTrack(track, take.drillId));
+	/** The first lesson of a track with nothing played yet, to suggest when the track has nothing due. */
+	const suggestion = (track: Track) =>
+		track.lessons.find((lesson) => lessonProgress(practice.data, drillIds(lesson)).played === 0) ?? track.lessons[0];
 
 	const status = (drill: LessonDrill) => {
 		const take = lastTake(practice.data, drill.id);
@@ -65,7 +87,9 @@
 
 <svelte:head>
 	<title>Today: practice</title>
-	<meta name="description" content="The drills due today, your week, and the lessons." />
+	<meta
+		name="description"
+		content="The drills due today in each track, the days you practiced this week, and the lessons." />
 </svelte:head>
 
 <main>
@@ -76,47 +100,62 @@
 				{#if practice.ready}
 					<p class="lead">
 						{#if due.length}
-							{dateLine}. {countDrills(due.length)}, {aboutMinutes(due)}.
+							{dateLine}. {countDrills(due.length)} due, {aboutMinutes(due)}.
 						{:else if scheduled}
-							{dateLine}. Nothing is due. Come back tomorrow, or play any lesson below.
+							{dateLine}. Nothing is due. Come back tomorrow, or add a lesson.
 						{:else}
-							{dateLine}. Nothing is scheduled yet.
+							{dateLine}. Pick a track to start. You can add the other one any time.
 						{/if}
 					</p>
 				{/if}
 			</div>
 
-			{#if practice.ready && due.length}
-				<ul class="drills">
-					{#each due as drill, i (drill.id)}
-						{@const lesson = findLesson(drill.id.split('/')[0])}
-						{@const state = status(drill)}
-						<li class:next={i === 0}>
-							<span class="tag" class:new={state.tag === 'New'}>{state.tag}</span>
-							<div class="what">
-								<span class="title">{drill.title}</span>
-								{#if lesson}
-									<span class="from">
-										From <a href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>{lesson.title}</a>
-									</span>
-								{/if}
+			{#if practice.ready}
+				{#each TRACKS as track (track.id)}
+					{@const rows = dueIn(track)}
+					<section class="track" aria-labelledby="due-{track.id}">
+						<h2 id="due-{track.id}">{track.title}</h2>
+						{#if rows.length}
+							<ul class="drills">
+								{#each rows as drill (drill.id)}
+									{@const lesson = findLesson(drill.id.split('/')[0])}
+									{@const state = status(drill)}
+									<li class:next={drill.id === nextUp}>
+										<span class="tag" class:new={state.tag === 'New'}>{state.tag}</span>
+										<div class="what">
+											<span class="title">{drill.title}</span>
+											{#if lesson}
+												<span class="from">
+													From <a href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>{lesson.title}</a>
+												</span>
+											{/if}
+										</div>
+										<span class="meta">{drillMeta(drill)}</span>
+										<span class="meta last">{state.last}</span>
+										<LinkButton
+											href={resolve(`/(app)/play?drill=${drill.id}`)}
+											variant={drill.id === nextUp ? 'primary' : 'default'}>
+											Start
+										</LinkButton>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							{@const lesson = suggestion(track)}
+							<div class="empty">
+								<p>
+									{started(track) ? 'Nothing due today.' : 'Not started yet.'}
+									{started(track) ? 'To add more, the next lesson is' : 'The first lesson is'}
+									{lesson.title}.
+								</p>
+								<LinkButton href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>Open {lesson.title}</LinkButton>
 							</div>
-							<span class="meta">{drillMeta(drill)}</span>
-							<span class="meta last">{state.last}</span>
-							<LinkButton href={resolve(`/(app)/play?drill=${drill.id}`)} variant={i === 0 ? 'primary' : 'default'}>
-								Start
-							</LinkButton>
-						</li>
-					{/each}
-				</ul>
-				<p class="hint">A drill comes back sooner after a rough take and later after a clean one.</p>
-			{:else if practice.ready && !scheduled}
-				<div class="empty">
-					<p>Start with the first lesson. Adding it puts its drills here, spread over the week.</p>
-					<LinkButton href={resolve('/(app)/lessons/[id]', { id: COURSE.lessons[0].id })} variant="primary">
-						Open {COURSE.lessons[0].title}
-					</LinkButton>
-				</div>
+						{/if}
+					</section>
+				{/each}
+				{#if scheduled}<p class="hint">
+						A drill comes back sooner after a rough take and later after a clean one.
+					</p>{/if}
 			{/if}
 		</div>
 
@@ -162,20 +201,22 @@
 		</aside>
 	</section>
 
-	<section class="lessons">
-		<div class="heading">
-			<h2>Lessons</h2>
-			<span>Add one and its drills join your schedule.</span>
-		</div>
-		<div class="cards">
-			{#each COURSE.lessons as lesson, i (lesson.id)}
-				<LessonCard
-					{lesson}
-					week={i + 1}
-					played={practice.ready ? lessonProgress(practice.data, drillIds(lesson)).played : undefined} />
-			{/each}
-		</div>
-	</section>
+	{#each TRACKS as track (track.id)}
+		<section class="lessons" aria-labelledby="lessons-{track.id}">
+			<div class="heading">
+				<h2 id="lessons-{track.id}">{track.title} lessons</h2>
+				<span>{track.summary}</span>
+			</div>
+			<div class="cards">
+				{#each track.lessons as lesson (lesson.id)}
+					<LessonCard
+						{lesson}
+						number={lessonNumber(lesson)}
+						played={practice.ready ? lessonProgress(practice.data, drillIds(lesson)).played : undefined} />
+				{/each}
+			</div>
+		</section>
+	{/each}
 </main>
 
 <style>
@@ -214,6 +255,18 @@
 
 	.lead {
 		margin: var(--fc-space-2) 0 0;
+		color: var(--fc-muted);
+	}
+
+	.track {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-2);
+	}
+
+	.track h2 {
+		font-size: 0.9375rem;
+		font-weight: 500;
 		color: var(--fc-muted);
 	}
 
@@ -301,7 +354,7 @@
 		align-items: flex-start;
 		gap: var(--fc-space-3);
 		padding: var(--fc-space-4);
-		border: 1px solid var(--fc-line);
+		border: 1px dashed var(--fc-line);
 		border-radius: var(--fc-radius-lg);
 	}
 

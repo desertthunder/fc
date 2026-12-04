@@ -42,14 +42,11 @@ export type PracticeSettings = {
 };
 
 export type PracticeData = {
-	/** Format version. Raise it and add a step to `migrate` in `progress-store.ts` when the shape changes. */
-	version: 1;
-	course: {
-		/** The day the course was started, or `null` if it has not been. */
-		started: Day | null;
-		/** Weeks moved forward (positive) or back (negative) by hand. */
-		weekOffset: number;
-	};
+	/**
+	 * Format version. Raise it and add a step to `migrate` in `progress-store.ts` when the shape changes.
+	 * Version 1 also held the start day of a week-by-week course, which tracks replaced.
+	 */
+	version: 2;
 	/** Scheduled drills by id. */
 	schedule: Record<string, DrillSchedule>;
 	/** Newest first. */
@@ -71,8 +68,7 @@ export const SPREAD_DAYS = 7;
 export const TAKES_KEPT = 500;
 
 export const emptyPractice = (): PracticeData => ({
-	version: 1,
-	course: { started: null, weekOffset: 0 },
+	version: 2,
 	schedule: {},
 	takes: [],
 	settings: { timingOffset: 0 }
@@ -94,28 +90,6 @@ export const addDays = (day: Day, count: number): Day =>
 
 /** Whole days from `from` to `to`. Negative when `to` is earlier. */
 export const daysBetween = (from: Day, to: Day): number => dayNumber(to) - dayNumber(from);
-
-/** Start the course today, unless it has been started already. */
-export const startCourse = (data: PracticeData, today: Day): PracticeData =>
-	data.course.started ? data : { ...data, course: { ...data.course, started: today } };
-
-/**
- * The week of the course someone is in, from 0. It follows from the start day, moved by any weeks they have
- * stepped forward or back, and never goes below 0. Returns `null` before the course is started.
- */
-export const currentWeek = (data: PracticeData, today: Day): number | null => {
-	if (!data.course.started) return null;
-	const elapsed = Math.floor(Math.max(0, daysBetween(data.course.started, today)) / 7);
-	return Math.max(0, elapsed + data.course.weekOffset);
-};
-
-/** Move the current week forward or back by hand. It cannot go before the first week. */
-export const moveWeek = (data: PracticeData, today: Day, by: number): PracticeData => {
-	const week = currentWeek(data, today);
-	if (week === null) return data;
-	const target = Math.max(0, week + by);
-	return { ...data, course: { ...data.course, weekOffset: data.course.weekOffset + (target - week) } };
-};
 
 /**
  * Put a lesson's drills on the schedule, spread across a week from today in the order given.

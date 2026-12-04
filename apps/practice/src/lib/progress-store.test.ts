@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPractice, type PracticeData, recordTake, scheduleDrills, startCourse } from './progress';
+import { emptyPractice, type PracticeData, recordTake, scheduleDrills } from './progress';
 import {
 	exportFileName,
 	exportPractice,
@@ -20,7 +20,7 @@ const fakeStorage = (initial: Record<string, string> = {}) => {
 };
 
 const sample = (): PracticeData => {
-	const data = scheduleDrills(startCourse(emptyPractice(), '2026-12-03'), ['a', 'b'], '2026-12-03');
+	const data = scheduleDrills(emptyPractice(), ['a', 'b'], '2026-12-03');
 	const played = recordTake(data, { drillId: 'a', instrument: 'keys', bpm: 72, time: 1_796_000_000_000, score: 0.9 });
 	return { ...played, settings: { timingOffset: 35 } };
 };
@@ -58,7 +58,7 @@ describe('saving and loading', () => {
 
 describe('migrate', () => {
 	it('fills in anything missing', () => {
-		expect(migrate({ version: 1 })).toEqual(emptyPractice());
+		expect(migrate({ version: 2 })).toEqual(emptyPractice());
 	});
 
 	it('drops takes and schedule entries that are not valid, and keeps the rest', () => {
@@ -78,10 +78,20 @@ describe('migrate', () => {
 			],
 			settings: { timingOffset: 'lots' }
 		});
-		expect(data.course).toEqual({ started: null, weekOffset: 1 });
 		expect(data.schedule).toEqual({ a: { due: '2026-12-04', interval: 2 } });
 		expect(data.takes.map((take) => take.time)).toEqual([9, 5]);
 		expect(data.settings.timingOffset).toBe(0);
+	});
+
+	it('loads version 1 data, dropping the course it used to hold', () => {
+		const old = {
+			version: 1,
+			course: { started: '2026-12-01', weekOffset: 2 },
+			schedule: { a: { due: '2026-12-04', interval: 2 } },
+			takes: [{ drillId: 'a', instrument: 'keys', bpm: 72, time: 5, score: 0.9 }],
+			settings: { timingOffset: 20 }
+		};
+		expect(migrate(old)).toEqual({ version: 2, schedule: old.schedule, takes: old.takes, settings: old.settings });
 	});
 
 	it('refuses data that is not practice data', () => {
@@ -91,7 +101,7 @@ describe('migrate', () => {
 	});
 
 	it('refuses data from a newer version of the app', () => {
-		expect(() => migrate({ version: 2 })).toThrow('newer version');
+		expect(() => migrate({ version: 3 })).toThrow('newer version');
 	});
 });
 
