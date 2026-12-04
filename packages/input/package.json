@@ -1,0 +1,20 @@
+{
+	"name": "@fc/input",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "Notes from MIDI keyboards and the computer keyboard through one interface",
+	"license": "AGPL-3.0-only",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"devDependencies": {
+		"@fc/config": "workspace:*",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}
