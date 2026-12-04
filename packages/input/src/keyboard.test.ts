@@ -26,10 +26,11 @@ const setup = (options: { base?: number; tap?: boolean } = {}) => {
 };
 
 describe('keyToMidi', () => {
-	it('lays one octave out like a piano from middle C', () => {
+	it('lays the keys out like a piano from middle C, up to the E an octave and a third above', () => {
 		expect([...'awsedftgyhujk'].map((key) => keyToMidi(key))).toEqual([
 			60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72
 		]);
+		expect([...'olp;'].map((key) => keyToMidi(key))).toEqual([73, 74, 75, 76]);
 	});
 
 	it('ignores case and other keys', () => {

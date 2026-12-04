@@ -30,6 +30,7 @@
 			{/each}
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</nav>
+		<a class="about" href={resolve('/?about')}>About</a>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 		<a class="home" href="https://functionalcomposer.dev">functionalcomposer.dev</a>
 	</header>
@@ -103,6 +104,11 @@
 		border-color: var(--fc-accent);
 		background: var(--fc-raised);
 		color: var(--fc-fg);
+	}
+
+	.about {
+		color: var(--fc-muted);
+		font-size: var(--fc-text-sm);
 	}
 
 	.home {
