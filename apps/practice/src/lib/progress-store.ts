@@ -1,0 +1,95 @@
+import { emptyPractice, type DrillSchedule, type PracticeData, type Take } from './progress';
+
+/** Where the data is kept in the browser. The format version is inside the data, not in the key. */
+export const STORAGE_KEY = 'fc-practice';
+
+type TextStore = Pick<Storage, 'getItem' | 'setItem'>;
+type Json = Record<string, unknown>;
+
+const isObject = (value: unknown): value is Json =>
+	typeof value === 'object' && value !== null && !Array.isArray(value);
+const isDay = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+const isNumber = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+const INSTRUMENTS = ['keys', 'pad', 'guitar', 'ukulele'];
+
+const isTake = (value: unknown): value is Take =>
+	isObject(value) &&
+	typeof value.drillId === 'string' &&
+	INSTRUMENTS.includes(value.instrument as string) &&
+	isNumber(value.bpm) &&
+	isNumber(value.time) &&
+	(value.score === null || isNumber(value.score));
+
+const isSchedule = (value: unknown): value is DrillSchedule =>
+	isObject(value) && isDay(value.due) && isNumber(value.interval) && value.interval >= 1;
+
+/**
+ * Bring saved data of any known version up to the current shape, dropping anything that is not valid.
+ * Throws when the data is not practice data at all, or is from a newer version of the app.
+ *
+ * When the format changes: raise `version` in `PracticeData`, and convert the old shape here before validating.
+ */
+export const migrate = (saved: unknown): PracticeData => {
+	if (!isObject(saved) || !isNumber(saved.version)) throw new Error('This is not a practice file.');
+	if (saved.version > 1) throw new Error('This file is from a newer version of the app.');
+
+	const fresh = emptyPractice();
+	const course = isObject(saved.course) ? saved.course : {};
+	const settings = isObject(saved.settings) ? saved.settings : {};
+	const schedule = isObject(saved.schedule) ? saved.schedule : {};
+	return {
+		version: 1,
+		course: {
+			started: isDay(course.started) ? course.started : null,
+			weekOffset: isNumber(course.weekOffset) ? Math.trunc(course.weekOffset) : 0
+		},
+		schedule: Object.fromEntries(
+			Object.entries(schedule).filter((entry): entry is [string, DrillSchedule] => isSchedule(entry[1]))
+		),
+		takes: Array.isArray(saved.takes) ? saved.takes.filter(isTake).sort((a, b) => b.time - a.time) : [],
+		settings: { timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset }
+	};
+};
+
+/**
+ * Read the saved data. Starts fresh when nothing is saved, when storage is blocked (as in some private windows),
+ * or when what is there cannot be read.
+ */
+export const loadPractice = (storage: TextStore = localStorage): PracticeData => {
+	try {
+		const text = storage.getItem(STORAGE_KEY);
+		return text ? migrate(JSON.parse(text)) : emptyPractice();
+	} catch {
+		return emptyPractice();
+	}
+};
+
+/** Save the data. Returns false if the browser refused, for example because storage is full or blocked. */
+export const savePractice = (data: PracticeData, storage: TextStore = localStorage): boolean => {
+	try {
+		storage.setItem(STORAGE_KEY, JSON.stringify(data));
+		return true;
+	} catch {
+		return false;
+	}
+};
+
+/** The data as text for a file someone can keep or move to another browser. */
+export const exportPractice = (data: PracticeData): string => JSON.stringify(data, null, '\t');
+
+/** A file name for an export made on `day`, such as `fc-practice-2026-12-03.json`. */
+export const exportFileName = (day: string): string => `fc-practice-${day}.json`;
+
+/**
+ * Read an exported file. Throws an error with a message fit to show the person when the file cannot be used.
+ * The result replaces what is saved; nothing is merged.
+ */
+export const importPractice = (text: string): PracticeData => {
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(text);
+	} catch {
+		throw new Error('This file could not be read. Choose a file exported from Practice.');
+	}
+	return migrate(parsed);
+};
