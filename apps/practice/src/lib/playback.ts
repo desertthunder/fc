@@ -80,7 +80,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 
 /**
  * Play a pad sound: the recording if it has loaded, otherwise a synth stand-in, so a drill never waits on a file.
- * The left and right hands are a lower and a higher woodblock, and the foot is a kick drum.
+ * The left hand is a snare, the right a tom and the foot a kick drum.
  */
 export const playPad = (engine: AudioEngine, sound: PadSound, options: { time?: number; bus?: Bus } = {}): void => {
 	if (engine.sound(sound, options)) return;

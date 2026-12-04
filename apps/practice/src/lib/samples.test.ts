@@ -52,6 +52,6 @@ describe('namedSounds', () => {
 			for (const sound of Object.values(collection.sounds)) expect(collection.files).toContain(sound.file);
 		}
 		expect(sounds.every((sound) => (sound.offset ?? 0) >= 0 && (sound.gain ?? 1) > 0)).toBe(true);
-		expect(sounds[0].url).toMatch(/^\/samples\/berklee\//);
+		expect(sounds[0].url).toMatch(/^\/samples\/web-audio-samples\/Kit8\//);
 	});
 });

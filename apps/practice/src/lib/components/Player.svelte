@@ -396,7 +396,7 @@
 					{/if}
 				</p>
 				<p class="credit">
-					Woodblocks and kick drum from the OLPC Berklee Sound Library, from the Tone.js audio files.
+					Snare, tom and kick from the Web Audio Samples drum kits, by way of the Tone.js audio files.
 					<a href={resolve('/(app)/credits')}>Credits</a>
 				</p>
 			{:else}
