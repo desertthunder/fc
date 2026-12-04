@@ -1,5 +1,22 @@
 # @fc/practice
 
+## 0.6.0
+
+### Minor Changes
+
+- a4f96a5: Add a way to send feedback. Every practice page has the feedback address in its footer, and the email it opens already names the page and drill. The homepage lists the address with the other links.
+- a4f96a5: Practice has a proper site footer on every page: what the site is, the sections, credits, the source and where to send feedback. The homepage gains a Credits page at /credits, rendered from the repository's CREDITS.md, and links to it.
+- a10c8f3: Pad drills play recorded percussion: a woodblock for each hand and a kick drum for the foot, from the OLPC Berklee Sound Library in the Tone.js audio files. `@fc/audio` can load named one-shot sounds with `loadSounds` and play them from their attack with `sound`.
+
+### Patch Changes
+
+- Updated dependencies [baf2167]
+- Updated dependencies [a10c8f3]
+  - @fc/theory@0.2.0
+  - @fc/ui@0.5.0
+  - @fc/audio@0.3.0
+  - @fc/drills@0.1.1
+
 ## 0.5.0
 
 ### Minor Changes
