@@ -73,10 +73,14 @@ export type DrillEvent = {
 	chord?: Chord;
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
-		/** Sixteenth-note step in the bar, 0 to 15. */
+		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */
 		step: number;
 		/** Which hand plays it. */
 		hand: 'R' | 'L';
+		/** Played louder than the strokes around it. */
+		accent: boolean;
+		/** Grace notes played just before it by the other hand: one for a flam, two for a drag. */
+		grace?: 'flam' | 'drag';
 	};
 };
 
@@ -89,6 +93,8 @@ export type Drill = {
 	totalBeats: number;
 	/** Smallest gap between two events, in beats. Grading uses it to size the window around each note. */
 	minGap: number;
-	/** Sixteenth-note steps in each bar where the foot taps. Empty unless it is a rhythm drill. */
+	/** Sixteenth-note steps in each bar where the foot taps: 0, 4, 8 and 12 are the four beats. Empty unless it is a rhythm drill. */
 	foot: number[];
+	/** Steps in a bar of a rhythm drill's grid: 16, or 12 for triplets. */
+	stepsPerBar: 12 | 16;
 };
