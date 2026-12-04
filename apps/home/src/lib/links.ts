@@ -61,7 +61,7 @@ export const links: readonly Link[] = [
 	{
 		name: 'Email',
 		description: 'Feedback and questions',
-		handle: 'functionalcomposer@gmail.com',
+		handle: 'Shoot me an email',
 		href: 'mailto:functionalcomposer@gmail.com?subject=Functional%20Composer%20feedback',
 		icon: 'i-arcticons-mail',
 		ring: 5
