@@ -75,6 +75,9 @@ importers:
       '@fc/drills':
         specifier: workspace:*
         version: link:../../packages/drills
+      '@fc/input':
+        specifier: workspace:*
+        version: link:../../packages/input
       '@fc/theory':
         specifier: workspace:*
         version: link:../../packages/theory

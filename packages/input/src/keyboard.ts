@@ -1,8 +1,9 @@
 import type { NoteListener } from './note';
 
 /**
- * Computer keys that play one octave, as semitones above the base note. The home row is the white keys and the row
- * above it is the black keys, laid out like a piano: A is C, W is C sharp, S is D, and so on up to K.
+ * Computer keys that play an octave and a third, as semitones above the base note. The home row is the white keys and
+ * the row above it is the black keys, laid out like a piano: A is C, W is C sharp, S is D, and so on up to K for the
+ * next C, then on to semicolon for the E above it.
  */
 export const KEY_SEMITONES: Readonly<Record<string, number>> = {
 	a: 0,
@@ -17,7 +18,11 @@ export const KEY_SEMITONES: Readonly<Record<string, number>> = {
 	h: 9,
 	u: 10,
 	j: 11,
-	k: 12
+	k: 12,
+	o: 13,
+	l: 14,
+	p: 15,
+	';': 16
 };
 
 /** The key that counts as a hit in rhythm drills. */
