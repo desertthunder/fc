@@ -11,6 +11,11 @@ export type NoteInputOptions = {
 	target?: KeyboardInputOptions['target'];
 	/** MIDI note of the A key on the computer keyboard. Defaults to middle C. */
 	base?: number;
+	/**
+	 * Whether the space bar reports a tap. Defaults to true. Turn it off on a page with buttons, where the space bar
+	 * should press the button that has focus.
+	 */
+	tap?: boolean;
 };
 
 export type NoteInput = {
@@ -33,7 +38,7 @@ export type NoteInput = {
 export const createNoteInput = (options: NoteInputOptions): NoteInput => {
 	const { onNote } = options;
 	const midi = createMidiInput({ onNote, onStatus: options.onStatus, navigator: options.navigator });
-	const stopKeyboard = listenToKeyboard({ onNote, target: options.target, base: options.base });
+	const stopKeyboard = listenToKeyboard({ onNote, target: options.target, base: options.base, tap: options.tap });
 	const pointer = (type: NoteEvent['type'], note: number, time = performance.now()) =>
 		onNote({ type, midi: note, time, source: 'pointer' });
 
