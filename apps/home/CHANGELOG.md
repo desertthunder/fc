@@ -1,5 +1,17 @@
 # @fc/home
 
+## 0.4.0
+
+### Minor Changes
+
+- a4f96a5: Add a way to send feedback. Every practice page has the feedback address in its footer, and the email it opens already names the page and drill. The homepage lists the address with the other links.
+- a4f96a5: Practice has a proper site footer on every page: what the site is, the sections, credits, the source and where to send feedback. The homepage gains a Credits page at /credits, rendered from the repository's CREDITS.md, and links to it.
+
+### Patch Changes
+
+- Updated dependencies [baf2167]
+  - @fc/ui@0.5.0
+
 ## 0.3.1
 
 ### Patch Changes
