@@ -1,5 +1,12 @@
 # @fc/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 857dac3: Beat practice: add three warm-ups and eleven PAS rudiments with accents and grace notes to `@fc/theory`, build them in `@fc/drills` (triplet grids and two-bar patterns), and add `BeatGrid` and `DrumPads` to `@fc/ui`.
+- 338f053: Add `PianoKeys`: a piano keyboard for any range, with marks, labels, and press and release events.
+
 ## 0.3.0
 
 ### Minor Changes

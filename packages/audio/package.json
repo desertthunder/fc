@@ -1,6 +1,6 @@
 {
 	"name": "@fc/audio",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
 	"description": "Web Audio clock maths, metronome click and tones",

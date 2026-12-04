@@ -1,5 +1,17 @@
 # @fc/home
 
+## 0.3.0
+
+### Minor Changes
+
+- f70160f: Add an Apps group above the social links, with Practice as its first entry.
+
+### Patch Changes
+
+- Updated dependencies [857dac3]
+- Updated dependencies [338f053]
+  - @fc/ui@0.4.0
+
 ## 0.2.2
 
 ### Patch Changes

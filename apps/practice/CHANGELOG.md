@@ -1,5 +1,30 @@
 # @fc/practice
 
+## 0.2.0
+
+### Minor Changes
+
+- 49d9a30: Add the practice landing page with a piano that plays, and extend the computer-key range up to the E an octave and a third above the base note.
+- 18cc79e: Add the Today, Lessons and lesson pages, with scheduling, progress, export and import. The drill player is a placeholder until the next change.
+
+### Patch Changes
+
+- 85152ad: Add `@fc/audio` (clock maths, metronome click, tones and hits on one shared Web Audio output) and drill playback in the practice app.
+- 3eb8aa5: Add the lesson format and the first course: thirteen lessons with cited sources and 57 drills, covering every scale, pattern, progression and pad rhythm.
+- 669d20d: Add the local schedule and progress: course weeks, takes, due drills, lesson progress, and save, export and import.
+- Updated dependencies [85152ad]
+- Updated dependencies [19cd1e5]
+- Updated dependencies [fae4cce]
+- Updated dependencies [49d9a30]
+- Updated dependencies [857dac3]
+- Updated dependencies [338f053]
+- Updated dependencies [78e4f3e]
+  - @fc/audio@0.1.0
+  - @fc/drills@0.1.0
+  - @fc/input@0.1.0
+  - @fc/theory@0.1.0
+  - @fc/ui@0.4.0
+
 ## 0.1.0
 
 ### Minor Changes
