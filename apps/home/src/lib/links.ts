@@ -1,12 +1,27 @@
-/** A place Functional Composer can be found. `ring` is the ring of the mark it lights up. */
+/** A place Functional Composer can be found, or a thing it has made. `ring` is the ring of the mark it lights up. */
 export type Link = {
 	readonly name: string;
+	/** One line on what it is. Apps have one; social links do not need it. */
+	readonly description?: string;
 	readonly handle: string;
 	readonly href: string;
 	readonly icon: string;
 	readonly ring: number;
 };
 
+/** Things to use, listed above the social links. */
+export const apps: readonly Link[] = [
+	{
+		name: 'Practice',
+		description: 'Drills for keys and pad',
+		handle: 'practice.functionalcomposer.dev',
+		href: 'https://practice.functionalcomposer.dev',
+		icon: 'i-bi-music-note-beamed',
+		ring: 5
+	}
+];
+
+/** Where else to find Functional Composer. */
 export const links: readonly Link[] = [
 	{
 		name: 'TikTok',
