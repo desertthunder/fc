@@ -1,7 +1,6 @@
 # Credits
 
-Third-party samples, soundfonts and fonts used in this repo, with their licenses. Add an entry in
-the same PR that adds the asset.
+The samples, fonts and icons the functional composer sites are built on, with their licences.
 
 | Asset                                         | Used in                                                 | Author                     | License                   | Source                                                 |
 | --------------------------------------------- | ------------------------------------------------------- | -------------------------- | ------------------------- | ------------------------------------------------------ |
@@ -28,3 +27,7 @@ of that repository has its own licence, so not all of it can be used:
 To use another file, add it to `apps/practice/src/lib/samples.json` with its author, licence and
 source. The build copies only the files listed there, and the app's Credits page is drawn from the
 same list.
+
+## Adding to this list
+
+Add an entry in the same pull request that adds the asset.

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { RINGS, RingMark } from '@fc/ui';
+	import { resolve } from '$app/paths';
 	import { apps, type Link, links } from '#lib/links.js';
 
 	let active = $state<number | null>(null);
@@ -59,6 +60,11 @@
 				{/each}
 			</ul>
 		</section>
+
+		<p class="foot sweep" style:--n={apps.length + links.length + 3}>
+			<a href={resolve('/credits')}>Credits</a>
+			<span>The samples, fonts and icons these sites are built on.</span>
+		</p>
 	</div>
 </main>
 
@@ -161,6 +167,29 @@
 	.name {
 		font-size: 1.125rem;
 		font-weight: 500;
+	}
+
+	.foot {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 var(--fc-space-2);
+		margin: var(--fc-space-4) 0 0;
+		font-size: 0.875rem;
+		color: var(--fc-muted);
+	}
+
+	.foot a {
+		display: inline;
+		padding: 0;
+		border: 0;
+		min-height: 0;
+		background: none;
+		color: var(--fc-accent);
+	}
+
+	.foot a:hover,
+	.foot a:focus-visible {
+		background: none;
 	}
 
 	.handle {
