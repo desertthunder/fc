@@ -8,11 +8,9 @@
 
 <svelte:head>
 	<title>functional composer</title>
-	<meta
-		name="description"
-		content="Functional Composer: a practice app for keys and pad, and where to find the music on TikTok, YouTube, Instagram, Bandcamp and GitHub." />
+	<meta name="description" content="Frenetic caliente ambiente, written in code by Owais" />
 	<meta property="og:title" content="functional composer" />
-	<meta property="og:description" content="Music written in code, and an app for practicing the basics." />
+	<meta property="og:description" content="Frenetic caliente ambiente, written in code by Owais" />
 	<meta property="og:url" content="https://functionalcomposer.dev/" />
 </svelte:head>
 
