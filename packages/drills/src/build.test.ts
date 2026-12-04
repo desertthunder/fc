@@ -1,3 +1,4 @@
+import { RHYTHMS, type RhythmName } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { buildDrill, shuffledOrder } from './build';
 
@@ -131,6 +132,80 @@ describe('buildDrill: rhythms', () => {
 		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths', foot: 'twoAndFour' }).foot).toEqual([4, 12]);
 		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths', foot: 'none' }).foot).toEqual([]);
 		expect(buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'thirds' }).foot).toEqual([]);
+	});
+});
+
+describe('buildDrill: rudiments and warm-ups', () => {
+	const hands = (rhythm: Parameters<typeof buildDrill>[0] & { type: 'rhythm' }, count: number) =>
+		buildDrill(rhythm)
+			.events.slice(0, count)
+			.map((event) => event.hit?.hand)
+			.join('');
+
+	it('marks accents on the first stroke of each paradiddle', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'paradiddle' });
+		expect(drill.events.slice(0, 8).map((event) => event.hit?.accent)).toEqual([
+			true,
+			false,
+			false,
+			false,
+			true,
+			false,
+			false,
+			false
+		]);
+		expect(drill.stepsPerBar).toBe(16);
+	});
+
+	it('lays triplet rudiments out twelve steps to the bar', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'doubleParadiddle' });
+		expect(drill.stepsPerBar).toBe(12);
+		expect(drill.events).toHaveLength(48);
+		expect(drill.events.slice(0, 4).map((event) => event.beat)).toEqual([0, 1 / 3, 2 / 3, 1]);
+		expect(drill.events[12].beat).toBe(4);
+		expect(drill.minGap).toBeCloseTo(1 / 3);
+		expect(drill.totalBeats).toBe(16);
+		expect(hands({ type: 'rhythm', rhythm: 'doubleParadiddle' }, 12)).toBe('RLRLRRLRLRLL');
+	});
+
+	it('carries flams and drags on the strokes they lead into', () => {
+		const flam = buildDrill({ type: 'rhythm', rhythm: 'flamTap' });
+		expect(flam.events.slice(0, 4).map((event) => event.hit?.grace)).toEqual(['flam', undefined, 'flam', undefined]);
+		const drag = buildDrill({ type: 'rhythm', rhythm: 'singleDragTap' });
+		expect(drag.events.slice(0, 4).map((event) => [event.hit?.hand, event.hit?.grace, event.hit?.accent])).toEqual([
+			['R', 'drag', false],
+			['L', undefined, true],
+			['L', 'drag', false],
+			['R', undefined, true]
+		]);
+	});
+
+	it('plays a two-bar pattern twice, so it is still four bars', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'doubleBeat' });
+		expect(drill.totalBeats).toBe(16);
+		expect(drill.events).toHaveLength(32);
+		expect(hands({ type: 'rhythm', rhythm: 'doubleBeat' }, 16)).toBe('RRRRRRRRLLLLLLLL');
+		expect(drill.events[8]).toMatchObject({ beat: 4, hit: { step: 0, hand: 'L' } });
+		expect(drill.events[16].beat).toBe(8);
+	});
+
+	it('leaves rests in a roll', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'fiveStroke' });
+		expect(drill.events.slice(0, 6).map((event) => event.beat)).toEqual([0, 0.25, 0.5, 0.75, 1, 2]);
+		expect(drill.events[4].hit).toEqual({ step: 4, hand: 'R', accent: true });
+	});
+
+	it('builds every rhythm to four bars with strokes in time order', () => {
+		for (const rhythm of Object.keys(RHYTHMS) as RhythmName[]) {
+			const drill = buildDrill({ type: 'rhythm', rhythm });
+			expect(drill.totalBeats, rhythm).toBe(16);
+			const beats = drill.events.map((event) => event.beat);
+			expect(
+				[...beats].sort((a, b) => a - b),
+				rhythm
+			).toEqual(beats);
+			expect(Math.max(...beats), rhythm).toBeLessThan(16);
+		}
 	});
 });
 

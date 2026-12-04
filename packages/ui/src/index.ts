@@ -1,6 +1,8 @@
+export { default as BeatGrid, type BeatStep } from './BeatGrid.svelte';
 export { default as Button } from './Button.svelte';
 export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
+export { default as DrumPads, type Pad } from './DrumPads.svelte';
 export { default as IconButton } from './IconButton.svelte';
 export { default as Panel } from './Panel.svelte';
 export { default as PianoKeys, type KeyMark } from './PianoKeys.svelte';

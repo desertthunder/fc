@@ -3,13 +3,13 @@ import {
 	chordSymbol,
 	degreeLabel,
 	diatonicChord,
-	hitSteps,
 	noteNames,
 	parentIntervals,
 	PATTERNS,
 	pitchClass,
 	PROGRESSIONS,
 	RHYTHMS,
+	rhythmSteps,
 	romanNumeral,
 	SCALES,
 	stepToSemitones,
@@ -94,24 +94,29 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 };
 
 const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
-	const { pattern, sticking } = RHYTHMS[settings.rhythm];
-	const steps = hitSteps(pattern);
-	const sixteenths = usesSixteenths(pattern);
+	const rhythm = RHYTHMS[settings.rhythm];
+	const stepsPerBar = rhythm.stepsPerBar ?? 16;
+	const stepLength = BEATS_PER_BAR / stepsPerBar;
+	const hits = rhythmSteps(rhythm).filter((step) => step.hit);
+	const sixteenths = stepsPerBar === 16 && usesSixteenths(rhythm.pattern);
 	// Down strokes fall on the eighth notes when the pattern uses sixteenths, and on the beat when it does not.
-	const isDown = (step: number) => (sixteenths ? step % 2 === 0 : step % 4 === 0);
+	const isDown = (step: number) => (sixteenths ? step % 2 === 0 : step % (stepsPerBar / BEATS_PER_BAR) === 0);
+	// A two-bar pattern is played twice and a one-bar pattern four times, so every rhythm drill is the same length.
+	const repeats = Math.max(1, Math.round((RHYTHM_BARS * stepsPerBar) / rhythm.pattern.length));
 	let strokes = 0;
 
-	return Array.from({ length: RHYTHM_BARS }, (_, bar) =>
-		steps.map((step): DrillEvent => {
+	return Array.from({ length: repeats }, (_, repeat) =>
+		hits.map((hit): DrillEvent => {
+			const step = hit.index % stepsPerBar;
 			// Without a written sticking the hands alternate, carrying on across the bar line.
-			const hand = sticking ? (sticking[step] as 'R' | 'L') : strokes++ % 2 === 0 ? 'R' : 'L';
+			const hand = hit.hand ?? (strokes++ % 2 === 0 ? 'R' : 'L');
 			return {
-				beat: bar * BEATS_PER_BAR + step / 4,
-				duration: 0.25,
+				beat: (repeat * rhythm.pattern.length + hit.index) * stepLength,
+				duration: stepLength,
 				midi: [],
 				pitchClasses: [],
 				label: isDown(step) ? 'D' : 'U',
-				hit: { step, hand }
+				hit: { step, hand, accent: hit.accent, ...(hit.grace ? { grace: hit.grace } : {}) }
 			};
 		})
 	).flat();
@@ -141,7 +146,8 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 		events,
 		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
-		foot: settings.type === 'rhythm' ? [...FOOT_STEPS[settings.foot ?? 'all']] : []
+		foot: settings.type === 'rhythm' ? [...FOOT_STEPS[settings.foot ?? 'all']] : [],
+		stepsPerBar: settings.type === 'rhythm' ? (RHYTHMS[settings.rhythm].stepsPerBar ?? 16) : 16
 	};
 };
 
