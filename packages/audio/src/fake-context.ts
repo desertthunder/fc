@@ -15,6 +15,7 @@ export type FakeNode = {
 	connections: FakeNode[];
 	frequency: ReturnType<typeof param>;
 	gain: ReturnType<typeof param>;
+	playbackRate: ReturnType<typeof param>;
 	buffer?: unknown;
 };
 
@@ -28,6 +29,7 @@ export const createFakeContext = () => {
 			connections: [] as FakeNode[],
 			frequency: param(calls),
 			gain: param(calls),
+			playbackRate: param(calls),
 			connect: (target: FakeNode) => made.connections.push(target),
 			disconnect: () => calls.push(['disconnect']),
 			start: (time: number) => calls.push(['start', time]),
@@ -49,6 +51,9 @@ export const createFakeContext = () => {
 		createBiquadFilter: () => node('filter'),
 		createBufferSource: () => node('source'),
 		createBuffer: (_channels: number, length: number) => ({ length, getChannelData: () => new Float32Array(length) }),
+		/** Decoding hands back a marker carrying the size of the file, so tests can tell buffers apart. */
+		decodeAudioData: (data: ArrayBuffer) =>
+			data.byteLength ? Promise.resolve({ decoded: data.byteLength }) : Promise.reject(new Error('empty file')),
 		resume() {
 			context.resumed++;
 			context.state = 'running';

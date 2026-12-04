@@ -43,11 +43,38 @@
 	{/if}
 
 	{@render children()}
+
+	<footer>
+		<span>
+			Piano sound: Salamander Grand Piano by Alexander Holm, from the
+			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
+			<a href="https://github.com/Tonejs/audio">Tone.js audio files</a>.
+		</span>
+		<a href={resolve('/(app)/credits')}>Credits</a>
+	</footer>
 </div>
 
 <style>
 	.app {
+		display: flex;
+		flex-direction: column;
 		min-height: 100dvh;
+	}
+
+	footer {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: var(--fc-space-2) var(--fc-space-6);
+		margin-top: auto;
+		padding: var(--fc-space-4) var(--fc-space-8);
+		border-top: 1px solid var(--fc-line);
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
+	}
+
+	footer a {
+		color: var(--fc-accent);
 	}
 
 	header {

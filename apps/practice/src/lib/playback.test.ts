@@ -100,6 +100,8 @@ describe('startPlayback', () => {
 			now: () => now,
 			latency: () => 0.02,
 			bus: () => bus,
+			loadSamples: () => Promise.resolve(),
+			hasSample: () => false,
 			tone,
 			click,
 			hit: vi.fn(),

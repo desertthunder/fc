@@ -34,6 +34,12 @@ pnpm --filter @fc/ui storybook   # browse the UI library at localhost:6006
 
 The UI library's Storybook is published at [desertthunder.github.io/fc](https://desertthunder.github.io/fc).
 
+## Samples
+
+Recorded sounds come from [Tonejs/audio](https://github.com/Tonejs/audio), a git submodule at
+`vendor/tone-audio`. You do not need to check it out: `pnpm dev` and `pnpm build` in `apps/practice`
+fetch only the folders they use. To get all of it, run `git submodule update --init`.
+
 ## Versions
 
 Every app and package has its own version and changelog, managed with

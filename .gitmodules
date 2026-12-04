@@ -1,0 +1,3 @@
+[submodule "vendor/tone-audio"]
+	path = vendor/tone-audio
+	url = https://github.com/Tonejs/audio.git
