@@ -28,6 +28,7 @@
 	},
 	"devDependencies": {
 		"@fc/config": "workspace:*",
+		"@fc/theory": "workspace:*",
 		"@storybook/addon-svelte-csf": "^5.1.6",
 		"@storybook/svelte-vite": "^10.6.9",
 		"@sveltejs/vite-plugin-svelte": "^7.3.2",

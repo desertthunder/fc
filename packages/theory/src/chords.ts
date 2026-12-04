@@ -33,6 +33,19 @@ const QUALITIES: Readonly<Record<string, ChordQuality>> = {
 	'4,8,10': '7#5'
 };
 
+/**
+ * Semitones of each chord tone above the root, for a quality.
+ *
+ * @example chordIntervals('m7') // [0, 3, 7, 10]
+ */
+export const chordIntervals = (quality: ChordQuality): number[] => {
+	const found = Object.entries(QUALITIES).find(([, name]) => name === quality);
+	return [0, ...(found ? found[0].split(',').map(Number) : [4, 7])];
+};
+
+/** Every chord quality, triads first. */
+export const CHORD_QUALITIES: readonly ChordQuality[] = Object.values(QUALITIES);
+
 /** How each quality is written after a note name. */
 const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	'': '',

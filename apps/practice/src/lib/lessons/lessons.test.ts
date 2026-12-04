@@ -1,5 +1,15 @@
 import { buildDrill } from '@fc/drills';
-import { CHORD_ORDERS, PATTERNS, PROGRESSIONS, RHYTHMS, SCALES } from '@fc/theory';
+import {
+	CHORD_ORDERS,
+	chordShape,
+	PATTERNS,
+	pitchClass,
+	PROGRESSIONS,
+	RHYTHMS,
+	SCALES,
+	shapeNotes,
+	TUNINGS
+} from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { drillIds, findDrill, findLesson, LESSONS, lessonNumber, trackOf, TRACKS } from './index';
 
@@ -163,5 +173,29 @@ describe('tracks', () => {
 		expect(lessonNumber(findLesson('feeling-the-grid')!)).toBe(1);
 		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
 		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
+	});
+});
+
+describe('strings', () => {
+	it('has a guitar and a ukulele shape for every chord a drill plays', () => {
+		let chords = 0;
+		for (const lesson of LESSONS) {
+			for (const drill of lesson.drills) {
+				for (const event of buildDrill(drill.settings).events) {
+					if (!event.chord) continue;
+					chords++;
+					for (const instrument of ['guitar', 'ukulele'] as const) {
+						const shape = chordShape(instrument, event.chord.root, event.chord.quality);
+						const sounded = shapeNotes(TUNINGS[instrument], shape).map(pitchClass);
+						expect(sounded.length, `${drill.id} on ${instrument}`).toBeGreaterThanOrEqual(3);
+						expect(
+							sounded.every((pc) => event.chord?.pitchClasses.includes(pc)),
+							`${drill.id} on ${instrument}`
+						).toBe(true);
+					}
+				}
+			}
+		}
+		expect(chords).toBeGreaterThan(0);
 	});
 });
