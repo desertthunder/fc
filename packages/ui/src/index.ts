@@ -5,6 +5,17 @@ export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as DrumPads, type Pad } from './DrumPads.svelte';
 export { default as IconButton } from './IconButton.svelte';
+export { default as Lattice } from './Lattice.svelte';
+export {
+	arrowTarget,
+	gridTriangles,
+	type LatticeGrid,
+	moveAnnouncement,
+	NO_CHORD_THAT_WAY,
+	sameTriangle,
+	spokenChord,
+	writtenChord
+} from './lattice';
 export { default as Panel } from './Panel.svelte';
 export { default as PianoKeys, type KeyMark } from './PianoKeys.svelte';
 export { default as Popover } from './Popover.svelte';
