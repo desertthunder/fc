@@ -29,6 +29,9 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      - name: Install Chromium for the audio render tests
+        run: pnpm --filter @fc/audio exec playwright install --with-deps chromium
+
       - name: Lint
         run: pnpm lint
 

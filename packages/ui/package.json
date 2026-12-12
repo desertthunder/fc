@@ -27,6 +27,7 @@
 		"svelte": "^5.0.0"
 	},
 	"devDependencies": {
+		"@fc/audio": "workspace:*",
 		"@fc/config": "workspace:*",
 		"@fc/theory": "workspace:*",
 		"@storybook/addon-svelte-csf": "^5.1.6",
