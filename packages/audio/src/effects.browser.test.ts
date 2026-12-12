@@ -67,14 +67,78 @@ describe('filter', () => {
 	});
 });
 
-describe('with nothing turned up', () => {
-	it('passes the input through unchanged', async () => {
+/** One full-scale sample at `time`, then silence. */
+const click = (context: BaseAudioContext, time: number, destination: AudioNode) => {
+	const buffer = context.createBuffer(1, 1, RATE);
+	buffer.getChannelData(0)[0] = 1;
+	play(context, buffer, destination, time);
+};
+
+/** Where the loudest sample after `from` is, in seconds. */
+const loudestAfter = (samples: Float32Array, from: number) => {
+	let best = Math.round(from * RATE);
+	for (let i = best; i < samples.length; i++) if (Math.abs(samples[i]) > Math.abs(samples[best])) best = i;
+	return best / RATE;
+};
+
+describe('echo', () => {
+	it('repeats a sound after the given beats at the tempo it is given, and follows a tempo change', async () => {
+		const context = new OfflineAudioContext(1, 4 * RATE, RATE);
+		const effects = createEffects(context, { destination: context.destination, tempo: 120, echoBeats: 0.75 });
+		effects.echo.set(1, 0);
+		effects.feedback.set(0, 0);
+		effects.tempo(90, 2);
+		click(context, 0.1, effects.input);
+		click(context, 2.1, effects.input);
+		const rendered = (await context.startRendering()).getChannelData(0);
+
+		expect(loudestAfter(rendered, 0.2)).toBe(0.1 + secondsPerBeat(120) * 0.75);
+		expect(loudestAfter(rendered, 2.2)).toBe(2.1 + secondsPerBeat(90) * 0.75);
+	});
+
+	it('repeats each echo at the feedback level, at most one render quantum late', async () => {
+		const context = new OfflineAudioContext(1, 2 * RATE, RATE);
+		const effects = createEffects(context, { destination: context.destination, tempo: 120, echoBeats: 1 });
+		effects.echo.set(1, 0);
+		effects.feedback.set(0.5, 0);
+		click(context, 0, effects.input);
+		const rendered = (await context.startRendering()).getChannelData(0);
+
+		expect(rendered[0.5 * RATE]).toBeCloseTo(1);
+		const late = Math.round(loudestAfter(rendered, 0.75) * RATE) - RATE;
+		expect(late).toBeGreaterThanOrEqual(0);
+		expect(late).toBeLessThanOrEqual(128);
+		expect(rendered[RATE + late]).toBeCloseTo(0.5);
+	});
+});
+
+describe('reverb', () => {
+	it('adds a tail that dies away', async () => {
+		const context = new OfflineAudioContext(1, 4 * RATE, RATE);
+		const effects = createEffects(context, { destination: context.destination });
+		effects.reverb.set(1, 0);
+		click(context, 0, effects.input);
+		const rendered = (await context.startRendering()).getChannelData(0);
+
+		const early = level(rendered, 0.01, 0.5);
+		expect(early).toBeGreaterThan(0);
+		expect(level(rendered, 1.5, 2)).toBeLessThan(early / 4);
+		expect(level(rendered, 3, 4)).toBe(0);
+	});
+});
+
+describe('with every send at zero', () => {
+	it('passes the input through unchanged, even after the sends were turned up', async () => {
 		const seconds = 1;
 		const direct = new OfflineAudioContext(1, seconds * RATE, RATE);
 		play(direct, noise(direct, seconds), direct.destination);
 
 		const through = new OfflineAudioContext(1, seconds * RATE, RATE);
 		const effects = createEffects(through, { destination: through.destination });
+		for (const send of [effects.echo, effects.reverb]) {
+			send.set(1, 0);
+			send.set(0, 0);
+		}
 		play(through, noise(through, seconds), effects.input);
 
 		const [expected, actual] = await Promise.all([direct.startRendering(), through.startRendering()]);
