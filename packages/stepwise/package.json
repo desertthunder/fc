@@ -1,0 +1,26 @@
+{
+	"name": "@fc/stepwise",
+	"version": "0.0.0",
+	"private": true,
+	"type": "module",
+	"description": "The Stepwise grid model, pattern code, presets, player type and Strudel export",
+	"license": "AGPL-3.0-only",
+	"exports": {
+		".": "./src/index.ts",
+		"./testing": "./src/testing/player-contract.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest run"
+	},
+	"dependencies": {
+		"@fc/theory": "workspace:*"
+	},
+	"devDependencies": {
+		"@fc/config": "workspace:*",
+		"@fc/strudel": "workspace:*",
+		"@types/node": "^22",
+		"typescript": "^6.0.3",
+		"vitest": "^5.1.2"
+	}
+}
