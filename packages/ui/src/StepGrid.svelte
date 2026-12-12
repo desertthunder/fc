@@ -43,6 +43,8 @@
 
 	let grid: HTMLDivElement | undefined = $state();
 	let announcement = $state('');
+	/** What a drag paints, set by the cell it started on: true to switch cells on. */
+	let paint: boolean | null = null;
 
 	const size = $derived({ steps, rows });
 	const here = $derived(clampCell(cursor, size));
@@ -58,6 +60,41 @@
 
 	const set = (cell: GridCell, on: boolean) => {
 		if (isOn(cell.step, cell.row) !== on) onchange?.(cell.step, cell.row, on);
+	};
+
+	const cellAt = (element: Element | null): GridCell | null => {
+		const target = element?.closest<HTMLElement>('button[data-step]');
+		if (!target || !grid?.contains(target)) return null;
+		return { step: Number(target.dataset.step), row: Number(target.dataset.row) };
+	};
+
+	const onpointerdown = (event: PointerEvent) => {
+		const cell = event.button === 0 ? cellAt(event.target as Element) : null;
+		if (!cell) return;
+		paint = !isOn(cell.step, cell.row);
+		cursor = cell;
+		set(cell, paint);
+		announce(cell, paint);
+		grid?.setPointerCapture(event.pointerId);
+	};
+
+	/** Touch moves report the cell under the finger, since a captured pointer stays on the grid. */
+	const onpointermove = (event: PointerEvent) => {
+		if (paint === null) return;
+		const cell = cellAt(document.elementFromPoint(event.clientX, event.clientY));
+		if (cell) set(cell, paint);
+	};
+
+	const endPaint = () => (paint = null);
+
+	/** A click with no pointer behind it comes from a screen reader, which activates the cell. */
+	const onclick = (event: MouseEvent) => {
+		const cell = event.detail === 0 ? cellAt(event.target as Element) : null;
+		if (!cell) return;
+		const on = !isOn(cell.step, cell.row);
+		cursor = cell;
+		set(cell, on);
+		announce(cell, on);
 	};
 
 	const onkeydown = async (event: KeyboardEvent) => {
@@ -90,7 +127,12 @@
 		aria-rowcount={rows + 1}
 		aria-colcount={steps + 1}
 		tabindex="-1"
-		{onkeydown}>
+		{onkeydown}
+		{onpointerdown}
+		{onpointermove}
+		onpointerup={endPaint}
+		onpointercancel={endPaint}
+		{onclick}>
 		<div class="row" role="row" aria-rowindex={1}>
 			<span class="corner" role="columnheader" aria-colindex={1} style:grid-area="1 / 1">
 				<span class="hidden">Row</span>
@@ -160,6 +202,8 @@
 		font-variant-numeric: tabular-nums;
 		line-height: 1;
 		outline: none;
+		touch-action: none;
+		user-select: none;
 	}
 
 	.row,
