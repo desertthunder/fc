@@ -61,3 +61,46 @@ const triad = (root: number, quality: '' | 'm'): Triad => {
  */
 export const latticeTriad = ({ q, r, up }: LatticeTriangle, origin = 0): Triad =>
 	up ? triad(latticePitchClass({ q, r }, origin), '') : triad(latticePitchClass({ q, r: r + 1 }, origin), 'm');
+
+export type NeighborMove = 'parallel' | 'relative' | 'leadingTone';
+
+/** The three neighbor moves, in the order P, R, L. */
+export const NEIGHBOR_MOVES: readonly NeighborMove[] = ['parallel', 'relative', 'leadingTone'];
+
+/** The usual one-letter name of each move. */
+export const NEIGHBOR_LETTERS: Readonly<Record<NeighborMove, 'P' | 'R' | 'L'>> = {
+	parallel: 'P',
+	relative: 'R',
+	leadingTone: 'L'
+};
+
+/**
+ * The triangle across one edge, which keeps two notes and moves the third by a semitone or a tone.
+ *
+ * Parallel keeps the fifth (C to Cm), relative keeps the major third (C to Am) and leading tone keeps the minor third
+ * (C to Em). Each move undoes itself.
+ */
+export const neighbor = ({ q, r, up }: LatticeTriangle, move: NeighborMove): LatticeTriangle => {
+	if (up) {
+		if (move === 'parallel') return { q, r: r - 1, up: false };
+		if (move === 'relative') return { q: q - 1, r, up: false };
+		return { q, r, up: false };
+	}
+	if (move === 'parallel') return { q, r: r + 1, up: true };
+	if (move === 'relative') return { q: q + 1, r, up: true };
+	return { q, r, up: true };
+};
+
+/** The move that takes one triad to another, or `null` when they are not neighbors. */
+export const neighborMove = (
+	from: Pick<Triad, 'root' | 'quality'>,
+	to: Pick<Triad, 'root' | 'quality'>
+): NeighborMove | null => {
+	if (from.quality === to.quality) return null;
+	const [major, minor] = from.quality === '' ? [from, to] : [to, from];
+	const offset = pitchClass(minor.root - major.root);
+	if (offset === 0) return 'parallel';
+	if (offset === 9) return 'relative';
+	if (offset === 4) return 'leadingTone';
+	return null;
+};
