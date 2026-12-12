@@ -237,6 +237,9 @@ importers:
         specifier: ^2.22.0
         version: 2.22.0(@internationalized/date@3.12.4)(svelte@5.59.2(@typescript-eslint/types@8.74.0))
     devDependencies:
+      '@fc/audio':
+        specifier: workspace:*
+        version: link:../audio
       '@fc/config':
         specifier: workspace:*
         version: link:../config
