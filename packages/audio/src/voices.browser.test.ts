@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { padLength, playPad } from './voices';
+import { DRUM_LENGTH, padLength, playClap, playHat, playKick, playPad, type VoiceHit } from './voices';
 
 const RATE = 44_100;
 const START = 0.05;
@@ -19,6 +19,28 @@ const render = async (length: number, play: (output: AudioNode) => void) => {
 		after: Math.max(...after.map(Math.abs))
 	};
 };
+
+const drums: [name: keyof typeof DRUM_LENGTH, play: (output: AudioNode, hit: VoiceHit) => void][] = [
+	['kick', playKick],
+	['clap', playClap],
+	['hat', playHat]
+];
+
+describe.each(drums)('the %s', (name, play) => {
+	it('sounds at its time, stays under full scale and is silent after its length', async () => {
+		const sound = await render(DRUM_LENGTH[name], (output) => play(output, { time: START, level: 1 }));
+		expect(sound.before).toBe(0);
+		expect(sound.rms).toBeGreaterThan(0.01);
+		expect(sound.peak).toBeLessThan(1);
+		expect(sound.after).toBe(0);
+	});
+
+	it('plays quieter at a lower level', async () => {
+		const full = await render(DRUM_LENGTH[name], (output) => play(output, { time: START, level: 1 }));
+		const half = await render(DRUM_LENGTH[name], (output) => play(output, { time: START, level: 0.5 }));
+		expect(half.peak).toBeCloseTo(full.peak / 2, 2);
+	});
+});
 
 describe('the pad', () => {
 	it.each([28, 48, 60, 72, 96])('plays MIDI note %i under full scale and is silent after its release', async (midi) => {
