@@ -3,3 +3,4 @@ export * from './engine';
 export * from './sampler';
 export * from './automation';
 export * from './effects';
+export * from './voices';
