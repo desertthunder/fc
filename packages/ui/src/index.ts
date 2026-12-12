@@ -13,6 +13,8 @@ export { RINGS, type Ring } from './rings';
 export { default as Select } from './Select.svelte';
 export { default as Sheet } from './Sheet.svelte';
 export { default as Slider } from './Slider.svelte';
+export { default as StepGrid } from './StepGrid.svelte';
+export { clampCell, describeCell, type GridCell, type GridSize, moveCursor } from './step-grid';
 export { default as Tabs } from './Tabs.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toggle } from './Toggle.svelte';
