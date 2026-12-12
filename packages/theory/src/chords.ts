@@ -124,7 +124,8 @@ export const romanNumeral = (chord: Chord, scale: ScaleName): string => {
  *
  * @param names Note names for the key, from `noteNames`.
  */
-export const chordSymbol = (chord: Chord, names: NoteNames): string => names[chord.root] + SYMBOL_SUFFIX[chord.quality];
+export const chordSymbol = (chord: Pick<Chord, 'root' | 'quality'>, names: NoteNames): string =>
+	names[chord.root] + SYMBOL_SUFFIX[chord.quality];
 
 export type ProgressionName = '1564' | '1645' | '1637' | '251' | '1451' | '6415';
 

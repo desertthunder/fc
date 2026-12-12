@@ -17,7 +17,7 @@ const HIGH = 79;
  * @param previous Notes of the chord before this one, lowest first.
  */
 export const voiceChord = (
-	chord: Chord,
+	chord: Pick<Chord, 'root' | 'intervals'>,
 	previous: readonly number[] | null = null,
 	mode: VoicingMode = 'led'
 ): number[] => {
@@ -41,4 +41,15 @@ export const voiceChord = (
 		}
 	}
 	return best;
+};
+
+/**
+ * MIDI notes for a run of chords, each voice-led from the one before.
+ *
+ * The first chord is in root position. Each chord after it takes the inversion and octave that move the least.
+ */
+export const voiceProgression = (chords: readonly Pick<Chord, 'root' | 'intervals'>[]): number[][] => {
+	const voiced: number[][] = [];
+	for (const chord of chords) voiced.push(voiceChord(chord, voiced.at(-1) ?? null));
+	return voiced;
 };
