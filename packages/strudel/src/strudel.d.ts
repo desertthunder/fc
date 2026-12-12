@@ -1,12 +1,15 @@
+// Strudel 1.3.0 ships no types. These cover what `testing.ts` uses.
+
 declare module '@strudel/core' {
-	export function evalScope(...modules: unknown[]): Promise<unknown>;
+	/** Put every export of the modules in the scope that evaluated code sees. */
+	export function evalScope(...modules: object[]): Promise<object[]>;
 }
 
-declare module '@strudel/mini';
-declare module '@strudel/tonal';
+declare module '@strudel/mini' {}
+
+declare module '@strudel/tonal' {}
 
 declare module '@strudel/transpiler' {
-	type Fraction = { valueOf(): number };
-	type Hap = { whole: { begin: Fraction; end: Fraction }; value: Record<string, unknown>; hasOnset(): boolean };
-	export function evaluate(code: string): Promise<{ pattern: { queryArc(begin: number, end: number): Hap[] } }>;
+	/** Transpile and evaluate code as the REPL does. `pattern` is the value of its last expression. */
+	export function evaluate(code: string): Promise<{ pattern: unknown }>;
 }
