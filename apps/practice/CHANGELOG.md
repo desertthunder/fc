@@ -1,5 +1,12 @@
 # @fc/practice
 
+## 0.7.3
+
+### Patch Changes
+
+- Updated dependencies [636fb99]
+  - @fc/ui@0.6.1
+
 ## 0.7.2
 
 ### Patch Changes

@@ -1,5 +1,16 @@
 # @fc/home
 
+## 0.6.0
+
+### Minor Changes
+
+- 44b4a96: Link Stepwise and Tonnetz from the Apps group.
+
+### Patch Changes
+
+- Updated dependencies [636fb99]
+  - @fc/ui@0.6.1
+
 ## 0.5.1
 
 ### Patch Changes
