@@ -3,21 +3,33 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"description": "The Tonnetz tool's chord path and its Strudel export",
+	"description": "The Tonnetz screen, its chord path, its players and its Strudel export",
 	"license": "AGPL-3.0-only",
 	"exports": {
-		".": "./src/index.ts"
+		".": {
+			"types": "./src/index.ts",
+			"svelte": "./src/index.ts",
+			"default": "./src/index.ts"
+		},
+		"./testing": "./src/testing/player-contract.ts"
 	},
 	"scripts": {
-		"check": "tsc --noEmit",
+		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run"
 	},
+	"peerDependencies": {
+		"svelte": "^5.0.0"
+	},
 	"dependencies": {
-		"@fc/theory": "workspace:*"
+		"@fc/audio": "workspace:*",
+		"@fc/theory": "workspace:*",
+		"@fc/ui": "workspace:*"
 	},
 	"devDependencies": {
 		"@fc/config": "workspace:*",
 		"@fc/strudel": "workspace:*",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"
 	}
