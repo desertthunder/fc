@@ -1,5 +1,18 @@
 # @fc/ui
 
+## 0.6.0
+
+### Minor Changes
+
+- 18a6fc0: Add `Lattice`, the Tonnetz drawn as notes and chord triangles. Each triangle is a button named by its chord. The lattice shows the key, the path, the chord sounding now and suggested chords, takes one tab stop, moves to a neighbor with the arrow keys, picks with Enter, and announces each move in one live region. `@fc/theory` is now a dependency of `@fc/ui`, and Storybook runs the accessibility addon.
+- abd44b4: Add `StepGrid`: a grid of steps by rows with on, off, cursor and playhead states, one tab stop with arrow keys, Space to toggle and Enter to hear a step, an announcement for each move, drag to paint, and a cell size prop.
+- b1b1e66: Add `Segmented` (joined buttons for one choice of a few), `Notice` (an info, warning or error strip with an icon and actions) and `Toolbar` (a phone's bottom bar of large buttons), and a `--fc-yellow` token. `StepGrid` gains `first` to number one page of a longer loop, `gap`, and `labels="inside"`, which writes the note names in the first column and lets columns narrow to fit a phone.
+
+### Patch Changes
+
+- Updated dependencies [ec689a0]
+  - @fc/theory@0.3.0
+
 ## 0.5.0
 
 ### Minor Changes

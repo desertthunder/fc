@@ -1,0 +1,21 @@
+# @fc/stepwise
+
+## 0.1.0
+
+### Minor Changes
+
+- 159f92a: Add the Stepwise model: a grid of 12 rows and 4 to 32 steps in any key, the events each step plays, the pattern code, the sparse, balanced and dense presets, Random by density, the `Player` type with the test every player must pass, and the Strudel export.
+- b1b1e66: Add the Stepwise screen (`@fc/stepwise/Stepwise.svelte`) and its Web Audio player (`@fc/stepwise/web-audio`). The screen takes a `Player` and holds the grid, key, scale, progression, transport, the seven layers, Start from, Random, Clear, Build, the filter, echo and tempo sliders, the status line, a phone layout with 8-step pages, a 16-step overview and a Sound sheet, and the first visit and no sound notices. `Player` gains an optional `build`, and the model gains `buildEventsAt`, `rollsAt` and `barsToDrop`.
+
+### Patch Changes
+
+- Updated dependencies [41929ed]
+- Updated dependencies [18a6fc0]
+- Updated dependencies [abd44b4]
+- Updated dependencies [44aebb9]
+- Updated dependencies [b1b1e66]
+- Updated dependencies [47e5da0]
+- Updated dependencies [ec689a0]
+  - @fc/audio@0.4.0
+  - @fc/ui@0.6.0
+  - @fc/theory@0.3.0

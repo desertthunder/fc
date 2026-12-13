@@ -1,5 +1,21 @@
 # @fc/practice
 
+## 0.7.2
+
+### Patch Changes
+
+- Updated dependencies [41929ed]
+- Updated dependencies [18a6fc0]
+- Updated dependencies [abd44b4]
+- Updated dependencies [44aebb9]
+- Updated dependencies [b1b1e66]
+- Updated dependencies [47e5da0]
+- Updated dependencies [ec689a0]
+  - @fc/audio@0.4.0
+  - @fc/ui@0.6.0
+  - @fc/theory@0.3.0
+  - @fc/drills@0.1.2
+
 ## 0.7.1
 
 ### Patch Changes
