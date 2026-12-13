@@ -18,6 +18,22 @@ export const apps: readonly Link[] = [
 		href: 'https://practice.functionalcomposer.dev',
 		icon: 'i-bi-music-note-beamed',
 		ring: 5
+	},
+	{
+		name: 'Stepwise',
+		description: 'Step sequencer in one key',
+		handle: 'step.functionalcomposer.dev',
+		href: 'https://step.functionalcomposer.dev',
+		icon: 'i-bi-grid-3x3-gap',
+		ring: 0
+	},
+	{
+		name: 'Tonnetz',
+		description: 'Map of chords for walking progressions',
+		handle: 'tntz.functionalcomposer.dev',
+		href: 'https://tntz.functionalcomposer.dev',
+		icon: 'i-bi-triangle',
+		ring: 3
 	}
 ];
 
