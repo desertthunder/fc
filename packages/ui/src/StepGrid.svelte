@@ -27,7 +27,7 @@
 		first?: number;
 		/**
 		 * `side` puts row numbers and names in a column of their own. `inside` writes each name in the
-		 * first column's cells and lets the columns narrow to fit, for a phone.
+		 * first column's cells and lets the columns share the width, for a phone.
 		 */
 		labels?: 'side' | 'inside';
 		/** A cell was switched on or off, by a tap, a drag or Space. */
@@ -337,11 +337,11 @@
 		overflow: visible;
 	}
 
-	/* Columns shrink to fit a narrow screen, down to 24 px, while rows keep their height. */
+	/* Columns share the width, down to 24 px on a narrow screen, while rows keep their height. */
 	.inside .grid {
 		width: calc(100% + var(--gap));
 		margin-left: calc(-1 * var(--gap));
-		grid-template-columns: 0 repeat(var(--steps), minmax(24px, var(--cell)));
+		grid-template-columns: 0 repeat(var(--steps), minmax(24px, 1fr));
 	}
 
 	.inside .cell {
@@ -350,8 +350,9 @@
 
 	.inside-name {
 		position: absolute;
-		left: 0.25rem;
-		bottom: 0.25rem;
+		top: 50%;
+		left: 0.375rem;
+		transform: translateY(-50%);
 		color: var(--fc-fg);
 		font-size: var(--fc-text-xs);
 		pointer-events: none;
