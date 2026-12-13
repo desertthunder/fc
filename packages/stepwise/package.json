@@ -3,23 +3,38 @@
 	"version": "0.0.0",
 	"private": true,
 	"type": "module",
-	"description": "The Stepwise grid model, pattern code, presets, player type and Strudel export",
+	"description": "The Stepwise grid model, pattern code, presets, player type, Strudel export, screen and Web Audio player",
 	"license": "AGPL-3.0-only",
 	"exports": {
 		".": "./src/index.ts",
+		"./Stepwise.svelte": {
+			"types": "./src/Stepwise.svelte",
+			"svelte": "./src/Stepwise.svelte"
+		},
+		"./web-audio": "./src/web-audio/player.ts",
 		"./testing": "./src/testing/player-contract.ts"
 	},
 	"scripts": {
-		"check": "tsc --noEmit",
+		"check": "svelte-check --tsconfig ./tsconfig.json",
 		"test": "vitest run"
 	},
+	"peerDependencies": {
+		"svelte": "^5.0.0"
+	},
 	"dependencies": {
-		"@fc/theory": "workspace:*"
+		"@fc/audio": "workspace:*",
+		"@fc/theory": "workspace:*",
+		"@fc/ui": "workspace:*"
 	},
 	"devDependencies": {
 		"@fc/config": "workspace:*",
 		"@fc/strudel": "workspace:*",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
 		"@types/node": "^22",
+		"@vitest/browser-playwright": "5.1.2",
+		"playwright": "1.63.0",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
 		"typescript": "^6.0.3",
 		"vitest": "^5.1.2"
 	}
