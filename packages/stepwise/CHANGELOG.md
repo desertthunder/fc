@@ -1,5 +1,12 @@
 # @fc/stepwise
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [636fb99]
+  - @fc/ui@0.6.1
+
 ## 0.1.0
 
 ### Minor Changes
