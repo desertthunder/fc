@@ -18,18 +18,22 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # "@fc/home@0.1.0" -> app "home", Pages project "fc-home". Package tags have no app and stop here.
+      # "@fc/home@0.1.0" -> app "home", Pages project "fc-home". The app is the folder whose package.json has that
+      # name, so "@fc/stepwise-site" deploys apps/stepwise to "fc-stepwise". Package tags have no app and stop here.
       - id: app
         env:
           TAG: ${{ github.ref_name }}
         run: |
           workspace="${TAG%@*}"
-          app="${workspace#@fc/}"
-          if [ -d "apps/$app" ]; then
-            echo "name=$app" >> "$GITHUB_OUTPUT"
-          else
-            echo "$TAG is not an app, nothing to deploy"
-          fi
+          for manifest in apps/*/package.json; do
+            if [ "$(jq -r .name "$manifest")" = "$workspace" ]; then
+              app="$(basename "$(dirname "$manifest")")"
+              echo "name=$app" >> "$GITHUB_OUTPUT"
+              echo "workspace=$workspace" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "$TAG is not an app, nothing to deploy"
 
       - if: steps.app.outputs.name
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -45,7 +49,7 @@ jobs:
 
       - name: Build
         if: steps.app.outputs.name
-        run: pnpm --filter "@fc/${{ steps.app.outputs.name }}" build
+        run: pnpm --filter "${{ steps.app.outputs.workspace }}" build
 
       - name: Deploy to Cloudflare Pages
         if: steps.app.outputs.name
