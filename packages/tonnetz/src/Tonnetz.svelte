@@ -26,6 +26,7 @@
 	} from '@fc/theory';
 	import { Button, Lattice, Panel, sameTriangle, Select, Slider, spokenChord, Toggle, writtenChord } from '@fc/ui';
 	import { onMount } from 'svelte';
+	import { highlight } from './highlight';
 	import { addChord, MAX_CHORDS, type Path, removeChord, voicePath } from './path';
 	import { NoSoundError, type Player } from './player';
 	import {
@@ -248,7 +249,10 @@
 		<div class="code">
 			<Panel title="Strudel code">
 				<p class="muted">Each chord moved to the inversion nearest the last, so the loop stays in one register.</p>
-				<pre><code>{code}</code></pre>
+				<pre><code
+						>{#each highlight(code) as token, index (index)}{#if token.kind === 'plain'}{token.text}{:else}<span
+									class={token.kind}>{token.text}</span
+								>{/if}{/each}</code></pre>
 			</Panel>
 		</div>
 
@@ -468,6 +472,26 @@
 
 	.keys {
 		grid-area: keys;
+	}
+
+	.comment {
+		color: var(--fc-muted);
+	}
+
+	.string {
+		color: var(--fc-green);
+	}
+
+	.note {
+		color: var(--fc-cyan);
+	}
+
+	.number {
+		color: var(--fc-pink);
+	}
+
+	.call {
+		color: var(--fc-blue);
 	}
 
 	@container (width < 52rem) {
