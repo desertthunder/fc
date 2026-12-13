@@ -33,6 +33,7 @@
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites -->
 		<nav aria-label="Functional Composer">
 			<a href="https://practice.functionalcomposer.dev">practice</a>
+			<a href="https://tntz.functionalcomposer.dev">tonnetz</a>
 			<a class="home" href="https://functionalcomposer.dev">functionalcomposer.dev</a>
 		</nav>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
