@@ -5,7 +5,7 @@ import { unoConfig } from '@fc/config/uno';
 const config: StorybookConfig = {
 	framework: '@storybook/svelte-vite',
 	stories: ['../src/**/*.stories.svelte'],
-	addons: ['@storybook/addon-svelte-csf'],
+	addons: ['@storybook/addon-svelte-csf', '@storybook/addon-a11y'],
 	core: { disableTelemetry: true },
 	viteFinal: (vite) => ({ ...vite, plugins: [...(vite.plugins ?? []), unocss(unoConfig())] })
 };
