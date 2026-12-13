@@ -1,3 +1,4 @@
+export * from './build';
 export * from './export';
 export * from './grid';
 export * from './pattern-code';

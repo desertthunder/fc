@@ -16,6 +16,7 @@
 	--fc-pink: #ff7eb6;
 	--fc-red: #ee5396;
 	--fc-green: #42be65;
+	--fc-yellow: #f1c21b;
 
 	/* The colour interactive things take when active or focused. */
 	--fc-accent: var(--fc-blue);

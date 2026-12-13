@@ -21,6 +21,15 @@
 		beat?: number;
 		/** Width and height of a cell in pixels: 24 or more, 44 for touch. */
 		cellSize?: number;
+		/** Space between cells in pixels. Defaults to an eighth of a cell. */
+		gap?: number;
+		/** Steps before the first column, when the grid shows one page of a longer loop. Numbers and announcements count on from it. */
+		first?: number;
+		/**
+		 * `side` puts row numbers and names in a column of their own. `inside` writes each name in the
+		 * first column's cells and lets the columns narrow to fit, for a phone.
+		 */
+		labels?: 'side' | 'inside';
 		/** A cell was switched on or off, by a tap, a drag or Space. */
 		onchange?: (step: number, row: number, on: boolean) => void;
 		/** Enter was pressed on a cell, to hear it. */
@@ -37,6 +46,9 @@
 		playhead = null,
 		beat = 4,
 		cellSize = 24,
+		gap,
+		first = 0,
+		labels = 'side',
 		onchange,
 		onaudition
 	}: Props = $props();
@@ -56,7 +68,9 @@
 
 	const button = (cell: GridCell) =>
 		grid?.querySelector<HTMLButtonElement>(`button[data-step="${cell.step}"][data-row="${cell.row}"]`);
-	const announce = (cell: GridCell, on: boolean) => (announcement = describeCell(cell, rowNames[cell.row], on));
+	const counted = (cell: GridCell) => ({ step: cell.step + first, row: cell.row });
+	const announce = (cell: GridCell, on: boolean) =>
+		(announcement = describeCell(counted(cell), rowNames[cell.row], on));
 
 	const set = (cell: GridCell, on: boolean) => {
 		if (isOn(cell.step, cell.row) !== on) onchange?.(cell.step, cell.row, on);
@@ -118,7 +132,13 @@
 	};
 </script>
 
-<div class="wrap" style:--cell="{Math.max(24, cellSize)}px" style:--steps={steps} style:--rows={rows}>
+<div
+	class="wrap"
+	class:inside={labels === 'inside'}
+	style:--cell="{Math.max(24, cellSize)}px"
+	style:--grid-gap={gap === undefined ? undefined : `${gap}px`}
+	style:--steps={steps}
+	style:--rows={rows}>
 	<div
 		bind:this={grid}
 		class="grid"
@@ -140,12 +160,12 @@
 			{#each stepOrder as step (step)}
 				<span
 					class="number"
-					class:beat={step % beat === 0}
+					class:beat={(first + step) % beat === 0}
 					class:now={step === playhead}
 					role="columnheader"
 					aria-colindex={step + 2}
 					style:grid-area="1 / {step + 2}">
-					{step + 1}
+					{first + step + 1}
 				</span>
 			{/each}
 		</div>
@@ -162,7 +182,7 @@
 						<button
 							type="button"
 							class="cell"
-							class:beat={step % beat === 0}
+							class:beat={(first + step) % beat === 0}
 							class:on
 							class:current
 							class:hit={on && step === playhead}
@@ -171,7 +191,11 @@
 							style:grid-area="{index + 2} / {step + 2}"
 							tabindex={current ? 0 : -1}
 							aria-pressed={on}
-							aria-label={describeCell({ step, row }, rowNames[row], on).replace(/, (on|off)$/, '')}></button>
+							aria-label={describeCell(counted({ step, row }), rowNames[row], on).replace(/, (on|off)$/, '')}>
+							{#if labels === 'inside' && step === 0 && rowNames[row]}<span class="inside-name" aria-hidden="true">
+									{rowNames[row]}
+								</span>{/if}
+						</button>
 					</span>
 				{/each}
 			</div>
@@ -185,7 +209,7 @@
 
 <style>
 	.wrap {
-		--gap: calc(var(--cell) / 8);
+		--gap: var(--grid-gap, calc(var(--cell) / 8));
 		display: inline-block;
 		max-width: 100%;
 		overflow-x: auto;
@@ -247,6 +271,7 @@
 	}
 
 	.cell {
+		position: relative;
 		display: block;
 		width: var(--cell);
 		height: var(--cell);
@@ -295,6 +320,45 @@
 		background: var(--fc-fg);
 		opacity: 0.16;
 		pointer-events: none;
+	}
+
+	/* Names move into the cells, and the side column keeps them for screen readers only. */
+	.inside .corner,
+	.inside .name {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.inside {
+		display: block;
+		overflow: visible;
+	}
+
+	/* Columns shrink to fit a narrow screen, down to 24 px, while rows keep their height. */
+	.inside .grid {
+		width: calc(100% + var(--gap));
+		margin-left: calc(-1 * var(--gap));
+		grid-template-columns: 0 repeat(var(--steps), minmax(24px, var(--cell)));
+	}
+
+	.inside .cell {
+		width: 100%;
+	}
+
+	.inside-name {
+		position: absolute;
+		left: 0.25rem;
+		bottom: 0.25rem;
+		color: var(--fc-fg);
+		font-size: var(--fc-text-xs);
+		pointer-events: none;
+	}
+
+	.cell.on .inside-name {
+		color: var(--fc-bg);
 	}
 
 	.hidden {
