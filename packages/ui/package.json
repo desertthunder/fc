@@ -30,7 +30,6 @@
 	"devDependencies": {
 		"@fc/audio": "workspace:*",
 		"@fc/config": "workspace:*",
-		"@fc/theory": "workspace:*",
 		"@storybook/addon-a11y": "^10.6.9",
 		"@storybook/addon-svelte-csf": "^5.1.6",
 		"@storybook/svelte-vite": "^10.6.9",
@@ -44,6 +43,7 @@
 		"vitest": "^5.1.2"
 	},
 	"dependencies": {
+		"@fc/theory": "workspace:*",
 		"bits-ui": "^2.22.0"
 	}
 }
