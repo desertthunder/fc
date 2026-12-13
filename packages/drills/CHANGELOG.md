@@ -1,5 +1,12 @@
 # @fc/drills
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [ec689a0]
+  - @fc/theory@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes

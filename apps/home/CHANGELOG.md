@@ -1,5 +1,14 @@
 # @fc/home
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [18a6fc0]
+- Updated dependencies [abd44b4]
+- Updated dependencies [b1b1e66]
+  - @fc/ui@0.6.0
+
 ## 0.5.0
 
 ### Minor Changes
