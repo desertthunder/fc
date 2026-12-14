@@ -84,7 +84,7 @@
 	</a>
 	<a class="quiet" href={resolve('/(app)/lessons')}>Lessons</a>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-	<a class="quiet mono" href="https://functionalcomposer.dev">functionalcomposer.dev</a>
+	<a class="quiet mono" href="https://functionalcomposer.dev">home</a>
 	<a class="action small" href={resolve('/(app)/today')}>Open today's drills</a>
 </header>
 

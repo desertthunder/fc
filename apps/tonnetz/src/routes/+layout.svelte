@@ -36,7 +36,7 @@
 		<nav aria-label="Functional Composer">
 			<a href="https://practice.functionalcomposer.dev">practice</a>
 			<a href="https://step.functionalcomposer.dev">stepwise</a>
-			<a class="home" href="https://functionalcomposer.dev">functionalcomposer.dev</a>
+			<a class="home" href="https://functionalcomposer.dev">home</a>
 		</nav>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</header>
