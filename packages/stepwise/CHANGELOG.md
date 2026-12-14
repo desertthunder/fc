@@ -1,5 +1,11 @@
 # @fc/stepwise
 
+## 0.1.2
+
+### Patch Changes
+
+- dbfa691: Plainer copy. The home page lists Stepwise as "Step sequencer" and Tonnetz as "Geometric chord progression map", drops the line beside Credits, and its credits page ends with a "Back home" link. The Stepwise, Tonnetz and practice credits copy says what it means in fewer words.
+
 ## 0.1.1
 
 ### Patch Changes

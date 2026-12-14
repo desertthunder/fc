@@ -1,6 +1,6 @@
 {
 	"name": "@fc/stepwise",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"private": true,
 	"type": "module",
 	"description": "The Stepwise grid model, pattern code, presets, player type, Strudel export, screen and Web Audio player",
