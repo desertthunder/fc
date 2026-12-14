@@ -127,7 +127,7 @@
 		if (!player.build) return;
 		if (build !== null) {
 			build = player.build(false);
-			message = 'Build called off';
+			message = 'Build canceled';
 			return;
 		}
 		if (!playing) await play();
@@ -253,15 +253,15 @@
 
 {#snippet notices()}
 	{#if noSound}
-		<Notice tone="warning" title="No sound is coming out">
-			<p>On an iPhone, flip the ringer switch on. On a computer, check that this tab is not muted.</p>
+		<Notice tone="warning" title="No sound">
+			<p>On an iPhone, turn the ringer switch on. On a computer, check that this tab is not muted.</p>
 			{#snippet actions()}
 				<Button variant="primary" onclick={play}>Try again</Button>
 			{/snippet}
 		</Notice>
 	{:else if firstVisit}
 		<Notice>
-			<p>Tap a cell to start. Sound starts on your first tap, so nothing plays before you ask.</p>
+			<p>Tap a cell to start. Nothing plays until you tap.</p>
 			{#snippet actions()}
 				<Button variant="primary" onclick={() => startFrom('balanced')}>Start from balanced</Button>
 				<Button onclick={random}>Random</Button>

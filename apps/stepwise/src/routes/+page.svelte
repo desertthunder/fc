@@ -7,7 +7,7 @@
 	onDestroy(() => player.dispose());
 
 	const description =
-		'A step sequencer for finding melodies by ear. Light cells on a grid in one key and hear the loop.';
+		'A step sequencer. Each row is a note in one key. Turn on cells to write a melody, and the loop plays it.';
 </script>
 
 <svelte:head>

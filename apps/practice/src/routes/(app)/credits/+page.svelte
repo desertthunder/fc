@@ -4,16 +4,14 @@
 
 <svelte:head>
 	<title>Credits: practice</title>
-	<meta name="description" content="The recordings and other work this site is built on, with their licences." />
+	<meta name="description" content="The recordings and other work this site uses, and their licenses." />
 </svelte:head>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- every link on this page goes to another site -->
 <main>
 	<div class="intro">
 		<h1>Credits</h1>
-		<p>
-			The site is built on other people's work. This is what it uses, who made it, and the terms it is shared under.
-		</p>
+		<p>Everything this site uses from other people, who made it, and its license.</p>
 	</div>
 
 	<section aria-labelledby="sounds">

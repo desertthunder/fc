@@ -136,7 +136,7 @@
 		if (path.length >= MAX_CHORDS) {
 			full = true;
 			player.preview(voicePath([triangle], origin)[0]);
-			lattice?.announce('Eight chords is the limit for now. Tap a chord in the row to remove it.');
+			lattice?.announce('The loop holds 8 chords. Remove one from the row to add another.');
 			return;
 		}
 		path = addChord(path, triangle);
@@ -201,16 +201,14 @@
 
 			{#if noSound}
 				<div class="notice" role="alert">
-					<p class="notice-title"><span class="i-bi-volume-mute" aria-hidden="true"></span> No sound is coming out</p>
-					<p>On an iPhone, flip the ringer switch on. On a computer, check that this tab is not muted.</p>
+					<p class="notice-title"><span class="i-bi-volume-mute" aria-hidden="true"></span> No sound</p>
+					<p>On an iPhone, turn the ringer switch on. On a computer, check that this tab is not muted.</p>
 					<Button variant="primary" onclick={play}>Try again</Button>
 				</div>
 			{/if}
 
 			{#if path.length === 0}
-				<p class="first">
-					Tap any triangle to start.<br />Its chord plays at once and becomes chord 1 of the loop.
-				</p>
+				<p class="first">Tap a triangle to play its chord and add it to the loop.</p>
 			{:else}
 				<div class="row">
 					<ol class="path" aria-label="Chords in the loop. Choose one to remove it.">
@@ -239,16 +237,18 @@
 			{#if full}
 				<div class="notice" role="status">
 					<p class="notice-title">
-						<span class="i-bi-exclamation-triangle" aria-hidden="true"></span> Eight chords is the limit for now
+						<span class="i-bi-exclamation-triangle" aria-hidden="true"></span> The loop holds 8 chords
 					</p>
-					<p>Tap a chord in the row to remove it, then add another. Triangles still play when tapped.</p>
+					<p>Remove a chord from the row to add another. Tapping a triangle still plays it.</p>
 				</div>
 			{/if}
 		</div>
 
 		<div class="code">
 			<Panel title="Strudel code">
-				<p class="muted">Each chord moved to the inversion nearest the last, so the loop stays in one register.</p>
+				<p class="muted">
+					Each chord uses the inversion closest to the one before it, so the loop stays in one register.
+				</p>
 				<pre><code
 						>{#each highlight(code) as token, index (index)}{#if token.kind === 'plain'}{token.text}{:else}<span
 									class={token.kind}>{token.text}</span
@@ -259,7 +259,7 @@
 		<aside class="side">
 			{#if last}
 				<Panel title="Next moves from {chordName(last)}">
-					<p class="muted">Dashed on the lattice. Each keeps two notes.</p>
+					<p class="muted">Shown dashed on the lattice. Each keeps two notes.</p>
 					<ul class="moves">
 						{#each neighbors as { move, triangle, name, note } (move)}
 							<li>
@@ -283,16 +283,9 @@
 			</Panel>
 
 			<Panel title="How to read it">
-				<p>
-					<strong>Three directions.</strong> Right is a fifth up. Up and to the right is a major third up. Down and to the
-					right is a minor third up.
-				</p>
-				<p>
-					<strong>Why neighbors are smooth.</strong> Triangles that share a side share two notes, so only one note moves.
-				</p>
-				<p>
-					<strong>The three moves.</strong> Parallel swaps major and minor. Relative and leading tone each move one corner.
-				</p>
+				<p>Right is a fifth up. Up and right is a major third up. Down and right is a minor third up.</p>
+				<p>Triangles that share a side share two notes, so moving between them changes one note.</p>
+				<p>Parallel goes from C to Cm. Relative goes from C to Am. Leading tone goes from C to Em.</p>
 			</Panel>
 		</aside>
 
