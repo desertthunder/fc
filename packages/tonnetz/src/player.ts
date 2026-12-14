@@ -23,7 +23,7 @@ export type Player = {
 /** Thrown by `play` when the browser gives no sound, as on a tab that is muted or a phone whose audio is blocked. */
 export class NoSoundError extends Error {
 	constructor() {
-		super('No sound is coming out');
+		super('No sound');
 		this.name = 'NoSoundError';
 	}
 }

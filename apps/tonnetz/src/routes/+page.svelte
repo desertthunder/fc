@@ -7,7 +7,7 @@
 	onDestroy(() => player.stop());
 
 	const description =
-		'A map of chords where neighbors share two notes. Walk a progression across it in one key and hear it loop.';
+		'A geometric chord progression map. Chords that share two notes sit side by side. Tap chords to build a progression in one key and hear it loop.';
 </script>
 
 <svelte:head>

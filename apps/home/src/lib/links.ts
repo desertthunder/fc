@@ -21,7 +21,7 @@ export const apps: readonly Link[] = [
 	},
 	{
 		name: 'Stepwise',
-		description: 'Step sequencer in one key',
+		description: 'Step sequencer',
 		handle: 'step.functionalcomposer.dev',
 		href: 'https://step.functionalcomposer.dev',
 		icon: 'i-bi-grid-3x3-gap',
@@ -29,7 +29,7 @@ export const apps: readonly Link[] = [
 	},
 	{
 		name: 'Tonnetz',
-		description: 'Map of chords for walking progressions',
+		description: 'Geometric chord progression map',
 		handle: 'tntz.functionalcomposer.dev',
 		href: 'https://tntz.functionalcomposer.dev',
 		icon: 'i-bi-triangle',

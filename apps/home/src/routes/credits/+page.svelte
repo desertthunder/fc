@@ -10,7 +10,7 @@
 	<title>Credits: functional composer</title>
 	<meta
 		name="description"
-		content="The samples, fonts and icons the functional composer sites are built on, and their licences." />
+		content="The samples, fonts and icons the functional composer sites use, and their licenses." />
 </svelte:head>
 
 <header>
@@ -23,12 +23,7 @@
 <main>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own CREDITS.md, rendered when the site is built -->
 	<div class="prose">{@html data.html}</div>
-	<p class="source">
-		This page is
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-		<a href="https://github.com/desertthunder/fc/blob/main/CREDITS.md">CREDITS.md</a>
-		from the source. <a href={resolve('/')}>Back to functional composer</a>
-	</p>
+	<p class="source"><a href={resolve('/')}>Back home</a></p>
 </main>
 
 <style>

@@ -64,7 +64,6 @@
 
 		<p class="foot sweep" style:--n={apps.length + links.length + 3}>
 			<a href={resolve('/credits')}>Credits</a>
-			<span>The samples, fonts and icons these sites are built on.</span>
 		</p>
 	</div>
 </main>
