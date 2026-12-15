@@ -6,8 +6,11 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
+	import GuitarSettings from '#lib/components/GuitarSettings.svelte';
+	import GuitarView from '#lib/components/GuitarView.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { formatScore } from '#lib/describe.js';
+	import { guitarPart } from '#lib/guitar.js';
 	import { findDrill, type Lesson, type LessonDrill } from '#lib/lessons/index.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
@@ -48,6 +51,10 @@
 	const bars = barsOf(built);
 	const grid = isRhythm ? gridBars(built) : [];
 	const foot = footSteps(built);
+	/** A guitar drill is drawn on the guitar view and played along with, since the app does not listen to a guitar. */
+	// svelte-ignore state_referenced_locally
+	const part = drill.instrument === 'guitar' && !isRhythm ? guitarPart(built) : undefined;
+	const tabbed = built.settings.type === 'tab' || built.settings.type === 'scale';
 
 	/** The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches. */
 	const pitches = built.events.flatMap((event) => event.midi);
@@ -59,10 +66,10 @@
 	const bpm = $derived(chosenBpm ?? lastTake(practice.data, drill.id)?.bpm ?? drill.bpm);
 	let metronome = $state(true);
 	let countIn = $state(true);
-	// A pad drill is played along with on a real pad, which the app cannot hear: it plays the pattern and saves
-	// the take without a grade. Keys are graded, since a MIDI or computer keyboard can be heard.
-	let guide = $state(isRhythm);
-	let grade = $state(!isRhythm);
+	// A pad or guitar drill is played along with on a real instrument, which the app cannot hear: it plays the
+	// drill and saves the take without a grade. Keys are graded, since a MIDI or computer keyboard can be heard.
+	let guide = $state(isRhythm || part !== undefined);
+	let grade = $state(!isRhythm && !part);
 
 	let playing = $state(false);
 	/** Where the take has got to, in beats. Negative during the count-in, `null` when stopped. */
@@ -118,7 +125,13 @@
 		await within(SAMPLE_WAIT, recordings);
 		starting = false;
 		takeBpm = bpm;
-		playback = startPlayback(engine, built, { bpm, metronome, guide, countIn: countIn ? 4 : 0 });
+		playback = startPlayback(engine, built, {
+			bpm,
+			metronome,
+			guide,
+			countIn: countIn ? 4 : 0,
+			...(part ? { strings: part.midi } : {})
+		});
 		if (!playback) {
 			noAudio = true;
 			return;
@@ -210,6 +223,8 @@
 	};
 
 	onMount(() => {
+		// The guitar voice is made as it plays, and nothing listens to a guitar, so there is nothing to load or connect.
+		if (part) return halt;
 		input = createNoteInput({ onNote, onStatus: (status) => (midi = status), base: from, tap: false });
 		recordings = isRhythm ? loadPads(resolve('/')) : loadPiano(from, to, resolve('/'));
 		// Ask for MIDI straight away only when the browser will not show a prompt for it.
@@ -288,6 +303,50 @@
 	);
 </script>
 
+{#snippet transport()}
+	<div class="transport">
+		{#if playing}
+			<Button variant="primary" icon="i-bi-stop-fill" onclick={stop}>Stop</Button>
+		{:else}
+			<Button variant="primary" icon="i-bi-play-fill" onclick={start}>Start</Button>
+		{/if}
+		<span class="position">
+			{#key playing ? countText : 'Ready'}<span class="tick">{playing ? countText : 'Ready'}</span>{/key}
+		</span>
+		<div class="tempo" role="group" aria-label="Tempo">
+			<button
+				type="button"
+				aria-label="Slower"
+				disabled={playing || bpm <= TEMPO_MIN}
+				onclick={() => (chosenBpm = clampTempo(bpm - TEMPO_STEP))}>
+				<span class="i-bi-dash" aria-hidden="true"></span>
+			</button>
+			<span class="bpm">{bpm} bpm</span>
+			<button
+				type="button"
+				aria-label="Faster"
+				disabled={playing || bpm >= TEMPO_MAX}
+				onclick={() => (chosenBpm = clampTempo(bpm + TEMPO_STEP))}>
+				<span class="i-bi-plus" aria-hidden="true"></span>
+			</button>
+			{#if bpm !== drill.bpm}
+				<button type="button" class="reset" disabled={playing} onclick={() => (chosenBpm = drill.bpm)}>
+					Back to {drill.bpm}
+				</button>
+			{/if}
+		</div>
+		<div class="switches">
+			<Toggle bind:checked={metronome} disabled={playing}>Metronome</Toggle>
+			<Toggle bind:checked={countIn} disabled={playing}>Count-in</Toggle>
+			<Toggle bind:checked={guide} disabled={playing}>Play it for me</Toggle>
+			{#if !part}<Toggle bind:checked={grade} disabled={playing}>Grade</Toggle>{/if}
+		</div>
+	</div>
+	{#if noAudio}
+		<p class="warning" role="alert">This browser cannot play sound, so the drill has no click to play against.</p>
+	{/if}
+{/snippet}
+
 <main>
 	<div class="stage">
 		<div class="intro">
@@ -299,7 +358,9 @@
 			<p class="note">{drill.note}</p>
 		</div>
 
-		{#if isRhythm}
+		{#if part}
+			<GuitarView drill={built} {part} {current} title={drill.title}>{@render transport()}</GuitarView>
+		{:else if isRhythm}
 			<div class="grids">
 				{#each grid as bar, b (b)}
 					<div class="grid-bar" hidden={!allBars && b !== barShown}>
@@ -336,90 +397,52 @@
 			</div>
 		{/if}
 
-		<div class="transport">
-			{#if playing}
-				<Button variant="primary" icon="i-bi-stop-fill" onclick={stop}>Stop</Button>
-			{:else}
-				<Button variant="primary" icon="i-bi-play-fill" onclick={start}>Start</Button>
-			{/if}
-			<span class="position">
-				{#key playing ? countText : 'Ready'}<span class="tick">{playing ? countText : 'Ready'}</span>{/key}
-			</span>
-			<div class="tempo" role="group" aria-label="Tempo">
-				<button
-					type="button"
-					aria-label="Slower"
-					disabled={playing || bpm <= TEMPO_MIN}
-					onclick={() => (chosenBpm = clampTempo(bpm - TEMPO_STEP))}>
-					<span class="i-bi-dash" aria-hidden="true"></span>
-				</button>
-				<span class="bpm">{bpm} bpm</span>
-				<button
-					type="button"
-					aria-label="Faster"
-					disabled={playing || bpm >= TEMPO_MAX}
-					onclick={() => (chosenBpm = clampTempo(bpm + TEMPO_STEP))}>
-					<span class="i-bi-plus" aria-hidden="true"></span>
-				</button>
-				{#if bpm !== drill.bpm}
-					<button type="button" class="reset" disabled={playing} onclick={() => (chosenBpm = drill.bpm)}>
-						Back to {drill.bpm}
-					</button>
+		{#if !part}{@render transport()}{/if}
+
+		{#if !part}
+			<div class="instrument">
+				{#if isRhythm}
+					<DrumPads
+						label="Practice pads"
+						active={flashing}
+						foot={foot.length > 0}
+						hints={{ L: 'F', R: 'J' }}
+						onhit={hitPad} />
+					<p>
+						{#if grade}
+							Tap the pads, use F and J on a computer keyboard, or hit any MIDI pad. Either hand counts: the letters are
+							for you, and only the timing is graded.
+						{:else}
+							Play along on a real pad: the grid shows the sticking and the take is saved when it ends. To be graded on
+							timing, turn Grade on and tap the pads here.
+						{/if}
+					</p>
+					<p class="credit">
+						Snare, tom and kick from the Web Audio Samples drum kits, by way of the Tone.js audio files.
+						<a href={resolve('/(app)/credits')}>Credits</a>
+					</p>
+				{:else}
+					<PianoKeys
+						label={drill.title}
+						{from}
+						{to}
+						{marks}
+						{labels}
+						pressed={held}
+						onpress={(note: number) => input?.press(note)}
+						onrelease={(note: number) => input?.release(note)} />
+					<p>
+						{isChords ? 'The marked keys are the chord for this bar.' : 'The blue key is next.'}
+						Play it on a MIDI keyboard, click or tap it here, or use the home row of a computer keyboard, where A is the lowest
+						C. Any octave counts.
+					</p>
+					<p class="credit">
+						Piano: Salamander Grand Piano by Alexander Holm, from the Tone.js audio files.
+						<a href={resolve('/(app)/credits')}>Credits</a>
+					</p>
 				{/if}
 			</div>
-			<div class="switches">
-				<Toggle bind:checked={metronome} disabled={playing}>Metronome</Toggle>
-				<Toggle bind:checked={countIn} disabled={playing}>Count-in</Toggle>
-				<Toggle bind:checked={guide} disabled={playing}>Play it for me</Toggle>
-				<Toggle bind:checked={grade} disabled={playing}>Grade</Toggle>
-			</div>
-		</div>
-		{#if noAudio}
-			<p class="warning" role="alert">This browser cannot play sound, so the drill has no click to play against.</p>
 		{/if}
-
-		<div class="instrument">
-			{#if isRhythm}
-				<DrumPads
-					label="Practice pads"
-					active={flashing}
-					foot={foot.length > 0}
-					hints={{ L: 'F', R: 'J' }}
-					onhit={hitPad} />
-				<p>
-					{#if grade}
-						Tap the pads, use F and J on a computer keyboard, or hit any MIDI pad. Either hand counts: the letters are
-						for you, and only the timing is graded.
-					{:else}
-						Play along on a real pad: the grid shows the sticking and the take is saved when it ends. To be graded on
-						timing, turn Grade on and tap the pads here.
-					{/if}
-				</p>
-				<p class="credit">
-					Snare, tom and kick from the Web Audio Samples drum kits, by way of the Tone.js audio files.
-					<a href={resolve('/(app)/credits')}>Credits</a>
-				</p>
-			{:else}
-				<PianoKeys
-					label={drill.title}
-					{from}
-					{to}
-					{marks}
-					{labels}
-					pressed={held}
-					onpress={(note: number) => input?.press(note)}
-					onrelease={(note: number) => input?.release(note)} />
-				<p>
-					{isChords ? 'The marked keys are the chord for this bar.' : 'The blue key is next.'}
-					Play it on a MIDI keyboard, click or tap it here, or use the home row of a computer keyboard, where A is the lowest
-					C. Any octave counts.
-				</p>
-				<p class="credit">
-					Piano: Salamander Grand Piano by Alexander Holm, from the Tone.js audio files.
-					<a href={resolve('/(app)/credits')}>Credits</a>
-				</p>
-			{/if}
-		</div>
 	</div>
 
 	<aside>
@@ -457,35 +480,47 @@
 						{:else}
 							{isRhythm
 								? 'Press Start, wait for the count-in, then play along on your pad.'
-								: 'Press Start, wait for the count-in, then play along with the click.'}
+								: part
+									? 'Press Start, wait for the count-in, then play along on your guitar.'
+									: 'Press Start, wait for the count-in, then play along with the click.'}
 						{/if}
 					</p>
 				{/if}
 			</div>
 		</section>
 
-		<section aria-labelledby="with">
-			<h2 id="with">Playing with</h2>
-			<ul class="sources">
-				<li class:active={source === 'midi'}>
-					<span class="what">MIDI {isRhythm ? 'pad' : 'keyboard'}</span>
-					<span class="how">{midiText}</span>
-					{#if midi.state === 'idle' || midi.state === 'empty' || midi.state === 'blocked'}
-						<Button size="sm" onclick={() => input?.connectMidi()}>
-							{midi.state === 'idle' ? 'Connect' : 'Look again'}
-						</Button>
-					{/if}
-				</li>
-				<li class:active={source === 'keyboard'}>
-					<span class="what">Computer keyboard</span>
-					<span class="how">{isRhythm ? 'F is left, J is right' : 'Home row, A is the lowest C'}</span>
-				</li>
-				<li class:active={source === 'pointer'}>
-					<span class="what">On-screen {isRhythm ? 'pads' : 'keys'}</span>
-					<span class="how">Click or tap</span>
-				</li>
-			</ul>
-		</section>
+		{#if part}
+			<GuitarSettings tab={tabbed} strokes={part.places.flat().some((place) => place.stroke)} names={built.names} />
+			<section aria-labelledby="along">
+				<h2 id="along">Play-along</h2>
+				<p class="quiet">
+					Guitar is not graded. Finish the take and it is saved, and the drill comes back on its next due day.
+				</p>
+			</section>
+		{:else}
+			<section aria-labelledby="with">
+				<h2 id="with">Playing with</h2>
+				<ul class="sources">
+					<li class:active={source === 'midi'}>
+						<span class="what">MIDI {isRhythm ? 'pad' : 'keyboard'}</span>
+						<span class="how">{midiText}</span>
+						{#if midi.state === 'idle' || midi.state === 'empty' || midi.state === 'blocked'}
+							<Button size="sm" onclick={() => input?.connectMidi()}>
+								{midi.state === 'idle' ? 'Connect' : 'Look again'}
+							</Button>
+						{/if}
+					</li>
+					<li class:active={source === 'keyboard'}>
+						<span class="what">Computer keyboard</span>
+						<span class="how">{isRhythm ? 'F is left, J is right' : 'Home row, A is the lowest C'}</span>
+					</li>
+					<li class:active={source === 'pointer'}>
+						<span class="what">On-screen {isRhythm ? 'pads' : 'keys'}</span>
+						<span class="how">Click or tap</span>
+					</li>
+				</ul>
+			</section>
+		{/if}
 
 		{#if next}
 			<div class="next">

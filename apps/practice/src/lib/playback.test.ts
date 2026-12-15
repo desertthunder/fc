@@ -74,6 +74,19 @@ describe('planPlayback', () => {
 		expect(foot.map((pad) => pad.time)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
 	});
 
+	it('plucks the guitar notes in place of the keys when given strings, strumming a chord down', () => {
+		const sounds = planPlayback(progression, {
+			bpm: 60,
+			metronome: false,
+			guide: true,
+			strings: progression.events.map(() => [40, 47, 52])
+		});
+		expect(of(sounds, 'tone').every((tone) => tone.voice === 'bass')).toBe(true);
+		const strings = of(sounds, 'string').filter((sound) => sound.time < 1);
+		expect(strings.map((sound) => sound.midi)).toEqual([40, 47, 52]);
+		expect(strings[1].time).toBeGreaterThan(strings[0].time);
+	});
+
 	it('returns sounds in time order', () => {
 		const times = planPlayback(progression, { bpm: 90, metronome: true, guide: true }).map((sound) => sound.time);
 		expect([...times].sort((a, b) => a - b)).toEqual(times);

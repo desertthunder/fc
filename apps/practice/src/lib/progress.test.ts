@@ -4,6 +4,7 @@ import {
 	bestScore,
 	CLEAN_FROM,
 	daysBetween,
+	DEFAULT_GUITAR,
 	dueDrills,
 	emptyPractice,
 	lastTake,
@@ -14,6 +15,7 @@ import {
 	recordTake,
 	ROUGH_BELOW,
 	scheduleDrills,
+	setGuitar,
 	setStaffAboveTab,
 	type Take,
 	TAKES_KEPT,
@@ -203,8 +205,20 @@ describe('setStaffAboveTab', () => {
 		const data = emptyPractice();
 		expect(data.settings.staffAboveTab).toBe(false);
 		const on = setStaffAboveTab(data, true);
-		expect(on.settings).toEqual({ timingOffset: 0, staffAboveTab: true });
+		expect(on.settings).toEqual({ timingOffset: 0, staffAboveTab: true, guitar: DEFAULT_GUITAR });
 		expect(on.schedule).toBe(data.schedule);
 		expect(setStaffAboveTab(on, false).settings.staffAboveTab).toBe(false);
+	});
+});
+
+describe('setGuitar', () => {
+	it('changes only the switches it is given', () => {
+		const data = setGuitar(emptyPractice(), { leftHanded: true });
+		expect(data.settings.guitar).toEqual({ ...DEFAULT_GUITAR, leftHanded: true });
+		expect(setGuitar(data, { strokes: false }).settings.guitar).toEqual({
+			...DEFAULT_GUITAR,
+			leftHanded: true,
+			strokes: false
+		});
 	});
 });

@@ -1,7 +1,9 @@
 import {
 	type AudioEngine,
 	type Bus,
+	playGuitar,
 	secondsPerBeat,
+	STRUM_SPREAD,
 	transportPosition,
 	type TransportPosition,
 	type Voice
@@ -17,13 +19,19 @@ export type PlaybackOptions = {
 	guide: boolean;
 	/** Beats counted before the drill starts. Defaults to one bar. */
 	countIn?: number;
+	/**
+	 * The notes each event sounds on a guitar, from `guitarPart`. When given, the guide plucks them on the guitar
+	 * voice in place of the event's own notes on the keys.
+	 */
+	strings?: readonly (readonly number[])[];
 };
 
 /** One sound of a take, timed in seconds from the first beat of the drill. Count-in sounds have negative times. */
 export type PlannedSound =
 	| { kind: 'click'; time: number; strong: boolean }
 	| { kind: 'tone'; time: number; midi: number; duration: number; voice: Voice; gain: number }
-	| { kind: 'pad'; time: number; sound: PadSound };
+	| { kind: 'pad'; time: number; sound: PadSound }
+	| { kind: 'string'; time: number; midi: number; duration: number; level: number };
 
 const BEATS_PER_BAR = 4;
 /** Progressions get a bass note under each chord, an octave or two below the keys. */
@@ -32,6 +40,8 @@ const BASS_BASE = 36;
 const FOOT_NOTE = 38;
 /** Guide notes stop just short of the next one, but never last less than this many seconds. */
 const SHORTEST_GUIDE = 0.3;
+/** Level of a plucked guide note, and of each string of a plucked chord. */
+const STRING_LEVEL = { single: 0.9, chord: 0.6 };
 /** How long after "now" the count-in starts, so the first click is not cut off. */
 const LEAD_IN = 0.12;
 
@@ -41,6 +51,7 @@ const LEAD_IN = 0.12;
  * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger.
  * - A progression always gets a bass note on each root, for two beats.
  * - With the guide on, notes and chords are played, and rhythm drills play a pad sound for each hand and the foot.
+ *   Given `strings`, notes and chords are plucked on the guitar voice instead.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
 	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
@@ -56,7 +67,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 	}
 
 	const single = drill.settings.type === 'scale' || drill.settings.type === 'tab';
-	for (const event of drill.events) {
+	for (const [index, event] of drill.events.entries()) {
 		const time = event.beat * beat;
 		if (drill.settings.type === 'progression' && event.chord) {
 			sounds.push({
@@ -71,6 +82,15 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		if (!guide) continue;
 		if (event.hit) sounds.push({ kind: 'pad', time, sound: event.hit.hand === 'L' ? 'hit-left' : 'hit-right' });
 		const duration = Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
+		const strings = options.strings?.[index];
+		if (strings) {
+			const level = strings.length > 1 ? STRING_LEVEL.chord : STRING_LEVEL.single;
+			// A chord is strummed down, lowest string first.
+			for (const [string, midi] of strings.entries()) {
+				sounds.push({ kind: 'string', time: time + string * STRUM_SPREAD, midi, duration, level });
+			}
+			continue;
+		}
 		for (const midi of event.midi)
 			sounds.push({ kind: 'tone', time, midi, duration, voice: 'keys', gain: single ? 0.22 : 0.12 });
 	}
@@ -125,7 +145,9 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 		const time = startTime + sound.time;
 		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, bus });
 		else if (sound.kind === 'pad') playPad(engine, sound.sound, { time, bus });
-		else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
+		else if (sound.kind === 'string') {
+			playGuitar(bus.node, sound.midi, { time, duration: sound.duration, level: sound.level });
+		} else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
 	}
 
 	const startedAt = performance.now() + (startTime - engine.now() + engine.latency()) * 1000;

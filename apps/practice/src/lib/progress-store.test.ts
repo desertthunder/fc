@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emptyPractice, type PracticeData, recordTake, scheduleDrills } from './progress';
+import { DEFAULT_GUITAR, emptyPractice, type PracticeData, recordTake, scheduleDrills } from './progress';
 import {
 	exportFileName,
 	exportPractice,
@@ -22,7 +22,10 @@ const fakeStorage = (initial: Record<string, string> = {}) => {
 const sample = (): PracticeData => {
 	const data = scheduleDrills(emptyPractice(), ['a', 'b'], '2026-12-03');
 	const played = recordTake(data, { drillId: 'a', instrument: 'keys', bpm: 72, time: 1_796_000_000_000, score: 0.9 });
-	return { ...played, settings: { timingOffset: 35, staffAboveTab: true } };
+	return {
+		...played,
+		settings: { timingOffset: 35, staffAboveTab: true, guitar: { ...DEFAULT_GUITAR, leftHanded: true } }
+	};
 };
 
 describe('saving and loading', () => {
@@ -76,11 +79,11 @@ describe('migrate', () => {
 				{ drillId: 'a', instrument: 'pad', bpm: 90, time: 9, score: 0.5 },
 				'nonsense'
 			],
-			settings: { timingOffset: 'lots', staffAboveTab: 'yes' }
+			settings: { timingOffset: 'lots', staffAboveTab: 'yes', guitar: { leftHanded: 'yes' } }
 		});
 		expect(data.schedule).toEqual({ a: { due: '2026-12-04', interval: 2 } });
 		expect(data.takes.map((take) => take.time)).toEqual([9, 5]);
-		expect(data.settings).toEqual({ timingOffset: 0, staffAboveTab: false });
+		expect(data.settings).toEqual({ timingOffset: 0, staffAboveTab: false, guitar: DEFAULT_GUITAR });
 	});
 
 	it('loads version 1 data, dropping the course it used to hold', () => {
@@ -95,8 +98,13 @@ describe('migrate', () => {
 			version: 2,
 			schedule: old.schedule,
 			takes: old.takes,
-			settings: { timingOffset: 20, staffAboveTab: false }
+			settings: { timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR }
 		});
+	});
+
+	it('keeps the guitar switches that were saved and fills in the rest', () => {
+		const data = migrate({ version: 2, settings: { guitar: { leftHanded: true, dotNames: false } } });
+		expect(data.settings.guitar).toEqual({ ...DEFAULT_GUITAR, leftHanded: true, dotNames: false });
 	});
 
 	it('refuses data that is not practice data', () => {

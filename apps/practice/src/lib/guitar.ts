@@ -1,0 +1,253 @@
+import type { Drill, TabStroke } from '@fc/drills';
+import { chordShape, noteAt, scalePositions, type ScalePosition, type Tuning, TUNINGS } from '@fc/theory';
+import type { FretDot, FretRange, TabBar, TabPosition } from '@fc/ui';
+
+/** Where one note is played. `string` is counted as in tab: 1 is the highest string. */
+export type GuitarPlace = {
+	string: number;
+	fret: number;
+	/** The finger that frets it, 1 to 4, when the drill's position says. */
+	finger?: number;
+	stroke?: TabStroke;
+};
+
+/** How a drill is played on the guitar. */
+export type GuitarPart = {
+	/** Where each event of the drill is played, one place per note. */
+	places: GuitarPlace[][];
+	/** The notes each event sounds on the guitar, lowest first, for "Play it for me". */
+	midi: number[][];
+	/** The scale position a scale drill is played in. */
+	position?: ScalePosition;
+	/** The lowest fret the fretting hand sits at, which names the position. */
+	lowest: number;
+	highest: number;
+};
+
+/** Frets a one-finger-to-a-fret position covers. */
+const HAND_SPAN = 4;
+/** Shifts tried when fitting a scale drill into a position: the drill is written around middle C, the guitar sounds lower. */
+const OCTAVE_SHIFTS = [-36, -24, -12, 0, 12];
+/** A board around the hand is drawn at least this many frets wide. */
+const NEAR_FRETS = 6;
+/** The whole board is drawn at least to this fret. */
+const WHOLE_FRETS = 12;
+
+/** Tab counts strings from the highest. The tuning counts from the lowest. */
+export const tabString = (tuning: Tuning, index: number): number => tuning.strings.length - index;
+
+const toTuningIndex = (tuning: Tuning, string: number): number => tuning.strings.length - string;
+
+/** The finger for a fret when each finger keeps to its own fret, from `lowest` up. Open strings have none. */
+const fingerFor = (fret: number, lowest: number): number | undefined =>
+	fret > 0 && fret - lowest >= 0 && fret - lowest < HAND_SPAN ? fret - lowest + 1 : undefined;
+
+/** The first position, lowest on the neck, that holds every note of the drill an octave or more down. */
+const fitPosition = (drill: Drill, tuning: Tuning): { position: ScalePosition; shift: number } | undefined => {
+	if (drill.settings.type !== 'scale' || tuning.strings.length !== TUNINGS.guitar.strings.length) return undefined;
+	const positions = scalePositions(tuning, drill.settings.key, drill.settings.scale);
+	const notes = drill.events.map((event) => event.midi[0]);
+	for (const position of positions) {
+		const held = new Set(position.places.map((place) => place.note));
+		const shift = OCTAVE_SHIFTS.find((shift) => notes.every((note) => held.has(note + shift)));
+		if (shift !== undefined) return { position, shift };
+	}
+	return undefined;
+};
+
+/**
+ * The nearest place to the last one for a note, when no position holds the whole drill: in the guitar's range and
+ * within the first twelve frets.
+ */
+const nearestPlace = (tuning: Tuning, midi: number, previous: GuitarPlace | undefined): GuitarPlace => {
+	const low = tuning.strings[0];
+	let note = midi;
+	while (note - 12 >= low) note -= 12;
+	while (note < low) note += 12;
+	const options = tuning.strings
+		.map((open, index) => ({ string: tabString(tuning, index), fret: note - open }))
+		.filter((place) => place.fret >= 0 && place.fret <= WHOLE_FRETS);
+	const from = previous?.fret ?? 0;
+	return options.sort((a, b) => Math.abs(a.fret - from) - Math.abs(b.fret - from) || b.string - a.string)[0];
+};
+
+/**
+ * Where each note of a drill is played on the guitar.
+ *
+ * - A tab drill is played where it is written.
+ * - A scale drill is played in the lowest CAGED position that holds all its notes, with that position's fingers.
+ * - A chord, progression or chord changes drill is played in each chord's usual shape.
+ */
+export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): GuitarPart => {
+	let places: GuitarPlace[][];
+	let position: ScalePosition | undefined;
+
+	const fit = fitPosition(drill, tuning);
+	if (drill.settings.type === 'tab') {
+		places = drill.events.map((event) => (event.tab ? [{ ...event.tab }] : []));
+	} else if (fit) {
+		position = fit.position;
+		places = drill.events.map((event) => {
+			const place = fit.position.places.find((p) => p.note === event.midi[0] + fit.shift);
+			return place ? [{ string: tabString(tuning, place.string), fret: place.fret, finger: place.finger }] : [];
+		});
+	} else if (drill.events.some((event) => event.chord)) {
+		places = drill.events.map((event) => {
+			if (!event.chord) return [];
+			const shape = chordShape('guitar', event.chord.root, event.chord.quality);
+			return shape.frets.flatMap((fret, index) =>
+				fret === null
+					? []
+					: [
+							{
+								string: tabString(tuning, index),
+								fret,
+								...(shape.fingers[index] ? { finger: shape.fingers[index] } : {})
+							}
+						]
+			);
+		});
+	} else {
+		let previous: GuitarPlace | undefined;
+		places = drill.events.map((event) =>
+			event.midi.map((midi) => {
+				previous = nearestPlace(tuning, midi, previous);
+				return previous;
+			})
+		);
+	}
+
+	const fretted = places.flat().filter((place) => place.fret > 0);
+	const lowest = position?.lowest ?? (fretted.length ? Math.min(...fretted.map((place) => place.fret)) : 0);
+	const highest = Math.max(0, ...places.flat().map((place) => place.fret));
+	if (drill.settings.type === 'tab') {
+		for (const place of places.flat()) {
+			const finger = fingerFor(place.fret, lowest);
+			if (finger) place.finger = finger;
+		}
+	}
+
+	const midi = places.map((notes) =>
+		notes.map((place) => noteAt(tuning, toTuningIndex(tuning, place.string), place.fret)).sort((a, b) => a - b)
+	);
+	return { places, midi, position, lowest, highest };
+};
+
+/** Tab for a drill: its bars, the slots in each, and where each event sits. */
+export type GuitarTab = { bars: TabBar[]; slots: 8 | 16; positions: (TabPosition | undefined)[] };
+
+const BEATS_PER_BAR = 4;
+
+/**
+ * The drill written as tab, one bar per four beats. Bars are split into eighths, or sixteenths when a note starts
+ * between two eighths.
+ *
+ * @param strokes Write the pick strokes the drill marks.
+ */
+export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {}): GuitarTab => {
+	const slots = drill.events.every((event) => Number.isInteger(event.beat * 2)) ? 8 : 16;
+	const bars: { string: number; fret: number; at: number; stroke?: TabStroke }[][] = Array.from(
+		{ length: Math.max(1, Math.ceil(drill.totalBeats / BEATS_PER_BAR)) },
+		() => []
+	);
+	const positions = drill.events.map((event, index) => {
+		const bar = Math.floor(event.beat / BEATS_PER_BAR);
+		const at = Math.round(((event.beat - bar * BEATS_PER_BAR) * slots) / BEATS_PER_BAR);
+		const notes = part.places[index];
+		if (!bars[bar] || notes.length === 0) return undefined;
+		const first = bars[bar].length;
+		for (const place of notes) {
+			bars[bar].push({
+				string: place.string,
+				fret: place.fret,
+				at,
+				...(strokes && place.stroke ? { stroke: place.stroke } : {})
+			});
+		}
+		return { bar, note: first };
+	});
+	return { bars, slots, positions };
+};
+
+/**
+ * The frets to draw: from the nut to fret 12 or past the highest note, or, when `near`, just the frets around the
+ * hand, for a narrow screen.
+ */
+export const boardRange = (part: GuitarPart, near: boolean): FretRange => {
+	if (!near) return { from: 0, to: Math.max(WHOLE_FRETS, part.highest + 1) };
+	const from = Math.max(0, part.lowest - 2);
+	return { from, to: Math.max(from + NEAR_FRETS, part.highest + 1) };
+};
+
+/**
+ * The dots for the event being played. A scale drill shows its whole position, with roots as squares. Any other
+ * drill shows the rest of the bar faded. The current notes are always `next`.
+ *
+ * @param label The text for a dot, such as its note name, or nothing to leave dots empty.
+ * @param root Pitch class of the scale's root, for a scale drill.
+ */
+export const boardDots = (
+	drill: Drill,
+	part: GuitarPart,
+	current: number,
+	{ label, tuning = TUNINGS.guitar }: { label: (midi: number) => string | undefined; tuning?: Tuning }
+): FretDot[] => {
+	const dots = new Map<string, FretDot>();
+	const add = (place: GuitarPlace, role: FretDot['role']) => {
+		const string = toTuningIndex(tuning, place.string);
+		const text = label(noteAt(tuning, string, place.fret));
+		dots.set(`${string}-${place.fret}`, { string, fret: place.fret, role, ...(text ? { label: text } : {}) });
+	};
+
+	if (part.position && drill.settings.type === 'scale') {
+		const root = drill.settings.key;
+		for (const place of part.position.places) {
+			add({ string: tabString(tuning, place.string), fret: place.fret }, place.note % 12 === root ? 'root' : 'scale');
+		}
+	} else {
+		const bar = Math.floor((drill.events[current]?.beat ?? 0) / BEATS_PER_BAR);
+		drill.events.forEach((event, index) => {
+			if (Math.floor(event.beat / BEATS_PER_BAR) === bar) for (const place of part.places[index]) add(place, 'quiet');
+		});
+	}
+	for (const place of part.places[current] ?? []) add(place, 'next');
+	return [...dots.values()];
+};
+
+const ORDINALS = [
+	'Open',
+	'First',
+	'Second',
+	'Third',
+	'Fourth',
+	'Fifth',
+	'Sixth',
+	'Seventh',
+	'Eighth',
+	'Ninth',
+	'Tenth',
+	'Eleventh',
+	'Twelfth',
+	'Thirteenth',
+	'Fourteenth',
+	'Fifteenth',
+	'Sixteenth',
+	'Seventeenth',
+	'Eighteenth',
+	'Nineteenth',
+	'Twentieth'
+];
+
+/** The name of the position the hand sits in, such as "Fifth position", from the lowest fret it frets. */
+export const positionName = (part: GuitarPart): string =>
+	part.lowest < ORDINALS.length ? `${ORDINALS[part.lowest]} position` : `Position at fret ${part.lowest}`;
+
+/** What to do for the event being played, such as "Finger 2, upstroke". */
+export const handText = (part: GuitarPart, current: number): string => {
+	const places = part.places[current] ?? [];
+	if (places.length !== 1) return '';
+	const [place] = places;
+	const parts = [place.fret === 0 ? 'Open string' : place.finger ? `Finger ${place.finger}` : `Fret ${place.fret}`];
+	if (place.stroke) parts.push(`${place.stroke}stroke`);
+	return parts.join(', ');
+};
