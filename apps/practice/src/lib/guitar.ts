@@ -1,5 +1,15 @@
 import type { Drill, TabStroke } from '@fc/drills';
-import { chordShape, noteAt, scalePositions, type ScalePosition, type Tuning, TUNINGS } from '@fc/theory';
+import {
+	chordShape,
+	NOTE_NAMES_SHARP,
+	type NoteNames,
+	noteAt,
+	pitchClass,
+	scalePositions,
+	type ScalePosition,
+	type Tuning,
+	TUNINGS
+} from '@fc/theory';
 import type { FretDot, FretRange, TabBar, TabPosition } from '@fc/ui';
 
 /** Where one note is played. `string` is counted as in tab: 1 is the highest string. */
@@ -94,7 +104,7 @@ export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): Guita
 	} else if (drill.events.some((event) => event.chord)) {
 		places = drill.events.map((event) => {
 			if (!event.chord) return [];
-			const shape = chordShape('guitar', event.chord.root, event.chord.quality);
+			const shape = chordShape('guitar', event.chord.root, event.chord.quality, tuning);
 			return shape.frets.flatMap((fret, index) =>
 				fret === null
 					? []
@@ -237,6 +247,32 @@ const ORDINALS = [
 	'Nineteenth',
 	'Twentieth'
 ];
+
+/**
+ * What to do before a drill in another tuning, such as "Tune string 6 down a whole step, from E to D".
+ * Empty in standard tuning.
+ */
+export const retuneText = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string => {
+	const changes = tuning.strings.flatMap((midi, index) => {
+		const from = TUNINGS.guitar.strings[index];
+		if (midi === from) return [];
+		const steps =
+			Math.abs(midi - from) === 2
+				? 'a whole step'
+				: Math.abs(midi - from) === 1
+					? 'a half step'
+					: `${Math.abs(midi - from)} half steps`;
+		return [
+			`tune string ${tabString(tuning, index)} ${midi < from ? 'down' : 'up'} ${steps}, from ${names[pitchClass(from)]} to ${names[pitchClass(midi)]}`
+		];
+	});
+	const text = changes.join(', and ');
+	return text && text[0].toUpperCase() + text.slice(1);
+};
+
+/** The open strings of a tuning, lowest first, such as "D A D G B E". */
+export const openStrings = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string =>
+	tuning.strings.map((midi) => names[pitchClass(midi)]).join(' ');
 
 /** The name of the position the hand sits in, such as "Fifth position", from the lowest fret it frets. */
 export const positionName = (part: GuitarPart): string =>

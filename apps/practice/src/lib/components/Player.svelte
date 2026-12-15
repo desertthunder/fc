@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { clampTempo, TEMPO_MAX, TEMPO_MIN } from '@fc/audio';
-	import { buildDrill, gradeTake, isChordDrill, type PlayedNote, type TakeResult } from '@fc/drills';
+	import { buildDrill, drillTuning, gradeTake, isChordDrill, type PlayedNote, type TakeResult } from '@fc/drills';
 	import { createNoteInput, type MidiStatus, type NoteEvent, type NoteInput } from '@fc/input';
 	import { BeatGrid, Button, DrumPads, PianoKeys, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
@@ -10,7 +10,7 @@
 	import GuitarView from '#lib/components/GuitarView.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { formatScore } from '#lib/describe.js';
-	import { guitarPart } from '#lib/guitar.js';
+	import { guitarPart, retuneText } from '#lib/guitar.js';
 	import { findDrill, type Lesson, type LessonDrill } from '#lib/lessons/index.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
@@ -51,9 +51,12 @@
 	const bars = barsOf(built);
 	const grid = isRhythm ? gridBars(built) : [];
 	const foot = footSteps(built);
+	const tuning = drillTuning(built.settings);
 	/** A guitar drill is drawn on the guitar view and played along with, since the app does not listen to a guitar. */
 	// svelte-ignore state_referenced_locally
-	const part = drill.instrument === 'guitar' && !isRhythm ? guitarPart(built) : undefined;
+	const part = drill.instrument === 'guitar' && !isRhythm ? guitarPart(built, tuning) : undefined;
+	/** What to retune before a drill in another tuning. Empty in standard tuning. */
+	const retune = part ? retuneText(tuning, built.names) : '';
 	const tabbed = built.settings.type === 'tab' || built.settings.type === 'scale';
 
 	/** The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches. */
@@ -359,7 +362,7 @@
 		</div>
 
 		{#if part}
-			<GuitarView drill={built} {part} {current} title={drill.title}>{@render transport()}</GuitarView>
+			<GuitarView drill={built} {part} {tuning} {current} title={drill.title}>{@render transport()}</GuitarView>
 		{:else if isRhythm}
 			<div class="grids">
 				{#each grid as bar, b (b)}
@@ -481,7 +484,7 @@
 							{isRhythm
 								? 'Press Start, wait for the count-in, then play along on your pad.'
 								: part
-									? 'Press Start, wait for the count-in, then play along on your guitar.'
+									? `${retune ? `${tuning.name} tuning. ${retune}, then press` : 'Press'} Start, wait for the count-in, then play along on your guitar.`
 									: 'Press Start, wait for the count-in, then play along with the click.'}
 						{/if}
 					</p>
@@ -490,7 +493,11 @@
 		</section>
 
 		{#if part}
-			<GuitarSettings tab={tabbed} strokes={part.places.flat().some((place) => place.stroke)} names={built.names} />
+			<GuitarSettings
+				tab={tabbed}
+				strokes={part.places.flat().some((place) => place.stroke)}
+				names={built.names}
+				{tuning} />
 			<section aria-labelledby="along">
 				<h2 id="along">Play-along</h2>
 				<p class="quiet">
