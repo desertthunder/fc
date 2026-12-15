@@ -6,6 +6,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
+	import FindView from '#lib/components/FindView.svelte';
 	import GuitarSettings from '#lib/components/GuitarSettings.svelte';
 	import GuitarView from '#lib/components/GuitarView.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
@@ -43,23 +44,33 @@
 	const LEFT_KEY = 5;
 	const RIGHT_KEY = 11;
 
-	// The page remounts this component for each drill, so the drill is fixed for its whole life.
+	// The page remounts this component for each drill, so the drill's kind is fixed for its whole life.
 	// svelte-ignore state_referenced_locally
-	const built = buildDrill(drill.settings);
-	const isRhythm = built.settings.type === 'rhythm';
-	const isChords = isChordDrill(built.settings);
-	const bars = barsOf(built);
-	const grid = isRhythm ? gridBars(built) : [];
-	const foot = footSteps(built);
+	const settings = drill.settings;
+	/** A find the note drill is built again when its sharps and flats switch changes, so it waits for the take. */
+	const built = $derived(
+		buildDrill(
+			settings.type === 'find'
+				? { ...settings, accidentals: settings.accidentals || practice.data.settings.guitar.accidentals }
+				: settings
+		)
+	);
+	const isRhythm = settings.type === 'rhythm';
+	const isChords = isChordDrill(settings);
+	const isFind = settings.type === 'find';
+	const bars = $derived(barsOf(built));
+	const grid = $derived(isRhythm ? gridBars(built) : []);
+	const foot = $derived(footSteps(built));
 	/** A guitar drill is drawn on the guitar view and played along with, since the app does not listen to a guitar. */
 	// svelte-ignore state_referenced_locally
-	const part = drill.instrument === 'guitar' && !isRhythm ? guitarPart(built) : undefined;
-	const tabbed = built.settings.type === 'tab' || built.settings.type === 'scale';
+	const guitar = drill.instrument === 'guitar' && !isRhythm;
+	const part = $derived(guitar ? guitarPart(built) : undefined);
+	const tabbed = settings.type === 'tab' || settings.type === 'scale';
 
 	/** The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches. */
-	const pitches = built.events.flatMap((event) => event.midi);
-	const from = pitches.length ? Math.floor(Math.min(...pitches) / 12) * 12 : 48;
-	const to = Math.max(...pitches, from + 16) + 1;
+	const pitches = $derived(built.events.flatMap((event) => event.midi));
+	const from = $derived(pitches.length ? Math.floor(Math.min(...pitches) / 12) * 12 : 48);
+	const to = $derived(Math.max(...pitches, from + 16) + 1);
 
 	let chosenBpm = $state<number>();
 	/** Carry on at the tempo of the last take, since tempo is the thing being worked on. */
@@ -68,8 +79,8 @@
 	let countIn = $state(true);
 	// A pad or guitar drill is played along with on a real instrument, which the app cannot hear: it plays the
 	// drill and saves the take without a grade. Keys are graded, since a MIDI or computer keyboard can be heard.
-	let guide = $state(isRhythm || part !== undefined);
-	let grade = $state(!isRhythm && !part);
+	let guide = $state(isRhythm || guitar);
+	let grade = $state(!isRhythm && !guitar);
 
 	let playing = $state(false);
 	/** Where the take has got to, in beats. Negative during the count-in, `null` when stopped. */
@@ -224,7 +235,7 @@
 
 	onMount(() => {
 		// The guitar voice is made as it plays, and nothing listens to a guitar, so there is nothing to load or connect.
-		if (part) return halt;
+		if (guitar) return halt;
 		input = createNoteInput({ onNote, onStatus: (status) => (midi = status), base: from, tap: false });
 		recordings = isRhythm ? loadPads(resolve('/')) : loadPiano(from, to, resolve('/'));
 		// Ask for MIDI straight away only when the browser will not show a prompt for it.
@@ -358,7 +369,9 @@
 			<p class="note">{drill.note}</p>
 		</div>
 
-		{#if part}
+		{#if isFind}
+			<FindView drill={built} {beat} title={drill.title}>{@render transport()}</FindView>
+		{:else if part}
 			<GuitarView drill={built} {part} {current} title={drill.title}>{@render transport()}</GuitarView>
 		{:else if isRhythm}
 			<div class="grids">
@@ -490,7 +503,12 @@
 		</section>
 
 		{#if part}
-			<GuitarSettings tab={tabbed} strokes={part.places.flat().some((place) => place.stroke)} names={built.names} />
+			<GuitarSettings
+				tab={tabbed}
+				strokes={part.places.flat().some((place) => place.stroke)}
+				names={built.names}
+				find={isFind}
+				{playing} />
 			<section aria-labelledby="along">
 				<h2 id="along">Play-along</h2>
 				<p class="quiet">
