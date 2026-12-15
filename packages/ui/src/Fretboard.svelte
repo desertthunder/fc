@@ -1,0 +1,349 @@
+<script lang="ts" module>
+	/** Room for the string names. */
+	const NAMES = 28;
+	/** The open strings' column, left of the nut. */
+	const OPEN = 36;
+	/** Room after the last fret wire. */
+	const END = 12;
+	const TOP = 20;
+	/** Room under the strings for the fret numbers. */
+	const NUMBERS = 34;
+	const BOTTOM = 18;
+	const DOT = 11;
+	/** The ring a next-note dot carries around its fill. */
+	const RING = 15;
+</script>
+
+<script lang="ts">
+	import { NOTE_NAMES_SHARP, type NoteNames, pitchClass, TUNINGS } from '@fc/theory';
+	import { tick } from 'svelte';
+	import {
+		clampPlace,
+		describeBoard,
+		type FretDot,
+		type FretPlace,
+		markerCount,
+		moveCursor,
+		onBoard,
+		ROLE_COLORS,
+		spokenPlace
+	} from './fretboard';
+
+	type Props = {
+		/** Names the board for screen readers. */
+		label?: string;
+		/**
+		 * MIDI note of each open string, lowest-numbered first in the tuning's order: low E first on a guitar. Any
+		 * count of strings.
+		 */
+		strings?: readonly number[];
+		/** The lowest fret drawn. 0 draws the open strings and the nut. */
+		from?: number;
+		/** The highest fret drawn. */
+		to?: number;
+		dots?: readonly FretDot[];
+		/** How each pitch class is spelled, in the string names and in what a screen reader hears. */
+		names?: NoteNames;
+		/** Mirrors the board for a left-handed player: the nut on the right. The highest string stays on top. */
+		leftHanded?: boolean;
+		/** Writes the fret numbers under the strings. */
+		numbers?: boolean;
+		/** Width of one fret in pixels, before the board is scaled to fit its container. */
+		fretWidth?: number;
+		/** Distance between two strings in pixels. */
+		stringGap?: number;
+		/** The place that has the focus, and that arrow keys move from. */
+		cursor?: FretPlace | null;
+		/** Called when a place is tapped, or Enter or Space is pressed on it. */
+		onpick?: (place: FretPlace) => void;
+	};
+
+	let {
+		label = 'Fretboard',
+		strings = TUNINGS.guitar.strings,
+		from = 0,
+		to = 12,
+		dots = [],
+		names = NOTE_NAMES_SHARP,
+		leftHanded = false,
+		numbers = true,
+		fretWidth = 60,
+		stringGap = 30,
+		cursor = $bindable(null),
+		onpick
+	}: Props = $props();
+
+	const id = $props.id();
+	const range = $derived({ from, to });
+	/** The first fret that has a cell between two wires. Fret 0 has its own column left of the nut. */
+	const first = $derived(Math.max(from, 1));
+	const cells = $derived(Math.max(0, to - first + 1));
+	/** The first fret wire: the nut, or the wire below `from`. */
+	const start = $derived(NAMES + (from === 0 ? OPEN : 8));
+	const width = $derived(start + cells * fretWidth + END);
+	const bottom = $derived(TOP + (strings.length - 1) * stringGap);
+	const height = $derived(bottom + (numbers ? NUMBERS : BOTTOM));
+
+	/** Mirrors an x for a left-handed board. */
+	const flip = (x: number) => (leftHanded ? width - x : x);
+	const x = (fret: number) => flip(fret === 0 ? NAMES + OPEN / 2 : start + (fret - first + 0.5) * fretWidth);
+	const y = (string: number) => TOP + (strings.length - 1 - string) * stringGap;
+	const cellWidth = (fret: number) => (fret === 0 ? OPEN : fretWidth);
+
+	const wires = $derived(Array.from({ length: cells + 1 }, (_, index) => first - 1 + index));
+	const markers = $derived(
+		wires
+			.slice(1)
+			.flatMap((fret) =>
+				markerCount(fret) === 2
+					? [0.3, 0.7].map((at) => ({ fret, y: TOP + (bottom - TOP) * at }))
+					: markerCount(fret) === 1
+						? [{ fret, y: (TOP + bottom) / 2 }]
+						: []
+			)
+	);
+	/** Strings from the top of the board down: the highest string first. */
+	const rows = $derived(strings.map((_, string) => strings.length - 1 - string));
+	const frets = $derived(Array.from({ length: to - from + 1 }, (_, index) => from + index));
+
+	const dotAt = $derived(new Map(dots.filter((dot) => onBoard(strings, range, dot)).map((dot) => [key(dot), dot])));
+	const description = $derived(describeBoard(strings, range, dots, names));
+
+	/** Where the focus goes when the board is tabbed into and nothing has the cursor. */
+	const home = $derived(
+		(['next', 'root', 'tone', 'scale', 'quiet'] as const)
+			.map((role) => [...dotAt.values()].find((dot) => dot.role === role))
+			.find(Boolean) ?? { string: strings.length - 1, fret: from }
+	);
+	const focusable = $derived(cursor ? clampPlace(strings, range, cursor) : clampPlace(strings, range, home));
+
+	let svg: SVGSVGElement | undefined = $state();
+
+	function key({ string, fret }: FretPlace) {
+		return `${string}-${fret}`;
+	}
+
+	function textSize(text: string) {
+		return text.length > 3 ? 8 : text.length > 2 ? 9.5 : 12;
+	}
+
+	async function onkeydown(event: KeyboardEvent) {
+		if ((event.key === 'Enter' || event.key === ' ') && onpick) {
+			event.preventDefault();
+			onpick(focusable);
+			return;
+		}
+		const next = moveCursor(strings, range, focusable, event.key, leftHanded);
+		if (!next) return;
+		event.preventDefault();
+		cursor = next;
+		await tick();
+		svg?.querySelector<SVGGElement>(`[data-place="${key(next)}"]`)?.focus();
+	}
+
+	function pick(place: FretPlace) {
+		cursor = place;
+		onpick?.(place);
+	}
+</script>
+
+<svg
+	bind:this={svg}
+	class="fretboard"
+	class:pickable={!!onpick}
+	role="grid"
+	aria-label={label}
+	aria-describedby="{id}-dots {id}-help"
+	viewBox="0 0 {width} {height}"
+	style:--natural="{width}px">
+	<g aria-hidden="true">
+		<rect
+			class="board"
+			x={Math.min(flip(start), flip(start + cells * fretWidth))}
+			y={TOP}
+			width={cells * fretWidth}
+			height={bottom - TOP} />
+		{#each markers as marker (`${marker.fret}-${marker.y}`)}
+			<circle class="marker" cx={x(marker.fret)} cy={marker.y} r="4" />
+		{/each}
+		{#each wires as fret (fret)}
+			<line
+				class={fret === 0 ? 'nut' : 'wire'}
+				x1={flip(start + (fret - first + 1) * fretWidth)}
+				y1={TOP}
+				x2={flip(start + (fret - first + 1) * fretWidth)}
+				y2={bottom} />
+		{/each}
+		{#each rows as string (string)}
+			<line
+				class="string"
+				x1={flip(from === 0 ? NAMES + 4 : start)}
+				y1={y(string)}
+				x2={flip(width - END)}
+				y2={y(string)}
+				style:stroke-width={1 + strings.filter((other) => other > strings[string]).length * 0.3} />
+			<text class="name" x={flip(NAMES / 2 - 2)} y={y(string)}>{names[pitchClass(strings[string])]}</text>
+		{/each}
+		{#if numbers}
+			{#each frets.filter((fret) => fret > 0) as fret (fret)}
+				<text class="number" x={x(fret)} y={bottom + NUMBERS - 10}>{fret}</text>
+			{/each}
+		{/if}
+	</g>
+	{#each rows as string (string)}
+		<g role="row">
+			{#each frets as fret (fret)}
+				{@const place = { string, fret }}
+				{@const dot = dotAt.get(key(place))}
+				{@const text = dot?.label ?? ''}
+				<g
+					class="place"
+					role="gridcell"
+					data-place={key(place)}
+					tabindex={focusable.string === string && focusable.fret === fret ? 0 : -1}
+					aria-label={spokenPlace(strings, place, names, dot)}
+					onclick={() => pick(place)}
+					{onkeydown}
+					onfocus={() => (cursor = place)}>
+					<rect
+						class="hit"
+						x={x(fret) - cellWidth(fret) / 2}
+						y={y(string) - stringGap / 2}
+						width={cellWidth(fret)}
+						height={stringGap} />
+					{#if dot}
+						<g
+							class="dot {dot.role}"
+							aria-hidden="true"
+							style:--fill="var(--fc-{ROLE_COLORS[dot.role].fill})"
+							style:--ink="var(--fc-{ROLE_COLORS[dot.role].ink})">
+							{#if dot.role === 'root'}
+								<rect class="fill" x={x(fret) - DOT} y={y(string) - DOT} width={DOT * 2} height={DOT * 2} rx="3" />
+							{:else}
+								{#if dot.role === 'next'}<circle class="ring" cx={x(fret)} cy={y(string)} r={RING} />{/if}
+								<circle class="fill" cx={x(fret)} cy={y(string)} r={DOT} />
+							{/if}
+							{#if text}
+								<text class="label" x={x(fret)} y={y(string)} style:font-size="{textSize(text)}px">{text}</text>
+							{/if}
+						</g>
+					{/if}
+					<circle class="focus" cx={x(fret)} cy={y(string)} r={RING + 3} />
+				</g>
+			{/each}
+		</g>
+	{/each}
+</svg>
+<p id="{id}-dots" class="hidden">{description}</p>
+<p id="{id}-help" class="hidden">
+	Arrow keys move between strings and frets.{onpick ? ' Enter picks the place.' : ''}
+</p>
+
+<style>
+	.fretboard {
+		display: block;
+		width: var(--natural);
+		max-width: 100%;
+		height: auto;
+		font-family: var(--fc-font-ui);
+		user-select: none;
+	}
+
+	.board {
+		fill: var(--fc-raised);
+	}
+
+	.marker {
+		fill: var(--fc-line);
+	}
+
+	.wire {
+		stroke: var(--fc-edge);
+		stroke-width: 1;
+	}
+
+	.nut {
+		stroke: var(--fc-fg);
+		stroke-width: 4;
+	}
+
+	.string {
+		stroke: var(--fc-muted);
+	}
+
+	text {
+		text-anchor: middle;
+		dominant-baseline: central;
+		pointer-events: none;
+	}
+
+	.name,
+	.number {
+		fill: var(--fc-muted);
+		font-size: 12px;
+	}
+
+	.place {
+		outline: none;
+	}
+
+	.pickable .place {
+		cursor: pointer;
+	}
+
+	.hit {
+		fill: transparent;
+	}
+
+	.fill {
+		fill: var(--fill);
+	}
+
+	.label {
+		fill: var(--ink);
+		font-weight: 600;
+	}
+
+	.next .ring {
+		fill: none;
+		stroke: var(--fc-blue);
+		stroke-width: 1.5;
+	}
+
+	.scale .fill {
+		stroke: var(--fc-purple);
+		stroke-width: 1.5;
+	}
+
+	.quiet .fill {
+		stroke: var(--fc-edge);
+	}
+
+	.quiet .label {
+		font-weight: 400;
+	}
+
+	.focus {
+		fill: none;
+		stroke: none;
+	}
+
+	.place:focus-visible .focus {
+		stroke: var(--fc-fg);
+		stroke-width: 2;
+	}
+
+	.pickable .place:hover .hit {
+		fill: color-mix(in srgb, var(--fc-accent) 12%, transparent);
+	}
+
+	.hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: -1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+</style>

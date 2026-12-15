@@ -8,6 +8,7 @@ import type {
 	ScaleName,
 	VoicingMode
 } from '@fc/theory';
+import type { Stroke, StrumPatternName } from './strum';
 
 /** Which beats the foot taps in a rhythm drill. */
 export type FootName = 'all' | 'oneAndThree' | 'twoAndFour' | 'none';
@@ -44,7 +45,20 @@ export type ProgressionDrillSettings = {
 	progression: ProgressionName;
 	sevenths?: boolean;
 	voicing?: VoicingMode;
+	/** Strum each bar in this pattern. Without one, each chord is played once at the start of its bar. */
+	strum?: StrumPatternName;
 };
+
+/** One chord of a chord changes drill. */
+export type ChordChange = {
+	/** A chord symbol, such as `Em`, `F♯m` or `B7`. */
+	chord: string;
+	/** Bars it lasts. Defaults to 1. */
+	bars?: number;
+};
+
+/** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
+export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly ChordChange[]; strum?: StrumPatternName };
 
 export type RhythmDrillSettings = {
 	type: 'rhythm';
@@ -53,7 +67,15 @@ export type RhythmDrillSettings = {
 	foot?: FootName;
 };
 
-export type DrillSettings = ScaleDrillSettings | ChordDrillSettings | ProgressionDrillSettings | RhythmDrillSettings;
+export type DrillSettings =
+	ScaleDrillSettings | ChordDrillSettings | ProgressionDrillSettings | ChordChangesDrillSettings | RhythmDrillSettings;
+
+/** One eighth-note step of a strummed chord. */
+export type StrumStep = {
+	/** When it falls, in beats from the start of the drill. */
+	beat: number;
+	stroke: Stroke;
+};
 
 /** One thing to play: a note, a chord or a hit. */
 export type DrillEvent = {
@@ -69,8 +91,10 @@ export type DrillEvent = {
 	label: string;
 	/** Second label: a scale degree or a roman numeral. */
 	detail?: string;
-	/** The chord, for chord and progression drills. */
+	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
+	/** Every eighth-note step of the chord's bars, misses included, when the drill has a strum pattern. */
+	strum?: StrumStep[];
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
 		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */
@@ -86,7 +110,7 @@ export type DrillEvent = {
 
 export type Drill = {
 	settings: DrillSettings;
-	/** Note names for the key. Empty for rhythm drills. */
+	/** Note names for the key. Empty for rhythm drills. Chord changes drills use sharps, or flats when a chord is written with one. */
 	names: NoteNames;
 	events: DrillEvent[];
 	/** Length of the drill in beats, rounded up to a whole bar. */

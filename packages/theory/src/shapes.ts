@@ -1,4 +1,5 @@
 import { type ChordQuality, chordIntervals } from './chords';
+import type { CagedForm } from './fretboard';
 import { pitchClass } from './notes';
 
 export type StringedInstrument = 'guitar' | 'ukulele';
@@ -32,9 +33,6 @@ export type ChordShape = {
 	/** The open chord a guitar shape is moved up from, in the CAGED system. Missing for shapes outside it. */
 	form?: CagedForm;
 };
-
-/** The five open chord shapes that every major and minor chord can be played in up the neck, named for C, A, G, E and D. */
-export type CagedForm = 'C' | 'A' | 'G' | 'E' | 'D';
 
 /** A diagram shows this many frets, so shapes that fit are drawn from the nut. */
 const DIAGRAM_FRETS = 4;

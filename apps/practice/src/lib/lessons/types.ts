@@ -46,9 +46,14 @@ export type Lesson = {
 	sections: Section[];
 	sources: Source[];
 	drills: LessonDrill[];
+	/**
+	 * Id of a lesson in another track that this one builds on, such as a concepts lesson that needs a playing lesson.
+	 * Its card links to that lesson. It never stops anyone opening this one.
+	 */
+	needs?: string;
 };
 
-export type TrackId = 'keys' | 'drums';
+export type TrackId = 'keys' | 'drums' | 'guitar-playing' | 'guitar-concepts';
 
 /**
  * The lessons for one instrument, in the order they are meant to be taken. There is no timetable: each person goes
@@ -57,6 +62,8 @@ export type TrackId = 'keys' | 'drums';
 export type Track = {
 	id: TrackId;
 	title: string;
+	/** The track's name inside a sentence, as in "Needs playing lesson 7". */
+	short: string;
 	/** One line for lists. */
 	summary: string;
 	lessons: Lesson[];

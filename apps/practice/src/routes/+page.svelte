@@ -5,11 +5,13 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
+	import { countTracks } from '#lib/describe.js';
 	import { findDrill, LESSONS, TRACKS } from '#lib/lessons/index.js';
 	import { loadPractice } from '#lib/progress-store.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
 	const firstLesson = resolve('/(app)/lessons/[id]', { id: TRACKS[0].lessons[0].id });
+	const hasGuitar = TRACKS.some((track) => track.id.startsWith('guitar'));
 
 	/**
 	 * This page is for a first visit. Someone with saved progress goes straight to Today, unless they asked for
@@ -128,8 +130,9 @@
 		<div class="intro">
 			<h2 id="basics">The basics I mean</h2>
 			<p>
-				Four things I want under my hands without thinking. They come in two tracks, keys and drums, so you can follow
-				one or both. Guitar and ukulele come next.
+				Four things I want under my hands without thinking. They come in {countTracks(TRACKS.length)}, for
+				{hasGuitar ? 'keys, drums and guitar' : 'keys and drums'}, so you can follow one or more.
+				{hasGuitar ? 'Ukulele comes next.' : 'Guitar and ukulele come next.'}
 			</p>
 		</div>
 		<div class="list">

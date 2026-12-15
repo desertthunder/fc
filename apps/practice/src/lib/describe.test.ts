@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	aboutMinutes,
 	countDrills,
+	countTracks,
 	drillMeta,
 	formatScore,
 	lessonInstruments,
@@ -22,6 +23,15 @@ describe('drillMeta', () => {
 
 	it('says pad for rhythm drills', () => {
 		expect(drillMeta(drill('feeling-the-grid/tresillo'))).toBe('Pad · 84 bpm');
+	});
+
+	it('lists the chords of a chord changes drill once', () => {
+		const changes = {
+			...drill('feeling-the-grid/tresillo'),
+			bpm: 60,
+			settings: { type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Bb', bars: 2 }] }
+		} as const;
+		expect(drillMeta(changes)).toBe('Em, B♭ · 60 bpm');
 	});
 });
 
@@ -56,5 +66,14 @@ describe('small formats', () => {
 	it('counts drills in words', () => {
 		expect(countDrills(1)).toBe('1 drill');
 		expect(countDrills(4)).toBe('4 drills');
+	});
+});
+
+describe('countTracks', () => {
+	it('counts tracks in words', () => {
+		expect(countTracks(1)).toBe('one track');
+		expect(countTracks(2)).toBe('two tracks');
+		expect(countTracks(4)).toBe('four tracks');
+		expect(countTracks(12)).toBe('12 tracks');
 	});
 });

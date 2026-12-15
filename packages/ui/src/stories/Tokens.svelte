@@ -7,6 +7,7 @@
 		'fg',
 		'muted',
 		'blue',
+		'blue-light',
 		'sky',
 		'cyan',
 		'purple',

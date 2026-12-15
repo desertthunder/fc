@@ -11,7 +11,19 @@ import {
 	TUNINGS
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
-import { drillIds, findDrill, findLesson, LESSONS, lessonNumber, trackOf, TRACKS } from './index';
+import {
+	drillIds,
+	EVERY_TRACK,
+	findDrill,
+	findLesson,
+	LESSONS,
+	lessonNumber,
+	prerequisite,
+	shownTracks,
+	trackOf,
+	TRACKS
+} from './index';
+import type { Lesson, Track } from './types';
 
 const lessons = LESSONS;
 const drills = lessons.flatMap((lesson) => lesson.drills);
@@ -77,7 +89,7 @@ describe('coverage: everything Practice Room could do', () => {
 	const used = <T>(values: (T | undefined)[]) => new Set(values.filter((value) => value !== undefined));
 
 	it('uses every scale', () => {
-		expect(used(settings.map((s) => (s.type === 'rhythm' ? undefined : s.scale)))).toEqual(
+		expect(used(settings.map((s) => (s.type === 'rhythm' || s.type === 'changes' ? undefined : s.scale)))).toEqual(
 			new Set(Object.keys(SCALES))
 		);
 	});
@@ -150,6 +162,24 @@ describe('tracks', () => {
 		]);
 	});
 
+	it('lists keys, drums and the two guitar tracks, in that order', () => {
+		expect(EVERY_TRACK.map((track) => track.title)).toEqual([
+			'Keys',
+			'Drums and rhythm',
+			'Guitar: playing',
+			'Guitar: concepts'
+		]);
+	});
+
+	it('shows only tracks that have lessons', () => {
+		expect(TRACKS).toEqual(EVERY_TRACK.filter((track) => track.lessons.length > 0));
+		const tracks = EVERY_TRACK.map((track) => ({
+			...track,
+			lessons: track.id === 'guitar-concepts' ? [] : [lesson()]
+		}));
+		expect(shownTracks(tracks).map((track) => track.id)).toEqual(['keys', 'drums', 'guitar-playing']);
+	});
+
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
 		expect(LESSONS).toHaveLength(13);
@@ -173,6 +203,37 @@ describe('tracks', () => {
 		expect(lessonNumber(findLesson('feeling-the-grid')!)).toBe(1);
 		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
 		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
+	});
+});
+
+const lesson = (id = 'a-lesson', needs?: string): Lesson => ({
+	id,
+	title: id,
+	summary: '',
+	sections: [],
+	sources: [],
+	drills: [],
+	needs
+});
+
+describe('prerequisite', () => {
+	const playing: Track = {
+		id: 'guitar-playing',
+		title: 'Guitar: playing',
+		short: 'playing',
+		summary: '',
+		lessons: Array.from({ length: 7 }, (_, i) => lesson(`playing-${i + 1}`))
+	};
+	const concept = lesson('chords-in-a-key-on-guitar', 'playing-7');
+	const concepts: Track = { ...playing, id: 'guitar-concepts', short: 'concepts', lessons: [concept] };
+
+	it('names the playing lesson a concepts lesson needs, by its number in its track', () => {
+		expect(prerequisite(concept, [playing, concepts])).toEqual({ id: 'playing-7', label: 'Needs playing lesson 7' });
+	});
+
+	it('has nothing for a lesson that needs none, or needs one that is not shown', () => {
+		expect(prerequisite(playing.lessons[0], [playing, concepts])).toBeUndefined();
+		expect(prerequisite(concept, [concepts])).toBeUndefined();
 	});
 });
 

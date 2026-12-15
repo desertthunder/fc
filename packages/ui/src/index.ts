@@ -4,6 +4,16 @@ export { default as ChordDiagram } from './ChordDiagram.svelte';
 export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as DrumPads, type Pad } from './DrumPads.svelte';
+export { default as Fretboard } from './Fretboard.svelte';
+export {
+	describeBoard,
+	type FretDot,
+	type FretPlace,
+	type FretRange,
+	type FretRole,
+	spokenPlace,
+	stringNumber
+} from './fretboard';
 export { default as IconButton } from './IconButton.svelte';
 export { default as Lattice } from './Lattice.svelte';
 export {
@@ -28,7 +38,21 @@ export { default as Sheet } from './Sheet.svelte';
 export { default as Slider } from './Slider.svelte';
 export { default as StepGrid } from './StepGrid.svelte';
 export { clampCell, describeCell, type GridCell, type GridSize, moveCursor } from './step-grid';
+export {
+	describeTab,
+	MIN_SLOT_WIDTH,
+	playingOrder,
+	type Stroke,
+	stringNames,
+	type TabBar,
+	type TabNote,
+	tabNoteName,
+	type TabPosition,
+	type TabView,
+	tabView
+} from './tab';
 export { default as Tabs } from './Tabs.svelte';
+export { default as TabStrip } from './TabStrip.svelte';
 export { default as TextField } from './TextField.svelte';
 export { default as Toggle } from './Toggle.svelte';
 export { default as Toolbar } from './Toolbar.svelte';
