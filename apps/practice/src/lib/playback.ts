@@ -55,7 +55,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		}
 	}
 
-	const single = drill.settings.type === 'scale';
+	const single = drill.settings.type === 'scale' || drill.settings.type === 'tab';
 	for (const event of drill.events) {
 		const time = event.beat * beat;
 		if (drill.settings.type === 'progression' && event.chord) {

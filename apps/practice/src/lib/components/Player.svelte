@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { clampTempo, TEMPO_MAX, TEMPO_MIN } from '@fc/audio';
-	import { buildDrill, gradeTake, type PlayedNote, type TakeResult } from '@fc/drills';
+	import { buildDrill, gradeTake, isChordDrill, type PlayedNote, type TakeResult } from '@fc/drills';
 	import { createNoteInput, type MidiStatus, type NoteEvent, type NoteInput } from '@fc/input';
 	import { BeatGrid, Button, DrumPads, PianoKeys, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
@@ -44,7 +44,7 @@
 	// svelte-ignore state_referenced_locally
 	const built = buildDrill(drill.settings);
 	const isRhythm = built.settings.type === 'rhythm';
-	const isChords = built.settings.type !== 'scale' && built.settings.type !== 'rhythm';
+	const isChords = isChordDrill(built.settings);
 	const bars = barsOf(built);
 	const grid = isRhythm ? gridBars(built) : [];
 	const foot = footSteps(built);

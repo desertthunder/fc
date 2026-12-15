@@ -7,6 +7,7 @@ import {
 	diatonicChord,
 	NOTE_NAMES_FLAT,
 	NOTE_NAMES_SHARP,
+	noteAt,
 	noteNames,
 	parentIntervals,
 	parseChordSymbol,
@@ -19,6 +20,7 @@ import {
 	SCALES,
 	shapeNotes,
 	stepToSemitones,
+	type StringedInstrument,
 	TUNINGS,
 	usesSixteenths,
 	voiceChord
@@ -33,7 +35,8 @@ import type {
 	ProgressionDrillSettings,
 	RhythmDrillSettings,
 	ScaleDrillSettings,
-	StrumStep
+	StrumStep,
+	TabDrillSettings
 } from './drill';
 import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
 
@@ -44,6 +47,9 @@ const KEYS_BASE = 48;
 const RHYTHM_BARS = 4;
 /** How many times a progression drill plays its four bars. */
 const PROGRESSION_REPEATS = 2;
+
+/** The highest fret a tab drill may use on each instrument. */
+export const NECK_FRETS: Readonly<Record<StringedInstrument, number>> = { guitar: 22, ukulele: 15 };
 
 const FOOT_STEPS: Readonly<Record<FootName, readonly number[]>> = {
 	all: [0, 4, 8, 12],
@@ -146,6 +152,46 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 	});
 };
 
+const tabNames = (settings: TabDrillSettings) => (settings.flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP);
+
+/** Notes one after another, each sounding the pitch at its string and fret. A rest moves the next note along. */
+const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
+	const tuning = TUNINGS[settings.instrument];
+	const strings = tuning.strings.length;
+	const names = tabNames(settings);
+	const events: DrillEvent[] = [];
+	let beat = 0;
+	for (const [i, written] of settings.notes.entries()) {
+		const at = `Note ${i + 1} of the ${settings.instrument} tab`;
+		const length = 'rest' in written ? written.rest : (written.length ?? 1);
+		if (!(length > 0) || !Number.isFinite(length)) throw new RangeError(`${at} lasts ${length} beats`);
+		if ('rest' in written) {
+			beat += length;
+			continue;
+		}
+		const { string, fret, stroke } = written;
+		if (!Number.isInteger(string) || string < 1 || string > strings) {
+			throw new RangeError(`${at} is on string ${string}, and the ${settings.instrument} has strings 1 to ${strings}`);
+		}
+		const highest = NECK_FRETS[settings.instrument];
+		if (!Number.isInteger(fret) || fret < 0 || fret > highest) {
+			throw new RangeError(`${at} is at fret ${fret}, off a neck of frets 0 to ${highest}`);
+		}
+		// Tab counts strings from the highest, and the tuning lists them from the one nearest the player's face.
+		const midi = noteAt(tuning, strings - string, fret);
+		events.push({
+			beat,
+			duration: length,
+			midi: [midi],
+			pitchClasses: [pitchClass(midi)],
+			label: names[pitchClass(midi)],
+			tab: { string, fret, ...(stroke ? { stroke } : {}) }
+		});
+		beat += length;
+	}
+	return events;
+};
+
 const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 	const rhythm = RHYTHMS[settings.rhythm];
 	const stepsPerBar = rhythm.stepsPerBar ?? 16;
@@ -180,7 +226,7 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  *
  * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar. Chord changes
  * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
- * each chord's event and changes nothing else.
+ * each chord's event and changes nothing else. Tab drills play their notes once, as written.
  *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */
@@ -192,7 +238,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 				? rhythmEvents(settings)
 				: settings.type === 'changes'
 					? changesEvents(settings)
-					: chordEvents(settings);
+					: settings.type === 'tab'
+						? tabEvents(settings)
+						: chordEvents(settings);
 	if (events.length === 0) throw new Error('A drill needs at least one event');
 
 	const last = events[events.length - 1];
@@ -204,7 +252,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 				? []
 				: settings.type === 'changes'
 					? changesNames(settings)
-					: noteNames(settings.key, parentIntervals(settings.scale)),
+					: settings.type === 'tab'
+						? tabNames(settings)
+						: noteNames(settings.key, parentIntervals(settings.scale)),
 		events,
 		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
@@ -212,6 +262,10 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 		stepsPerBar: settings.type === 'rhythm' ? (RHYTHMS[settings.rhythm].stepsPerBar ?? 16) : 16
 	};
 };
+
+/** Whether a drill is graded and shown a chord at a time: chord, progression and chord changes drills. */
+export const isChordDrill = (settings: DrillSettings): boolean =>
+	settings.type === 'chords' || settings.type === 'progression' || settings.type === 'changes';
 
 /**
  * A random order through all seven chords of a key that starts and ends on the first.

@@ -9,7 +9,7 @@ import {
 	practiceMinutes,
 	takeSeconds
 } from './describe';
-import { findDrill, findLesson, LESSONS } from './lessons';
+import { findDrill, findLesson, LESSONS, type LessonDrill } from './lessons';
 
 const drill = (id: string) => findDrill(id)!;
 
@@ -32,6 +32,26 @@ describe('drillMeta', () => {
 			settings: { type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Bb', bars: 2 }] }
 		} as const;
 		expect(drillMeta(changes)).toBe('Em, B♭ · 60 bpm');
+	});
+
+	it('says tab for tab drills', () => {
+		const tab: LessonDrill = {
+			id: 'picking/open-strings',
+			title: 'Open strings',
+			note: 'Alternate down and up.',
+			instrument: 'guitar',
+			bpm: 80,
+			settings: {
+				type: 'tab',
+				instrument: 'guitar',
+				notes: [
+					{ string: 6, fret: 0, stroke: 'down' },
+					{ string: 5, fret: 0, stroke: 'up' }
+				]
+			}
+		};
+		expect(drillMeta(tab)).toBe('Tab · 80 bpm');
+		expect(takeSeconds(tab)).toBe(6);
 	});
 });
 
