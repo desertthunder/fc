@@ -1,0 +1,154 @@
+<script module lang="ts">
+	import { defineMeta } from '@storybook/addon-svelte-csf';
+	import { NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
+	import Fretboard from './Fretboard.svelte';
+	import { type FretDot, type FretPlace, type FretRole, spokenPlace } from './fretboard';
+
+	const { Story } = defineMeta({ title: 'Music/Fretboard', component: Fretboard });
+
+	const guitar = TUNINGS.guitar.strings;
+	const dropD = [38, ...guitar.slice(1)];
+
+	/** Every place between two frets that holds one of the pitch classes, with its note name as the label. */
+	function marks(
+		strings: readonly number[],
+		pitchClasses: readonly number[],
+		from: number,
+		to: number,
+		role: (pc: number) => FretRole
+	): FretDot[] {
+		return strings.flatMap((open, string) =>
+			Array.from({ length: to - from + 1 }, (_, index) => from + index)
+				.filter((fret) => pitchClasses.includes(pitchClass(open + fret)))
+				.map((fret) => {
+					const pc = pitchClass(open + fret);
+					return { string, fret, role: role(pc), label: NOTE_NAMES_SHARP[pc] };
+				})
+		);
+	}
+
+	const everyRole: FretDot[] = [
+		{ string: 1, fret: 3, role: 'root', label: 'C' },
+		{ string: 2, fret: 2, role: 'tone', label: 'E' },
+		{ string: 3, fret: 0, role: 'scale', label: 'G' },
+		{ string: 4, fret: 1, role: 'next', label: 'C' },
+		{ string: 5, fret: 0, role: 'quiet', label: 'E' }
+	];
+
+	/** A minor pentatonic, first position. */
+	const pentatonic = marks(guitar, [9, 0, 2, 4, 7], 5, 8, (pc) => (pc === 9 ? 'root' : 'scale'));
+	const pentatonicNext = pentatonic.map((dot) =>
+		dot.string === 1 && dot.fret === 7 ? { ...dot, role: 'next' as const } : dot
+	);
+
+	/** Every C, E and G up to fret 12. */
+	const cMajor = marks(guitar, [0, 4, 7], 0, 12, (pc) => (pc === 0 ? 'root' : 'tone'));
+
+	/** Fingers for a G major chord, with the rest of the neck faded. */
+	const gChord: FretDot[] = [
+		{ string: 0, fret: 3, role: 'root', label: '2' },
+		{ string: 1, fret: 2, role: 'tone', label: '1' },
+		{ string: 5, fret: 3, role: 'tone', label: '3' },
+		...[2, 3, 4].map((string) => ({ string, fret: 0, role: 'tone' as const }))
+	];
+
+	/** D on the open low string of drop D, and the octave shape. */
+	const dropDDots: FretDot[] = [
+		{ string: 0, fret: 0, role: 'root', label: 'D' },
+		{ string: 1, fret: 0, role: 'quiet', label: 'A' },
+		{ string: 2, fret: 0, role: 'root', label: 'D' },
+		{ string: 0, fret: 5, role: 'scale', label: 'G' },
+		{ string: 1, fret: 5, role: 'scale', label: 'D' },
+		{ string: 2, fret: 5, role: 'scale', label: 'G' }
+	];
+
+	const ukulele: FretDot[] = [
+		{ string: 0, fret: 0, role: 'tone', label: 'G' },
+		{ string: 1, fret: 0, role: 'root', label: 'C' },
+		{ string: 2, fret: 0, role: 'tone', label: 'E' },
+		{ string: 3, fret: 3, role: 'root', label: 'C' }
+	];
+
+	let picked: FretPlace | null = $state(null);
+
+	function pick(place: FretPlace) {
+		picked = place;
+	}
+
+	function said(place: FretPlace | null): string {
+		return place ? `Picked: ${spokenPlace(guitar, place, NOTE_NAMES_SHARP)}` : 'Nothing picked';
+	}
+</script>
+
+<Story name="Every role">
+	{#snippet template()}
+		<Fretboard label="One dot of each role" to={5} dots={everyRole} />
+	{/snippet}
+</Story>
+
+<Story name="Whole neck">
+	{#snippet template()}
+		<Fretboard label="Every C, E and G up to fret 12" dots={cMajor} />
+	{/snippet}
+</Story>
+
+<Story name="One position">
+	{#snippet template()}
+		<Fretboard label="A minor pentatonic, frets 5 to 8" from={5} to={8} dots={pentatonicNext} fretWidth={64} />
+	{/snippet}
+</Story>
+
+<Story name="Frets 3 to 9">
+	{#snippet template()}
+		<Fretboard label="Frets 3 to 9" from={3} to={9} dots={pentatonic} />
+	{/snippet}
+</Story>
+
+<Story name="Fingers, other notes faded">
+	{#snippet template()}
+		<Fretboard
+			label="G major, fingers"
+			to={5}
+			dots={[
+				...gChord,
+				...marks(guitar, [7, 11, 2], 1, 5, () => 'quiet').filter(
+					(dot) => !gChord.some((g) => g.string === dot.string && g.fret === dot.fret)
+				)
+			]} />
+	{/snippet}
+</Story>
+
+<Story name="Drop D">
+	{#snippet template()}
+		<Fretboard label="Drop D" strings={dropD} to={7} dots={dropDDots} />
+	{/snippet}
+</Story>
+
+<Story name="Four strings">
+	{#snippet template()}
+		<Fretboard label="Ukulele, C major" strings={TUNINGS.ukulele.strings} to={5} dots={ukulele} />
+	{/snippet}
+</Story>
+
+<Story name="Left-handed">
+	{#snippet template()}
+		<Fretboard label="A minor pentatonic, left-handed" leftHanded to={9} dots={pentatonicNext} />
+	{/snippet}
+</Story>
+
+<Story name="Pick a place">
+	{#snippet template()}
+		<div style="display: grid; gap: var(--fc-space-3)">
+			<Fretboard label="Pick a place" to={7} dots={picked ? [{ ...picked, role: 'next' }] : []} onpick={pick} />
+			<p style="margin: 0; color: var(--fc-muted)">
+				{said(picked)}
+			</p>
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="No dots, no numbers">
+	{#snippet template()}
+		<Fretboard label="Empty neck" numbers={false} />
+	{/snippet}
+</Story>
