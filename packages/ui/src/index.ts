@@ -36,6 +36,16 @@ export { default as Segmented } from './Segmented.svelte';
 export { default as Select } from './Select.svelte';
 export { default as Sheet } from './Sheet.svelte';
 export { default as Slider } from './Slider.svelte';
+export {
+	type Accidental,
+	describeStaff,
+	type NoteValue,
+	type StaffEvent,
+	type StaffNote,
+	staffBar,
+	valueName,
+	writtenPitch
+} from './staff';
 export { default as StepGrid } from './StepGrid.svelte';
 export { clampCell, describeCell, type GridCell, type GridSize, moveCursor } from './step-grid';
 export {

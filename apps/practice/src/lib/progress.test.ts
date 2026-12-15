@@ -14,6 +14,7 @@ import {
 	recordTake,
 	ROUGH_BELOW,
 	scheduleDrills,
+	setStaffAboveTab,
 	type Take,
 	TAKES_KEPT,
 	toDay,
@@ -194,5 +195,16 @@ describe('progress', () => {
 	it('starts the week on Monday when today is a Sunday or a Monday', () => {
 		expect(weekActivity(emptyPractice(), '2026-12-06')[0].day).toBe('2026-11-30');
 		expect(weekActivity(emptyPractice(), '2026-12-07')[0].day).toBe('2026-12-07');
+	});
+});
+
+describe('setStaffAboveTab', () => {
+	it('is off at first and changes only that setting', () => {
+		const data = emptyPractice();
+		expect(data.settings.staffAboveTab).toBe(false);
+		const on = setStaffAboveTab(data, true);
+		expect(on.settings).toEqual({ timingOffset: 0, staffAboveTab: true });
+		expect(on.schedule).toBe(data.schedule);
+		expect(setStaffAboveTab(on, false).settings.staffAboveTab).toBe(false);
 	});
 });
