@@ -5,3 +5,4 @@ export * from './automation';
 export * from './effects';
 export * from './scheduler';
 export * from './voices';
+export * from './guitar';
