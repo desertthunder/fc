@@ -1,6 +1,6 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { playClap, playHat, playKick, playPad } from '@fc/audio';
+	import { playClap, playGuitar, playHat, playKick, playPad, playStrum } from '@fc/audio';
 	import Button from './Button.svelte';
 	import Slider from './Slider.svelte';
 
@@ -22,6 +22,11 @@
 		// C minor: C3, E flat 3, G3.
 		for (const midi of [48, 51, 55]) playPad(out, midi, { ...hit(), duration: 1.5 });
 	};
+
+	/** E major in open position, low string first. */
+	const E_MAJOR = [40, 47, 52, 56, 59, 64];
+	const strum = (direction: 'down' | 'up', muted = false) =>
+		playStrum(output(), E_MAJOR, { ...hit(), direction, muted, duration: muted ? undefined : 2 });
 
 	/** One bar at 120 bpm: kick on the beats, clap on 2 and 4, hat on every eighth. */
 	const bar = () => {
@@ -47,6 +52,13 @@
 				<Button onclick={() => playClap(output(), hit())}>Clap</Button>
 				<Button onclick={() => playHat(output(), hit())}>Hat</Button>
 				<Button variant="primary" icon="i-bi-play-fill" onclick={bar}>Play a bar</Button>
+			</div>
+			<div class="row">
+				<Button onclick={() => playGuitar(output(), 45, hit())}>Guitar A2</Button>
+				<Button onclick={() => playGuitar(output(), 88, hit())}>Guitar fret 24</Button>
+				<Button onclick={() => strum('down')}>Down strum</Button>
+				<Button onclick={() => strum('up')}>Up strum</Button>
+				<Button onclick={() => strum('down', true)}>Muted strum</Button>
 			</div>
 			<Slider label="Level" bind:value={level} format={(value) => `${value}%`} />
 			<p>Synthesized with Web Audio, with no samples. 100% is the loudest each voice plays without clipping.</p>
