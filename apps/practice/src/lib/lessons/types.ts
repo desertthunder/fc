@@ -1,4 +1,5 @@
 import type { DrillSettings } from '@fc/drills';
+import type { FretDot, TabBar } from '@fc/ui';
 import type { Instrument } from '../progress';
 
 /** Something a lesson's text relies on. Every source has been opened and read. */
@@ -17,10 +18,67 @@ export type Paragraph = {
 	cites?: number[];
 };
 
+/** One chord diagram in a figure, with frets and fingers as `ChordDiagram` takes them. */
+export type ChordShape = {
+	/** Written above the diagram, such as "Em". */
+	name: string;
+	/** The fret on each string, low E first. 0 is an open string and `null` a string that is not played. */
+	frets: readonly (number | null)[];
+	/** The finger on each string, low E first, 1 for the index finger. 0 shows a plain dot. */
+	fingers?: readonly number[];
+	barre?: { fret: number; from: number; to: number };
+	/** The fret at the top of the diagram, when it does not start at the nut. */
+	base?: number;
+};
+
+type FigureText = {
+	/** Shown under the figure. */
+	caption: string;
+	/**
+	 * What the figure shows, in words, read out in its place so the lesson reads the same without the picture. The
+	 * diagrams then read out their own shapes, dots or notes.
+	 */
+	description: string;
+};
+
+/** One or more chord diagrams, with an optional short note beside them. */
+export type ChordsFigure = FigureText & {
+	kind: 'chords';
+	chords: readonly ChordShape[];
+	/** A sentence or two beside the diagrams, such as how the fingers move from one shape to the next. */
+	note?: string;
+};
+
+/** A stretch of a guitar neck with dots on it. */
+export type FretboardFigure = FigureText & {
+	kind: 'fretboard';
+	/** The lowest fret drawn. 0 draws the open strings and the nut. */
+	from: number;
+	/** The highest fret drawn. */
+	to: number;
+	dots: readonly FretDot[];
+};
+
+/** A line of tab. Bars that do not fit across the page wrap onto the next line. */
+export type TabFigure = FigureText & {
+	kind: 'tab';
+	bars: readonly TabBar[];
+	/** How many slots each bar is split into: 8 for eighth notes in 4/4. */
+	slots?: number;
+	/** Writes the name of each note under its fret number. */
+	noteNames?: boolean;
+};
+
+/** A picture between a section's paragraphs. */
+export type Figure = ChordsFigure | FretboardFigure | TabFigure;
+
+/** A paragraph or a figure, in the order they are read. */
+export type Block = Paragraph | Figure;
+
 export type Section = {
 	/** Left out for the opening section. */
 	heading?: string;
-	paragraphs: Paragraph[];
+	blocks: Block[];
 };
 
 /** One drill of a lesson. */

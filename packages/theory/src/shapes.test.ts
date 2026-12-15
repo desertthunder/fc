@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { CHORD_QUALITIES, chordIntervals } from './chords';
 import { pitchClass } from './notes';
-import { chordShape, fingerShape, shapeNotes, solveShape, type StringedInstrument, TUNINGS } from './shapes';
+import {
+	chordShape,
+	chordShapes,
+	fingerShape,
+	shapeNotes,
+	solveShape,
+	type StringedInstrument,
+	TUNINGS
+} from './shapes';
 
 const X = null;
 const ROOTS = Array.from({ length: 12 }, (_, root) => root);
@@ -11,7 +19,17 @@ describe('chordIntervals', () => {
 	it('gives the tones of a quality above its root', () => {
 		expect(chordIntervals('')).toEqual([0, 4, 7]);
 		expect(chordIntervals('m7b5')).toEqual([0, 3, 6, 10]);
-		expect(CHORD_QUALITIES).toHaveLength(12);
+		expect(chordIntervals('5')).toEqual([0, 7]);
+		expect(chordIntervals('sus2')).toEqual([0, 2, 7]);
+		expect(chordIntervals('sus4')).toEqual([0, 5, 7]);
+		expect(chordIntervals('6')).toEqual([0, 4, 7, 9]);
+		expect(chordIntervals('add9')).toEqual([0, 4, 7, 14]);
+	});
+
+	it('lists every quality once, triads first', () => {
+		expect(CHORD_QUALITIES).toHaveLength(17);
+		expect(new Set(CHORD_QUALITIES).size).toBe(17);
+		expect(CHORD_QUALITIES.slice(0, 4)).toEqual(['', 'm', 'dim', 'aug']);
 	});
 });
 
@@ -62,6 +80,17 @@ describe('chordShape on guitar', () => {
 		expect(frets(11, 'm')).toEqual([X, 2, 4, 4, 3, 2]);
 		expect(frets(10, '')).toEqual([X, 1, 3, 3, 3, 1]);
 		expect(frets(11, 'dim')).toEqual([X, 2, 3, 4, 3, X]);
+	});
+
+	it('gives the new qualities a shape low on the neck', () => {
+		expect(frets(4, '5')).toEqual([0, 2, 2, X, X, X]);
+		expect(frets(0, '5')).toEqual([X, 3, 5, 5, X, X]);
+		expect(frets(9, 'sus4')).toEqual([X, 0, 2, 2, 3, 0]);
+		expect(frets(2, 'sus2')).toEqual([X, X, 0, 2, 3, 0]);
+		expect(frets(0, 'add9')).toEqual([X, 3, 2, 0, 3, 3]);
+		expect(frets(2, '5')).toEqual([X, X, 0, 2, 3, X]);
+		expect(frets(9, 'add9')).toEqual([5, 2, 2, 4, 2, 5]);
+		expect(frets(7, '6')).toEqual([3, 2, 0, 0, 0, 0]);
 	});
 });
 
@@ -116,6 +145,92 @@ describe('every chord', () => {
 				expect(pitchClass(notes[0]), `${root} ${quality}`).toBe(root);
 			}
 		}
+	});
+});
+
+describe('chordShapes on guitar', () => {
+	const frets = (root: number, quality: Parameters<typeof chordShapes>[2]) =>
+		chordShapes('guitar', root, quality).map((shape) => shape.frets);
+
+	it('gives C major in all five forms, up the neck', () => {
+		expect(frets(0, '')).toEqual([
+			[X, 3, 2, 0, 1, 0],
+			[X, 3, 5, 5, 5, 3],
+			[8, 7, 5, 5, 5, 8],
+			[8, 10, 10, 9, 8, 8],
+			[X, X, 10, 12, 13, 12]
+		]);
+		expect(chordShapes('guitar', 0, '').map((shape) => shape.form)).toEqual(['C', 'A', 'G', 'E', 'D']);
+	});
+
+	it('fingers and barres the moved forms the way they are taught', () => {
+		const [c, a, g, e, d] = chordShapes('guitar', 0, '');
+		expect(c.fingers).toEqual([0, 3, 2, 0, 1, 0]);
+		expect(a).toMatchObject({ fingers: [0, 1, 2, 3, 4, 1], barre: { fret: 3, from: 1, to: 5 }, base: 3 });
+		expect(g).toMatchObject({ fingers: [3, 2, 1, 1, 1, 4], barre: { fret: 5, from: 2, to: 4 }, base: 5 });
+		expect(e).toMatchObject({ fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 8, from: 0, to: 5 }, base: 8 });
+		expect(d).toMatchObject({ fingers: [0, 0, 1, 2, 4, 3], base: 10 });
+		expect(d.barre).toBeUndefined();
+	});
+
+	it('gives a power chord on two and three strings, rooted on strings 6 and 5', () => {
+		const shapes = chordShapes('guitar', 9, '5');
+		expect(shapes.map((shape) => shape.frets)).toEqual([
+			[X, 0, 2, X, X, X],
+			[X, 0, 2, 2, X, X],
+			[5, 7, X, X, X, X],
+			[5, 7, 7, X, X, X]
+		]);
+		expect(shapes[2].fingers).toEqual([1, 3, 0, 0, 0, 0]);
+		expect(shapes[3].fingers).toEqual([1, 3, 4, 0, 0, 0]);
+		expect(shapes.every((shape) => shape.form === undefined)).toBe(true);
+	});
+
+	it('puts a familiar open shape in place of the form it matches, or first', () => {
+		expect(frets(7, '7')[0]).toEqual([3, 2, 0, 0, 0, 1]);
+		expect(chordShapes('guitar', 7, '7')[0].form).toBe('G');
+		expect(frets(11, '7')[0]).toEqual([X, 2, 1, 2, 0, 2]);
+		expect(chordShapes('guitar', 11, '7')[0].form).toBeUndefined();
+	});
+
+	it('gives every major and minor chord all five forms', () => {
+		for (const root of ROOTS) {
+			for (const quality of ['', 'm'] as const) {
+				const forms = chordShapes('guitar', root, quality).map((shape) => shape.form);
+				expect(sorted(forms.map((form) => 'CAGED'.indexOf(form!))), `${root} ${quality}`).toEqual([0, 1, 2, 3, 4]);
+			}
+		}
+	});
+
+	it('sounds only the chord, roots it in the bass and fits one hand, for every root and quality', () => {
+		for (const root of ROOTS) {
+			for (const quality of CHORD_QUALITIES) {
+				const tones = chordIntervals(quality).map((interval) => pitchClass(root + interval));
+				let last = -1;
+				for (const shape of chordShapes('guitar', root, quality)) {
+					const where = `${root} ${quality || 'major'} ${JSON.stringify(shape.frets)}`;
+					const notes = shapeNotes(TUNINGS.guitar, shape);
+					const sounded = sorted(notes.map(pitchClass));
+					expect(
+						sounded.every((pc) => tones.includes(pc)),
+						where
+					).toBe(true);
+					const missing = tones.filter((pc) => !sounded.includes(pc));
+					expect(tones.length === 4 ? missing.every((pc) => pc === tones[2]) : missing.length === 0, where).toBe(true);
+					expect(pitchClass(notes[0]), where).toBe(root);
+					expect(Math.max(...shape.fingers), where).toBeLessThanOrEqual(4);
+					const fretted = shape.frets.flatMap((fret) => (fret ? [fret] : []));
+					expect(Math.max(...fretted) - Math.min(...fretted), where).toBeLessThanOrEqual(3);
+					const lowest = Math.min(...shape.frets.flatMap((fret) => (fret === null ? [] : [fret])));
+					expect(lowest, where).toBeGreaterThanOrEqual(last);
+					last = lowest;
+				}
+			}
+		}
+	});
+
+	it('gives a ukulele its one shape', () => {
+		expect(chordShapes('ukulele', 0, '')).toEqual([chordShape('ukulele', 0, '')]);
 	});
 });
 

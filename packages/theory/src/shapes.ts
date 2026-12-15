@@ -1,4 +1,5 @@
 import { type ChordQuality, chordIntervals } from './chords';
+import type { CagedForm } from './fretboard';
 import { pitchClass } from './notes';
 
 export type StringedInstrument = 'guitar' | 'ukulele';
@@ -29,6 +30,8 @@ export type ChordShape = {
 	barre?: { fret: number; from: number; to: number };
 	/** The fret a diagram of the shape starts at. 1 means the nut is at the top. */
 	base: number;
+	/** The open chord a guitar shape is moved up from, in the CAGED system. Missing for shapes outside it. */
+	form?: CagedForm;
 };
 
 /** A diagram shows this many frets, so shapes that fit are drawn from the nut. */
@@ -90,85 +93,173 @@ const GUITAR_OPEN: Readonly<Record<string, readonly (number | null)[]>> = {
 	'5:maj7': [X, X, 3, 2, 1, 0],
 	'4:aug': [0, 3, 2, 1, 1, 0],
 	'7:aug': [3, 2, 1, 0, 0, 3],
-	'9:aug': [X, 0, 3, 2, 2, 1]
+	'9:aug': [X, 0, 3, 2, 2, 1],
+	'0:add9': [X, 3, 2, 0, 3, 3],
+	'7:6': [3, 2, 0, 0, 0, 0],
+	'2:5': [X, X, 0, 2, 3, X]
 };
 
 /**
  * A guitar shape that keeps its outline as it moves up the neck. `frets` are counted from wherever the shape
  * sits, and `root` is the string that carries the root. At the nut the zeros are open strings.
  */
-type Form = { root: number; frets: readonly (number | null)[] };
+type Form = {
+	name?: CagedForm;
+	root: number;
+	frets: readonly (number | null)[];
+	/** Fingers for the moved shape, where they differ from what `fingerShape` would give. */
+	fingers?: readonly number[];
+};
 
-/** The movable forms for each quality, named for the open chord each one comes from. */
+/**
+ * The movable forms for each quality, in CAGED order. A form is left out where moving it up the neck would
+ * take more than four fingers or a stretch past four frets.
+ */
 const GUITAR_FORMS: Readonly<Record<ChordQuality, readonly Form[]>> = {
 	'': [
-		{ root: 0, frets: [0, 2, 2, 1, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 2, 2, 0] },
-		{ root: 2, frets: [X, X, 0, 2, 3, 2] }
+		{ name: 'C', root: 1, frets: [X, 3, 2, 0, 1, 0] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 2, 2, 0] },
+		{ name: 'G', root: 0, frets: [3, 2, 0, 0, 0, 3] },
+		{ name: 'E', root: 0, frets: [0, 2, 2, 1, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 3, 2] }
 	],
 	m: [
-		{ root: 0, frets: [0, 2, 2, 0, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 2, 1, 0] },
-		{ root: 2, frets: [X, X, 0, 2, 3, 1] }
+		{ name: 'C', root: 1, frets: [X, 3, 1, 0, 1, X] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 2, 1, 0] },
+		{ name: 'G', root: 0, frets: [3, 1, 0, 0, 3, X] },
+		{ name: 'E', root: 0, frets: [0, 2, 2, 0, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 3, 1] }
 	],
 	dim: [
-		{ root: 0, frets: [0, 1, 2, 0, X, X] },
-		{ root: 1, frets: [X, 0, 1, 2, 1, X] }
+		{ name: 'E', root: 0, frets: [0, 1, 2, 0, X, X] },
+		{ name: 'A', root: 1, frets: [X, 0, 1, 2, 1, X] }
 	],
 	aug: [
-		{ root: 1, frets: [X, 2, 1, 0, 0, X] },
-		{ root: 2, frets: [X, X, 2, 1, 1, 0] }
+		{ name: 'A', root: 1, frets: [X, 2, 1, 0, 0, X] },
+		{ name: 'D', root: 2, frets: [X, X, 2, 1, 1, 0] }
+	],
+	sus2: [
+		{ name: 'C', root: 1, frets: [X, 3, 0, 0, 1, 3] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 2, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 3, 0] }
+	],
+	sus4: [
+		{ name: 'A', root: 1, frets: [X, 0, 2, 2, 3, 0] },
+		{ name: 'E', root: 0, frets: [0, 2, 2, 2, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 3, 3] }
+	],
+	'5': [
+		{ root: 0, frets: [0, 2, X, X, X, X], fingers: [1, 3, 0, 0, 0, 0] },
+		{ root: 0, frets: [0, 2, 2, X, X, X], fingers: [1, 3, 4, 0, 0, 0] },
+		{ root: 1, frets: [X, 0, 2, X, X, X], fingers: [0, 1, 3, 0, 0, 0] },
+		{ root: 1, frets: [X, 0, 2, 2, X, X], fingers: [0, 1, 3, 4, 0, 0] }
 	],
 	maj7: [
-		{ root: 0, frets: [0, 2, 1, 1, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 1, 2, 0] },
-		{ root: 2, frets: [X, X, 0, 2, 2, 2] }
+		{ name: 'C', root: 1, frets: [X, 3, 2, 0, 0, 0] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 1, 2, 0] },
+		{ name: 'G', root: 0, frets: [3, 2, 0, 0, 0, 2] },
+		{ name: 'E', root: 0, frets: [0, 2, 1, 1, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 2, 2] }
 	],
 	'7': [
-		{ root: 0, frets: [0, 2, 0, 1, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 0, 2, 0] },
-		{ root: 2, frets: [X, X, 0, 2, 1, 2] }
+		{ name: 'C', root: 1, frets: [X, 3, 2, 3, 1, X] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 0, 2, 0] },
+		{ name: 'G', root: 0, frets: [3, 2, 0, 0, 0, 1] },
+		{ name: 'E', root: 0, frets: [0, 2, 0, 1, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 1, 2] }
 	],
 	m7: [
-		{ root: 0, frets: [0, 2, 0, 0, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 0, 1, 0] },
-		{ root: 2, frets: [X, X, 0, 2, 1, 1] }
+		{ name: 'C', root: 1, frets: [X, 3, 1, 3, 1, 3] },
+		{ name: 'A', root: 1, frets: [X, 0, 2, 0, 1, 0] },
+		{ name: 'E', root: 0, frets: [0, 2, 0, 0, 0, 0] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 1, 1] }
 	],
 	m7b5: [
-		{ root: 0, frets: [1, X, 1, 1, 0, X] },
-		{ root: 1, frets: [X, 0, 1, 0, 1, X] }
+		{ name: 'E', root: 0, frets: [1, X, 1, 1, 0, X] },
+		{ name: 'A', root: 1, frets: [X, 0, 1, 0, 1, X] }
 	],
 	dim7: [
-		{ root: 1, frets: [X, 1, 2, 0, 2, X] },
-		{ root: 2, frets: [X, X, 0, 1, 0, 1] }
+		{ name: 'A', root: 1, frets: [X, 1, 2, 0, 2, X] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 1, 0, 1] }
 	],
 	mMaj7: [
-		{ root: 0, frets: [0, 2, 1, 0, 0, 0] },
-		{ root: 1, frets: [X, 0, 2, 1, 1, 0] }
+		{ name: 'A', root: 1, frets: [X, 0, 2, 1, 1, 0] },
+		{ name: 'E', root: 0, frets: [0, 2, 1, 0, 0, 0] }
 	],
 	'maj7#5': [
-		{ root: 1, frets: [X, 0, 3, 1, 2, X] },
-		{ root: 2, frets: [X, X, 0, 3, 2, 2] }
+		{ name: 'A', root: 1, frets: [X, 0, 3, 1, 2, X] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 3, 2, 2] }
 	],
 	'7#5': [
-		{ root: 1, frets: [X, 0, 3, 0, 2, 1] },
-		{ root: 2, frets: [X, X, 0, 3, 1, 2] }
+		{ name: 'A', root: 1, frets: [X, 0, 3, 0, 2, 1] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 3, 1, 2] }
+	],
+	'6': [
+		{ name: 'A', root: 1, frets: [X, 0, X, 2, 2, 2] },
+		{ name: 'G', root: 0, frets: [3, 2, 0, 0, 0, 0] },
+		{ name: 'E', root: 0, frets: [0, 2, X, 1, 2, X] },
+		{ name: 'D', root: 2, frets: [X, X, 0, 2, 0, 2] }
+	],
+	add9: [
+		{ name: 'C', root: 1, frets: [X, 3, 2, 0, 3, X] },
+		{ name: 'G', root: 0, frets: [3, 0, 0, 2, 0, 3] }
 	]
 };
+
+/** A form moved so that its root string sounds the chord's root, at the lowest fret that does. */
+type Placed = { form: Form; position: number; frets: (number | null)[] };
+
+const place = (form: Form, root: number): Placed => {
+	const position = pitchClass(root - TUNINGS.guitar.strings[form.root] - (form.frets[form.root] ?? 0));
+	const frets = form.frets.map((fret) => (fret === null ? null : fret + position));
+	return { form, position, frets };
+};
+
+/** Finger a placed form, and name the form it came from. */
+const shapeOf = ({ form, position, frets }: Placed): ChordShape => {
+	const shape = fingerShape(frets);
+	if (position > 0 && form.fingers) shape.fingers = [...form.fingers];
+	return form.name ? { ...shape, form: form.name } : shape;
+};
+
+/** The C and G forms are hard to hold as barre chords, so a single shape is taken from them only as a last resort. */
+const BARRE_FORMS: readonly (CagedForm | undefined)[] = ['A', 'E', 'D', undefined];
 
 /** The guitar shape for a chord: a familiar open shape if there is one, otherwise the lowest movable form. */
 const guitarShape = (root: number, quality: ChordQuality): ChordShape => {
 	const open = GUITAR_OPEN[`${root}:${quality}`];
 	if (open) return fingerShape(open);
-	const strings = TUNINGS.guitar.strings;
-	const placed = GUITAR_FORMS[quality].map((form) => {
-		const position = pitchClass(root - strings[form.root] - (form.frets[form.root] ?? 0));
-		const frets = form.frets.map((fret) => (fret === null ? null : fret + position));
+	const forms = GUITAR_FORMS[quality];
+	const usual = forms.filter((form) => BARRE_FORMS.includes(form.name));
+	const placed = (usual.length ? usual : forms).map((form) => {
+		const placed = place(form, root);
 		// Lower on the neck is easier, and a shape that leaves strings out is a little thinner.
-		return { frets, cost: position + frets.filter((fret) => fret === null).length };
+		return { placed, cost: placed.position + placed.frets.filter((fret) => fret === null).length };
 	});
 	placed.sort((a, b) => a.cost - b.cost);
-	return fingerShape(placed[0].frets);
+	return shapeOf(placed[0].placed);
+};
+
+/** The string a shape's lowest note is on. */
+const bassString = (frets: readonly (number | null)[]): number => frets.findIndex((fret) => fret !== null);
+
+/**
+ * Every guitar shape for a chord, in order up the neck.
+ *
+ * Each form sits once, at the lowest fret where it sounds the chord. Where a familiar open shape sits at the nut
+ * on the same bass string as a form, it takes that form's place; otherwise it comes first.
+ */
+const guitarShapes = (root: number, quality: ChordQuality): ChordShape[] => {
+	const placed = GUITAR_FORMS[quality].map((form) => place(form, root));
+	placed.sort((a, b) => a.position - b.position);
+	const shapes = placed.map(shapeOf);
+	const open = GUITAR_OPEN[`${root}:${quality}`];
+	if (!open) return shapes;
+	const at = placed.findIndex((one) => one.position === 0 && bassString(one.frets) === bassString(open));
+	if (at === -1) return [fingerShape(open), ...shapes];
+	const name = placed[at].form.name;
+	shapes[at] = name ? { ...fingerShape(open), form: name } : fingerShape(open);
+	return shapes;
 };
 
 /** A shape reaches this many frets, counting the one the first finger is on. */
@@ -221,3 +312,14 @@ export const chordShape = (instrument: StringedInstrument, root: number, quality
 	// Every chord here has at most four notes, so four strings can always sound it.
 	return solveShape(TUNINGS[instrument], tones) ?? fingerShape(TUNINGS[instrument].strings.map(() => 0));
 };
+
+/**
+ * Every shape to play a chord with, in order up the neck.
+ *
+ * On a guitar that is each CAGED form the chord has, or each power chord shape. A ukulele gives its one shape.
+ *
+ * @param root Pitch class of the chord's root, 0 (C) to 11 (B).
+ * @example chordShapes('guitar', 0, '').map((shape) => shape.form) // ['C', 'A', 'G', 'E', 'D']
+ */
+export const chordShapes = (instrument: StringedInstrument, root: number, quality: ChordQuality): ChordShape[] =>
+	instrument === 'guitar' ? guitarShapes(pitchClass(root), quality) : [chordShape(instrument, root, quality)];

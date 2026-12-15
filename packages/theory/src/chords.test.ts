@@ -100,6 +100,17 @@ describe('PROGRESSIONS and CHORD_ORDERS', () => {
 	});
 });
 
+describe('chordSymbol', () => {
+	it('writes the sus, power, sixth and add9 chords', () => {
+		const names = noteNames(0, [0, 2, 4, 5, 7, 9, 11]);
+		expect(chordSymbol({ root: 9, quality: 'sus2' }, names)).toBe('Asus2');
+		expect(chordSymbol({ root: 2, quality: 'sus4' }, names)).toBe('Dsus4');
+		expect(chordSymbol({ root: 4, quality: '5' }, names)).toBe('E5');
+		expect(chordSymbol({ root: 7, quality: '6' }, names)).toBe('G6');
+		expect(chordSymbol({ root: 0, quality: 'add9' }, names)).toBe('Cadd9');
+	});
+});
+
 describe('parseChordSymbol', () => {
 	it('reads what chordSymbol writes, for every root and quality', () => {
 		for (const names of [NOTE_NAMES_SHARP, NOTE_NAMES_FLAT])
@@ -117,6 +128,6 @@ describe('parseChordSymbol', () => {
 	});
 
 	it('refuses anything else', () => {
-		for (const symbol of ['', 'H', 'em', 'Csus4', 'C#b', 'Am add9']) expect(() => parseChordSymbol(symbol)).toThrow();
+		for (const symbol of ['', 'H', 'em', 'Csus', 'C#b', 'Am add9']) expect(() => parseChordSymbol(symbol)).toThrow();
 	});
 });

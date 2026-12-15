@@ -1,6 +1,6 @@
-import { RHYTHMS, type RhythmName } from '@fc/theory';
+import { NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
-import { buildDrill, shuffledOrder } from './build';
+import { buildDrill, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
 
 const labels = (drill: ReturnType<typeof buildDrill>) => drill.events.map((event) => event.label);
 
@@ -315,5 +315,87 @@ describe('buildDrill: strum patterns', () => {
 		expect(plain.events.every((event) => !('strum' in event))).toBe(true);
 		expect(strummed.events.map((event) => ({ ...event, strum: undefined }))).toEqual(plain.events);
 		expect({ ...strummed, settings: null, events: null }).toEqual({ ...plain, settings: null, events: null });
+	});
+});
+
+describe('buildDrill: tab', () => {
+	/** Two bars climbing the low strings in eighths, then quarters with a rest. */
+	const twoBars = buildDrill({
+		type: 'tab',
+		instrument: 'guitar',
+		notes: [
+			{ string: 6, fret: 0, length: 0.5, stroke: 'down' },
+			{ string: 6, fret: 3, length: 0.5, stroke: 'up' },
+			{ string: 5, fret: 0, length: 0.5, stroke: 'down' },
+			{ string: 5, fret: 2, length: 0.5, stroke: 'up' },
+			{ string: 4, fret: 0, stroke: 'down' },
+			{ string: 4, fret: 2, stroke: 'down' },
+			{ string: 3, fret: 0 },
+			{ rest: 1 },
+			{ string: 2, fret: 0 },
+			{ string: 1, fret: 0, length: 1 }
+		]
+	});
+
+	it('plays each note at its time with the pitch of its string and fret', () => {
+		expect(labels(twoBars)).toEqual(['E', 'G', 'A', 'B', 'D', 'E', 'G', 'B', 'E']);
+		expect(twoBars.events.map((event) => event.midi[0])).toEqual([40, 43, 45, 47, 50, 52, 55, 59, 64]);
+		expect(twoBars.events.map((event) => event.beat)).toEqual([0, 0.5, 1, 1.5, 2, 3, 4, 6, 7]);
+		expect(twoBars.events.map((event) => event.duration)).toEqual([0.5, 0.5, 0.5, 0.5, 1, 1, 1, 1, 1]);
+		expect(twoBars.totalBeats).toBe(8);
+		expect(twoBars.minGap).toBe(0.5);
+		expect(twoBars.names).toEqual(NOTE_NAMES_SHARP);
+	});
+
+	it('keeps the string, fret and stroke on each event, and no stroke where none is written', () => {
+		expect(twoBars.events[1]).toEqual({
+			beat: 0.5,
+			duration: 0.5,
+			midi: [43],
+			pitchClasses: [7],
+			label: 'G',
+			tab: { string: 6, fret: 3, stroke: 'up' }
+		});
+		expect(twoBars.events[6].tab).toEqual({ string: 3, fret: 0 });
+	});
+
+	it('counts strings from the highest on a ukulele too', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'ukulele',
+			notes: [
+				{ string: 1, fret: 0 },
+				{ string: 4, fret: 0 }
+			]
+		});
+		expect(drill.events.map((event) => event.midi[0])).toEqual([69, 67]);
+	});
+
+	it('spells with flats when asked', () => {
+		const drill = buildDrill({ type: 'tab', instrument: 'guitar', flats: true, notes: [{ string: 5, fret: 1 }] });
+		expect(labels(drill)).toEqual(['B♭']);
+	});
+
+	it.each([
+		['a fret past the neck', { string: 1, fret: NECK_FRETS.guitar + 1 }, /fret 23/],
+		['a fret below the nut', { string: 1, fret: -1 }, /fret -1/],
+		['half a fret', { string: 1, fret: 1.5 }, /fret 1.5/],
+		['a seventh string', { string: 7, fret: 0 }, /string 7/],
+		['string 0', { string: 0, fret: 0 }, /string 0/],
+		['a note with no length', { string: 1, fret: 0, length: 0 }, /lasts 0 beats/],
+		['a rest with no length', { rest: 0 }, /lasts 0 beats/]
+	])('refuses %s', (_, note, message) => {
+		expect(() => buildDrill({ type: 'tab', instrument: 'guitar', notes: [{ string: 1, fret: 0 }, note] })).toThrow(
+			message
+		);
+	});
+});
+
+describe('isChordDrill', () => {
+	it('is true for drills played a chord at a time', () => {
+		expect(isChordDrill({ type: 'changes', chords: [{ chord: 'Em' }] })).toBe(true);
+		expect(isChordDrill({ type: 'chords', key: 0, scale: 'major', order: 'up' })).toBe(true);
+		expect(isChordDrill({ type: 'tab', instrument: 'guitar', notes: [] })).toBe(false);
+		expect(isChordDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' })).toBe(false);
 	});
 });

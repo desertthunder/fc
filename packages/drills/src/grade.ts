@@ -1,4 +1,5 @@
 import { pitchClass } from '@fc/theory';
+import { isChordDrill } from './build';
 import type { Drill } from './drill';
 
 /** A note or hit the player made. */
@@ -111,7 +112,7 @@ const gradeNotes = (drill: Drill, beats: Timed[], msPerBeat: number) => {
  * Compare what was played with what the drill expected.
  *
  * Any octave counts. In chord drills the notes of a chord can arrive in any order and inversion; stray notes inside
- * a bar make it wrong, and its timing is taken from the first note. Extra notes are only counted in scale and
+ * a bar make it wrong, and its timing is taken from the first note. Extra notes are only counted in scale, tab and
  * rhythm drills.
  */
 export const gradeTake = (drill: Drill, played: readonly PlayedNote[], options: GradeOptions): TakeResult => {
@@ -123,8 +124,7 @@ export const gradeTake = (drill: Drill, played: readonly PlayedNote[], options: 
 			return { midi: note.midi, time, beat: time / msPerBeat };
 		});
 
-	const isChords = drill.settings.type !== 'scale' && drill.settings.type !== 'rhythm';
-	const { events, extra } = isChords
+	const { events, extra } = isChordDrill(drill.settings)
 		? { events: gradeChords(drill, beats, msPerBeat), extra: 0 }
 		: gradeNotes(drill, beats, msPerBeat);
 

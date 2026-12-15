@@ -39,6 +39,8 @@ export type DrillSchedule = { due: Day; interval: number };
 export type PracticeSettings = {
 	/** Milliseconds taken off every played note before grading, to make up for input delay. */
 	timingOffset: number;
+	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
+	staffAboveTab: boolean;
 };
 
 export type PracticeData = {
@@ -71,7 +73,13 @@ export const emptyPractice = (): PracticeData => ({
 	version: 2,
 	schedule: {},
 	takes: [],
-	settings: { timingOffset: 0 }
+	settings: { timingOffset: 0, staffAboveTab: false }
+});
+
+/** Switch the treble staff above guitar tab on or off. */
+export const setStaffAboveTab = (data: PracticeData, on: boolean): PracticeData => ({
+	...data,
+	settings: { ...data.settings, staffAboveTab: on }
 });
 
 /** The calendar day of a date, in the time zone of the device. */
