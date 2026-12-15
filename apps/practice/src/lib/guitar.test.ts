@@ -1,0 +1,110 @@
+import { buildDrill, type TabNote } from '@fc/drills';
+import { pitchClass } from '@fc/theory';
+import { describe, expect, it } from 'vitest';
+import { boardDots, boardRange, guitarPart, guitarTab, handText, positionName } from './guitar';
+
+/** Frets 5 to 8 on string 6 picked down and up, then on string 5 with no strokes, in eighth notes. */
+const spider = buildDrill({
+	type: 'tab',
+	instrument: 'guitar',
+	notes: [
+		...[5, 6, 7, 8].map((fret, i): TabNote => ({ string: 6, fret, length: 0.5, stroke: i % 2 ? 'up' : 'down' })),
+		...[5, 6, 7, 8].map((fret): TabNote => ({ string: 5, fret, length: 0.5 }))
+	]
+});
+const pentatonic = buildDrill({ type: 'scale', key: 9, scale: 'minorPentatonic', pattern: 'upDown1' });
+const changes = buildDrill({ type: 'changes', chords: [{ chord: 'Em' }, { chord: 'C' }] });
+const noLabel = { label: () => undefined };
+
+describe('guitarPart', () => {
+	it('plays a tab drill where it is written, one finger to a fret', () => {
+		const part = guitarPart(spider);
+		expect(part.places[0]).toEqual([{ string: 6, fret: 5, finger: 1, stroke: 'down' }]);
+		expect(part.places[7]).toEqual([{ string: 5, fret: 8, finger: 4 }]);
+		expect(part.midi.slice(0, 2)).toEqual([[45], [46]]);
+		expect(part.lowest).toBe(5);
+		expect(part.highest).toBe(8);
+	});
+
+	it('plays a scale drill in the lowest position that holds it, with that position’s fingers', () => {
+		const part = guitarPart(pentatonic);
+		expect(part.position?.lowest).toBe(5);
+		expect(part.places.every((notes) => notes.length === 1)).toBe(true);
+		expect(part.midi.map(([midi]) => pitchClass(midi))).toEqual(pentatonic.events.map((e) => pitchClass(e.midi[0])));
+		expect(part.places[0][0]).toMatchObject({ string: 6, fret: 5, finger: 1 });
+		for (const [place] of part.places) expect(place.fret).toBeGreaterThanOrEqual(5);
+	});
+
+	it('plays each chord of a chord drill in its usual shape', () => {
+		const part = guitarPart(changes);
+		expect(part.places[0].map((place) => place.fret)).toEqual([0, 2, 2, 0, 0, 0]);
+		expect(part.midi[0]).toEqual([40, 47, 52, 55, 59, 64]);
+		expect(part.places[1]).toHaveLength(5);
+	});
+});
+
+describe('guitarTab', () => {
+	it('writes eighth notes eight to a bar, with the strokes marked', () => {
+		const tab = guitarTab(spider, guitarPart(spider));
+		expect(tab.slots).toBe(8);
+		expect(tab.bars).toHaveLength(1);
+		expect(tab.bars[0].map((note) => note.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+		expect(tab.bars[0][1]).toEqual({ string: 6, fret: 6, at: 1, stroke: 'up' });
+		expect(tab.positions[3]).toEqual({ bar: 0, note: 3 });
+	});
+
+	it('leaves the strokes out when they are switched off', () => {
+		const tab = guitarTab(spider, guitarPart(spider), { strokes: false });
+		expect(tab.bars[0].some((note) => note.stroke)).toBe(false);
+	});
+
+	it('splits bars into sixteenths when a note starts between two eighths, and keeps rests as gaps', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 1, fret: 0, length: 0.25 },
+				{ string: 1, fret: 2, length: 0.75 },
+				{ rest: 3 },
+				{ string: 2, fret: 1 }
+			]
+		});
+		const tab = guitarTab(drill, guitarPart(drill));
+		expect(tab.slots).toBe(16);
+		expect(tab.bars.map((bar) => bar.map((note) => note.at))).toEqual([[0, 1], [0]]);
+		expect(tab.positions[2]).toEqual({ bar: 1, note: 0 });
+	});
+});
+
+describe('boardRange', () => {
+	it('draws from the nut to fret 12, or the frets around the hand on a narrow screen', () => {
+		const part = guitarPart(spider);
+		expect(boardRange(part, false)).toEqual({ from: 0, to: 12 });
+		expect(boardRange(part, true)).toEqual({ from: 3, to: 9 });
+	});
+});
+
+describe('boardDots', () => {
+	it('shows a scale drill’s whole position, with the roots and the next note', () => {
+		const part = guitarPart(pentatonic);
+		const dots = boardDots(pentatonic, part, 1, noLabel);
+		expect(dots).toHaveLength(part.position?.places.length ?? 0);
+		expect(dots.filter((dot) => dot.role === 'next')).toEqual([{ string: 0, fret: 8, role: 'next' }]);
+		expect(dots.filter((dot) => dot.role === 'root').map((dot) => dot.fret)).toEqual([5, 7, 5]);
+	});
+
+	it('fades the rest of the bar of a tab drill and labels dots when asked', () => {
+		const dots = boardDots(spider, guitarPart(spider), 1, { label: (midi) => String(midi) });
+		expect(dots).toHaveLength(8);
+		expect(dots.find((dot) => dot.role === 'next')).toEqual({ string: 0, fret: 6, role: 'next', label: '46' });
+	});
+});
+
+describe('words', () => {
+	it('names the position and what the hand does', () => {
+		const part = guitarPart(spider);
+		expect(positionName(part)).toBe('Fifth position');
+		expect(handText(part, 1)).toBe('Finger 2, upstroke');
+		expect(handText(guitarPart(changes), 0)).toBe('');
+	});
+});

@@ -41,6 +41,26 @@ export type PracticeSettings = {
 	timingOffset: number;
 	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
 	staffAboveTab: boolean;
+	guitar: GuitarSettings;
+};
+
+/** How the guitar view draws a drill. */
+export type GuitarSettings = {
+	/** Mirror the fretboard, with the nut on the right. */
+	leftHanded: boolean;
+	/** Write each note's name in its dot on the fretboard. */
+	dotNames: boolean;
+	/** Write each note's name under its fret number in the tab. */
+	tabNames: boolean;
+	/** Draw the pick strokes a drill marks over its tab. */
+	strokes: boolean;
+};
+
+export const DEFAULT_GUITAR: Readonly<GuitarSettings> = {
+	leftHanded: false,
+	dotNames: true,
+	tabNames: true,
+	strokes: true
 };
 
 export type PracticeData = {
@@ -73,13 +93,19 @@ export const emptyPractice = (): PracticeData => ({
 	version: 2,
 	schedule: {},
 	takes: [],
-	settings: { timingOffset: 0, staffAboveTab: false }
+	settings: { timingOffset: 0, staffAboveTab: false, guitar: { ...DEFAULT_GUITAR } }
 });
 
 /** Switch the treble staff above guitar tab on or off. */
 export const setStaffAboveTab = (data: PracticeData, on: boolean): PracticeData => ({
 	...data,
 	settings: { ...data.settings, staffAboveTab: on }
+});
+
+/** Change some of the guitar view's switches. */
+export const setGuitar = (data: PracticeData, change: Partial<GuitarSettings>): PracticeData => ({
+	...data,
+	settings: { ...data.settings, guitar: { ...data.settings.guitar, ...change } }
 });
 
 /** The calendar day of a date, in the time zone of the device. */

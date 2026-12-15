@@ -74,6 +74,19 @@ describe('planPlayback', () => {
 		expect(foot.map((pad) => pad.time)).toEqual([0, 2, 4, 6, 8, 10, 12, 14]);
 	});
 
+	it('plucks the guitar notes in place of the keys when given strings, strumming a chord down', () => {
+		const sounds = planPlayback(progression, {
+			bpm: 60,
+			metronome: false,
+			guide: true,
+			strings: progression.events.map(() => [40, 47, 52])
+		});
+		expect(of(sounds, 'tone').every((tone) => tone.voice === 'bass')).toBe(true);
+		const strings = of(sounds, 'string').filter((sound) => sound.time < 1);
+		expect(strings.map((sound) => sound.midi)).toEqual([40, 47, 52]);
+		expect(strings[1].time).toBeGreaterThan(strings[0].time);
+	});
+
 	it('plays tab on a plucked string, carrying slurs and bends without a new pluck', () => {
 		const tab = buildDrill({
 			type: 'tab',
@@ -96,6 +109,7 @@ describe('planPlayback', () => {
 			midi: 64,
 			duration: 2.95,
 			muted: false,
+			level: 1,
 			pitches: [
 				{ time: 1, midi: 66, glide: 0 },
 				{ time: 2, midi: 68, glide: 0.08 }

@@ -1,4 +1,11 @@
-import { emptyPractice, type DrillSchedule, type PracticeData, type Take } from './progress';
+import {
+	DEFAULT_GUITAR,
+	emptyPractice,
+	type DrillSchedule,
+	type GuitarSettings,
+	type PracticeData,
+	type Take
+} from './progress';
 
 /** Where the data is kept in the browser. The format version is inside the data, not in the key. */
 export const STORAGE_KEY = 'fc-practice';
@@ -23,6 +30,21 @@ const isTake = (value: unknown): value is Take =>
 const isSchedule = (value: unknown): value is DrillSchedule =>
 	isObject(value) && isDay(value.due) && isNumber(value.interval) && value.interval >= 1;
 
+/** Saved guitar switches, each one that is missing or not a true or false taking its default. */
+const guitarSettings = (saved: unknown): GuitarSettings => {
+	const switches = isObject(saved) ? saved : {};
+	const pick = (name: keyof GuitarSettings): boolean => {
+		const value = switches[name];
+		return typeof value === 'boolean' ? value : DEFAULT_GUITAR[name];
+	};
+	return {
+		leftHanded: pick('leftHanded'),
+		dotNames: pick('dotNames'),
+		tabNames: pick('tabNames'),
+		strokes: pick('strokes')
+	};
+};
+
 /**
  * Bring saved data of any known version up to the current shape, dropping anything that is not valid.
  * Throws when the data is not practice data at all, or is from a newer version of the app.
@@ -45,7 +67,8 @@ export const migrate = (saved: unknown): PracticeData => {
 		takes: Array.isArray(saved.takes) ? saved.takes.filter(isTake).sort((a, b) => b.time - a.time) : [],
 		settings: {
 			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
-			staffAboveTab: settings.staffAboveTab === true
+			staffAboveTab: settings.staffAboveTab === true,
+			guitar: guitarSettings(settings.guitar)
 		}
 	};
 };
