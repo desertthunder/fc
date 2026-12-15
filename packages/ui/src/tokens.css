@@ -17,6 +17,8 @@
 	--fc-red: #ee5396;
 	--fc-green: #42be65;
 	--fc-yellow: #f1c21b;
+	/* A lighter blue, for a fill that dark text sits on. */
+	--fc-blue-light: #a6c8ff;
 
 	/* The colour interactive things take when active or focused. */
 	--fc-accent: var(--fc-blue);

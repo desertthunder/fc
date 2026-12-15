@@ -4,6 +4,16 @@ export { default as ChordDiagram } from './ChordDiagram.svelte';
 export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as DrumPads, type Pad } from './DrumPads.svelte';
+export { default as Fretboard } from './Fretboard.svelte';
+export {
+	describeBoard,
+	type FretDot,
+	type FretPlace,
+	type FretRange,
+	type FretRole,
+	spokenPlace,
+	stringNumber
+} from './fretboard';
 export { default as IconButton } from './IconButton.svelte';
 export { default as Lattice } from './Lattice.svelte';
 export {
