@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import {
 		CHORD_QUALITIES,
-		type ChordQuality,
 		chordShape,
+		chordShapes,
 		chordSymbol,
 		diatonicChord,
 		noteNames,
@@ -16,20 +16,6 @@
 	const { Story } = defineMeta({ title: 'Music/Chord diagram', component: ChordDiagram });
 
 	const SHARPS = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
-	const SUFFIX: Record<ChordQuality, string> = {
-		'': '',
-		m: 'm',
-		dim: '°',
-		aug: '+',
-		maj7: 'maj7',
-		'7': '7',
-		m7: 'm7',
-		m7b5: 'ø7',
-		dim7: '°7',
-		mMaj7: 'm(maj7)',
-		'maj7#5': 'maj7♯5',
-		'7#5': '7♯5'
-	};
 	const ROOTS = SHARPS.map((_, root) => root);
 	const INSTRUMENTS: StringedInstrument[] = ['guitar', 'ukulele'];
 
@@ -98,6 +84,22 @@
 	{/snippet}
 </Story>
 
+<Story name="Every shape up the neck">
+	{#snippet template()}
+		{#each CHORD_QUALITIES as quality (quality)}
+			<p class="heading">{quality ? chordSymbol({ root: 0, quality }, SHARPS) : 'C major'}</p>
+			<div class="row">
+				{#each chordShapes('guitar', 0, quality) as shape, index (index)}
+					<figure>
+						<figcaption>{shape.form ? `${shape.form} form` : `Shape ${index + 1}`}</figcaption>
+						<ChordDiagram label={chordSymbol({ root: 0, quality }, SHARPS)} {...shape} />
+					</figure>
+				{/each}
+			</div>
+		{/each}
+	{/snippet}
+</Story>
+
 <Story name="Every chord">
 	{#snippet template()}
 		{#each INSTRUMENTS as instrument (instrument)}
@@ -106,8 +108,8 @@
 				<div class="row">
 					{#each ROOTS as root (root)}
 						<figure>
-							<figcaption>{SHARPS[root]}{SUFFIX[quality]}</figcaption>
-							<ChordDiagram label={SHARPS[root] + SUFFIX[quality]} {...chordShape(instrument, root, quality)} />
+							<figcaption>{chordSymbol({ root, quality }, SHARPS)}</figcaption>
+							<ChordDiagram label={chordSymbol({ root, quality }, SHARPS)} {...chordShape(instrument, root, quality)} />
 						</figure>
 					{/each}
 				</div>
