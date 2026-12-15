@@ -1,4 +1,4 @@
-import { NOTE_NAMES_SHARP, type NoteNames, pitchClass, type Tuning, TUNINGS } from '@fc/theory';
+import { harmonicNode, NOTE_NAMES_SHARP, type NoteNames, pitchClass, type Tuning, TUNINGS } from '@fc/theory';
 import { spokenNote } from './lattice';
 
 /** Which way the pick moves: down toward the floor or up toward the player's face. */
@@ -27,6 +27,13 @@ export type TabNote = {
 	vibrato?: boolean;
 	/** "P.M." over the note, and a dashed line on to the last of the palm-muted notes after it. */
 	palmMute?: boolean;
+	/**
+	 * Played as a harmonic, drawn as a diamond around the fret number. A natural harmonic touches the open string over
+	 * the wire of `fret`. An artificial one frets `fret` and touches the string at `touch`.
+	 */
+	harmonic?: 'natural' | 'artificial';
+	/** Where an artificial harmonic touches the string. Defaults to 12 frets above `fret`, an octave up. */
+	touch?: number;
 };
 
 /** The notes of one bar. */
@@ -44,12 +51,54 @@ export const MIN_SLOT_WIDTH = 22;
 /** The MIDI note of an open string, by its guitar number. */
 export const openNote = (tuning: Tuning, string: number): number => tuning.strings[tuning.strings.length - string];
 
-/** The name of the note a fret plays, such as "A♯". */
+/** Where a harmonic touches the string, and the fret pressed under it: 0 for a natural harmonic. */
+export const harmonicTouch = (
+	note: Pick<TabNote, 'fret' | 'harmonic' | 'touch'>
+): { touch: number; fretted: number } =>
+	note.harmonic === 'artificial'
+		? { touch: note.touch ?? note.fret + 12, fretted: note.fret }
+		: { touch: note.fret, fretted: 0 };
+
+type Sounded = Pick<TabNote, 'string' | 'fret' | 'harmonic' | 'touch'>;
+
+/** The MIDI note a tab note sounds. A harmonic sounds above the fret, or at it when no harmonic rings there. */
+export const tabMidi = (note: Sounded, tuning: Tuning = TUNINGS.guitar): number => {
+	if (!note.harmonic) return openNote(tuning, note.string) + note.fret;
+	const { touch, fretted } = harmonicTouch(note);
+	return openNote(tuning, note.string) + fretted + (harmonicNode(touch - fretted)?.above ?? 0);
+};
+
+/** The name of the note a tab note sounds, such as "A♯". For a harmonic, that is the harmonic's pitch. */
 export const tabNoteName = (
-	note: Pick<TabNote, 'string' | 'fret'>,
+	note: Sounded,
 	tuning: Tuning = TUNINGS.guitar,
 	names: NoteNames = NOTE_NAMES_SHARP
-): string => names[pitchClass(openNote(tuning, note.string) + note.fret)];
+): string => names[pitchClass(tabMidi(note, tuning))];
+
+/**
+ * How a note is played, in words, such as "fret 5" or "artificial harmonic, fret 5, C, touch fret 17". Names come
+ * with `names`, except that a harmonic always says what it sounds and an artificial one its fretted note.
+ */
+const playedWords = (note: TabNote, tuning: Tuning, names: NoteNames | false): string[] => {
+	const spelling = names || NOTE_NAMES_SHARP;
+	const name = (midi: number) => spokenNote(spelling[pitchClass(midi)]);
+	if (!note.harmonic) {
+		const parts = [note.fret === 0 ? 'open' : `fret ${note.fret}`];
+		if (names) parts.push(name(tabMidi(note, tuning)));
+		return parts;
+	}
+	const { touch, fretted } = harmonicTouch(note);
+	const node = harmonicNode(touch - fretted);
+	const behind = node?.behind ? 'just behind ' : '';
+	const sounds = `sounds ${name(tabMidi(note, tuning))}`;
+	if (note.harmonic === 'natural') return [`harmonic ${behind || 'at '}fret ${touch}`, sounds];
+	return [
+		'artificial harmonic',
+		`fret ${fretted}, ${name(openNote(tuning, note.string) + fretted)}`,
+		`touch ${behind}fret ${touch}`,
+		sounds
+	];
+};
 
 /** The name of each open string, highest string first, as tab labels its lines. */
 export const stringNames = (tuning: Tuning = TUNINGS.guitar, names: NoteNames = NOTE_NAMES_SHARP): string[] =>
@@ -117,8 +166,7 @@ export const describeTab = (
 			if (bar.length === 0) return `Bar ${b + 1}: rest.`;
 			const notes = playingOrder(bar).map((index) => {
 				const note = bar[index];
-				const parts = [`String ${note.string}`, note.fret === 0 ? 'open' : `fret ${note.fret}`];
-				if (names) parts.push(spokenNote(tabNoteName(note, tuning, names)));
+				const parts = [`String ${note.string}`, ...playedWords(note, tuning, names)];
 				if (note.stroke) parts.push(`${note.stroke}stroke`);
 				parts.push(...markWords(bars, { bar: b, note: index }, tuning, names || NOTE_NAMES_SHARP));
 				if (current?.bar === b && current.note === index) parts.push('current note');

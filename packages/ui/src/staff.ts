@@ -1,6 +1,6 @@
 import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
 import { spokenNote } from './lattice';
-import { openNote, type TabBar, type TabPosition } from './tab';
+import { type TabBar, type TabNote, type TabPosition, tabMidi } from './tab';
 
 /** A written note length. A bar of 4/4 holds one whole note. */
 export type NoteValue = { name: 'whole' | 'half' | 'quarter' | 'eighth' | 'sixteenth'; dotted: boolean };
@@ -68,13 +68,16 @@ const rests = (at: number, length: number, slots: number): StaffEvent[] => {
 	return filled;
 };
 
-/** The written pitch of a tab note. Guitar music is written an octave above where it sounds. */
+/**
+ * The written pitch of a tab note. Guitar music is written an octave above where it sounds, and a harmonic at the
+ * pitch it sounds.
+ */
 export const writtenPitch = (
-	note: { string: number; fret: number },
+	note: Pick<TabNote, 'string' | 'fret' | 'harmonic' | 'touch'>,
 	tuning: Tuning = TUNINGS.guitar,
 	names: NoteNames = NOTE_NAMES_SHARP
 ): Omit<StaffNote, 'index' | 'accidental'> => {
-	const midi = openNote(tuning, note.string) + note.fret + 12;
+	const midi = tabMidi(note, tuning) + 12;
 	const name = names[midi % 12];
 	const octave = Math.floor(midi / 12) - 1;
 	return { name, octave, step: LETTERS.indexOf(name[0]) + 7 * octave };

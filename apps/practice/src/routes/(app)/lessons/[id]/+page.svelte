@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { Button } from '@fc/ui';
 	import { resolve } from '$app/paths';
+	import LessonFigure from '#lib/components/LessonFigure.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { aboutMinutes, countDrills, drillMeta, formatScore, lessonInstruments } from '#lib/describe.js';
+	import { isFigure } from '#lib/figures.js';
 	import { drillIds } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { bestScore, lastTake, lessonProgress, scheduleDrills, unscheduleDrills } from '#lib/progress.js';
@@ -47,12 +49,16 @@
 		<article>
 			{#each lesson.sections as section (section.heading ?? '')}
 				{#if section.heading}<h2>{section.heading}</h2>{/if}
-				{#each section.paragraphs as paragraph (paragraph.text)}
-					<p>
-						{paragraph.text}{#each paragraph.cites ?? [] as cite (cite)}<sup>
-								<a href="#source-{cite}" aria-label="Source {cite}">[{cite}]</a>
-							</sup>{/each}
-					</p>
+				{#each section.blocks as block, i (i)}
+					{#if isFigure(block)}
+						<LessonFigure figure={block} />
+					{:else}
+						<p>
+							{block.text}{#each block.cites ?? [] as cite (cite)}<sup>
+									<a href="#source-{cite}" aria-label="Source {cite}">[{cite}]</a>
+								</sup>{/each}
+						</p>
+					{/if}
 				{/each}
 			{/each}
 

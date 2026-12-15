@@ -7,7 +7,9 @@ export { default as DrumPads, type Pad } from './DrumPads.svelte';
 export { default as Fretboard } from './Fretboard.svelte';
 export {
 	describeBoard,
+	harmonicWords,
 	type FretDot,
+	type FretHarmonic,
 	type FretPlace,
 	type FretRange,
 	type FretRole,
@@ -50,6 +52,7 @@ export { default as StepGrid } from './StepGrid.svelte';
 export { clampCell, describeCell, type GridCell, type GridSize, moveCursor } from './step-grid';
 export {
 	describeTab,
+	harmonicTouch,
 	MIN_SLOT_WIDTH,
 	playingOrder,
 	slurTarget,
@@ -58,6 +61,7 @@ export {
 	type TabBar,
 	type TabBend,
 	type TabNote,
+	tabMidi,
 	tabNoteName,
 	type TabPosition,
 	type TabSlur,

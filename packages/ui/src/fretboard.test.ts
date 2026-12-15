@@ -5,6 +5,9 @@ import {
 	clampPlace,
 	describeBoard,
 	type FretDot,
+	harmonicOnBoard,
+	harmonicWire,
+	harmonicWords,
 	markerCount,
 	moveCursor,
 	onBoard,
@@ -146,5 +149,48 @@ describe('ROLE_COLORS', () => {
 		expect(tokens[fill]).toBeDefined();
 		expect(tokens[ink]).toBeDefined();
 		expect(contrast(tokens[fill], tokens[ink])).toBeGreaterThanOrEqual(4.5);
+	});
+});
+
+describe('harmonics', () => {
+	it('says what a natural harmonic sounds and where it is touched', () => {
+		expect(harmonicWords(guitar, { string: 5, touch: 7 }, NOTE_NAMES_SHARP)).toBe('harmonic at fret 7, sounds B');
+		expect(harmonicWords(guitar, { string: 0, touch: 4, next: true }, NOTE_NAMES_SHARP)).toBe(
+			'harmonic just behind fret 4, sounds G♯, next note'
+		);
+	});
+
+	it('names the fretted note and the touched fret of an artificial harmonic', () => {
+		expect(harmonicWords(guitar, { string: 2, fretted: 5, touch: 17 }, NOTE_NAMES_SHARP)).toBe(
+			'artificial harmonic, fret 5 G, touch fret 17, sounds G'
+		);
+	});
+
+	it('draws a harmonic on its wire, or just behind it for frets 4 and 9', () => {
+		expect(harmonicWire({ string: 0, touch: 12 })).toBe(12);
+		expect(harmonicWire({ string: 0, touch: 4 })).toBeCloseTo(3.86, 2);
+		expect(harmonicWire({ string: 0, fretted: 5, touch: 17 })).toBe(17);
+	});
+
+	it('leaves out a harmonic off the board or where none rings', () => {
+		expect(harmonicOnBoard(guitar, neck, { string: 0, touch: 12 })).toBe(true);
+		expect(harmonicOnBoard(guitar, neck, { string: 0, touch: 19 })).toBe(false);
+		expect(harmonicOnBoard(guitar, neck, { string: 0, touch: 6 })).toBe(false);
+	});
+
+	it('lists harmonics after the dots in the description', () => {
+		expect(
+			describeBoard(guitar, neck, [{ string: 2, fret: 5, role: 'tone' }], NOTE_NAMES_SHARP, [
+				{ string: 0, touch: 12 },
+				{ string: 2, fretted: 5, touch: 17 },
+				{ string: 5, touch: 5 }
+			])
+		).toBe(
+			'Frets 0 to 12. Chord note: string 4, fret 5 G. Harmonics: string 1, harmonic at fret 5, sounds E; ' +
+				'string 6, harmonic at fret 12, sounds E.'
+		);
+		expect(describeBoard(guitar, neck, [], NOTE_NAMES_SHARP, [{ string: 0, touch: 7 }])).toBe(
+			'Frets 0 to 12. Harmonics: string 6, harmonic at fret 7, sounds B.'
+		);
 	});
 });

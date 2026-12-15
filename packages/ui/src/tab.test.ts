@@ -130,3 +130,31 @@ describe('tabView', () => {
 		expect(tabView(100, 0, 8)).toEqual({ first: 0, count: 1 });
 	});
 });
+
+describe('harmonics in tab', () => {
+	it('names a harmonic by the note it sounds', () => {
+		expect(tabNoteName({ string: 3, fret: 7, harmonic: 'natural' })).toBe('D');
+		expect(tabNoteName({ string: 6, fret: 4, harmonic: 'natural' })).toBe('G♯');
+		expect(tabNoteName({ string: 5, fret: 3, harmonic: 'artificial' })).toBe('C');
+		expect(tabNoteName({ string: 5, fret: 3, harmonic: 'artificial', touch: 10 })).toBe('G');
+	});
+
+	it('says where a natural harmonic is touched and what it sounds, even without note names', () => {
+		const bars: TabBar[] = [
+			[
+				{ string: 3, fret: 12, at: 0, harmonic: 'natural' },
+				{ string: 1, fret: 4, at: 2, harmonic: 'natural' }
+			]
+		];
+		expect(describeTab(bars, { names: false })).toBe(
+			'Bar 1: String 3, harmonic at fret 12, sounds G. String 1, harmonic just behind fret 4, sounds G sharp.'
+		);
+	});
+
+	it('names the fretted note and the touched fret of an artificial harmonic', () => {
+		const bars: TabBar[] = [[{ string: 4, fret: 5, at: 0, harmonic: 'artificial', touch: 17 }]];
+		expect(describeTab(bars, { names: false })).toBe(
+			'Bar 1: String 4, artificial harmonic, fret 5, G, touch fret 17, sounds G.'
+		);
+	});
+});
