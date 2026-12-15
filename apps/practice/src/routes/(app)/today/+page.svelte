@@ -104,7 +104,7 @@
 						{:else if scheduled}
 							{dateLine}. Nothing is due. Come back tomorrow, or add a lesson.
 						{:else}
-							{dateLine}. Pick a track to start. You can add the other one any time.
+							{dateLine}. Pick a track to start. You can add others any time.
 						{/if}
 					</p>
 				{/if}
