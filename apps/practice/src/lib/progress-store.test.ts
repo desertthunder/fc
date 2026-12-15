@@ -22,7 +22,7 @@ const fakeStorage = (initial: Record<string, string> = {}) => {
 const sample = (): PracticeData => {
 	const data = scheduleDrills(emptyPractice(), ['a', 'b'], '2026-12-03');
 	const played = recordTake(data, { drillId: 'a', instrument: 'keys', bpm: 72, time: 1_796_000_000_000, score: 0.9 });
-	return { ...played, settings: { timingOffset: 35 } };
+	return { ...played, settings: { timingOffset: 35, staffAboveTab: true } };
 };
 
 describe('saving and loading', () => {
@@ -76,11 +76,11 @@ describe('migrate', () => {
 				{ drillId: 'a', instrument: 'pad', bpm: 90, time: 9, score: 0.5 },
 				'nonsense'
 			],
-			settings: { timingOffset: 'lots' }
+			settings: { timingOffset: 'lots', staffAboveTab: 'yes' }
 		});
 		expect(data.schedule).toEqual({ a: { due: '2026-12-04', interval: 2 } });
 		expect(data.takes.map((take) => take.time)).toEqual([9, 5]);
-		expect(data.settings.timingOffset).toBe(0);
+		expect(data.settings).toEqual({ timingOffset: 0, staffAboveTab: false });
 	});
 
 	it('loads version 1 data, dropping the course it used to hold', () => {
@@ -91,7 +91,12 @@ describe('migrate', () => {
 			takes: [{ drillId: 'a', instrument: 'keys', bpm: 72, time: 5, score: 0.9 }],
 			settings: { timingOffset: 20 }
 		};
-		expect(migrate(old)).toEqual({ version: 2, schedule: old.schedule, takes: old.takes, settings: old.settings });
+		expect(migrate(old)).toEqual({
+			version: 2,
+			schedule: old.schedule,
+			takes: old.takes,
+			settings: { timingOffset: 20, staffAboveTab: false }
+		});
 	});
 
 	it('refuses data that is not practice data', () => {

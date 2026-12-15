@@ -43,7 +43,10 @@ export const migrate = (saved: unknown): PracticeData => {
 			Object.entries(schedule).filter((entry): entry is [string, DrillSchedule] => isSchedule(entry[1]))
 		),
 		takes: Array.isArray(saved.takes) ? saved.takes.filter(isTake).sort((a, b) => b.time - a.time) : [],
-		settings: { timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset }
+		settings: {
+			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
+			staffAboveTab: settings.staffAboveTab === true
+		}
 	};
 };
 

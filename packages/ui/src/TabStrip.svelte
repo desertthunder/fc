@@ -23,6 +23,7 @@
 		tabNoteName,
 		tabView
 	} from './tab';
+	import TrebleStaff from './TrebleStaff.svelte';
 
 	type Props = {
 		/** What the strip shows, read out before its notes, such as "Frets 5 to 8 on strings 6 and 5". */
@@ -39,6 +40,8 @@
 		current?: TabPosition;
 		/** The bars on screen, for a heading such as "Bar 2 of 4". Read it with `bind:shown`. */
 		shown?: TabView;
+		/** Draw the same notes on a treble staff above the tab, each note over its fret number. */
+		staff?: boolean;
 	};
 
 	let {
@@ -49,7 +52,8 @@
 		noteNames = false,
 		spelling = NOTE_NAMES_SHARP,
 		current,
-		shown = $bindable()
+		shown = $bindable(),
+		staff = false
 	}: Props = $props();
 
 	let measured = $state(0);
@@ -87,6 +91,9 @@
 </script>
 
 <div class="tab" bind:clientWidth={measured}>
+	{#if staff}
+		<TrebleStaff {bars} {slots} {tuning} {spelling} {current} {view} {width} left={LEFT} right={RIGHT} />
+	{/if}
 	<svg role="img" aria-label={described} viewBox="0 0 {width} {height}">
 		{#each lines as name, i (i)}
 			<line class="string" x1={LEFT} y1={y(i + 1)} x2={width - RIGHT} y2={y(i + 1)} />
