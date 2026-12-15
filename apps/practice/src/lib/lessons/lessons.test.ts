@@ -11,6 +11,7 @@ import {
 	TUNINGS
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
+import { figureProblems, figuresOf, paragraphsOf } from '../figures';
 import {
 	drillIds,
 	EVERY_TRACK,
@@ -56,8 +57,14 @@ describe('the lessons', () => {
 			expect(lesson.drills.length, lesson.id).toBeLessThanOrEqual(6);
 			expect(lesson.title && lesson.summary, lesson.id).toBeTruthy();
 			expect(lesson.sections[0].heading, lesson.id).toBeUndefined();
-			expect(lesson.sections.flatMap((section) => section.paragraphs).length, lesson.id).toBeGreaterThanOrEqual(2);
+			expect(lesson.sections.flatMap(paragraphsOf).length, lesson.id).toBeGreaterThanOrEqual(2);
 		}
+	});
+
+	it('draws every figure as written, with a caption and a description', () => {
+		for (const lesson of lessons)
+			for (const figure of lesson.sections.flatMap(figuresOf))
+				expect(figureProblems(figure), `${lesson.id}: ${figure.caption}`).toEqual([]);
 	});
 
 	it('plays rhythm drills on the pad and everything else on keys', () => {
@@ -70,7 +77,7 @@ describe('sources', () => {
 	it('cites at least one source in every lesson, and uses every source it lists', () => {
 		for (const lesson of lessons) {
 			const cited = new Set(
-				lesson.sections.flatMap((section) => section.paragraphs.flatMap((paragraph) => paragraph.cites ?? []))
+				lesson.sections.flatMap((section) => paragraphsOf(section).flatMap((paragraph) => paragraph.cites ?? []))
 			);
 			expect(cited.size, lesson.id).toBeGreaterThan(0);
 			expect([...cited].sort(), lesson.id).toEqual(lesson.sources.map((_, i) => i + 1));

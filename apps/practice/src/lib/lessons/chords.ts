@@ -51,7 +51,7 @@ export const chordsInAKey: Lesson = {
 	summary: 'The seven triads of a key and their roman numerals.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Stack every other note of a scale, three high, and you get a chord on each of its seven notes. In a major key three of them come out major, three minor and one diminished, and it is the same in every major key.'
 				},
@@ -63,7 +63,7 @@ export const chordsInAKey: Lesson = {
 		},
 		{
 			heading: 'Two orders',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Up the scale is the order to learn the shapes in. Around the circle, each root is a fourth above the last, a move you will hear constantly in real music. That order is worth more once the shapes are there.'
 				}
@@ -121,7 +121,7 @@ export const seventhChords: Lesson = {
 	summary: 'Add one more third to every chord in the key.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'A seventh chord is a triad with one more note stacked on top, a seventh above the root. The quality depends on both parts: a major triad with a major seventh is a major seventh chord, a major triad with a minor seventh is a dominant seventh, and a minor triad with a minor seventh is a minor seventh.',
 					cites: [1]
@@ -134,7 +134,7 @@ export const seventhChords: Lesson = {
 		},
 		{
 			heading: 'Two, five, one',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Three of those chords in a row, ii, V and I, make a very common way of arriving home, in jazz above all. Each root is a fourth above the last, the same move as the circle order.'
 				}
@@ -196,7 +196,7 @@ export const fourChords: Lesson = {
 	summary: 'The loops built from I, IV, V and vi.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Four chords, I, IV, V and vi, are probably the most common chords in pop music. Loops made from them sound alike because the chords are the same. What changes is the order.',
 					cites: [1]
@@ -205,7 +205,7 @@ export const fourChords: Lesson = {
 		},
 		{
 			heading: 'Two famous orders',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'I, vi, IV, V is known as the doo-wop progression and was common in 1960s pop. I, V, vi, IV, or the same loop started on vi, is the one associated with 1990s singer-songwriters.',
 					cites: [1]
@@ -268,7 +268,7 @@ export const smoothChanges: Lesson = {
 	summary: 'Move each note as little as possible from one chord to the next.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Played in root position, every chord change is a jump of the whole hand. It sounds blocky and it is slow. A note that two chords share is called a common tone. Many pairs of chords have one, and their other notes are often only a step apart.',
 					cites: [1]
@@ -280,7 +280,7 @@ export const smoothChanges: Lesson = {
 		},
 		{
 			heading: 'Hear the difference',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'The first two drills are the same four chords. One jumps and one glides. Play them back to back, then let the app pick the closest shapes for you in the third.'
 				}
