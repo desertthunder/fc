@@ -159,6 +159,15 @@ describe('gradeTake: chords', () => {
 		expect(result.events[0]).toEqual({ status: 'wrong', timing: 0 });
 	});
 
+	it('grades a chord changes drill by the bar, as chords', () => {
+		const changes = buildDrill({ type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Am' }], strum: 'onTheBeat' });
+		const played = changes.events.flatMap((event) =>
+			event.midi.map((midi, i) => ({ midi, time: event.beat * 1000 + i * 10 }))
+		);
+		const result = gradeTake(changes, played, { bpm });
+		expect(result).toMatchObject({ right: 4, extra: 0, score: 1 });
+	});
+
 	it('marks a bar wrong when a stray note is played in it', () => {
 		const result = gradeTake(chords, [...chord(0), { midi: 61, time: 2000 }], { bpm });
 		expect(result.events[0].status).toBe('wrong');

@@ -24,6 +24,15 @@ describe('drillMeta', () => {
 	it('says pad for rhythm drills', () => {
 		expect(drillMeta(drill('feeling-the-grid/tresillo'))).toBe('Pad · 84 bpm');
 	});
+
+	it('lists the chords of a chord changes drill once', () => {
+		const changes = {
+			...drill('feeling-the-grid/tresillo'),
+			bpm: 60,
+			settings: { type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Bb', bars: 2 }] }
+		} as const;
+		expect(drillMeta(changes)).toBe('Em, B♭ · 60 bpm');
+	});
 });
 
 describe('time', () => {

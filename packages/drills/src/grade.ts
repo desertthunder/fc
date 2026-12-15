@@ -123,7 +123,7 @@ export const gradeTake = (drill: Drill, played: readonly PlayedNote[], options: 
 			return { midi: note.midi, time, beat: time / msPerBeat };
 		});
 
-	const isChords = drill.settings.type === 'chords' || drill.settings.type === 'progression';
+	const isChords = drill.settings.type !== 'scale' && drill.settings.type !== 'rhythm';
 	const { events, extra } = isChords
 		? { events: gradeChords(drill, beats, msPerBeat), extra: 0 }
 		: gradeNotes(drill, beats, msPerBeat);

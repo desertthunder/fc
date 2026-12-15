@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { CHORD_ORDERS, chordSymbol, diatonicChord, PROGRESSIONS, romanNumeral } from './chords';
-import { noteNames } from './notes';
+import {
+	CHORD_ORDERS,
+	CHORD_QUALITIES,
+	chordSymbol,
+	diatonicChord,
+	parseChordSymbol,
+	PROGRESSIONS,
+	romanNumeral
+} from './chords';
+import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, noteNames } from './notes';
 import { parentIntervals, type ScaleName } from './scales';
 
 const degrees = [0, 1, 2, 3, 4, 5, 6];
@@ -89,5 +97,26 @@ describe('PROGRESSIONS and CHORD_ORDERS', () => {
 	it('moves up a fourth each time in the circle order', () => {
 		const { circle } = CHORD_ORDERS;
 		for (let i = 1; i < circle.length; i++) expect((circle[i] - circle[i - 1] + 7) % 7).toBe(3);
+	});
+});
+
+describe('parseChordSymbol', () => {
+	it('reads what chordSymbol writes, for every root and quality', () => {
+		for (const names of [NOTE_NAMES_SHARP, NOTE_NAMES_FLAT])
+			for (let root = 0; root < 12; root++)
+				for (const quality of CHORD_QUALITIES)
+					expect(parseChordSymbol(chordSymbol({ root, quality }, names))).toEqual({ root, quality });
+	});
+
+	it('takes # and b for sharps and flats, and quality keys as suffixes', () => {
+		expect(parseChordSymbol('F#m')).toEqual({ root: 6, quality: 'm' });
+		expect(parseChordSymbol('Bb7')).toEqual({ root: 10, quality: '7' });
+		expect(parseChordSymbol('Cb')).toEqual({ root: 11, quality: '' });
+		expect(parseChordSymbol('Bdim')).toEqual({ root: 11, quality: 'dim' });
+		expect(parseChordSymbol('Am7b5')).toEqual({ root: 9, quality: 'm7b5' });
+	});
+
+	it('refuses anything else', () => {
+		for (const symbol of ['', 'H', 'em', 'Csus4', 'C#b', 'Am add9']) expect(() => parseChordSymbol(symbol)).toThrow();
 	});
 });
