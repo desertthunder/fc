@@ -31,6 +31,21 @@
 		]
 	];
 
+	/** E minor at fret 12, then B minor at fret 7, as natural harmonics on the top three strings. */
+	const naturals: TabBar[] = [12, 7].map((fret) =>
+		[3, 2, 1, 2].map((string, i) => ({ string, fret, at: i * 2, harmonic: 'natural' as const }))
+	);
+
+	/** A C major arpeggio as artificial harmonics: each note fretted, then touched 12 frets higher. */
+	const artificial: TabBar[] = [
+		[
+			{ string: 5, fret: 3, at: 0, harmonic: 'artificial' },
+			{ string: 4, fret: 2, at: 2, harmonic: 'artificial' },
+			{ string: 4, fret: 5, at: 4, harmonic: 'artificial' },
+			{ string: 2, fret: 1, at: 6, harmonic: 'artificial', touch: 13 }
+		]
+	];
+
 	let narrow: TabPosition = $state({ bar: 0, note: 5 });
 	let narrowShown: TabView | undefined = $state();
 
@@ -63,6 +78,22 @@
 <Story name="Notes that sound together">
 	{#snippet template()}
 		<TabStrip label="E minor, strummed then picked" bars={chord} noteNames />
+	{/snippet}
+</Story>
+
+<Story name="Natural harmonics">
+	{#snippet template()}
+		<TabStrip
+			label="Harmonics at fret 12 then fret 7 on strings 3, 2 and 1"
+			bars={naturals}
+			noteNames
+			current={{ bar: 0, note: 0 }} />
+	{/snippet}
+</Story>
+
+<Story name="Artificial harmonics">
+	{#snippet template()}
+		<TabStrip label="C major arpeggio in artificial harmonics" bars={artificial} noteNames />
 	{/snippet}
 </Story>
 
