@@ -18,9 +18,15 @@
 
 	const sections = [
 		{ name: 'Today', href: resolve('/(app)/today') },
-		{ name: 'Lessons', href: resolve('/(app)/lessons') }
+		{ name: 'Lessons', href: resolve('/(app)/lessons') },
+		{
+			name: 'Reference',
+			href: resolve('/(app)/reference/chords'),
+			under: resolve('/(app)/reference/chords').replace(/\/chords$/, '')
+		}
 	];
-	const isCurrent = (href: string) => page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
+	const isCurrent = ({ href, under = href }: { href: string; under?: string }) =>
+		page.url.pathname === href || page.url.pathname.startsWith(`${under}/`);
 </script>
 
 <div class="app">
@@ -32,7 +38,7 @@
 		<nav aria-label="Sections">
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- every href in `sections` is resolved above -->
 			{#each sections as section (section.href)}
-				<a href={section.href} aria-current={isCurrent(section.href) ? 'page' : undefined}>{section.name}</a>
+				<a href={section.href} aria-current={isCurrent(section) ? 'page' : undefined}>{section.name}</a>
 			{/each}
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</nav>
