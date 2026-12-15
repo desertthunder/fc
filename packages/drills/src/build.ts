@@ -36,7 +36,11 @@ import type {
 	RhythmDrillSettings,
 	ScaleDrillSettings,
 	StrumStep,
-	TabDrillSettings
+	TabBend,
+	TabDrillSettings,
+	TabNote,
+	TabRest,
+	TabSlur
 } from './drill';
 import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
 
@@ -154,6 +158,29 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 
 const tabNames = (settings: TabDrillSettings) => (settings.flats ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP);
 
+/** Semitones each bend raises a note. */
+export const BEND_SEMITONES: Readonly<Record<TabBend, number>> = { half: 1, full: 2 };
+
+const SLUR_NAMES: Readonly<Record<TabSlur, string>> = { hammer: 'hammer-on', pull: 'pull-off', slide: 'slide' };
+
+/** Throw unless a slur leads to a second note on the same string, in the direction the slur moves. */
+const checkSlur = (at: string, note: TabNote, next: TabNote | TabRest | undefined) => {
+	if (!note.slur) return;
+	const name = SLUR_NAMES[note.slur];
+	if (note.bend) throw new Error(`${at} has both a bend and a ${name}`);
+	if (!next || 'rest' in next) throw new Error(`${at} has a ${name} with no note after it`);
+	if (next.string !== note.string) {
+		throw new Error(`${at} has a ${name} to string ${next.string}, and a ${name} stays on string ${note.string}`);
+	}
+	const fits =
+		note.slur === 'hammer'
+			? next.fret > note.fret
+			: note.slur === 'pull'
+				? next.fret < note.fret
+				: next.fret !== note.fret;
+	if (!fits) throw new Error(`${at} has a ${name} from fret ${note.fret} to fret ${next.fret}`);
+};
+
 /** Notes one after another, each sounding the pitch at its string and fret. A rest moves the next note along. */
 const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 	const tuning = TUNINGS[settings.instrument];
@@ -169,7 +196,7 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 			beat += length;
 			continue;
 		}
-		const { string, fret, stroke } = written;
+		const { string, fret, stroke, slur, bend, vibrato, palmMute } = written;
 		if (!Number.isInteger(string) || string < 1 || string > strings) {
 			throw new RangeError(`${at} is on string ${string}, and the ${settings.instrument} has strings 1 to ${strings}`);
 		}
@@ -177,15 +204,29 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 		if (!Number.isInteger(fret) || fret < 0 || fret > highest) {
 			throw new RangeError(`${at} is at fret ${fret}, off a neck of frets 0 to ${highest}`);
 		}
+		checkSlur(at, written, settings.notes[i + 1]);
 		// Tab counts strings from the highest, and the tuning lists them from the one nearest the player's face.
 		const midi = noteAt(tuning, strings - string, fret);
+		const before = settings.notes[i - 1];
+		const slurredFrom = before && !('rest' in before) ? before.slur : undefined;
+		// A bend is heard, and graded, at the pitch it reaches.
+		const sounds = bend ? midi + BEND_SEMITONES[bend] : midi;
 		events.push({
 			beat,
 			duration: length,
 			midi: [midi],
-			pitchClasses: [pitchClass(midi)],
-			label: names[pitchClass(midi)],
-			tab: { string, fret, ...(stroke ? { stroke } : {}) }
+			pitchClasses: [pitchClass(sounds)],
+			label: names[pitchClass(sounds)],
+			tab: {
+				string,
+				fret,
+				...(stroke ? { stroke } : {}),
+				...(slur ? { slur } : {}),
+				...(slurredFrom ? { slurredFrom } : {}),
+				...(bend ? { bend, bendTo: sounds } : {}),
+				...(vibrato ? { vibrato } : {}),
+				...(palmMute ? { palmMute } : {})
+			}
 		});
 		beat += length;
 	}
@@ -226,7 +267,9 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  *
  * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar. Chord changes
  * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
- * each chord's event and changes nothing else. Tab drills play their notes once, as written.
+ * each chord's event and changes nothing else. Tab drills play their notes once, as written. A bent note is labeled
+ * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
+ * string throws.
  *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */

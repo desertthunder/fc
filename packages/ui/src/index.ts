@@ -52,12 +52,15 @@ export {
 	describeTab,
 	MIN_SLOT_WIDTH,
 	playingOrder,
+	slurTarget,
 	type Stroke,
 	stringNames,
 	type TabBar,
+	type TabBend,
 	type TabNote,
 	tabNoteName,
 	type TabPosition,
+	type TabSlur,
 	type TabView,
 	tabView
 } from './tab';

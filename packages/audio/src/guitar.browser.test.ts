@@ -108,6 +108,33 @@ describe('a plucked string', () => {
 	});
 });
 
+describe('a string that moves after the pluck', () => {
+	it('reaches the pitch of a hammer-on with no new attack', async () => {
+		const sound = await render(0.6, (output) =>
+			playGuitar(output, 59, { time: START, duration: 0.55, pitches: [{ time: START + 0.3, midi: 61 }] })
+		);
+		for (const [from, to, midi] of [
+			[0.1, 0.28, 59],
+			[0.32, 0.5, 61]
+		]) {
+			const { frequency } = frequencyOf(sound.window(from, to), midiToFrequency(midi));
+			expect(Math.abs(cents(frequency, midi)), `MIDI ${midi}`).toBeLessThan(2);
+		}
+		expect(sound.rms(0.3, 0.33)).toBeLessThan(sound.rms(0.27, 0.3));
+	});
+
+	it('glides up a bend and holds the pitch it reaches', async () => {
+		const sound = await render(0.7, (output) =>
+			playGuitar(output, 62, { time: START, duration: 0.65, pitches: [{ time: START + 0.2, midi: 64, glide: 0.15 }] })
+		);
+		const halfway = frequencyOf(sound.window(0.11, 0.14), midiToFrequency(63)).frequency;
+		expect(cents(halfway, 62)).toBeGreaterThan(30);
+		expect(cents(halfway, 64)).toBeLessThan(-30);
+		const { frequency } = frequencyOf(sound.window(0.25, 0.55), midiToFrequency(64));
+		expect(Math.abs(cents(frequency, 64))).toBeLessThan(2);
+	});
+});
+
 describe('a strum', () => {
 	/** E major in open position, low string first. */
 	const E_MAJOR = [40, 47, 52, 56, 59, 64];
