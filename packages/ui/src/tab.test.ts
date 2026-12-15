@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { NOTE_NAMES_FLAT, TUNINGS } from '@fc/theory';
-import { describeTab, MIN_SLOT_WIDTH, playingOrder, stringNames, type TabBar, tabNoteName, tabView } from './tab';
+import {
+	describeTab,
+	MIN_SLOT_WIDTH,
+	playingOrder,
+	slurTarget,
+	stringNames,
+	type TabBar,
+	tabNoteName,
+	tabView
+} from './tab';
 
 const DROP_D = { name: 'Drop D', strings: [38, 45, 50, 55, 59, 64] };
 
@@ -55,6 +64,46 @@ describe('describeTab', () => {
 	it('leaves the names out when the strip does not show them, and says which note is current', () => {
 		expect(describeTab(bars.slice(0, 1), { names: false, current: { bar: 0, note: 1 } })).toBe(
 			'Bar 1: String 6, fret 5, downstroke. String 5, fret 6, upstroke, current note.'
+		);
+	});
+});
+
+describe('technique marks', () => {
+	const bars: TabBar[] = [
+		[
+			{ string: 2, fret: 5, at: 0, slur: 'hammer' },
+			{ string: 2, fret: 7, at: 2, slur: 'pull' },
+			{ string: 1, fret: 0, at: 3 },
+			{ string: 2, fret: 5, at: 4 },
+			{ string: 3, fret: 5, at: 6, slur: 'slide' }
+		],
+		[
+			{ string: 3, fret: 7, at: 0, bend: 'full', vibrato: true },
+			{ string: 6, fret: 0, at: 4, palmMute: true, stroke: 'down' },
+			{ string: 2, fret: 8, at: 6, bend: 'half', slur: 'hammer' }
+		]
+	];
+
+	it('finds the next note on the same string, in the bar or the next one', () => {
+		expect(slurTarget(bars, { bar: 0, note: 0 })).toEqual({ bar: 0, note: 1 });
+		expect(slurTarget(bars, { bar: 0, note: 1 })).toEqual({ bar: 0, note: 3 });
+		expect(slurTarget(bars, { bar: 0, note: 4 })).toEqual({ bar: 1, note: 0 });
+		expect(slurTarget(bars, { bar: 1, note: 2 })).toBeUndefined();
+		expect(slurTarget(bars, { bar: 0, note: 2 })).toBeUndefined();
+	});
+
+	it('reads each mark in words, with the fret a slur leads to', () => {
+		expect(describeTab(bars, { names: false })).toBe(
+			'Bar 1: String 2, fret 5, hammer-on to fret 7. String 2, fret 7, pull-off to fret 5. String 1, open. ' +
+				'String 2, fret 5. String 3, fret 5, slide to fret 7. ' +
+				'Bar 2: String 3, fret 7, bend a whole step to E, vibrato. String 6, open, downstroke, palm mute. ' +
+				'String 2, fret 8, bend a half step to G sharp, hammer-on.'
+		);
+	});
+
+	it('spells the note a bend reaches as the strip spells its names', () => {
+		expect(describeTab([[{ string: 2, fret: 9, at: 0, bend: 'full' }]], { names: NOTE_NAMES_FLAT })).toBe(
+			'Bar 1: String 2, fret 9, A flat, bend a whole step to B flat.'
 		);
 	});
 });

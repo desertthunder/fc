@@ -13,11 +13,19 @@ export type GuitarNote = {
 	/** Palm muted: a dark, short thud that stops by itself. A muted strum is all clicks. Defaults to false. */
 	muted?: boolean;
 	/**
+	 * Pitches the string moves to after the pluck, with no new attack: a hammer-on, pull-off, slide or bend. Each is
+	 * reached at its `time`, after gliding for `glide` seconds, or at once when `glide` is 0 or left out.
+	 */
+	pitches?: readonly GuitarPitch[];
+	/**
 	 * A harmonic: the string is touched at a node, so it rings purer, with little but the note itself. Give the pitch
 	 * the harmonic sounds, such as `harmonicNote` from `@fc/theory` gives. Ignored when `muted`. Defaults to false.
 	 */
 	harmonic?: boolean;
 };
+
+/** A pitch a sounding string moves to, on the audio clock in seconds. */
+export type GuitarPitch = { time: number; midi: number; glide?: number };
 
 export type GuitarStrum = GuitarNote & {
 	/** A down strum plays the lowest string first, an up strum the highest. Defaults to down. */
@@ -168,7 +176,7 @@ const stringFor = (context: BaseAudioContext, midi: number, tone: Tone) => {
 
 /** Pluck one guitar string at a MIDI pitch. Any pitch plays; a guitar reaches `GUITAR_LOWEST` to `GUITAR_HIGHEST`. */
 export const playGuitar = (output: AudioNode, midi: number, note: GuitarNote = {}): void => {
-	const { time, level = 1, duration, muted = false, harmonic = false } = note;
+	const { time, level = 1, duration, muted = false, harmonic = false, pitches = [] } = note;
 	const context = output.context;
 	const start = time ?? context.currentTime;
 	const peak = PEAK * clampLevel(level);
@@ -183,6 +191,16 @@ export const playGuitar = (output: AudioNode, midi: number, note: GuitarNote = {
 	if (damped < end) {
 		envelope.gain.setValueAtTime(peak, damped);
 		envelope.gain.linearRampToValueAtTime(0, end);
+	}
+	let rate = 1;
+	for (const pitch of [...pitches].sort((a, b) => a.time - b.time)) {
+		const reached = Math.max(pitch.time, start);
+		const glide = Math.min(Math.max(pitch.glide ?? 0, 0), reached - start);
+		const next = 2 ** ((pitch.midi - midi) / 12);
+		// The buffer was worked out for `midi`, so playing it faster or slower moves the whole string's pitch.
+		source.playbackRate.setValueAtTime(glide > 0 ? rate : next, reached - glide);
+		if (glide > 0) source.playbackRate.linearRampToValueAtTime(next, reached);
+		rate = next;
 	}
 	source.connect(envelope);
 	envelope.connect(output);

@@ -6,6 +6,10 @@
 	const MARK_TOP = 8;
 	const MARK_BOTTOM = 18;
 	const TOP = 32;
+	/** A row on top for "P.M.", added when a note is palm muted. */
+	const PALM_ROW = 14;
+	/** Room over the top line for an arc, a bend or a vibrato on string 1. */
+	const HEADROOM = 20;
 	const STRING_GAP = 18;
 	/** The width a strip is drawn at before it has been measured, such as in a prerendered page. */
 	const UNMEASURED = 720;
@@ -15,6 +19,7 @@
 	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
 	import {
 		describeTab,
+		slurTarget,
 		harmonicTouch,
 		stringNames,
 		type Stroke,
@@ -63,7 +68,17 @@
 	const view = $derived(tabView(inner, bars.length, slots, current?.bar));
 	const barWidth = $derived(inner / view.count);
 	const lines = $derived(stringNames(tuning, spelling));
-	const bottom = $derived(TOP + (lines.length - 1) * STRING_GAP);
+	const palmRow = $derived(bars.some((bar) => bar.some((note) => note.palmMute)) ? PALM_ROW : 0);
+	const markTop = $derived(MARK_TOP + palmRow);
+	const markBottom = $derived(MARK_BOTTOM + palmRow);
+	const top = $derived(
+		TOP +
+			palmRow +
+			(bars.some((bar) => bar.some((note) => note.string === 1 && (note.slur || note.bend || note.vibrato)))
+				? HEADROOM
+				: 0)
+	);
+	const bottom = $derived(top + (lines.length - 1) * STRING_GAP);
 	const height = $derived(bottom + (noteNames ? 38 : 20));
 	const described = $derived(
 		`${label}. ${describeTab(bars, { tuning, names: noteNames ? spelling : false, current })}`
@@ -77,7 +92,7 @@
 		bars.slice(view.first, view.first + view.count).map((notes, i) => ({ notes, bar: view.first + i }))
 	);
 
-	const y = (string: number) => TOP + (string - 1) * STRING_GAP;
+	const y = (string: number) => top + (string - 1) * STRING_GAP;
 	const x = (barOnScreen: number, at: number) => LEFT + barOnScreen * barWidth + ((at + 0.5) / slots) * barWidth;
 	const isCurrent = (bar: number, note: number) => current?.bar === bar && current.note === note;
 
@@ -88,6 +103,32 @@
 		);
 		const litAt = current?.bar === bar ? notes[current.note]?.at : undefined;
 		return marked.map(({ at, stroke }) => ({ at, stroke: stroke as Stroke, lit: at === litAt }));
+	};
+
+	/** Half the width of the cut-out behind a fret number. */
+	const halfBox = (fret: number) => (fret > 9 ? 11 : 8);
+
+	/** Where a slur ends: at the note it leads to, or at the right edge of the strip when that note is off screen. */
+	const slurEnd = (bar: number, index: number) => {
+		const target = slurTarget(bars, { bar, note: index });
+		const onScreen = target ? target.bar - view.first : -1;
+		if (!target || onScreen >= view.count) return { x: width - RIGHT, fret: undefined };
+		const note = bars[target.bar][target.note];
+		return { x: x(onScreen, note.at), fret: note.fret };
+	};
+
+	/** Runs of palm-muted slots in a bar, as the first and last slot of each run. */
+	const palmRuns = (notes: TabBar) => {
+		const muted = [...new Set(notes.filter((note) => note.palmMute).map((note) => note.at))].sort((a, b) => a - b);
+		const open = new Set(notes.filter((note) => !note.palmMute).map((note) => note.at));
+		const runs: { from: number; to: number }[] = [];
+		for (const at of muted) {
+			const last = runs.at(-1);
+			const between = last ? [...open].some((other) => other > last.to && other < at) : true;
+			if (last && !between) last.to = at;
+			else runs.push({ from: at, to: at });
+		}
+		return runs;
 	};
 </script>
 
@@ -105,7 +146,7 @@
 				class="barline"
 				class:edge={i === 0 || i === view.count}
 				x1={LEFT + i * barWidth}
-				y1={TOP}
+				y1={top}
 				x2={LEFT + i * barWidth}
 				y2={bottom} />
 		{/each}
@@ -116,8 +157,46 @@
 					class="stroke"
 					class:lit
 					d={stroke === 'down'
-						? `M${cx - 5} ${MARK_BOTTOM} V${MARK_TOP} H${cx + 5} V${MARK_BOTTOM}`
-						: `M${cx - 5} ${MARK_TOP} L${cx} ${MARK_BOTTOM} L${cx + 5} ${MARK_TOP}`} />
+						? `M${cx - 5} ${markBottom} V${markTop} H${cx + 5} V${markBottom}`
+						: `M${cx - 5} ${markTop} L${cx} ${markBottom} L${cx + 5} ${markTop}`} />
+			{/each}
+			{#each palmRuns(notes) as { from, to } (from)}
+				{@const start = x(onScreen, from)}
+				{@const end = x(onScreen, to)}
+				<text class="mark-text" x={start} y="11">P.M.</text>
+				{#if end - start > 20}
+					<line class="palm" x1={start + 15} y1="7" x2={end + 4} y2="7" />
+				{/if}
+			{/each}
+			{#each notes as note, index (index)}
+				{@const cx = x(onScreen, note.at)}
+				{@const ny = y(note.string)}
+				{#if note.slur}
+					{@const end = slurEnd(bar, index)}
+					{#if note.slur === 'slide'}
+						{@const rise = end.fret === undefined || end.fret > note.fret ? -4 : 4}
+						<line
+							class="mark"
+							x1={cx + halfBox(note.fret) + 1}
+							y1={ny - rise}
+							x2={Math.max(end.x - halfBox(end.fret ?? 0) - 1, cx + halfBox(note.fret) + 5)}
+							y2={ny + rise} />
+					{:else}
+						{@const mid = (cx + end.x) / 2}
+						<path class="mark" d="M{cx + 3} {ny - 10} Q{mid} {ny - 22} {end.x - 3} {ny - 10}" />
+						<text class="mark-text" x={mid} y={ny - 19}>{note.slur === 'hammer' ? 'h' : 'p'}</text>
+					{/if}
+				{/if}
+				{#if note.bend}
+					{@const bx = cx + halfBox(note.fret) + 6}
+					<path class="mark" d="M{cx + halfBox(note.fret)} {ny} Q{bx} {ny} {bx} {ny - 14}" />
+					<path class="arrow" d="M{bx - 3.5} {ny - 13} L{bx} {ny - 19} L{bx + 3.5} {ny - 13} Z" />
+					<text class="mark-text" x={bx} y={ny - 22}>{note.bend === 'full' ? 'full' : '½'}</text>
+				{/if}
+				{#if note.vibrato}
+					{@const vx = note.bend ? cx + halfBox(note.fret) + 12 : cx - 8}
+					<path class="mark" d="M{vx} {ny - 12} q2 -3.5 4 0 t4 0 t4 0 t4 0" />
+				{/if}
 			{/each}
 			{#each notes as note, index (index)}
 				{@const cx = x(onScreen, note.at)}
@@ -227,6 +306,27 @@
 	.stroke.lit {
 		stroke: var(--fc-accent);
 		stroke-width: 2.2;
+	}
+
+	.mark {
+		fill: none;
+		stroke: var(--fc-fg);
+		stroke-width: 1.3;
+	}
+
+	.palm {
+		stroke: var(--fc-fg);
+		stroke-width: 1.2;
+		stroke-dasharray: 3 3;
+	}
+
+	.arrow {
+		fill: var(--fc-fg);
+	}
+
+	.mark-text {
+		fill: var(--fc-fg);
+		font: 11px var(--fc-font-ui);
 	}
 
 	.pointer {

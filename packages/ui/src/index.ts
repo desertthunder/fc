@@ -55,13 +55,16 @@ export {
 	harmonicTouch,
 	MIN_SLOT_WIDTH,
 	playingOrder,
+	slurTarget,
 	type Stroke,
 	stringNames,
 	type TabBar,
+	type TabBend,
 	type TabNote,
 	tabMidi,
 	tabNoteName,
 	type TabPosition,
+	type TabSlur,
 	type TabView,
 	tabView
 } from './tab';
