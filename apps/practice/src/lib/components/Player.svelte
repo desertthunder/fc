@@ -44,7 +44,7 @@
 	// svelte-ignore state_referenced_locally
 	const built = buildDrill(drill.settings);
 	const isRhythm = built.settings.type === 'rhythm';
-	const isChords = built.settings.type === 'chords' || built.settings.type === 'progression';
+	const isChords = built.settings.type !== 'scale' && built.settings.type !== 'rhythm';
 	const bars = barsOf(built);
 	const grid = isRhythm ? gridBars(built) : [];
 	const foot = footSteps(built);

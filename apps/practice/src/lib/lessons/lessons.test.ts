@@ -77,7 +77,7 @@ describe('coverage: everything Practice Room could do', () => {
 	const used = <T>(values: (T | undefined)[]) => new Set(values.filter((value) => value !== undefined));
 
 	it('uses every scale', () => {
-		expect(used(settings.map((s) => (s.type === 'rhythm' ? undefined : s.scale)))).toEqual(
+		expect(used(settings.map((s) => (s.type === 'rhythm' || s.type === 'changes' ? undefined : s.scale)))).toEqual(
 			new Set(Object.keys(SCALES))
 		);
 	});

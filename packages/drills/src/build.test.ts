@@ -227,3 +227,93 @@ describe('shuffledOrder', () => {
 		expect(shuffledOrder(source())).toEqual(shuffledOrder(source()));
 	});
 });
+
+describe('buildDrill: chord changes', () => {
+	it('plays a written list of chords as guitar shapes, twice through', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Am' }] });
+		expect(labels(drill)).toEqual(['Em', 'Am', 'Em', 'Am']);
+		expect(drill.events.map((event) => event.beat)).toEqual([0, 4, 8, 12]);
+		expect(drill.events[0]).toEqual({
+			beat: 0,
+			duration: 4,
+			midi: [40, 47, 52, 55, 59, 64],
+			pitchClasses: [4, 7, 11],
+			label: 'Em',
+			chord: { degree: 0, intervals: [0, 3, 7], quality: 'm', root: 4, pitchClasses: [4, 7, 11] }
+		});
+		expect(drill.events[1].midi).toEqual([45, 52, 57, 60, 64]);
+		expect(drill.totalBeats).toBe(16);
+		expect(drill.minGap).toBe(4);
+	});
+
+	it('holds a chord for as many bars as it is written with', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'G', bars: 2 }, { chord: 'C' }] });
+		expect(drill.events.map((event) => [event.label, event.beat, event.duration])).toEqual([
+			['G', 0, 8],
+			['C', 8, 4],
+			['G', 12, 8],
+			['C', 20, 4]
+		]);
+		expect(drill.totalBeats).toBe(24);
+	});
+
+	it('spells with flats when a chord is written with one', () => {
+		expect(labels(buildDrill({ type: 'changes', chords: [{ chord: 'Bb' }, { chord: 'F' }] })).slice(0, 2)).toEqual([
+			'B♭',
+			'F'
+		]);
+		expect(buildDrill({ type: 'changes', chords: [{ chord: 'Bb' }] }).names[10]).toBe('B♭');
+		expect(buildDrill({ type: 'changes', chords: [{ chord: 'F#m' }] }).events[0].label).toBe('F♯m');
+	});
+
+	it('refuses an unknown chord, a part bar and an empty list', () => {
+		expect(() => buildDrill({ type: 'changes', chords: [{ chord: 'Hm' }] })).toThrow('Not a chord symbol');
+		expect(() => buildDrill({ type: 'changes', chords: [{ chord: 'E', bars: 0.5 }] })).toThrow('whole number');
+		expect(() => buildDrill({ type: 'changes', chords: [] })).toThrow('at least one event');
+	});
+});
+
+describe('buildDrill: strum patterns', () => {
+	it('strums Em to Am down on the beat, one bar each', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'Em' }, { chord: 'Am' }], strum: 'onTheBeat' });
+		const am = drill.events[1].strum ?? [];
+		expect(am).toHaveLength(8);
+		expect(am.filter((step) => step.stroke === 'down').map((step) => step.beat)).toEqual([4, 5, 6, 7]);
+		expect(am.filter((step) => step.stroke !== 'down').map((step) => step.beat)).toEqual([4.5, 5.5, 6.5, 7.5]);
+	});
+
+	it('repeats the pattern in every bar a chord lasts', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'D', bars: 2 }], strum: 'eightStep' });
+		const strokes = (drill.events[0].strum ?? []).map((step) => step.stroke);
+		expect(strokes).toHaveLength(16);
+		expect(strokes.slice(8)).toEqual(strokes.slice(0, 8));
+		expect(strokes.slice(0, 8)).toEqual(['down', 'miss', 'down', 'up', 'miss', 'up', 'down', 'up']);
+		expect(drill.events[0].strum?.[15].beat).toBe(7.5);
+	});
+
+	it('strums each bar of a progression from the bar line', () => {
+		const drill = buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564', strum: 'downDownUp' });
+		expect(drill.events[2].strum?.map((step) => step.stroke)).toEqual([
+			'down',
+			'miss',
+			'down',
+			'up',
+			'down',
+			'miss',
+			'down',
+			'up'
+		]);
+		expect(drill.events[2].strum?.[0].beat).toBe(8);
+		expect(drill.events).toHaveLength(8);
+		expect(drill.minGap).toBe(4);
+	});
+
+	it('leaves a progression without a pattern as it was', () => {
+		const settings = { type: 'progression', key: 0, scale: 'major', progression: '1564' } as const;
+		const strummed = buildDrill({ ...settings, strum: 'eightStep' });
+		const plain = buildDrill(settings);
+		expect(plain.events.every((event) => !('strum' in event))).toBe(true);
+		expect(strummed.events.map((event) => ({ ...event, strum: undefined }))).toEqual(plain.events);
+		expect({ ...strummed, settings: null, events: null }).toEqual({ ...plain, settings: null, events: null });
+	});
+});

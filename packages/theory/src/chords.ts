@@ -127,6 +127,38 @@ export const romanNumeral = (chord: Chord, scale: ScaleName): string => {
 export const chordSymbol = (chord: Pick<Chord, 'root' | 'quality'>, names: NoteNames): string =>
 	names[chord.root] + SYMBOL_SUFFIX[chord.quality];
 
+/** Other ways to write a quality after a note name, besides the symbol `chordSymbol` writes. */
+const SUFFIX_ALIASES: Readonly<Record<string, ChordQuality>> = {
+	dim: 'dim',
+	aug: 'aug',
+	m7b5: 'm7b5',
+	dim7: 'dim7',
+	mMaj7: 'mMaj7',
+	'maj7#5': 'maj7#5',
+	'7#5': '7#5'
+};
+
+const LETTERS: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/**
+ * Read a chord symbol, such as `Em`, `F♯m`, `Bb7` or `B°`.
+ *
+ * Takes what `chordSymbol` writes, `#` and `b` for sharps and flats, and the quality keys such as `dim` and `m7b5`.
+ *
+ * @throws When the symbol is not a chord this package knows.
+ * @example parseChordSymbol('F#m') // { root: 6, quality: 'm' }
+ */
+export const parseChordSymbol = (symbol: string): Pick<Chord, 'root' | 'quality'> => {
+	const match = /^([A-G])([#♯b♭]?)(.*)$/.exec(symbol.trim());
+	const suffix = match?.[3] ?? '';
+	const quality =
+		(Object.keys(SYMBOL_SUFFIX) as ChordQuality[]).find((key) => SYMBOL_SUFFIX[key] === suffix) ??
+		SUFFIX_ALIASES[suffix];
+	if (!match || quality === undefined) throw new Error(`Not a chord symbol: ${symbol}`);
+	const accidental = match[2] === '#' || match[2] === '♯' ? 1 : match[2] === '' ? 0 : -1;
+	return { root: pitchClass(LETTERS[match[1]] + accidental), quality };
+};
+
 export type ProgressionName = '1564' | '1645' | '1637' | '251' | '1451' | '6415';
 
 /** Four-bar chord progressions as scale degrees, one chord per bar. */

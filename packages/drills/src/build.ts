@@ -1,10 +1,15 @@
 import {
 	CHORD_ORDERS,
+	chordIntervals,
+	chordShape,
 	chordSymbol,
 	degreeLabel,
 	diatonicChord,
+	NOTE_NAMES_FLAT,
+	NOTE_NAMES_SHARP,
 	noteNames,
 	parentIntervals,
+	parseChordSymbol,
 	PATTERNS,
 	pitchClass,
 	PROGRESSIONS,
@@ -12,11 +17,14 @@ import {
 	rhythmSteps,
 	romanNumeral,
 	SCALES,
+	shapeNotes,
 	stepToSemitones,
+	TUNINGS,
 	usesSixteenths,
 	voiceChord
 } from '@fc/theory';
 import type {
+	ChordChangesDrillSettings,
 	ChordDrillSettings,
 	Drill,
 	DrillEvent,
@@ -24,8 +32,10 @@ import type {
 	FootName,
 	ProgressionDrillSettings,
 	RhythmDrillSettings,
-	ScaleDrillSettings
+	ScaleDrillSettings,
+	StrumStep
 } from './drill';
+import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
 
 const BEATS_PER_BAR = 4;
 /** MIDI note of the C that scale drills on keys start from. */
@@ -88,8 +98,51 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 			pitchClasses: chord.pitchClasses,
 			label: chordSymbol(chord, names),
 			detail: romanNumeral(chord, scale),
-			chord
+			chord,
+			...strumSteps(settings.type === 'progression' ? settings.strum : undefined, i * BEATS_PER_BAR, 1)
 		};
+	});
+};
+
+/** Every strum step across `bars` bars from `beat`, or nothing without a pattern. */
+const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: number): { strum?: StrumStep[] } => {
+	if (!pattern) return {};
+	const { strokes } = STRUM_PATTERNS[pattern];
+	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	return {
+		strum: Array.from({ length: bars }, (_, bar) =>
+			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + step * stepLength, stroke }))
+		).flat()
+	};
+};
+
+/** Whether a chord symbol is written with a flat, so its drill spells notes with flats. */
+const writtenWithFlat = (symbol: string): boolean => /^[A-G][b♭]/.test(symbol.trim());
+
+const changesNames = (settings: ChordChangesDrillSettings) =>
+	settings.chords.some((change) => writtenWithFlat(change.chord)) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+
+const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
+	const changes = Array.from({ length: PROGRESSION_REPEATS }, () => settings.chords).flat();
+	let beat = 0;
+	return changes.map((change): DrillEvent => {
+		const bars = change.bars ?? 1;
+		if (!Number.isInteger(bars) || bars < 1) throw new Error(`A chord lasts a whole number of bars: ${change.chord}`);
+		const { root, quality } = parseChordSymbol(change.chord);
+		const intervals = chordIntervals(quality);
+		const pitchClasses = intervals.map((interval) => pitchClass(root + interval));
+		const names = writtenWithFlat(change.chord) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+		const event: DrillEvent = {
+			beat,
+			duration: bars * BEATS_PER_BAR,
+			midi: shapeNotes(TUNINGS.guitar, chordShape('guitar', root, quality)),
+			pitchClasses,
+			label: chordSymbol({ root, quality }, names),
+			chord: { degree: 0, intervals, quality, root, pitchClasses },
+			...strumSteps(settings.strum, beat, bars)
+		};
+		beat += event.duration;
+		return event;
 	});
 };
 
@@ -125,7 +178,9 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 /**
  * Turn a drill's settings into the timed list of notes, chords or hits to play.
  *
- * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar.
+ * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar. Chord changes
+ * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
+ * each chord's event and changes nothing else.
  *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */
@@ -135,14 +190,21 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 			? scaleEvents(settings)
 			: settings.type === 'rhythm'
 				? rhythmEvents(settings)
-				: chordEvents(settings);
+				: settings.type === 'changes'
+					? changesEvents(settings)
+					: chordEvents(settings);
 	if (events.length === 0) throw new Error('A drill needs at least one event');
 
 	const last = events[events.length - 1];
 	const gaps = events.slice(1).map((event, i) => event.beat - events[i].beat);
 	return {
 		settings,
-		names: settings.type === 'rhythm' ? [] : noteNames(settings.key, parentIntervals(settings.scale)),
+		names:
+			settings.type === 'rhythm'
+				? []
+				: settings.type === 'changes'
+					? changesNames(settings)
+					: noteNames(settings.key, parentIntervals(settings.scale)),
 		events,
 		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
