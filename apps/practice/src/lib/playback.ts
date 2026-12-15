@@ -9,7 +9,7 @@ import {
 	type TransportPosition,
 	type Voice
 } from '@fc/audio';
-import type { Drill } from '@fc/drills';
+import type { Drill, StrumStep } from '@fc/drills';
 import type { PadSound } from './samples';
 
 export type PlaybackOptions = {
@@ -25,6 +25,8 @@ export type PlaybackOptions = {
 	 * voice in place of the event's own notes on the keys.
 	 */
 	strings?: readonly (readonly number[])[];
+	/** The strokes that strum each chord in `strings`, from `guitarPart`. A chord with none is strummed down once. */
+	strums?: readonly (readonly StrumStep[])[];
 };
 
 /** One sound of a take, timed in seconds from the first beat of the drill. Count-in sounds have negative times. */
@@ -53,6 +55,8 @@ const FOOT_NOTE = 38;
 const SHORTEST_GUIDE = 0.3;
 /** Level of a plucked guide note, and of each string of a plucked chord. */
 const STRING_LEVEL = { single: 0.9, chord: 0.6 };
+/** An upstroke catches only the highest strings. */
+const UP_STRINGS = 4;
 /** How long after "now" the count-in starts, so the first click is not cut off. */
 const LEAD_IN = 0.12;
 /** Seconds a slide takes to reach its fret, at most. */
@@ -69,6 +73,8 @@ const BEND_GLIDE = 0.15;
  * - Tab drills are played on a plucked string. A hammer-on, pull-off or slide moves the string it came from to the
  *   next note without a new pluck, a bend glides up to its pitch, and a palm-muted note stops short.
  * - Given `strings`, the guide plucks the other drills' notes and chords on the guitar voice instead of the keys.
+ *   Given `strums` too, each chord is strummed on its strokes: a downstroke from the lowest string, an upstroke
+ *   across the highest four from the top. Each strum rings until the next one.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
 	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
@@ -131,17 +137,24 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		const strings = options.strings?.[index];
 		if (strings) {
 			const level = strings.length > 1 ? STRING_LEVEL.chord : STRING_LEVEL.single;
-			// A chord is strummed down, lowest string first.
-			for (const [string, midi] of strings.entries()) {
-				sounds.push({
-					kind: 'string',
-					time: time + string * STRUM_SPREAD,
-					midi,
-					duration,
-					muted: false,
-					pitches: [],
-					level
-				});
+			const strokes = (options.strums?.[index] ?? []).filter((step) => step.stroke !== 'miss');
+			const strums = strokes.length ? strokes : [{ beat: event.beat, stroke: 'down' as const }];
+			const end = time + duration;
+			for (const [i, strum] of strums.entries()) {
+				const at = strum.beat * beat;
+				const until = i + 1 < strums.length ? strums[i + 1].beat * beat : end;
+				const hit = strum.stroke === 'up' ? strings.slice(-UP_STRINGS).reverse() : strings;
+				for (const [string, midi] of hit.entries()) {
+					sounds.push({
+						kind: 'string',
+						time: at + string * STRUM_SPREAD,
+						midi,
+						duration: Math.max(until - at, SHORTEST_GUIDE),
+						muted: false,
+						pitches: [],
+						level
+					});
+				}
 			}
 			continue;
 		}
