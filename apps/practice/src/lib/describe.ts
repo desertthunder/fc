@@ -41,3 +41,8 @@ export const aboutMinutes = (drills: readonly LessonDrill[]): string => {
 
 /** `1 drill` or `3 drills`. */
 export const countDrills = (count: number): string => `${count} ${count === 1 ? 'drill' : 'drills'}`;
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** `one track` or `four tracks`, in words up to ten. */
+export const countTracks = (count: number): string => `${WORDS[count] ?? count} ${count === 1 ? 'track' : 'tracks'}`;

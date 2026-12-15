@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	aboutMinutes,
 	countDrills,
+	countTracks,
 	drillMeta,
 	formatScore,
 	lessonInstruments,
@@ -56,5 +57,14 @@ describe('small formats', () => {
 	it('counts drills in words', () => {
 		expect(countDrills(1)).toBe('1 drill');
 		expect(countDrills(4)).toBe('4 drills');
+	});
+});
+
+describe('countTracks', () => {
+	it('counts tracks in words', () => {
+		expect(countTracks(1)).toBe('one track');
+		expect(countTracks(2)).toBe('two tracks');
+		expect(countTracks(4)).toBe('four tracks');
+		expect(countTracks(12)).toBe('12 tracks');
 	});
 });

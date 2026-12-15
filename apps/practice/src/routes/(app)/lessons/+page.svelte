@@ -1,29 +1,34 @@
 <script lang="ts">
 	import LessonCard from '#lib/components/LessonCard.svelte';
+	import { countTracks } from '#lib/describe.js';
 	import { drillIds, lessonNumber, LESSONS, TRACKS } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { lessonProgress } from '#lib/progress.js';
 
 	const drills = LESSONS.reduce((sum, lesson) => sum + lesson.drills.length, 0);
+	const tracks = countTracks(TRACKS.length);
+	const several = TRACKS.length === 2 ? 'both' : 'several';
 </script>
 
 <svelte:head>
 	<title>Lessons: practice</title>
-	<meta name="description" content="Every lesson, in two tracks: keys, and drums and rhythm." />
+	<meta name="description" content="Every lesson, in {tracks}: {TRACKS.map((track) => track.title).join(', ')}." />
 </svelte:head>
 
 <main>
 	<div>
 		<h1>Lessons</h1>
 		<p class="lead">
-			{LESSONS.length} lessons and {drills} drills in two tracks. Follow one track or both, in order or not, at your own pace.
+			{LESSONS.length} lessons and {drills} drills in {tracks}. Follow one track or {several}, in order or not, at your
+			own pace.
 		</p>
 	</div>
 	{#each TRACKS as track (track.id)}
 		<section aria-labelledby="track-{track.id}">
 			<div class="heading">
 				<h2 id="track-{track.id}">{track.title}</h2>
-				<span>{track.summary}</span>
+				<span class="summary">{track.summary}</span>
+				<span class="count">{track.lessons.length} {track.lessons.length === 1 ? 'lesson' : 'lessons'}</span>
 			</div>
 			<div class="cards">
 				{#each track.lessons as lesson (lesson.id)}
@@ -79,6 +84,10 @@
 	.heading span {
 		font-size: var(--fc-text-sm);
 		color: var(--fc-muted);
+	}
+
+	.summary {
+		flex: 1 1 auto;
 	}
 
 	.cards {
