@@ -196,3 +196,25 @@ describe('gradeTake: rhythm', () => {
 		expect(result).toMatchObject({ right: 16, extra: 2 });
 	});
 });
+
+describe('gradeTake: tab', () => {
+	const tab = buildDrill({
+		type: 'tab',
+		instrument: 'guitar',
+		notes: [
+			{ string: 5, fret: 0 },
+			{ string: 5, fret: 2 },
+			{ string: 4, fret: 0 },
+			{ string: 4, fret: 2 }
+		]
+	});
+
+	it('grades note by note, counting the pitch in any octave and extra notes', () => {
+		const played = tab.events.map((event, i) => ({
+			midi: event.midi[0] + (i === 1 ? 12 : 0),
+			time: event.beat * 1000
+		}));
+		const result = gradeTake(tab, [...played, { midi: 40, time: 2500 }], { bpm });
+		expect(result).toMatchObject({ right: 4, extra: 1, score: 1 });
+	});
+});

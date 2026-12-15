@@ -6,6 +6,7 @@ import type {
 	ProgressionName,
 	RhythmName,
 	ScaleName,
+	StringedInstrument,
 	VoicingMode
 } from '@fc/theory';
 import type { Stroke, StrumPatternName } from './strum';
@@ -60,6 +61,33 @@ export type ChordChange = {
 /** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
 export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly ChordChange[]; strum?: StrumPatternName };
 
+/** A pick stroke written over a tab note. */
+export type TabStroke = Exclude<Stroke, 'miss'>;
+
+/** One written note of a tab drill. */
+export type TabNote = {
+	/** Counted as in tab: 1 is the highest-sounding string, at the top of the staff. */
+	string: number;
+	/** 0 is the open string. */
+	fret: number;
+	/** Beats it lasts. Defaults to 1. */
+	length?: number;
+	/** Left out when the tab marks no stroke. */
+	stroke?: TabStroke;
+};
+
+/** A silence in a tab drill, as many beats long as `rest`. */
+export type TabRest = { rest: number };
+
+/** Notes written string by string and fret by fret, played one after another. */
+export type TabDrillSettings = {
+	type: 'tab';
+	instrument: StringedInstrument;
+	notes: readonly (TabNote | TabRest)[];
+	/** Spell note names with flats instead of sharps. */
+	flats?: boolean;
+};
+
 export type RhythmDrillSettings = {
 	type: 'rhythm';
 	rhythm: RhythmName;
@@ -68,7 +96,12 @@ export type RhythmDrillSettings = {
 };
 
 export type DrillSettings =
-	ScaleDrillSettings | ChordDrillSettings | ProgressionDrillSettings | ChordChangesDrillSettings | RhythmDrillSettings;
+	| ScaleDrillSettings
+	| ChordDrillSettings
+	| ProgressionDrillSettings
+	| ChordChangesDrillSettings
+	| TabDrillSettings
+	| RhythmDrillSettings;
 
 /** One eighth-note step of a strummed chord. */
 export type StrumStep = {
@@ -95,6 +128,8 @@ export type DrillEvent = {
 	chord?: Chord;
 	/** Every eighth-note step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
+	/** Where a tab drill's note is played, with the string counted as in tab, and its pick stroke when one is written. */
+	tab?: { string: number; fret: number; stroke?: TabStroke };
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
 		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */
@@ -110,7 +145,10 @@ export type DrillEvent = {
 
 export type Drill = {
 	settings: DrillSettings;
-	/** Note names for the key. Empty for rhythm drills. Chord changes drills use sharps, or flats when a chord is written with one. */
+	/**
+	 * Note names for the key. Empty for rhythm drills. Chord changes drills use sharps, or flats when a chord is
+	 * written with one. Tab drills use sharps unless their settings ask for flats.
+	 */
 	names: NoteNames;
 	events: DrillEvent[];
 	/** Length of the drill in beats, rounded up to a whole bar. */
