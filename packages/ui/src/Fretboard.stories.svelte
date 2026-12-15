@@ -1,8 +1,8 @@
 <script module lang="ts">
 	import { defineMeta } from '@storybook/addon-svelte-csf';
-	import { NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
+	import { harmonicNote, NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
 	import Fretboard from './Fretboard.svelte';
-	import { type FretDot, type FretPlace, type FretRole, spokenPlace } from './fretboard';
+	import { type FretDot, type FretHarmonic, type FretPlace, type FretRole, spokenPlace } from './fretboard';
 
 	const { Story } = defineMeta({ title: 'Music/Fretboard', component: Fretboard });
 
@@ -67,6 +67,35 @@
 		{ string: 1, fret: 0, role: 'root', label: 'C' },
 		{ string: 2, fret: 0, role: 'tone', label: 'E' },
 		{ string: 3, fret: 3, role: 'root', label: 'C' }
+	];
+
+	/** Natural harmonics at frets 5, 7 and 12 on every string, each labeled with the note it sounds. */
+	const naturals: FretHarmonic[] = guitar.flatMap((_, string) =>
+		[5, 7, 12].map((touch) => ({
+			string,
+			touch,
+			label: NOTE_NAMES_SHARP[pitchClass(harmonicNote(TUNINGS.guitar, string, touch))],
+			next: string === 2 && touch === 12
+		}))
+	);
+
+	/** The nodes that sound two octaves and a third: just behind frets 4 and 9. */
+	const thirds: FretHarmonic[] = guitar.flatMap((_, string) =>
+		[4, 9].map((touch) => ({
+			string,
+			touch,
+			label: NOTE_NAMES_SHARP[pitchClass(harmonicNote(TUNINGS.guitar, string, touch))]
+		}))
+	);
+
+	/** A C fretted at fret 3 on string 5 and touched at fret 15, with a G fretted at 5 on string 4 and touched at 17. */
+	const artificial: FretHarmonic[] = [
+		{ string: 1, fretted: 3, touch: 15, label: 'C' },
+		{ string: 2, fretted: 5, touch: 17, label: 'G', next: true }
+	];
+	const artificialFretted: FretDot[] = [
+		{ string: 1, fret: 3, role: 'tone', label: 'C' },
+		{ string: 2, fret: 5, role: 'tone', label: 'G' }
 	];
 
 	let picked: FretPlace | null = $state(null);
@@ -144,6 +173,29 @@
 				{said(picked)}
 			</p>
 		</div>
+	{/snippet}
+</Story>
+
+<Story name="Natural harmonics">
+	{#snippet template()}
+		<Fretboard label="Natural harmonics at frets 5, 7 and 12 on every string" to={13} harmonics={naturals} />
+	{/snippet}
+</Story>
+
+<Story name="Harmonics just behind a fret">
+	{#snippet template()}
+		<Fretboard label="Harmonics just behind frets 4 and 9" to={10} harmonics={thirds} />
+	{/snippet}
+</Story>
+
+<Story name="Artificial harmonics">
+	{#snippet template()}
+		<Fretboard
+			label="Artificial harmonics: fret a note, touch 12 frets higher"
+			to={17}
+			fretWidth={44}
+			dots={artificialFretted}
+			harmonics={artificial} />
 	{/snippet}
 </Story>
 

@@ -1,4 +1,4 @@
-import { type NoteNames, pitchClass } from '@fc/theory';
+import { harmonicNode, harmonicPosition, type NoteNames, pitchClass } from '@fc/theory';
 
 /**
  * One place on the neck. `string` counts in the tuning's order, from 0: on a guitar 0 is low E, the string
@@ -15,6 +15,20 @@ export type FretRole = 'next' | 'root' | 'tone' | 'scale' | 'quiet';
 
 /** A dot to draw at a place, with the text written inside it, such as a note name, a finger or a degree. */
 export type FretDot = FretPlace & { readonly role: FretRole; readonly label?: string };
+
+/**
+ * A harmonic: the string touched over a node without pressing it, drawn as a diamond on the fret wire. A natural
+ * harmonic touches the open string at fret `touch`. An artificial harmonic frets the string at `fretted` and touches it
+ * higher, such as fret 5 and fret 17. `label` is written inside, such as the note it sounds.
+ */
+export type FretHarmonic = {
+	readonly string: number;
+	readonly touch: number;
+	readonly fretted?: number;
+	readonly label?: string;
+	/** The harmonic to play next: filled instead of outlined. */
+	readonly next?: boolean;
+};
 
 /** The frets a fretboard draws, both included. A board with `from` 0 draws the open strings and the nut. */
 export type FretRange = { readonly from: number; readonly to: number };
@@ -120,6 +134,39 @@ export const spokenPlace = (
 };
 
 /**
+ * Whether a harmonic is on the board and rings: its touch is a node above its fretted note, and the fret it is named
+ * by is drawn.
+ */
+export const harmonicOnBoard = (strings: readonly number[], range: FretRange, harmonic: FretHarmonic): boolean =>
+	harmonicNode(harmonic.touch - (harmonic.fretted ?? 0)) !== undefined &&
+	harmonic.touch >= Math.max(range.from, 1) &&
+	onBoard(strings, range, { string: harmonic.string, fret: harmonic.touch });
+
+/** The fret wire a harmonic's diamond sits on, in frets from the nut. A fraction sits just behind a wire. */
+export const harmonicWire = ({ touch, fretted }: FretHarmonic): number => harmonicPosition(touch, fretted);
+
+/**
+ * What a harmonic sounds and where it is touched, in words. An artificial harmonic names its fretted note first.
+ *
+ * @example harmonicWords(TUNINGS.guitar.strings, { string: 5, touch: 7 }, NOTE_NAMES_SHARP) // 'harmonic at fret 7, sounds B'
+ */
+export const harmonicWords = (strings: readonly number[], harmonic: FretHarmonic, names: NoteNames): string => {
+	const { string, touch, fretted = 0 } = harmonic;
+	const node = harmonicNode(touch - fretted);
+	const behind = node?.behind === true;
+	const parts = fretted
+		? [
+				'artificial harmonic',
+				`fret ${fretted} ${names[placePitchClass(strings, { string, fret: fretted })]}`,
+				`touch ${behind ? 'just behind ' : ''}fret ${touch}`
+			]
+		: [`harmonic ${behind ? 'just behind' : 'at'} fret ${touch}`];
+	if (node) parts.push(`sounds ${names[pitchClass(strings[string] + fretted + node.above)]}`);
+	if (harmonic.next) parts.push('next note');
+	return parts.join(', ');
+};
+
+/**
  * A text description of every dot, for readers who cannot see the board: the frets drawn, then each role in turn
  * with its places from string 1 down.
  *
@@ -131,11 +178,15 @@ export const describeBoard = (
 	strings: readonly number[],
 	range: FretRange,
 	dots: readonly FretDot[],
-	names: NoteNames
+	names: NoteNames,
+	harmonics: readonly FretHarmonic[] = []
 ): string => {
 	const shown = dots.filter((dot) => onBoard(strings, range, dot));
+	const ringing = harmonics
+		.filter((harmonic) => harmonicOnBoard(strings, range, harmonic))
+		.sort((a, b) => b.string - a.string || a.touch - b.touch);
 	const frets = range.from === range.to ? `Fret ${range.from}.` : `Frets ${range.from} to ${range.to}.`;
-	if (shown.length === 0) return `${frets} No notes marked.`;
+	if (shown.length === 0 && ringing.length === 0) return `${frets} No notes marked.`;
 	const roles = (Object.keys(ROLE_NAMES) as FretRole[]).flatMap((role) => {
 		const places = shown.filter((dot) => dot.role === role).sort((a, b) => b.string - a.string || a.fret - b.fret);
 		if (places.length === 0) return [];
@@ -151,7 +202,11 @@ export const describeBoard = (
 		});
 		return [`${ROLE_NAMES[role]}: ${said.join('; ')}.`];
 	});
-	return [frets, ...roles].join(' ');
+	const touched = ringing.map(
+		(harmonic) => `string ${stringNumber(strings, harmonic.string)}, ${harmonicWords(strings, harmonic, names)}`
+	);
+	const harmonicList = touched.length ? [`Harmonics: ${touched.join('; ')}.`] : [];
+	return [frets, ...roles, ...harmonicList].join(' ');
 };
 
 /** Words joined as a reader says a list: "a", "a and b", "a, b and c". */

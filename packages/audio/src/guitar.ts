@@ -12,6 +12,11 @@ export type GuitarNote = {
 	duration?: number;
 	/** Palm muted: a dark, short thud that stops by itself. A muted strum is all clicks. Defaults to false. */
 	muted?: boolean;
+	/**
+	 * A harmonic: the string is touched at a node, so it rings purer, with little but the note itself. Give the pitch
+	 * the harmonic sounds, such as `harmonicNote` from `@fc/theory` gives. Ignored when `muted`. Defaults to false.
+	 */
+	harmonic?: boolean;
 };
 
 export type GuitarStrum = GuitarNote & {
@@ -36,8 +41,15 @@ const PEAK = 0.16;
 const MUTED_RING = 0.18;
 /** Where the pick strikes, as a fraction of the string from the bridge. It shapes the tone by cancelling harmonics. */
 const PICK_POSITION = 0.18;
+/** How the string is struck: plain, palm muted or as a harmonic. */
+type Tone = 'open' | 'muted' | 'harmonic';
 /** How much the pick's noise is smoothed before it starts the string: higher is darker. */
 const PICK_SMOOTHING = { open: 0.35, muted: 0.8 };
+/**
+ * What a harmonic starts from, besides its own pitch: a little of the octave above it and a trace of the pick's noise.
+ * The touching finger stops every partial without a node where it touches, so little else is left.
+ */
+const HARMONIC_MIX = { octave: 0.12, noise: 0.04 };
 /** Seconds of fade at the end of a ring, so the last sample is exactly zero. */
 const TAIL = 0.005;
 /** Strings kept for each context. A strum reuses them, and a long lesson touches a few dozen pitches. */
@@ -71,19 +83,19 @@ const clampLevel = (level: number) => Math.min(1, Math.max(0, level));
  * delay in a feedback loop cannot be shorter than 128 samples, too long for any note above 344 Hz, so the string is
  * worked out here and played from a buffer.
  */
-const pluck = (sampleRate: number, midi: number, muted: boolean): Float32Array<ArrayBuffer> => {
+const pluck = (sampleRate: number, midi: number, tone: Tone): Float32Array<ArrayBuffer> => {
 	const frequency = midiToFrequency(midi);
 	const period = sampleRate / frequency;
 	// The averaging filter delays by half a sample, and the all-pass is stable for a fraction from 0.1 to 1.1.
 	const length = Math.max(2, Math.floor(period - 0.6));
 	const fraction = period - 0.5 - length;
 	const allpass = (1 - fraction) / (1 + fraction);
-	const ring = muted ? MUTED_RING : ringOf(frequency);
+	const ring = tone === 'muted' ? MUTED_RING : ringOf(frequency);
 	const loss = 10 ** (-3 / (ring * frequency)) / Math.cos((Math.PI * frequency) / sampleRate);
 	const keep = Math.min(loss, 0.99999);
 
 	const line = new Float32Array(length);
-	const smoothing = muted ? PICK_SMOOTHING.muted : PICK_SMOOTHING.open;
+	const smoothing = tone === 'muted' ? PICK_SMOOTHING.muted : PICK_SMOOTHING.open;
 	// mulberry32 with a fixed seed, so a string renders the same every time.
 	let seed = 0x9_17a5 + midi;
 	let smoothed = 0;
@@ -95,10 +107,19 @@ const pluck = (sampleRate: number, midi: number, muted: boolean): Float32Array<A
 		smoothed = smoothing * smoothed + (1 - smoothing) * noise;
 		line[index] = smoothed;
 	}
-	// Taking away the burst a little later in its own cycle leaves out the harmonics with a node where the pick strikes,
-	// and leaves the burst with no DC offset for the loop to carry.
-	const pick = Math.max(1, Math.round(PICK_POSITION * length));
-	line.set(line.map((sample, index) => sample - line[(index - pick + length) % length]));
+	if (tone === 'harmonic') {
+		line.set(
+			line.map((noise, index) => {
+				const phase = (2 * Math.PI * index) / period;
+				return Math.sin(phase) + HARMONIC_MIX.octave * Math.sin(2 * phase) + HARMONIC_MIX.noise * noise;
+			})
+		);
+	} else {
+		// Taking away the burst a little later in its own cycle leaves out the harmonics with a node where the pick strikes,
+		// and leaves the burst with no DC offset for the loop to carry.
+		const pick = Math.max(1, Math.round(PICK_POSITION * length));
+		line.set(line.map((sample, index) => sample - line[(index - pick + length) % length]));
+	}
 
 	const samples = new Float32Array(Math.ceil(ring * sampleRate));
 	let index = 0;
@@ -128,15 +149,15 @@ const pluck = (sampleRate: number, midi: number, muted: boolean): Float32Array<A
 const strings = new WeakMap<BaseAudioContext, Map<string, AudioBuffer>>();
 
 /** The buffer for one string, worked out once for each context and kept for the most recent pitches. */
-const stringFor = (context: BaseAudioContext, midi: number, muted: boolean) => {
+const stringFor = (context: BaseAudioContext, midi: number, tone: Tone) => {
 	let cache = strings.get(context);
 	if (!cache) strings.set(context, (cache = new Map<string, AudioBuffer>()));
-	const key = `${midi}${muted ? 'm' : ''}`;
+	const key = `${midi}${tone}`;
 	let buffer = cache.get(key);
 	if (buffer) {
 		cache.delete(key);
 	} else {
-		const samples = pluck(context.sampleRate, midi, muted);
+		const samples = pluck(context.sampleRate, midi, tone);
 		buffer = context.createBuffer(1, samples.length, context.sampleRate);
 		buffer.copyToChannel(samples, 0);
 		if (cache.size >= CACHE_SIZE) cache.delete(cache.keys().next().value!);
@@ -147,7 +168,7 @@ const stringFor = (context: BaseAudioContext, midi: number, muted: boolean) => {
 
 /** Pluck one guitar string at a MIDI pitch. Any pitch plays; a guitar reaches `GUITAR_LOWEST` to `GUITAR_HIGHEST`. */
 export const playGuitar = (output: AudioNode, midi: number, note: GuitarNote = {}): void => {
-	const { time, level = 1, duration, muted = false } = note;
+	const { time, level = 1, duration, muted = false, harmonic = false } = note;
 	const context = output.context;
 	const start = time ?? context.currentTime;
 	const peak = PEAK * clampLevel(level);
@@ -155,7 +176,7 @@ export const playGuitar = (output: AudioNode, midi: number, note: GuitarNote = {
 	const end = start + guitarLength(midi, { duration, muted });
 
 	const source = context.createBufferSource();
-	source.buffer = stringFor(context, midi, muted);
+	source.buffer = stringFor(context, midi, muted ? 'muted' : harmonic ? 'harmonic' : 'open');
 	const envelope = context.createGain();
 	envelope.gain.setValueAtTime(peak, start);
 	const damped = duration === undefined ? end : start + Math.max(duration, 0);
@@ -179,6 +200,7 @@ export const playStrum = (output: AudioNode, midis: readonly number[], strum: Gu
 	for (const [index, midi] of midis.entries()) {
 		const offset = offsets[index];
 		const duration = strum.duration === undefined ? undefined : Math.max(strum.duration - offset, 0);
-		playGuitar(output, midi, { level: strum.level, muted: strum.muted, time: start + offset, duration });
+		const { level, muted, harmonic } = strum;
+		playGuitar(output, midi, { level, muted, harmonic, time: start + offset, duration });
 	}
 };

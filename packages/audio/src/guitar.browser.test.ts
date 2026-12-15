@@ -108,6 +108,41 @@ describe('a plucked string', () => {
 	});
 });
 
+describe('a harmonic', () => {
+	/** Share of a window's energy in its fundamental, by correlating it with a sine and a cosine at that frequency. */
+	const purity = (samples: Float32Array, frequency: number) => {
+		let sine = 0;
+		let cosine = 0;
+		let energy = 0;
+		for (let n = 0; n < samples.length; n++) {
+			const phase = (2 * Math.PI * frequency * n) / RATE;
+			sine += samples[n] * Math.sin(phase);
+			cosine += samples[n] * Math.cos(phase);
+			energy += samples[n] ** 2;
+		}
+		return (2 * (sine ** 2 + cosine ** 2)) / (samples.length * energy);
+	};
+
+	it.each([52, 59, 64, 76, 92])('plays MIDI %i in tune', async (midi) => {
+		const sound = await render(0.4, (output) => playGuitar(output, midi, { time: START, harmonic: true }));
+		const { frequency, clarity } = frequencyOf(sound.window(0.1, 0.3), midiToFrequency(midi));
+		expect(clarity).toBeGreaterThan(0.9);
+		expect(Math.abs(cents(frequency, midi))).toBeLessThan(2);
+	});
+
+	it('sounds purer than a fretted note at the same pitch', async () => {
+		const fretted = await render(0.3, (output) => playGuitar(output, 64, { time: START, duration: 0.25 }));
+		const harmonic = await render(0.3, (output) =>
+			playGuitar(output, 64, { time: START, duration: 0.25, harmonic: true })
+		);
+		const frequency = midiToFrequency(64);
+		expect(purity(harmonic.window(0.02, 0.12), frequency)).toBeGreaterThan(0.9);
+		expect(purity(harmonic.window(0.02, 0.12), frequency)).toBeGreaterThan(
+			purity(fretted.window(0.02, 0.12), frequency)
+		);
+	});
+});
+
 describe('a strum', () => {
 	/** E major in open position, low string first. */
 	const E_MAJOR = [40, 47, 52, 56, 59, 64];

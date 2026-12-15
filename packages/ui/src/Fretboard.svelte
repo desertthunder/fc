@@ -12,6 +12,8 @@
 	const DOT = 11;
 	/** The ring a next-note dot carries around its fill. */
 	const RING = 15;
+	/** Half the width of a harmonic's diamond. */
+	const DIAMOND = 12;
 </script>
 
 <script lang="ts">
@@ -21,7 +23,11 @@
 		clampPlace,
 		describeBoard,
 		type FretDot,
+		type FretHarmonic,
 		type FretPlace,
+		harmonicOnBoard,
+		harmonicWire,
+		harmonicWords,
 		markerCount,
 		moveCursor,
 		onBoard,
@@ -42,6 +48,8 @@
 		/** The highest fret drawn. */
 		to?: number;
 		dots?: readonly FretDot[];
+		/** Harmonics, drawn as diamonds on the fret wire. A screen reader hears one on the place of the fret it names. */
+		harmonics?: readonly FretHarmonic[];
 		/** How each pitch class is spelled, in the string names and in what a screen reader hears. */
 		names?: NoteNames;
 		/** Mirrors the board for a left-handed player: the nut on the right. The highest string stays on top. */
@@ -64,6 +72,7 @@
 		from = 0,
 		to = 12,
 		dots = [],
+		harmonics = [],
 		names = NOTE_NAMES_SHARP,
 		leftHanded = false,
 		numbers = true,
@@ -80,7 +89,9 @@
 	const cells = $derived(Math.max(0, to - first + 1));
 	/** The first fret wire: the nut, or the wire below `from`. */
 	const start = $derived(NAMES + (from === 0 ? OPEN : 8));
-	const width = $derived(start + cells * fretWidth + END);
+	/** Room after the last wire, wide enough for a harmonic's diamond on it. */
+	const end = $derived(harmonics.length > 0 ? DIAMOND + 4 : END);
+	const width = $derived(start + cells * fretWidth + end);
 	const bottom = $derived(TOP + (strings.length - 1) * stringGap);
 	const height = $derived(bottom + (numbers ? NUMBERS : BOTTOM));
 
@@ -107,14 +118,34 @@
 	const frets = $derived(Array.from({ length: to - from + 1 }, (_, index) => from + index));
 
 	const dotAt = $derived(new Map(dots.filter((dot) => onBoard(strings, range, dot)).map((dot) => [key(dot), dot])));
-	const description = $derived(describeBoard(strings, range, dots, names));
-
-	/** Where the focus goes when the board is tabbed into and nothing has the cursor. */
-	const home = $derived(
-		(['next', 'root', 'tone', 'scale', 'quiet'] as const)
-			.map((role) => [...dotAt.values()].find((dot) => dot.role === role))
-			.find(Boolean) ?? { string: strings.length - 1, fret: from }
+	const harmonicAt = $derived(
+		new Map(
+			harmonics
+				.filter((harmonic) => harmonicOnBoard(strings, range, harmonic))
+				.map((harmonic) => [key({ string: harmonic.string, fret: harmonic.touch }), harmonic])
+		)
 	);
+	const description = $derived(describeBoard(strings, range, dots, names, harmonics));
+	/** The x of a fret wire, or of a point between wires for a node just behind one. */
+	const wireX = (position: number) => flip(start + (position - first + 1) * fretWidth);
+
+	/** Where the focus goes when the board is tabbed into and nothing has the cursor: the next note first. */
+	const home = $derived.by(() => {
+		const marked = [...dotAt.values()];
+		const touched = [...harmonicAt.values()].map((harmonic) => ({
+			string: harmonic.string,
+			fret: harmonic.touch,
+			next: harmonic.next
+		}));
+		return (
+			marked.find((dot) => dot.role === 'next') ??
+			touched.find((harmonic) => harmonic.next) ??
+			(['root', 'tone', 'scale', 'quiet'] as const)
+				.map((role) => marked.find((dot) => dot.role === role))
+				.find(Boolean) ??
+			touched[0] ?? { string: strings.length - 1, fret: from }
+		);
+	});
 	const focusable = $derived(cursor ? clampPlace(strings, range, cursor) : clampPlace(strings, range, home));
 
 	let svg: SVGSVGElement | undefined = $state();
@@ -179,7 +210,7 @@
 				class="string"
 				x1={flip(from === 0 ? NAMES + 4 : start)}
 				y1={y(string)}
-				x2={flip(width - END)}
+				x2={flip(width - end)}
 				y2={y(string)}
 				style:stroke-width={1 + strings.filter((other) => other > strings[string]).length * 0.3} />
 			<text class="name" x={flip(NAMES / 2 - 2)} y={y(string)}>{names[pitchClass(strings[string])]}</text>
@@ -196,12 +227,14 @@
 				{@const place = { string, fret }}
 				{@const dot = dotAt.get(key(place))}
 				{@const text = dot?.label ?? ''}
+				{@const harmonic = harmonicAt.get(key(place))}
 				<g
 					class="place"
 					role="gridcell"
 					data-place={key(place)}
 					tabindex={focusable.string === string && focusable.fret === fret ? 0 : -1}
-					aria-label={spokenPlace(strings, place, names, dot)}
+					aria-label={spokenPlace(strings, place, names, dot) +
+						(harmonic ? `, ${harmonicWords(strings, harmonic, names)}` : '')}
 					onclick={() => pick(place)}
 					{onkeydown}
 					onfocus={() => (cursor = place)}>
@@ -225,6 +258,19 @@
 							{/if}
 							{#if text}
 								<text class="label" x={x(fret)} y={y(string)} style:font-size="{textSize(text)}px">{text}</text>
+							{/if}
+						</g>
+					{/if}
+					{#if harmonic}
+						{@const hx = wireX(harmonicWire(harmonic))}
+						{@const hy = y(string)}
+						{@const said = harmonic.label ?? ''}
+						<g class="harmonic" class:next={harmonic.next} aria-hidden="true">
+							<path
+								class="diamond"
+								d="M{hx} {hy - DIAMOND} L{hx + DIAMOND} {hy} L{hx} {hy + DIAMOND} L{hx - DIAMOND} {hy} Z" />
+							{#if said}
+								<text class="label" x={hx} y={hy} style:font-size="{Math.min(11, textSize(said))}px">{said}</text>
 							{/if}
 						</g>
 					{/if}
@@ -321,6 +367,24 @@
 
 	.quiet .label {
 		font-weight: 400;
+	}
+
+	.diamond {
+		fill: var(--fc-bg);
+		stroke: var(--fc-cyan);
+		stroke-width: 1.5;
+	}
+
+	.harmonic .label {
+		fill: var(--fc-fg);
+	}
+
+	.harmonic.next .diamond {
+		fill: var(--fc-cyan);
+	}
+
+	.harmonic.next .label {
+		fill: var(--fc-bg);
 	}
 
 	.focus {

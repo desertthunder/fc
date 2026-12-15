@@ -15,6 +15,7 @@
 	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
 	import {
 		describeTab,
+		harmonicTouch,
 		stringNames,
 		type Stroke,
 		type TabBar,
@@ -122,14 +123,26 @@
 				{@const cx = x(onScreen, note.at)}
 				{@const lit = isCurrent(bar, index)}
 				{@const wide = note.fret > 9}
-				<rect
-					class="behind"
-					class:lit
-					x={cx - (wide ? 11 : 8)}
-					y={y(note.string) - 8.5}
-					width={wide ? 22 : 16}
-					height="17"
-					rx="2" />
+				{#if note.harmonic}
+					{@const half = wide ? 15 : 13}
+					{@const cy = y(note.string)}
+					<path
+						class="behind diamond"
+						class:lit
+						d="M{cx} {cy - 11} L{cx + half} {cy} L{cx} {cy + 11} L{cx - half} {cy} Z" />
+					{#if note.harmonic === 'artificial'}
+						<text class="touch" class:lit x={cx} y={MARK_BOTTOM}>touch {harmonicTouch(note).touch}</text>
+					{/if}
+				{:else}
+					<rect
+						class="behind"
+						class:lit
+						x={cx - (wide ? 11 : 8)}
+						y={y(note.string) - 8.5}
+						width={wide ? 22 : 16}
+						height="17"
+						rx="2" />
+				{/if}
 				<text class="fret" class:lit x={cx} y={y(note.string) + 4.5}>{note.fret}</text>
 				{#if lit}
 					<path class="pointer" d="M{cx} {bottom + 5} L{cx + 5} {bottom + 12} L{cx - 5} {bottom + 12} Z" />
@@ -180,6 +193,20 @@
 
 	.behind.lit {
 		fill: var(--fc-accent);
+	}
+
+	.diamond {
+		stroke: var(--fc-cyan);
+		stroke-width: 1.3;
+	}
+
+	.touch {
+		fill: var(--fc-muted);
+		font: 10px var(--fc-font-ui);
+	}
+
+	.touch.lit {
+		fill: var(--fc-fg);
 	}
 
 	.fret {
