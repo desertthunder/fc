@@ -1,5 +1,6 @@
 export * from './chords';
 export * from './fretboard';
+export * from './harmonics';
 export * from './lattice';
 export * from './notes';
 export * from './patterns';

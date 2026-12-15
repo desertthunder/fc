@@ -64,8 +64,28 @@ export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly Chor
 /** A pick stroke written over a tab note. */
 export type TabStroke = Exclude<Stroke, 'miss'>;
 
+/** A mark joining a note to the next one, which the fretting hand sounds without a new pick stroke. */
+export type TabSlur = 'hammer' | 'pull' | 'slide';
+
+/** How far a bend raises a note: a half step or a whole step. */
+export type TabBend = 'half' | 'full';
+
+/** The technique marks a tab note can carry. */
+export type TabMarks = {
+	/**
+	 * Join this note to the next note, which must be on the same string: higher up the neck for a hammer-on, lower for a
+	 * pull-off, and anywhere else on the string for a slide.
+	 */
+	slur?: TabSlur;
+	/** Bend the string after picking it until it sounds this much higher. */
+	bend?: TabBend;
+	vibrato?: boolean;
+	/** Rest the picking hand on the strings by the bridge, so the note stops short. */
+	palmMute?: boolean;
+};
+
 /** One written note of a tab drill. */
-export type TabNote = {
+export type TabNote = TabMarks & {
 	/** Counted as in tab: 1 is the highest-sounding string, at the top of the staff. */
 	string: number;
 	/** 0 is the open string. */
@@ -128,8 +148,11 @@ export type DrillEvent = {
 	chord?: Chord;
 	/** Every eighth-note step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
-	/** Where a tab drill's note is played, with the string counted as in tab, and its pick stroke when one is written. */
-	tab?: { string: number; fret: number; stroke?: TabStroke };
+	/**
+	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke and the marks written on
+	 * it. `slurredFrom` is set on a note reached by a slur, which is not picked. `bendTo` is the MIDI note a bend reaches.
+	 */
+	tab?: { string: number; fret: number; stroke?: TabStroke; slurredFrom?: TabSlur; bendTo?: number } & TabMarks;
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
 		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */

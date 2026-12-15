@@ -1,6 +1,7 @@
 import {
 	type AudioEngine,
 	type Bus,
+	type GuitarPitch,
 	playGuitar,
 	secondsPerBeat,
 	STRUM_SPREAD,
@@ -31,7 +32,17 @@ export type PlannedSound =
 	| { kind: 'click'; time: number; strong: boolean }
 	| { kind: 'tone'; time: number; midi: number; duration: number; voice: Voice; gain: number }
 	| { kind: 'pad'; time: number; sound: PadSound }
-	| { kind: 'string'; time: number; midi: number; duration: number; level: number };
+	/** One pluck of a string, and the pitches it moves to after it without a new pluck. */
+	| {
+			kind: 'string';
+			time: number;
+			midi: number;
+			duration: number;
+			muted: boolean;
+			pitches: GuitarPitch[];
+			/** From 0 to 1. Each string of a strummed chord is quieter than a single note. */
+			level: number;
+	  };
 
 const BEATS_PER_BAR = 4;
 /** Progressions get a bass note under each chord, an octave or two below the keys. */
@@ -44,6 +55,10 @@ const SHORTEST_GUIDE = 0.3;
 const STRING_LEVEL = { single: 0.9, chord: 0.6 };
 /** How long after "now" the count-in starts, so the first click is not cut off. */
 const LEAD_IN = 0.12;
+/** Seconds a slide takes to reach its fret, at most. */
+const SLIDE_GLIDE = 0.08;
+/** Seconds a bend takes to reach its pitch, at most. */
+const BEND_GLIDE = 0.15;
 
 /**
  * Everything that should sound for one take of a drill, in time order.
@@ -51,7 +66,9 @@ const LEAD_IN = 0.12;
  * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger.
  * - A progression always gets a bass note on each root, for two beats.
  * - With the guide on, notes and chords are played, and rhythm drills play a pad sound for each hand and the foot.
- *   Given `strings`, notes and chords are plucked on the guitar voice instead.
+ * - Tab drills are played on a plucked string. A hammer-on, pull-off or slide moves the string it came from to the
+ *   next note without a new pluck, a bend glides up to its pitch, and a palm-muted note stops short.
+ * - Given `strings`, the guide plucks the other drills' notes and chords on the guitar voice instead of the keys.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
 	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
@@ -66,9 +83,38 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		}
 	}
 
-	const single = drill.settings.type === 'scale' || drill.settings.type === 'tab';
+	const single = drill.settings.type === 'scale';
+	let ringing: Extract<PlannedSound, { kind: 'string' }> | undefined;
+	let previousTime = 0;
 	for (const [index, event] of drill.events.entries()) {
 		const time = event.beat * beat;
+		if (event.tab) {
+			if (!guide) continue;
+			const { slurredFrom, bendTo, palmMute = false } = event.tab;
+			const end = time + Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
+			if (slurredFrom && ringing) {
+				const glide = slurredFrom === 'slide' ? Math.min(SLIDE_GLIDE, (time - previousTime) / 2) : 0;
+				ringing.pitches.push({ time, midi: event.midi[0], glide });
+				ringing.duration = end - ringing.time;
+			} else {
+				ringing = {
+					kind: 'string',
+					time,
+					midi: event.midi[0],
+					duration: end - time,
+					muted: palmMute,
+					pitches: [],
+					level: 1
+				};
+				sounds.push(ringing);
+			}
+			if (bendTo !== undefined) {
+				const glide = Math.min(BEND_GLIDE, (end - time) * 0.4);
+				ringing.pitches.push({ time: time + glide, midi: bendTo, glide });
+			}
+			previousTime = time;
+			continue;
+		}
 		if (drill.settings.type === 'progression' && event.chord) {
 			sounds.push({
 				kind: 'tone',
@@ -87,7 +133,15 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 			const level = strings.length > 1 ? STRING_LEVEL.chord : STRING_LEVEL.single;
 			// A chord is strummed down, lowest string first.
 			for (const [string, midi] of strings.entries()) {
-				sounds.push({ kind: 'string', time: time + string * STRUM_SPREAD, midi, duration, level });
+				sounds.push({
+					kind: 'string',
+					time: time + string * STRUM_SPREAD,
+					midi,
+					duration,
+					muted: false,
+					pitches: [],
+					level
+				});
 			}
 			continue;
 		}
@@ -146,7 +200,9 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, bus });
 		else if (sound.kind === 'pad') playPad(engine, sound.sound, { time, bus });
 		else if (sound.kind === 'string') {
-			playGuitar(bus.node, sound.midi, { time, duration: sound.duration, level: sound.level });
+			const { midi, duration, muted, level } = sound;
+			const pitches = sound.pitches.map((pitch) => ({ ...pitch, time: startTime + pitch.time }));
+			playGuitar(bus.node, midi, { time, duration, muted, pitches, level });
 		} else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
 	}
 

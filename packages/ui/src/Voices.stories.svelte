@@ -56,6 +56,7 @@
 			<div class="row">
 				<Button onclick={() => playGuitar(output(), 45, hit())}>Guitar A2</Button>
 				<Button onclick={() => playGuitar(output(), 88, hit())}>Guitar fret 24</Button>
+				<Button onclick={() => playGuitar(output(), 76, { ...hit(), harmonic: true })}>Harmonic at fret 12</Button>
 				<Button onclick={() => strum('down')}>Down strum</Button>
 				<Button onclick={() => strum('up')}>Up strum</Button>
 				<Button onclick={() => strum('down', true)}>Muted strum</Button>

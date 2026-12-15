@@ -87,6 +87,40 @@ describe('planPlayback', () => {
 		expect(strings[1].time).toBeGreaterThan(strings[0].time);
 	});
 
+	it('plays tab on a plucked string, carrying slurs and bends without a new pluck', () => {
+		const tab = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 2, fret: 5, slur: 'hammer' },
+				{ string: 2, fret: 7, slur: 'slide' },
+				{ string: 2, fret: 9 },
+				{ string: 3, fret: 7, bend: 'full', length: 2 },
+				{ string: 6, fret: 0, palmMute: true }
+			]
+		});
+		const sounds = planPlayback(tab, { bpm: 60, metronome: false, guide: true });
+		expect(of(sounds, 'tone')).toEqual([]);
+		const strings = of(sounds, 'string');
+		expect(strings).toHaveLength(3);
+		expect(strings[0]).toEqual({
+			kind: 'string',
+			time: 0,
+			midi: 64,
+			duration: 2.95,
+			muted: false,
+			level: 1,
+			pitches: [
+				{ time: 1, midi: 66, glide: 0 },
+				{ time: 2, midi: 68, glide: 0.08 }
+			]
+		});
+		// The bend reaches E, the pitch the drill labels and grades, and holds it.
+		expect(tab.events[3].label).toBe('E');
+		expect(strings[1]).toMatchObject({ time: 3, midi: 62, pitches: [{ time: 3.15, midi: 64, glide: 0.15 }] });
+		expect(strings[2]).toMatchObject({ time: 5, midi: 40, muted: true, pitches: [] });
+	});
+
 	it('returns sounds in time order', () => {
 		const times = planPlayback(progression, { bpm: 90, metronome: true, guide: true }).map((sound) => sound.time);
 		expect([...times].sort((a, b) => a - b)).toEqual(times);

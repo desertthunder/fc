@@ -1,6 +1,7 @@
 import { NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { buildDrill, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
+import type { TabDrillSettings } from './drill';
 
 const labels = (drill: ReturnType<typeof buildDrill>) => drill.events.map((event) => event.label);
 
@@ -388,6 +389,90 @@ describe('buildDrill: tab', () => {
 		expect(() => buildDrill({ type: 'tab', instrument: 'guitar', notes: [{ string: 1, fret: 0 }, note] })).toThrow(
 			message
 		);
+	});
+});
+
+describe('buildDrill: tab marks', () => {
+	const tab = (notes: TabDrillSettings['notes']) => buildDrill({ type: 'tab', instrument: 'guitar', notes });
+
+	it('marks the note a slur reaches, which is not picked', () => {
+		const drill = tab([
+			{ string: 2, fret: 5, slur: 'hammer' },
+			{ string: 2, fret: 7, slur: 'pull' },
+			{ string: 2, fret: 5 }
+		]);
+		expect(drill.events.map((event) => event.tab)).toEqual([
+			{ string: 2, fret: 5, slur: 'hammer' },
+			{ string: 2, fret: 7, slur: 'pull', slurredFrom: 'hammer' },
+			{ string: 2, fret: 5, slurredFrom: 'pull' }
+		]);
+	});
+
+	it('labels and grades a bend by the pitch it reaches', () => {
+		const drill = tab([
+			{ string: 3, fret: 7, bend: 'full', vibrato: true },
+			{ string: 2, fret: 8, bend: 'half' }
+		]);
+		expect(drill.events.map((event) => [event.midi, event.pitchClasses, event.label])).toEqual([
+			[[62], [4], 'E'],
+			[[67], [8], 'G♯']
+		]);
+		expect(drill.events[0].tab).toEqual({ string: 3, fret: 7, bend: 'full', bendTo: 64, vibrato: true });
+	});
+
+	it('keeps a palm mute on its note', () => {
+		expect(tab([{ string: 6, fret: 0, palmMute: true }]).events[0].tab).toEqual({ string: 6, fret: 0, palmMute: true });
+	});
+
+	it.each<[string, TabDrillSettings['notes'], RegExp]>([
+		['a hammer-on at the end', [{ string: 2, fret: 5, slur: 'hammer' }], /hammer-on with no note after it/],
+		[
+			'a pull-off into a rest',
+			[{ string: 2, fret: 7, slur: 'pull' }, { rest: 1 }, { string: 2, fret: 5 }],
+			/pull-off with no note/
+		],
+		[
+			'a slide to another string',
+			[
+				{ string: 3, fret: 5, slur: 'slide' },
+				{ string: 2, fret: 7 }
+			],
+			/stays on string 3/
+		],
+		[
+			'a hammer-on down the neck',
+			[
+				{ string: 2, fret: 7, slur: 'hammer' },
+				{ string: 2, fret: 5 }
+			],
+			/from fret 7 to fret 5/
+		],
+		[
+			'a pull-off up the neck',
+			[
+				{ string: 2, fret: 5, slur: 'pull' },
+				{ string: 2, fret: 7 }
+			],
+			/from fret 5 to fret 7/
+		],
+		[
+			'a slide to the same fret',
+			[
+				{ string: 2, fret: 5, slur: 'slide' },
+				{ string: 2, fret: 5 }
+			],
+			/from fret 5 to fret 5/
+		],
+		[
+			'a bent hammer-on',
+			[
+				{ string: 2, fret: 5, slur: 'hammer', bend: 'full' },
+				{ string: 2, fret: 7 }
+			],
+			/both a bend/
+		]
+	])('refuses %s', (_, notes, message) => {
+		expect(() => tab(notes)).toThrow(message);
 	});
 });
 

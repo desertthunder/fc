@@ -17,6 +17,12 @@ describe('writtenPitch', () => {
 		expect(writtenPitch({ string: 3, fret: 2 })).toMatchObject({ name: 'A', octave: 4 });
 	});
 
+	it('writes a harmonic at the pitch it sounds', () => {
+		expect(writtenPitch({ string: 1, fret: 12, harmonic: 'natural' })).toMatchObject({ name: 'E', octave: 6 });
+		expect(writtenPitch({ string: 6, fret: 7, harmonic: 'natural' })).toMatchObject({ name: 'B', octave: 4 });
+		expect(writtenPitch({ string: 3, fret: 2, harmonic: 'artificial' })).toMatchObject({ name: 'A', octave: 5 });
+	});
+
 	it('puts E4 on the bottom line', () => {
 		expect(writtenPitch({ string: 4, fret: 2 }).step).toBe(BOTTOM_LINE);
 	});

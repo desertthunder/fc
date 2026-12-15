@@ -32,6 +32,21 @@
 		]
 	];
 
+	/** E minor at fret 12, then B minor at fret 7, as natural harmonics on the top three strings. */
+	const naturals: TabBar[] = [12, 7].map((fret) =>
+		[3, 2, 1, 2].map((string, i) => ({ string, fret, at: i * 2, harmonic: 'natural' as const }))
+	);
+
+	/** A C major arpeggio as artificial harmonics: each note fretted, then touched 12 frets higher. */
+	const artificial: TabBar[] = [
+		[
+			{ string: 5, fret: 3, at: 0, harmonic: 'artificial' },
+			{ string: 4, fret: 2, at: 2, harmonic: 'artificial' },
+			{ string: 4, fret: 5, at: 4, harmonic: 'artificial' },
+			{ string: 2, fret: 1, at: 6, harmonic: 'artificial', touch: 13 }
+		]
+	];
+
 	/** A short melody with sixteenths, a dotted rhythm, a rest and accidentals, to show the staff's marks. */
 	const melody: TabBar[] = [
 		[
@@ -47,6 +62,37 @@
 			{ string: 1, fret: 3, at: 0 },
 			{ string: 1, fret: 2, at: 8 },
 			{ string: 6, fret: 0, at: 12 }
+		]
+	];
+
+	/** A hammer-on and pull-off on string 2, a slide up string 3 and back, and a slur on string 1 into the next bar. */
+	const slurs: TabBar[] = [
+		[
+			{ string: 2, fret: 5, at: 0, slur: 'hammer', stroke: 'down' },
+			{ string: 2, fret: 7, at: 2, slur: 'pull' },
+			{ string: 2, fret: 5, at: 4 },
+			{ string: 1, fret: 5, at: 6, slur: 'hammer', stroke: 'down' }
+		],
+		[
+			{ string: 1, fret: 8, at: 0 },
+			{ string: 3, fret: 5, at: 2, slur: 'slide' },
+			{ string: 3, fret: 7, at: 4, slur: 'slide' },
+			{ string: 3, fret: 5, at: 6 }
+		]
+	];
+
+	/** A whole-step bend held with vibrato, a half-step bend on string 1, and palm-muted eighths on the low E. */
+	const bendsAndMutes: TabBar[] = [
+		[
+			{ string: 3, fret: 7, at: 0, bend: 'full', vibrato: true },
+			{ string: 1, fret: 8, at: 4, bend: 'half' },
+			{ string: 2, fret: 8, at: 6, vibrato: true }
+		],
+		[
+			...[0, 1, 2, 3].map((at) => ({ string: 6, fret: 0, at, palmMute: true, stroke: 'down' as const })),
+			{ string: 6, fret: 3, at: 4, stroke: 'down' as const },
+			...[5, 6].map((at) => ({ string: 6, fret: 0, at, palmMute: true, stroke: 'down' as const })),
+			{ string: 5, fret: 2, at: 7, stroke: 'up' as const }
 		]
 	];
 
@@ -87,6 +133,22 @@
 	{/snippet}
 </Story>
 
+<Story name="Natural harmonics">
+	{#snippet template()}
+		<TabStrip
+			label="Harmonics at fret 12 then fret 7 on strings 3, 2 and 1"
+			bars={naturals}
+			noteNames
+			current={{ bar: 0, note: 0 }} />
+	{/snippet}
+</Story>
+
+<Story name="Artificial harmonics">
+	{#snippet template()}
+		<TabStrip label="C major arpeggio in artificial harmonics" bars={artificial} noteNames />
+	{/snippet}
+</Story>
+
 <Story name="With the staff">
 	{#snippet template()}
 		<div class="stack">
@@ -103,6 +165,22 @@
 <Story name="Staff with sixteenths and rests">
 	{#snippet template()}
 		<TabStrip label="A short melody on the top three strings" bars={melody} slots={16} staff noteNames />
+	{/snippet}
+</Story>
+
+<Story name="Hammer-ons, pull-offs and slides">
+	{#snippet template()}
+		<TabStrip
+			label="Hammer-on and pull-off on string 2, then a slide up and back on string 3"
+			bars={slurs}
+			noteNames
+			current={{ bar: 0, note: 1 }} />
+	{/snippet}
+</Story>
+
+<Story name="Bends, vibrato and palm mute">
+	{#snippet template()}
+		<TabStrip label="Bends with vibrato, then palm-muted eighths on string 6" bars={bendsAndMutes} noteNames />
 	{/snippet}
 </Story>
 

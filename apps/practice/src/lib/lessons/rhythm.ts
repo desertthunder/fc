@@ -18,7 +18,7 @@ export const feelingTheGrid: Lesson = {
 	summary: 'Six patterns over a steady foot.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Every drill here is one bar cut into sixteen equal steps, with your foot on the four beats. Your hands play some of the steps and leave the rest. The foot is the point: it is what the pattern is measured against.'
 				}
@@ -26,7 +26,7 @@ export const feelingTheGrid: Lesson = {
 		},
 		{
 			heading: 'Off the beat',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Syncopation is what happens when notes that would sit on the beat arrive early instead. The most common version in pop splits eight steps into three, three and two rather than four and four. That grouping is called the tresillo.',
 					cites: [1]
@@ -85,7 +85,7 @@ export const sticksWarmUps: Lesson = {
 	summary: 'Even strokes on one hand, then singles, doubles and the paradiddle.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Warm-ups work one hand at a time. Eight on a hand is eight strokes with the right, then eight with the left, letting the stick bounce back up after each. Double beat is the same idea in pairs, and it is how double strokes get even.',
 					cites: [2]
@@ -97,7 +97,7 @@ export const sticksWarmUps: Lesson = {
 		},
 		{
 			heading: 'Rudiments',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Rudiments are the short sticking patterns drumming is built from. The Percussive Arts Society lists forty, in four families: rolls, diddles, flams and drags. This lesson starts with three of them.',
 					cites: [1]
@@ -156,7 +156,7 @@ export const diddlesAndRolls: Lesson = {
 	summary: 'The five stroke roll and two longer paradiddles.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'The diddle family on the PAS list is the paradiddles: single strokes with a double mixed in. The double is what turns the sticking around, so the lead can pass from hand to hand without you having to think about it.',
 					cites: [1]
@@ -168,7 +168,7 @@ export const diddlesAndRolls: Lesson = {
 		},
 		{
 			heading: 'The five stroke roll',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Two doubles and an accented single: right right, left left, right. Then it starts again from the left. It is number 7 on the PAS list, among the rolls, and a good place to learn to end a roll cleanly.',
 					cites: [1]
@@ -210,7 +210,7 @@ export const flamsAndDrags: Lesson = {
 	summary: 'Grace notes: one before the stroke, or two.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'A flam is a quiet stroke from one hand landing just before a full stroke from the other, close enough to sound like one thick note. A drag is the same with two quiet strokes in front. Flams and drags are two of the four rudiment families.',
 					cites: [1]
@@ -222,7 +222,7 @@ export const flamsAndDrags: Lesson = {
 		},
 		{
 			heading: 'Playing along',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Grace notes are too close to the main stroke to tap on a screen, so these are best played on a real pad along with the click. If you tap them here, tap only the main strokes.'
 				}

@@ -34,7 +34,7 @@ export const melodyMoves: Lesson = {
 	summary: 'Sequences and chord tones in A minor.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'A melody that repeats its own shape is easier to follow than one that keeps inventing. Take a short phrase and play it again starting on a different note of the scale. A pattern repeated at a new pitch like this is called a sequence, and it can climb or fall.',
 					cites: [1]
@@ -43,7 +43,7 @@ export const melodyMoves: Lesson = {
 		},
 		{
 			heading: 'One phrase, moved',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'The phrase here is 1-3-5-3: the first, third and fifth notes of the scale, then back to the third. Starting it one step lower each bar is the gentlest move. Starting it a third higher each bar covers more ground.'
 				},
@@ -52,7 +52,7 @@ export const melodyMoves: Lesson = {
 		},
 		{
 			heading: 'Chord tones and the notes between',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Some notes in a melody belong to the chord underneath, and others decorate them. The simplest decoration is a passing tone, which walks by step from one chord tone to the next. Put chord tones on the beat and passing tones off it, and a line has direction without clashing.',
 					cites: [2]
@@ -107,7 +107,7 @@ export const majorScale: Lesson = {
 	summary: 'One pattern of whole and half steps, played four ways.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'A major scale is seven notes a fixed distance apart: whole, whole, half, whole, whole, whole, half. Start that pattern on any note and you get the major scale of that note. On C it is all white keys, which is why C major comes first.',
 					cites: [1]
@@ -120,7 +120,7 @@ export const majorScale: Lesson = {
 		},
 		{
 			heading: 'Why patterns',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Running a scale straight up and down teaches your hand the notes in one order only. Playing it in thirds, where every note is followed by the one two steps above, breaks that order. It is the quickest test of whether you know the scale or only its shape.'
 				}
@@ -174,7 +174,7 @@ export const minorScales: Lesson = {
 	summary: 'Natural, harmonic and melodic minor, all from A.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'What makes a scale minor is its third note, which sits a half step lower than in the major scale of the same name. Past that there are three versions, and they differ only in the sixth and seventh notes.',
 					cites: [1]
@@ -183,7 +183,7 @@ export const minorScales: Lesson = {
 		},
 		{
 			heading: 'The three versions',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Natural minor is the plain one, and it is what a key signature means when a piece is "in A minor". Harmonic minor raises the seventh, which leaves a wide gap of three half steps just before it. Melodic minor raises the sixth as well, to smooth that gap over.',
 					cites: [1]
@@ -242,7 +242,7 @@ export const modes: Lesson = {
 	summary: 'Five white-key modes, from brightest to darkest.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'Play the white keys from C to C and you have C major. Play the same white keys from D to D and it is a different scale, D dorian, because the whole and half steps now fall in different places. Each starting note gives a mode with its own colour.',
 					cites: [2]
@@ -251,7 +251,7 @@ export const modes: Lesson = {
 		},
 		{
 			heading: 'Bright to dark',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'A useful way to hear modes is by brightness. Lydian, major and mixolydian have a major third above the home note and sound bright. Dorian is the first step toward dark, then natural minor, phrygian, and locrian darkest of all.',
 					cites: [1]
@@ -318,7 +318,7 @@ export const pentatonicAndBlues: Lesson = {
 	summary: 'Major and minor pentatonic, then the blues scale.',
 	sections: [
 		{
-			paragraphs: [
+			blocks: [
 				{
 					text: 'The pentatonic scale has five notes where a major scale has seven. It leaves out the two notes that make half steps, so no two of its notes sit right next to each other. That is why almost anything you play in it sounds fine.',
 					cites: [1, 2]
@@ -330,7 +330,7 @@ export const pentatonicAndBlues: Lesson = {
 		},
 		{
 			heading: 'The blue note',
-			paragraphs: [
+			blocks: [
 				{
 					text: 'The blues scale is the minor pentatonic with one note added, between its fourth and fifth. The pentatonic sits inside the blues scale as well as inside the major scale.',
 					cites: [1]
