@@ -2,7 +2,23 @@ import { type NoteNames, pitchClass } from './notes';
 import { parentIntervals, SCALES, type ScaleName } from './scales';
 
 export type ChordQuality =
-	'' | 'm' | 'dim' | 'aug' | 'maj7' | '7' | 'm7' | 'm7b5' | 'dim7' | 'mMaj7' | 'maj7#5' | '7#5';
+	| ''
+	| 'm'
+	| 'dim'
+	| 'aug'
+	| 'sus2'
+	| 'sus4'
+	| '5'
+	| 'maj7'
+	| '7'
+	| 'm7'
+	| 'm7b5'
+	| 'dim7'
+	| 'mMaj7'
+	| 'maj7#5'
+	| '7#5'
+	| '6'
+	| 'add9';
 
 export type Chord = {
 	/** Scale degree of the root, 0 to 6. */
@@ -17,34 +33,63 @@ export type Chord = {
 	pitchClasses: number[];
 };
 
-/** Chord quality by the intervals above the root. */
-const QUALITIES: Readonly<Record<string, ChordQuality>> = {
-	'4,7': '',
-	'3,7': 'm',
-	'3,6': 'dim',
-	'4,8': 'aug',
-	'4,7,11': 'maj7',
-	'4,7,10': '7',
-	'3,7,10': 'm7',
-	'3,6,10': 'm7b5',
-	'3,6,9': 'dim7',
-	'3,7,11': 'mMaj7',
-	'4,8,11': 'maj7#5',
-	'4,8,10': '7#5'
+/** Semitones of each chord tone above the root, leaving out the root, by quality. */
+const INTERVALS: Readonly<Record<ChordQuality, readonly number[]>> = {
+	'': [4, 7],
+	m: [3, 7],
+	dim: [3, 6],
+	aug: [4, 8],
+	sus2: [2, 7],
+	sus4: [5, 7],
+	'5': [7],
+	maj7: [4, 7, 11],
+	'7': [4, 7, 10],
+	m7: [3, 7, 10],
+	m7b5: [3, 6, 10],
+	dim7: [3, 6, 9],
+	mMaj7: [3, 7, 11],
+	'maj7#5': [4, 8, 11],
+	'7#5': [4, 8, 10],
+	'6': [4, 7, 9],
+	add9: [4, 7, 14]
 };
+
+/**
+ * Every chord quality: triads, sus and power chords first, then sevenths, then sixth and add9 chords.
+ *
+ * Written out because `Object.keys` would put `'5'`, `'6'` and `'7'` first, as it does any key that reads as a number.
+ */
+export const CHORD_QUALITIES: readonly ChordQuality[] = [
+	'',
+	'm',
+	'dim',
+	'aug',
+	'sus2',
+	'sus4',
+	'5',
+	'maj7',
+	'7',
+	'm7',
+	'm7b5',
+	'dim7',
+	'mMaj7',
+	'maj7#5',
+	'7#5',
+	'6',
+	'add9'
+];
+
+/** Chord quality by the intervals above the root, joined with commas. */
+const QUALITIES: Readonly<Record<string, ChordQuality>> = Object.fromEntries(
+	CHORD_QUALITIES.map((quality) => [INTERVALS[quality].join(','), quality])
+);
 
 /**
  * Semitones of each chord tone above the root, for a quality.
  *
  * @example chordIntervals('m7') // [0, 3, 7, 10]
  */
-export const chordIntervals = (quality: ChordQuality): number[] => {
-	const found = Object.entries(QUALITIES).find(([, name]) => name === quality);
-	return [0, ...(found ? found[0].split(',').map(Number) : [4, 7])];
-};
-
-/** Every chord quality, triads first. */
-export const CHORD_QUALITIES: readonly ChordQuality[] = Object.values(QUALITIES);
+export const chordIntervals = (quality: ChordQuality): number[] => [0, ...INTERVALS[quality]];
 
 /** How each quality is written after a note name. */
 const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
@@ -52,6 +97,9 @@ const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	m: 'm',
 	dim: '°',
 	aug: '+',
+	sus2: 'sus2',
+	sus4: 'sus4',
+	'5': '5',
 	maj7: 'maj7',
 	'7': '7',
 	m7: 'm7',
@@ -59,7 +107,9 @@ const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	dim7: '°7',
 	mMaj7: 'm(maj7)',
 	'maj7#5': 'maj7♯5',
-	'7#5': '7♯5'
+	'7#5': '7♯5',
+	'6': '6',
+	add9: 'add9'
 };
 
 /** How each quality is written after a roman numeral, where case already shows major or minor. */
@@ -68,6 +118,9 @@ const ROMAN_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	m: '',
 	dim: '°',
 	aug: '+',
+	sus2: 'sus2',
+	sus4: 'sus4',
+	'5': '5',
 	maj7: 'maj7',
 	'7': '7',
 	m7: '7',
@@ -75,7 +128,9 @@ const ROMAN_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	dim7: '°7',
 	mMaj7: '(maj7)',
 	'maj7#5': '+maj7',
-	'7#5': '+7'
+	'7#5': '+7',
+	'6': '6',
+	add9: 'add9'
 };
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;

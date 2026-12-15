@@ -91,3 +91,14 @@ describe('PROGRESSIONS and CHORD_ORDERS', () => {
 		for (let i = 1; i < circle.length; i++) expect((circle[i] - circle[i - 1] + 7) % 7).toBe(3);
 	});
 });
+
+describe('chordSymbol', () => {
+	it('writes the sus, power, sixth and add9 chords', () => {
+		const names = noteNames(0, [0, 2, 4, 5, 7, 9, 11]);
+		expect(chordSymbol({ root: 9, quality: 'sus2' }, names)).toBe('Asus2');
+		expect(chordSymbol({ root: 2, quality: 'sus4' }, names)).toBe('Dsus4');
+		expect(chordSymbol({ root: 4, quality: '5' }, names)).toBe('E5');
+		expect(chordSymbol({ root: 7, quality: '6' }, names)).toBe('G6');
+		expect(chordSymbol({ root: 0, quality: 'add9' }, names)).toBe('Cadd9');
+	});
+});
