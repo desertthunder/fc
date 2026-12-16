@@ -1,5 +1,13 @@
 # @fc/drills
 
+## 0.3.0
+
+### Minor Changes
+
+- fbf30cc: Add Guitar: playing lessons 10 and 11. Barre chords teaches the E and A forms, major and minor, where the index finger lies and why the B string buzzes, then drills F and Bm alone and I IV V in A and in B with barres. Octaves and tremolo picking shows the octave shape with finger 1 muting the string between, drills octaves along strings 6 and 5 and a melody in octaves, then tremolo picking in sixteenths at 60 and 70. A chord change can now name the CAGED form it is held in, and a tab note can strike other strings with it, such as the top note of an octave.
+- b6f920b: Add Guitar: playing lessons 12 and 13. Picking across strings plays one A minor line with alternate picking and then with economy picking, then drills string skipping in the pentatonic position and arpeggios through held Em and C chords. Fingerpicking patterns teaches p, i, m and a, the thumb on strings 6 to 4 and one finger for each of strings 3 to 1, then drills p i m a on Em, an up-and-back pattern from Em to G and an alternating thumb from C to Am. A tab note can now name the picking-hand finger that plucks it, which the tab strip writes as its letter over the note and reads out in its text description.
+- db39317: Add Guitar: playing lessons 14 and 15, which end the playing track. Natural harmonics tables the nodes of a string (the fret, how many parts it rings in and the pitch above the open string), says they are the same harmonics a violinist plays, and drills frets 12, 7 and 5 on every string and a melody in harmonics. Artificial harmonics teaches touch, pinch and tapped harmonics, and drills G and C barre shapes as touch harmonics and a pinch on one held note. A tab drill note can now be a natural, artificial or pinch harmonic: it sounds and is graded at the pitch it rings, the player draws it as a diamond on the fretboard and plays it as a harmonic, and the tab strip writes "P.H." over a pinch harmonic. A lesson can show a small table, and its fretboard figures can mark harmonics.
+
 ## 0.2.0
 
 ### Minor Changes
