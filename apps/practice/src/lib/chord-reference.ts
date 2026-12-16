@@ -169,8 +169,8 @@ export const neckDots = (chord: PickedChord, shape: ChordShape | undefined): Fre
 export const keysVoicing = ({ root, quality }: PickedChord): number[] =>
 	chordIntervals(quality).map((interval) => 48 + root + interval);
 
-/** A key the chord is built on a degree of. */
-export type ChordKey = { numeral: string; key: string };
+/** A key the chord is built on a degree of: its name, and its root and scale for a link to it. */
+export type ChordKey = { numeral: string; key: string; root: number; scale: 'major' | 'minor' };
 
 /**
  * The major and natural minor keys that have this chord on one of their degrees, majors first, each in order of
@@ -185,10 +185,12 @@ export const keysOf = ({ root, quality }: PickedChord): ChordKey[] => {
 				const chord = diatonicChord(key, scale, degree, seventh);
 				if (chord.root !== root || chord.quality !== quality) continue;
 				const name = noteNames(key, SCALES[scale].intervals)[key];
-				found.push({ numeral: romanNumeral(chord, scale), key: `${name} ${scale}`, degree });
+				found.push({ numeral: romanNumeral(chord, scale), key: `${name} ${scale}`, root: key, scale, degree });
 			}
 		}
-		return found.sort((a, b) => a.degree - b.degree).map(({ numeral, key }) => ({ numeral, key }));
+		return found
+			.sort((a, b) => a.degree - b.degree)
+			.map(({ numeral, key, root, scale }) => ({ numeral, key, root, scale }));
 	});
 };
 
