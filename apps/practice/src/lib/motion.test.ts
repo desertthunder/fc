@@ -3,7 +3,7 @@ import { navDirection, pageDepth } from './motion';
 
 describe('pageDepth', () => {
 	it('orders the landing page, sections, a lesson and the player', () => {
-		expect(['/', '/today', '/lessons', '/lessons/melody-moves', '/play'].map(pageDepth)).toEqual([0, 1, 1, 2, 3]);
+		expect(['/', '/saved', '/lessons', '/lessons/melody-moves', '/play'].map(pageDepth)).toEqual([0, 1, 1, 2, 3]);
 	});
 
 	it('ignores a trailing slash', () => {
@@ -14,18 +14,18 @@ describe('pageDepth', () => {
 
 describe('navDirection', () => {
 	it('goes forward into a lesson and a drill', () => {
-		expect(navDirection('/today', '/lessons/melody-moves')).toBe('forward');
+		expect(navDirection('/saved', '/lessons/melody-moves')).toBe('forward');
 		expect(navDirection('/lessons/melody-moves', '/play')).toBe('forward');
-		expect(navDirection('/', '/today')).toBe('forward');
+		expect(navDirection('/', '/saved')).toBe('forward');
 	});
 
 	it('goes back out again', () => {
-		expect(navDirection('/play', '/today')).toBe('back');
+		expect(navDirection('/play', '/saved')).toBe('back');
 		expect(navDirection('/lessons/melody-moves', '/lessons')).toBe('back');
 	});
 
 	it('treats pages at the same depth, and one drill to the next, as the same', () => {
-		expect(navDirection('/today', '/lessons')).toBe('same');
+		expect(navDirection('/saved', '/lessons')).toBe('same');
 		expect(navDirection('/play', '/play')).toBe('same');
 	});
 });

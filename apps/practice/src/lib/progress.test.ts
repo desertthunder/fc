@@ -1,27 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
-	addDays,
 	bestScore,
-	CLEAN_FROM,
-	daysBetween,
 	DEFAULT_GUITAR,
-	dueDrills,
 	emptyPractice,
+	isSaved,
 	lastTake,
 	lessonProgress,
-	LONGEST_INTERVAL,
-	nextInterval,
 	type PracticeData,
+	RECENT_SHOWN,
+	recentDrills,
 	recordTake,
-	ROUGH_BELOW,
-	scheduleDrills,
+	removeSaved,
+	saveDrill,
 	setGuitar,
 	setStaffAboveTab,
 	type Take,
 	TAKES_KEPT,
-	toDay,
-	unscheduleDrills,
-	weekActivity
+	toDay
 } from './progress';
 
 const today = '2026-12-03';
@@ -33,103 +28,44 @@ const take = (drillId: string, score: number | null, day = today): Take => ({
 	time: new Date(`${day}T12:00:00`).getTime(),
 	score
 });
-const scheduled = (...ids: string[]) => scheduleDrills(emptyPractice(), ids, today);
 
 describe('days', () => {
 	it('formats a date as a local calendar day', () => {
 		expect(toDay(new Date(2026, 11, 3, 23, 59))).toBe('2026-12-03');
 		expect(toDay(new Date(2026, 0, 5, 0, 0))).toBe('2026-01-05');
 	});
-
-	it('adds and subtracts days across months, years and leap days', () => {
-		expect(addDays('2026-12-03', 1)).toBe('2026-12-04');
-		expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
-		expect(addDays('2028-02-28', 1)).toBe('2028-02-29');
-		expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
-		expect(addDays('2026-12-03', 0)).toBe('2026-12-03');
-	});
-
-	it('is not thrown off by daylight saving changes', () => {
-		expect(addDays('2026-03-07', 1)).toBe('2026-03-08');
-		expect(addDays('2026-03-08', 1)).toBe('2026-03-09');
-		expect(daysBetween('2026-03-07', '2026-03-09')).toBe(2);
-		expect(daysBetween('2026-10-31', '2026-11-02')).toBe(2);
-	});
-
-	it('counts days in either direction', () => {
-		expect(daysBetween('2026-12-01', '2026-12-03')).toBe(2);
-		expect(daysBetween('2026-12-03', '2026-12-01')).toBe(-2);
-	});
 });
 
-describe('scheduling a lesson', () => {
-	it('spreads its drills across a week, the first one today', () => {
-		const data = scheduled('a', 'b', 'c', 'd');
-		expect(Object.values(data.schedule).map((drill) => drill.due)).toEqual([
-			'2026-12-03',
-			'2026-12-04',
-			'2026-12-06',
-			'2026-12-08'
-		]);
-		expect(Object.values(data.schedule).every((drill) => drill.interval === 1)).toBe(true);
+describe('saved drills', () => {
+	it('starts with nothing saved and on keys', () => {
+		expect(emptyPractice().saved).toEqual([]);
+		expect(emptyPractice().settings.instrument).toBe('keys');
 	});
 
-	it('leaves drills that are already scheduled where they are', () => {
-		const once = recordTake(scheduled('a'), take('a', 0.9));
-		expect(scheduleDrills(once, ['a', 'b'], addDays(today, 3)).schedule.a).toEqual(once.schedule.a);
+	it('puts the newest saved drill first, and moves one saved again to the top', () => {
+		const data = ['a', 'b', 'c', 'a'].reduce(saveDrill, emptyPractice());
+		expect(data.saved).toEqual(['a', 'c', 'b']);
+		expect(isSaved(data, 'b')).toBe(true);
+		expect(isSaved(data, 'd')).toBe(false);
 	});
 
-	it('can take drills off again and keeps their takes', () => {
-		const data = unscheduleDrills(recordTake(scheduled('a', 'b'), take('a', 0.9)), ['a']);
-		expect(Object.keys(data.schedule)).toEqual(['b']);
+	it('removes a saved drill and keeps its takes', () => {
+		const data = removeSaved(recordTake(saveDrill(emptyPractice(), 'a'), take('a', 0.9)), 'a');
+		expect(data.saved).toEqual([]);
 		expect(data.takes).toHaveLength(1);
-	});
-});
-
-describe('the scheduling rule', () => {
-	it('brings a drill back tomorrow after a rough take, however long it was waiting', () => {
-		expect(nextInterval(16, ROUGH_BELOW - 0.01)).toBe(1);
-		expect(nextInterval(1, 0)).toBe(1);
-	});
-
-	it('doubles the wait after a clean take', () => {
-		expect(nextInterval(1, CLEAN_FROM)).toBe(2);
-		expect(nextInterval(4, 1)).toBe(8);
-	});
-
-	it('never waits longer than the longest interval', () => {
-		expect(nextInterval(16, 1)).toBe(LONGEST_INTERVAL);
-		expect(nextInterval(LONGEST_INTERVAL, 1)).toBe(LONGEST_INTERVAL);
-	});
-
-	it('keeps the same wait after a middling take', () => {
-		expect(nextInterval(4, ROUGH_BELOW)).toBe(4);
-		expect(nextInterval(4, CLEAN_FROM - 0.01)).toBe(4);
-	});
-
-	it('keeps the same wait after a take that was not graded', () => {
-		expect(nextInterval(4, null)).toBe(4);
-	});
-
-	it('uses 0.6 and 0.85 as the lines between rough, middling and clean', () => {
-		expect([ROUGH_BELOW, CLEAN_FROM]).toEqual([0.6, 0.85]);
+		expect(removeSaved(data, 'missing').saved).toEqual([]);
 	});
 });
 
 describe('recording takes', () => {
-	it('moves a scheduled drill to its next due day, counted from the day it was played', () => {
-		const clean = recordTake(scheduled('a'), take('a', 0.95));
-		expect(clean.schedule.a).toEqual({ due: '2026-12-05', interval: 2 });
-		const again = recordTake(clean, take('a', 0.95, '2026-12-05'));
-		expect(again.schedule.a).toEqual({ due: '2026-12-09', interval: 4 });
-		const rough = recordTake(again, take('a', 0.3, '2026-12-09'));
-		expect(rough.schedule.a).toEqual({ due: '2026-12-10', interval: 1 });
+	it('never saves or removes a drill', () => {
+		expect(recordTake(emptyPractice(), take('a', 0.9)).saved).toEqual([]);
+		expect(recordTake(saveDrill(emptyPractice(), 'a'), take('a', 0.2)).saved).toEqual(['a']);
 	});
 
-	it('records a free-play take without scheduling the drill', () => {
-		const data = recordTake(emptyPractice(), take('free', 0.9));
-		expect(data.takes).toHaveLength(1);
-		expect(data.schedule).toEqual({});
+	it('records every take, graded or not', () => {
+		const data = [take('a', 0.9), take('a', null)].reduce(recordTake, emptyPractice());
+		expect(data.takes.map((entry) => entry.score)).toEqual([null, 0.9]);
 	});
 
 	it('keeps takes newest first and drops the oldest past the limit', () => {
@@ -141,25 +77,25 @@ describe('recording takes', () => {
 	});
 
 	it('does not change the data it was given', () => {
-		const before = scheduled('a');
+		const before = saveDrill(emptyPractice(), 'a');
 		const copy: PracticeData = structuredClone(before);
 		recordTake(before, take('a', 1));
 		expect(before).toEqual(copy);
 	});
 });
 
-describe('what is due', () => {
-	it('lists drills due today or earlier, the most overdue first', () => {
-		const data = scheduled('a', 'b', 'c', 'd');
-		expect(dueDrills(data, today)).toEqual(['a']);
-		expect(dueDrills(data, '2026-12-06')).toEqual(['a', 'b', 'c']);
-		expect(dueDrills(data, '2026-12-01')).toEqual([]);
+describe('recently played', () => {
+	it('lists each drill once, the most recently played first', () => {
+		const data = ['a', 'b', 'a', 'c'].map((id) => take(id, 0.5)).reduce(recordTake, emptyPractice());
+		expect(recentDrills(data)).toEqual(['c', 'a', 'b']);
+		expect(recentDrills(emptyPractice())).toEqual([]);
 	});
 
-	it('drops a drill from today once it has been played', () => {
-		const data = recordTake(scheduled('a'), take('a', 0.7));
-		expect(dueDrills(data, today)).toEqual([]);
-		expect(dueDrills(data, addDays(today, 1))).toEqual(['a']);
+	it('shows ten different drills at most', () => {
+		const ids = Array.from({ length: 14 }, (_, i) => `d${i}`);
+		const data = ids.map((id) => take(id, null)).reduce(recordTake, emptyPractice());
+		expect(RECENT_SHOWN).toBe(10);
+		expect(recentDrills(data)).toEqual(ids.toReversed().slice(0, 10));
 	});
 });
 
@@ -179,25 +115,6 @@ describe('progress', () => {
 	it('counts the drills of a lesson that have been played, graded or not', () => {
 		expect(lessonProgress(data, ['a', 'b', 'c'])).toEqual({ played: 2, total: 3, best: { a: 0.8 } });
 	});
-
-	it('marks the days practiced in the week, Monday first', () => {
-		const week = weekActivity(data, today);
-		expect(week.map((entry) => entry.day)).toEqual([
-			'2026-11-30',
-			'2026-12-01',
-			'2026-12-02',
-			'2026-12-03',
-			'2026-12-04',
-			'2026-12-05',
-			'2026-12-06'
-		]);
-		expect(week.map((entry) => entry.practiced)).toEqual([false, true, true, true, false, false, false]);
-	});
-
-	it('starts the week on Monday when today is a Sunday or a Monday', () => {
-		expect(weekActivity(emptyPractice(), '2026-12-06')[0].day).toBe('2026-11-30');
-		expect(weekActivity(emptyPractice(), '2026-12-07')[0].day).toBe('2026-12-07');
-	});
 });
 
 describe('setStaffAboveTab', () => {
@@ -205,8 +122,8 @@ describe('setStaffAboveTab', () => {
 		const data = emptyPractice();
 		expect(data.settings.staffAboveTab).toBe(false);
 		const on = setStaffAboveTab(data, true);
-		expect(on.settings).toEqual({ timingOffset: 0, staffAboveTab: true, guitar: DEFAULT_GUITAR });
-		expect(on.schedule).toBe(data.schedule);
+		expect(on.settings).toEqual({ instrument: 'keys', timingOffset: 0, staffAboveTab: true, guitar: DEFAULT_GUITAR });
+		expect(on.saved).toBe(data.saved);
 		expect(setStaffAboveTab(on, false).settings.staffAboveTab).toBe(false);
 	});
 });

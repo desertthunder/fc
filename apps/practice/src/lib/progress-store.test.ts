@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_GUITAR, emptyPractice, type PracticeData, recordTake, scheduleDrills } from './progress';
+import { DEFAULT_GUITAR, emptyPractice, type PracticeData, recordTake, saveDrill } from './progress';
 import {
 	exportFileName,
 	exportPractice,
@@ -20,11 +20,16 @@ const fakeStorage = (initial: Record<string, string> = {}) => {
 };
 
 const sample = (): PracticeData => {
-	const data = scheduleDrills(emptyPractice(), ['a', 'b'], '2026-12-03');
+	const data = ['a', 'b'].reduce(saveDrill, emptyPractice());
 	const played = recordTake(data, { drillId: 'a', instrument: 'keys', bpm: 72, time: 1_796_000_000_000, score: 0.9 });
 	return {
 		...played,
-		settings: { timingOffset: 35, staffAboveTab: true, guitar: { ...DEFAULT_GUITAR, leftHanded: true } }
+		settings: {
+			instrument: 'guitar',
+			timingOffset: 35,
+			staffAboveTab: true,
+			guitar: { ...DEFAULT_GUITAR, leftHanded: true }
+		}
 	};
 };
 
@@ -33,7 +38,7 @@ describe('saving and loading', () => {
 		expect(loadPractice(fakeStorage())).toEqual(emptyPractice());
 	});
 
-	it('keeps the schedule, takes and settings across a save and a load', () => {
+	it('keeps the saved drills, takes and settings across a save and a load', () => {
 		const storage = fakeStorage();
 		expect(savePractice(sample(), storage)).toBe(true);
 		expect(loadPractice(storage)).toEqual(sample());
@@ -61,10 +66,11 @@ describe('saving and loading', () => {
 
 describe('migrate', () => {
 	it('fills in anything missing', () => {
+		expect(migrate({ version: 3 })).toEqual(emptyPractice());
 		expect(migrate({ version: 2 })).toEqual(emptyPractice());
 	});
 
-	it('drops takes and schedule entries that are not valid, and keeps the rest', () => {
+	it('drops takes, saved drills and settings that are not valid, and keeps the rest', () => {
 		const data = migrate({
 			version: 1,
 			course: { started: 'yesterday', weekOffset: 1.7 },
@@ -81,9 +87,18 @@ describe('migrate', () => {
 			],
 			settings: { timingOffset: 'lots', staffAboveTab: 'yes', guitar: { leftHanded: 'yes' } }
 		});
-		expect(data.schedule).toEqual({ a: { due: '2026-12-04', interval: 2 } });
+		expect(data.saved).toEqual(['a', 'c']);
 		expect(data.takes.map((take) => take.time)).toEqual([9, 5]);
-		expect(data.settings).toEqual({ timingOffset: 0, staffAboveTab: false, guitar: DEFAULT_GUITAR });
+		expect(data.settings).toEqual({
+			instrument: 'keys',
+			timingOffset: 0,
+			staffAboveTab: false,
+			guitar: DEFAULT_GUITAR
+		});
+		const saved = migrate({ version: 3, saved: ['b', 4, 'a', 'b', null], settings: { instrument: 'kazoo' } });
+		expect(saved.saved).toEqual(['b', 'a']);
+		expect(saved.settings.instrument).toBe('keys');
+		expect(migrate({ version: 3, settings: { instrument: 'guitar' } }).settings.instrument).toBe('guitar');
 	});
 
 	it('loads version 1 data, dropping the course it used to hold', () => {
@@ -95,10 +110,33 @@ describe('migrate', () => {
 			settings: { timingOffset: 20 }
 		};
 		expect(migrate(old)).toEqual({
-			version: 2,
-			schedule: old.schedule,
+			version: 3,
+			saved: ['a'],
 			takes: old.takes,
-			settings: { timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR }
+			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR }
+		});
+	});
+
+	it('turns a version 2 schedule into saved drills, the earliest due day first', () => {
+		const old = {
+			version: 2,
+			schedule: {
+				later: { due: '2026-12-10', interval: 4 },
+				overdue: { due: '2026-11-28', interval: 1 },
+				soon: { due: '2026-12-04', interval: 2 }
+			},
+			takes: [{ drillId: 'later', instrument: 'guitar', bpm: 80, time: 7, score: null }],
+			settings: { timingOffset: 12, staffAboveTab: true }
+		};
+		const data = migrate(old);
+		expect(data.saved).toEqual(['overdue', 'soon', 'later']);
+		expect(data).not.toHaveProperty('schedule');
+		expect(data.takes).toEqual(old.takes);
+		expect(data.settings).toEqual({
+			instrument: 'keys',
+			timingOffset: 12,
+			staffAboveTab: true,
+			guitar: DEFAULT_GUITAR
 		});
 	});
 
@@ -114,13 +152,23 @@ describe('migrate', () => {
 	});
 
 	it('refuses data from a newer version of the app', () => {
-		expect(() => migrate({ version: 3 })).toThrow('newer version');
+		expect(() => migrate({ version: 4 })).toThrow('newer version');
 	});
 });
 
 describe('export and import', () => {
 	it('round-trips through a file', () => {
 		expect(importPractice(exportPractice(sample()))).toEqual(sample());
+	});
+
+	it('imports a version 2 file through the same step', () => {
+		const file = JSON.stringify({
+			version: 2,
+			schedule: { b: { due: '2026-12-05', interval: 1 }, a: { due: '2026-12-03', interval: 1 } },
+			takes: [],
+			settings: {}
+		});
+		expect(importPractice(file).saved).toEqual(['a', 'b']);
 	});
 
 	it('names the file by day', () => {

@@ -111,9 +111,7 @@ const worstBar = (drill: Drill, result: TakeResult): number | null => {
 
 /**
  * One or two sentences on a graded take: what slipped, which way the timing leaned, and what to try next.
- *
- * The thresholds for "clean" and "rough" are the scheduling ones, so the advice agrees with when the drill
- * comes back.
+ * "Clean" and "rough" are `CLEAN_FROM` and `ROUGH_BELOW`.
  */
 export const takeAdvice = (drill: Drill, result: TakeResult): string => {
 	const total = result.events.length;

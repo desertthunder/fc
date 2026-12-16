@@ -99,7 +99,7 @@ export type Section = {
 
 /** One drill of a lesson. */
 export type LessonDrill = {
-	/** Stable id, `lesson-id/drill-id`. Saved takes and schedules refer to it, so never change one that has shipped. */
+	/** Stable id, `lesson-id/drill-id`. Saved drills and takes refer to it, so never change one that has shipped. */
 	id: string;
 	title: string;
 	/** One or two sentences on what to listen or watch for. */

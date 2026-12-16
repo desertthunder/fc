@@ -62,13 +62,9 @@
 
 <svelte:head>
 	<title>practice: how I keep my basics in shape</title>
-	<meta
-		name="description"
-		content="One idea at a time, a few short drills a day, and a schedule that brings back what you are about to forget. Free, with nothing to install." />
+	<meta name="description" content="One idea at a time and a few short drills a day. Free, with nothing to install." />
 	<meta property="og:title" content="practice: how I keep my basics in shape" />
-	<meta
-		property="og:description"
-		content="One idea at a time, a few short drills a day, and a schedule that brings back what you are about to forget." />
+	<meta property="og:description" content="One idea at a time and a few short drills a day." />
 	<meta property="og:url" content="https://practice.functionalcomposer.dev/" />
 </svelte:head>
 
@@ -80,7 +76,7 @@
 	<a class="quiet" href={resolve('/(app)/lessons')}>Lessons</a>
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 	<a class="quiet mono" href="https://functionalcomposer.dev">home</a>
-	<a class="action small" href={resolve('/(app)/today')}>Open today's drills</a>
+	<a class="action small" href={resolve('/(app)/saved')}>Open saved drills</a>
 </header>
 
 <main>
@@ -89,8 +85,7 @@
 			<h1>How I keep my basics in shape</h1>
 			<p class="lead">
 				I'm Owais, and I make music as functional composer. This is how I structure my practice to stay up to date with
-				my basics: one idea at a time, a few short drills a day, and a schedule that brings back whatever I'm about to
-				forget.
+				my basics: one idea at a time and a few short drills a day.
 			</p>
 			<p class="sub">It's the same setup I use, and it's free for anyone. Nothing to install and no account.</p>
 			<div class="actions">
@@ -153,7 +148,8 @@
 			<div>
 				<h3>A browser</h3>
 				<p>
-					Your schedule and scores stay in this browser. You can export them to a file and import them somewhere else.
+					Your saved drills and scores stay in this browser. You can export them to a file and import them somewhere
+					else.
 				</p>
 			</div>
 			<div>

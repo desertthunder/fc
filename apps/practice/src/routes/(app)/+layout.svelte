@@ -17,13 +17,13 @@
 	});
 
 	const sections = [
-		{ name: 'Today', href: resolve('/(app)/today') },
 		{ name: 'Lessons', href: resolve('/(app)/lessons') },
 		{
 			name: 'Reference',
 			href: resolve('/(app)/reference/chords'),
 			under: resolve('/(app)/reference/chords').replace(/\/chords$/, '')
-		}
+		},
+		{ name: 'Saved', href: resolve('/(app)/saved') }
 	];
 	const isCurrent = ({ href, under = href }: { href: string; under?: string }) =>
 		page.url.pathname === href || page.url.pathname.startsWith(`${under}/`);
@@ -31,7 +31,7 @@
 
 <div class="app">
 	<header>
-		<a class="brand" href={resolve('/(app)/today')}>
+		<a class="brand" href={resolve('/(app)/lessons')}>
 			<span class="mark"><RingMark /></span>
 			<span class="name">practice</span>
 		</a>
@@ -49,7 +49,7 @@
 
 	{#if practice.ready && !practice.saved}
 		<p class="warning" role="status">
-			Your browser is not letting this page save, so progress will be lost when you close it. Export a file from Today
+			Your browser is not letting this page save, so progress will be lost when you close it. Export a file from Saved
 			to keep it.
 		</p>
 	{/if}
