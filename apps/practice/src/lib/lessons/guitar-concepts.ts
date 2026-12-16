@@ -1,14 +1,18 @@
 import type { FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
 import {
 	type CagedForm,
+	CHORD_ORDERS,
 	type ChordQuality,
 	chordShapes,
+	chordSymbol,
+	diatonicChord,
 	intervalShape,
 	noteAt,
 	NOTE_NAMES_SHARP,
 	parseChordSymbol,
 	pitchClass,
 	type ProgressionName,
+	romanNumeral,
 	type ScaleName,
 	type ScalePosition,
 	scalePositions,
@@ -1357,6 +1361,408 @@ export const majorScalePositions: Lesson = {
 			'The first drill again. Keep each finger over its fret.',
 			FASTER_BPM,
 			FIRST_THREE_MAJOR
+		)
+	]
+};
+
+/** A natural minor in five positions, from the one at fret 5, each on the same frame as the pentatonic. */
+export const MINOR_POSITIONS = scalePositions(TUNINGS.guitar, A, 'minor');
+/** C major in five positions, from the one at fret 7. */
+export const C_MAJOR_POSITIONS = scalePositions(TUNINGS.guitar, C, 'major');
+
+/** The two notes the natural minor adds to the minor pentatonic, as pitch classes: the 2nd and the ♭6th. */
+const B_AND_F = [11, 5];
+
+/** A position of A natural minor: the A's as squares, the pentatonic as outlines and the two added notes as triangles. */
+export const minorPositionDots = (position: ScalePosition): FretDot[] =>
+	position.places.map(({ string, fret, note }) => ({
+		string,
+		fret,
+		role: pitchClass(note) === A ? 'root' : B_AND_F.includes(pitchClass(note)) ? 'added' : 'scale',
+		label: nameOf(string, fret)
+	}));
+
+/** The same position as C major: every C a square and every other note an outline. */
+export const relativeMajorDots = (position: ScalePosition): FretDot[] =>
+	position.places.map(({ string, fret, note }) => ({
+		string,
+		fret,
+		role: pitchClass(note) === C ? 'root' : 'scale',
+		label: nameOf(string, fret)
+	}));
+
+const sameNotes = (a: ScalePosition, b: ScalePosition) =>
+	a.places.length === b.places.length &&
+	a.places.every((place, i) => place.string === b.places[i].string && (place.fret - b.places[i].fret) % 12 === 0);
+
+/** Each position of A minor with the position of C major that holds the same notes, an octave apart or not. */
+export const RELATIVE_POSITIONS = MINOR_POSITIONS.map((minor) => {
+	const major = C_MAJOR_POSITIONS.find((one) => sameNotes(one, minor));
+	if (!major) throw new RangeError(`No C major position holds A minor's ${minor.form} form position`);
+	return { minor, major };
+});
+
+/** The notes of a position from the first note of a pitch class to the last, low to high. */
+export const rootToRoot = (position: ScalePosition, root: number): TabPlace[] => {
+	const first = position.places.findIndex((place) => pitchClass(place.note) === root);
+	const last = position.places.findLastIndex((place) => pitchClass(place.note) === root);
+	return tabPlaces({ ...position, places: position.places.slice(first, last + 1) });
+};
+
+const MINOR_FIRST = MINOR_POSITIONS[0];
+const PENTATONIC_THEN_MINOR = [
+	...eighths(upAndDown(tabPlaces(PENTATONIC_POSITIONS[0].position))),
+	...eighths(upAndDown(tabPlaces(MINOR_FIRST)))
+];
+
+export const minorScaleAndRelativeMinor: Lesson = {
+	id: 'minor-scale-and-relative-minor',
+	title: 'The minor scale and the relative minor',
+	summary: 'The natural minor is the minor pentatonic with two more notes. A minor and C major share every position.',
+	needs: 'minor-pentatonic',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A natural minor is A, B, C, D, E, F and G. Up from A it goes whole, half, whole, whole, half, whole, whole.',
+					cites: [1]
+				},
+				{
+					text: 'The minor pentatonic of playing lesson 7 is the same scale with two notes left out: the 2nd and the ♭6th. In A those are B and F. Put them back and the pentatonic becomes the natural minor.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Two notes in a position you know',
+			blocks: [
+				{
+					text: 'The position at fret 5 keeps every note of the pentatonic. In the figure the A notes are squares, the rest of the pentatonic is outlined and the two added notes are triangles.'
+				},
+				{
+					kind: 'fretboard',
+					from: 4,
+					to: 10,
+					dots: minorPositionDots(MINOR_FIRST),
+					caption: 'A natural minor at fret 5. The triangles are B and F, the notes the pentatonic leaves out.',
+					description: `A natural minor from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}: the pentatonic of playing lesson 7 with B and F added. B is on ${placeList(
+						MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 11)
+					)}. F is on ${placeList(MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 5))}`
+				},
+				{
+					text: 'B is always two frets above an A on the same string, and F one fret above an E. On string 6, B sits at fret 7 between A and C. On string 5, F sits at fret 8, right after E.'
+				},
+				{
+					text: 'Keep one finger for each fret from 5 to 8. The F on string 2 takes finger 2 at fret 6. The B on string 4 is at fret 9, so finger 4 reaches one fret further.'
+				},
+				{
+					text: 'Listen for the two notes. B is a whole step above A, and F only a half step above E. Hold each one for a beat, then let it fall to the note below.'
+				}
+			]
+		},
+		{
+			heading: 'The relative minor',
+			blocks: [
+				{
+					text: 'A natural minor has the same seven notes as C major. Two keys that share every note are relative keys: A minor is the relative minor of C major, and C major the relative major of A minor.',
+					cites: [1, 3]
+				},
+				{
+					text: 'The relative minor starts on the 6th degree of the major scale, three half steps below its root. On one string that is three frets down: C at fret 8 of string 6, A at fret 5.',
+					cites: [1, 3]
+				},
+				{
+					kind: 'fretboard',
+					from: 4,
+					to: 10,
+					dots: relativeMajorDots(MINOR_FIRST),
+					caption: 'The same position as C major. Now every C is a square.',
+					description: `The same notes as the last figure, from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}, read as C major. The C notes are on ${placeList(
+						MINOR_FIRST.places.filter((place) => pitchClass(place.note) === C)
+					)}`
+				},
+				{
+					text: `So every position of A minor is a position of C major. Position 1 of A minor, on the E form of Am, holds the same notes as the position on the G form of C. In every pair the form of C comes one step before the form of Am in C, A, G, E, D: ${RELATIVE_POSITIONS.map(
+						({ minor, major }) => `${major.form} with ${minor.form}`
+					).join(', ')}.`
+				},
+				{
+					text: 'The notes are the same, but the scales are not. What makes the position A minor or C major is the note a line comes home to, and the chord under it. Over Am, rest on A. Over C, rest on C.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'The first drill plays the pentatonic up and down, then the natural minor in the same place, so you hear the two notes arrive. Each drill picks eighth notes, down and up in turn.'
+				},
+				{
+					text: 'The third drill stays in the position at fret 5. It plays C major from the C on string 6 to the C on string 1 and back, then A minor from A to A. Your hand does not move. Only the note you start and end on changes.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.minorScales, SOURCES.minorScalesOnGuitar, SOURCES.relativeKey],
+	drills: [
+		positionTab(
+			'minor-scale-and-relative-minor/pentatonic-then-minor',
+			'Pentatonic, then natural minor',
+			'The pentatonic at fret 5 up and down, then the natural minor in the same place. Listen for B and F.',
+			START_BPM,
+			PENTATONIC_THEN_MINOR
+		),
+		positionTab(
+			'minor-scale-and-relative-minor/minor-in-thirds',
+			'Natural minor in thirds',
+			'Up the position in thirds, then back down. Each pair skips one note.',
+			START_BPM,
+			[...eighths(thirds(MINOR_FIRST)), ...eighths(thirds(MINOR_FIRST, true))]
+		),
+		positionTab(
+			'minor-scale-and-relative-minor/c-major-then-a-minor',
+			'C major, then A minor',
+			'One position, two scales. Start and end C major on C, then A minor on A.',
+			START_BPM,
+			[...eighths(upAndDown(rootToRoot(MINOR_FIRST, C))), ...eighths(upAndDown(rootToRoot(MINOR_FIRST, A)))]
+		),
+		positionTab(
+			'minor-scale-and-relative-minor/pentatonic-then-minor-faster',
+			'Pentatonic, then natural minor, faster',
+			'The first drill again. Keep finger 4 ready for the B at fret 9.',
+			FASTER_BPM,
+			PENTATONIC_THEN_MINOR
+		)
+	]
+};
+
+/** How each chord of a major key is laid out when I has its root on one string. */
+type KeyLayout = {
+	key: number;
+	/** The string I is on, by fretboard index: 0 for string 6, 1 for string 5. */
+	string: 0 | 1;
+};
+
+/** I on string 6, as in G. ii, iii and vii° stay on string 6; IV, V and vi are on string 5. */
+export const G_LAYOUT: KeyLayout = { key: G, string: 0 };
+/** I on string 5, as in C. ii, iii and vii° stay on string 5; IV, V and vi are on string 6. */
+export const C_LAYOUT: KeyLayout = { key: C, string: 1 };
+
+/** The degrees whose root sits on the same string as I. */
+const ON_I_STRING = new Set([0, 1, 2, 6]);
+/** The CAGED form whose root is on each of strings 6 and 5. */
+const FORM_ON: readonly CagedForm[] = ['E', 'A'];
+
+/** One chord of a key as a barre chord: its numeral, symbol, form and where its root is. */
+export type KeyChord = {
+	degree: number;
+	numeral: string;
+	symbol: string;
+	form: CagedForm;
+	root: FretPlace;
+	diagram: ChordShape;
+};
+
+/** The seven chords of a key, I to vii°, each on string 6 or 5 in the E or A form. */
+export const keyChords = ({ key, string }: KeyLayout): KeyChord[] =>
+	[0, 1, 2, 3, 4, 5, 6].map((degree) => {
+		const chord = diatonicChord(key, 'major', degree);
+		const on = ON_I_STRING.has(degree) ? string : 1 - string;
+		const form = FORM_ON[on];
+		const shape = chordShapes('guitar', chord.root, chord.quality).find((one) => one.form === form);
+		if (!shape) throw new RangeError(`No ${form} form for degree ${degree + 1} of ${NOTE_NAMES_SHARP[key]}`);
+		const symbol = chordSymbol(chord, NOTE_NAMES_SHARP);
+		const fret = shape.frets[on];
+		if (fret === null) throw new RangeError(`The ${form} form of ${symbol} leaves its root string out`);
+		return {
+			degree,
+			numeral: romanNumeral(chord, 'major'),
+			symbol,
+			form,
+			root: { string: on, fret },
+			diagram: {
+				name: symbol,
+				frets: shape.frets,
+				fingers: shape.fingers,
+				...(shape.barre ? { barre: shape.barre } : {}),
+				...(shape.base > 1 ? { base: shape.base } : {})
+			}
+		};
+	});
+
+export const G_CHORDS = keyChords(G_LAYOUT);
+export const C_CHORDS = keyChords(C_LAYOUT);
+
+/** The roots of a key's seven chords, each labeled by numeral: I a square, the major chords filled, the rest outlined. */
+const rootsFigure = (chords: readonly KeyChord[], keyName: string, caption: string): FretboardFigure => {
+	const frets = chords.map((chord) => chord.root.fret);
+	return {
+		kind: 'fretboard',
+		from: Math.max(0, Math.min(...frets) - 1),
+		to: Math.max(...frets) + 1,
+		dots: chords.map(({ degree, numeral, root }) => ({
+			...root,
+			role: degree === 0 ? 'root' : numeral === numeral.toUpperCase() ? 'tone' : 'scale',
+			label: numeral
+		})),
+		caption,
+		description: `The roots of the seven chords of ${keyName} major. I is a square, the major chords IV and V are filled, and the minor and diminished chords are outlined. ${[
+			0, 1
+		]
+			.map(
+				(string) =>
+					`String ${stringNumber(string)}: ${chords
+						.filter((chord) => chord.root.string === string)
+						.sort((a, b) => a.root.fret - b.root.fret)
+						.map(({ numeral, symbol, root }) => `${numeral} (${symbol}) at fret ${root.fret}`)
+						.join(', ')}`
+			)
+			.join('. ')}`
+	};
+};
+
+const describeChords = (chords: readonly KeyChord[]) =>
+	chords
+		.map(
+			({ numeral, symbol, form, root }) =>
+				`${symbol}, ${numeral}: ${form} form, root on string ${stringNumber(root.string)} at fret ${root.fret}`
+		)
+		.join('. ');
+
+/** A chord changes drill through a key's chords in an order of degrees, one chord a bar, strummed on each beat. */
+const keyChanges = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	chords: readonly KeyChord[],
+	order: readonly number[]
+): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: {
+		type: 'changes',
+		chords: order.map((degree) => ({ chord: chords[degree].symbol, form: chords[degree].form })),
+		strum: 'onTheBeat'
+	}
+});
+
+export const sevenChordsUpTheNeck: Lesson = {
+	id: 'seven-chords-up-the-neck',
+	title: 'The seven chords of a key, up the neck',
+	summary: 'The chords of a major key as barre chords on strings 6 and 5, and where IV and V sit next to I.',
+	needs: 'barre-chords',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A major key has seven chords, one on each note of its scale. I, IV and V are major, ii, iii and vi are minor, and vii° is diminished. Why is in the keys lesson [[chords-in-a-key]]. This lesson finds all seven on the neck.',
+					cites: [1, 2]
+				},
+				{
+					text: '[[chords-in-a-key-on-guitar]] played four of them as open chords. Barre chords from playing lesson 10 reach all seven, and the same pattern of frets works in every key.'
+				}
+			]
+		},
+		{
+			heading: 'I on string 6',
+			blocks: [
+				{
+					text: 'Put the root of I on string 6. The roots of ii and iii are two and four frets up the same string. Cross to string 5 at the same three frets and you have IV, V and vi.',
+					cites: [3]
+				},
+				rootsFigure(
+					G_CHORDS,
+					'G',
+					'The roots of the seven chords of G. Move the whole pattern up two frets and it is the key of A.'
+				),
+				{
+					text: 'In G that is G, Am and Bm at frets 3, 5 and 7 on string 6, then C, D and Em at frets 3, 5 and 7 on string 5. vii°, F♯°, is one fret below I on string 6.'
+				},
+				{
+					text: 'Each root takes a barre shape. A chord with its root on string 6 is in the E form, and one with its root on string 5 in the A form, major or minor as its numeral says. The diminished chord is the E form of a diminished triad on the four low strings.',
+					cites: [2, 4]
+				},
+				{
+					kind: 'chords',
+					chords: G_CHORDS.map((chord) => chord.diagram),
+					note: 'I to vii° in G. The number beside a diagram is the fret it starts at.',
+					caption: 'The seven chords of G major as barre chords on strings 6 and 5.',
+					description: `Seven chord diagrams. ${describeChords(G_CHORDS)}`
+				}
+			]
+		},
+		{
+			heading: 'I on string 5',
+			blocks: [
+				{
+					text: 'Put the root of I on string 5 instead, and the pattern turns over. ii and iii are still two and four frets up the same string. IV, V and vi move to string 6: IV two frets below I, V at the same fret, vi two frets above.'
+				},
+				rootsFigure(C_CHORDS, 'C', 'The roots of the seven chords of C, with I on string 5 at fret 3.'),
+				{
+					text: 'In C that is C, Dm and Em at frets 3, 5 and 7 on string 5, then F, G and Am at frets 1, 3 and 5 on string 6. vii°, B°, is again one fret below I, on string 5, in the A form.'
+				},
+				{ text: 'Learn both layouts. With two of them, every key has a place for its chords low on the neck.' }
+			]
+		},
+		{
+			heading: 'IV and V beside I',
+			blocks: [
+				{
+					text: 'In both layouts, IV and V are on the next string over, within two frets of I. The hand reaches I, IV and V without moving more than two frets.',
+					cites: [3]
+				},
+				{
+					text: 'Around the circle is the other order from the keys lesson: I, IV, vii°, iii, vi, ii, V and back to I. Each root is a fourth above the last, except C to F♯ in G, which is a half step wider.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'One chord a bar, strummed down on every beat, and each drill goes through its chords twice. Say each numeral as you strum it, not the chord name.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.romanNumeralAnalysis, SOURCES.majorScaleChords, SOURCES.fretboardProgressions, SOURCES.barChord],
+	drills: [
+		keyChanges(
+			'seven-chords-up-the-neck/up-the-scale-in-g',
+			'Up the scale in G',
+			'I to vii° and back to I. I, ii and iii climb string 6, then IV, V and vi cross to string 5.',
+			START_BPM,
+			G_CHORDS,
+			CHORD_ORDERS.up
+		),
+		keyChanges(
+			'seven-chords-up-the-neck/up-the-scale-in-c',
+			'Up the scale in C',
+			'I on string 5 at fret 3. IV, V and vi are on string 6 at frets 1, 3 and 5.',
+			START_BPM,
+			C_CHORDS,
+			CHORD_ORDERS.up
+		),
+		keyChanges(
+			'seven-chords-up-the-neck/around-the-circle-in-g',
+			'Around the circle in G',
+			'G, C, F♯°, Bm, Em, Am, D, G. Each root is a fourth above the last.',
+			START_BPM,
+			G_CHORDS,
+			CHORD_ORDERS.circle
+		),
+		keyChanges(
+			'seven-chords-up-the-neck/up-the-scale-in-g-faster',
+			'Up the scale in G, faster',
+			'The first drill again. Move during beat 4, so each chord lands on beat 1.',
+			FASTER_BPM,
+			G_CHORDS,
+			CHORD_ORDERS.up
 		)
 	]
 };

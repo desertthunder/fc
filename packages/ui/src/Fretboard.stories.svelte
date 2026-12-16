@@ -32,13 +32,19 @@
 		{ string: 2, fret: 2, role: 'tone', label: 'E' },
 		{ string: 3, fret: 0, role: 'scale', label: 'G' },
 		{ string: 4, fret: 1, role: 'next', label: 'C' },
-		{ string: 5, fret: 0, role: 'quiet', label: 'E' }
+		{ string: 5, fret: 0, role: 'quiet', label: 'E' },
+		{ string: 0, fret: 1, role: 'added', label: 'F' }
 	];
 
 	/** A minor pentatonic, first position. */
 	const pentatonic = marks(guitar, [9, 0, 2, 4, 7], 5, 8, (pc) => (pc === 9 ? 'root' : 'scale'));
 	const pentatonicNext = pentatonic.map((dot) =>
 		dot.string === 1 && dot.fret === 7 ? { ...dot, role: 'next' as const } : dot
+	);
+
+	/** A natural minor at fret 5: the pentatonic, with the B and F it adds as triangles. */
+	const naturalMinor = marks(guitar, [9, 11, 0, 2, 4, 5, 7], 5, 8, (pc) =>
+		pc === 9 ? 'root' : pc === 11 || pc === 5 ? 'added' : 'scale'
 	);
 
 	/** Every C, E and G up to fret 12. */
@@ -122,6 +128,12 @@
 <Story name="Every role">
 	{#snippet template()}
 		<Fretboard label="One dot of each role" to={5} dots={everyRole} />
+	{/snippet}
+</Story>
+
+<Story name="Added notes">
+	{#snippet template()}
+		<Fretboard label="A natural minor: the pentatonic and the two notes it adds" from={4} to={9} dots={naturalMinor} />
 	{/snippet}
 </Story>
 
