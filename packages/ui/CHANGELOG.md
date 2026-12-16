@@ -1,5 +1,28 @@
 # @fc/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- 4f5d5fb: Add a find the note drill. In `@fc/drills`, `{ type: 'find', find }` asks one note a bar, either a note on a string or an interval up from a starting place, to be played on beat 3, and leaves out sharp and flat answers unless `accidentals` is set. `Fretboard` in `@fc/ui` takes `dim` to draw some strings faint. The practice player shows the question on beat 1 and the place on beat 3, dims the strings the note is not on, and announces both to screen readers. Its Find the note panel saves two switches: show the place on beat 3 (off, it shows once the bar is over) and sharps and flats.
+- baa6842: Add `Fretboard`, a guitar neck drawn from the player's side: the highest string on top and the nut on the left, or mirrored for a left-handed player. It takes any tuning and string count and a range of frets, and draws fret markers, fret numbers, string names and dots with a role (next note, root, chord note, in the scale, faded) and a label. A root dot is a square. The board takes one tab stop, moves between places with the arrow keys, Home and End, says each place, such as "String 3, fret 5, C", and describes all its dots in text. Adds the `--fc-blue-light` token.
+- 70d67b5: Add guitar harmonics. `@fc/theory` lists the nodes a player touches (just behind 4, then 5, 7, just behind 9, 12, 19 and 24), and `harmonicNote` gives the pitch a natural or artificial harmonic sounds. `playGuitar` and `playStrum` in `@fc/audio` take `harmonic: true` for a purer tone. In `@fc/ui`, `Fretboard` draws a harmonic as a diamond on the fret wire, and `TabStrip` draws a diamond around the fret number, with the touched fret above an artificial harmonic. Both say what each harmonic sounds, and an artificial one names its fretted note and touched fret.
+- bc8f55d: Technique marks in tab. A tab drill note can carry a hammer-on, pull-off, slide, bend (a half or whole step), vibrato or palm mute, and a slur with no second note after it on the same string throws when the drill is built. The tab strip draws each mark and reads it in its text description, such as "hammer-on to fret 7" or "bend a whole step to E". `playGuitar` takes `pitches` that the string moves to without a new pluck, and "Play it for me" plays tab drills on the plucked string, with slurs, bends that reach their pitch and palm mutes that stop short.
+- 3b7220b: Add `TabStrip`, which draws guitar tab with stroke marks, optional note names and the current note.
+- 95d85ea: Add a treble staff to `TabStrip`, switched on with `staff`. It draws the same notes as the tab, an octave above where they sound, with the current note marked on both.
+
+### Patch Changes
+
+- e41e63e: Add a plucked guitar string voice, made with no samples. `playGuitar` plucks one string at any pitch from the low D of drop D to fret 24 on the high E string, rings it out or damps it after a duration, and plays a short dark thud when muted. `playStrum` strums a chord down or up with a few milliseconds between strings and damps every string together. The Voices story in `@fc/ui` plays a note, a down strum, an up strum and a muted strum.
+- Updated dependencies [e6bff91]
+- Updated dependencies [74b550e]
+- Updated dependencies [fa04719]
+- Updated dependencies [70d67b5]
+- Updated dependencies [a2afe7d]
+- Updated dependencies [5411179]
+- Updated dependencies [09543d6]
+  - @fc/theory@0.4.0
+
 ## 0.6.1
 
 ### Patch Changes
