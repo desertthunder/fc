@@ -1,4 +1,4 @@
-import { chordsInAKeyOnGuitar, intervalsOnTheNeck } from './guitar-concepts';
+import { chordsInAKeyOnGuitar, howAChordIsBuilt, intervalsOnTheNeck, notesOnTheNeck } from './guitar-concepts';
 import {
 	bendsAndVibrato,
 	firstChords,
@@ -69,7 +69,7 @@ export const EVERY_TRACK: readonly Track[] = [
 		title: 'Guitar: concepts',
 		short: 'concepts',
 		summary: 'How intervals, chords, scales and keys lie on the neck.',
-		lessons: [chordsInAKeyOnGuitar, intervalsOnTheNeck]
+		lessons: [chordsInAKeyOnGuitar, intervalsOnTheNeck, notesOnTheNeck, howAChordIsBuilt]
 	}
 ];
 

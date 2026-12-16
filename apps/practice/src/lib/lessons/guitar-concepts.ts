@@ -1,5 +1,13 @@
-import type { FindInterval, StrumPatternName } from '@fc/drills';
-import { intervalShape, noteAt, NOTE_NAMES_SHARP, pitchClass, type ProgressionName, TUNINGS } from '@fc/theory';
+import type { FindInterval, FindNote, StrumPatternName, TabNote } from '@fc/drills';
+import {
+	intervalShape,
+	noteAt,
+	NOTE_NAMES_SHARP,
+	parseChordSymbol,
+	pitchClass,
+	type ProgressionName,
+	TUNINGS
+} from '@fc/theory';
 import type { FretDot } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
@@ -400,6 +408,390 @@ export const intervalsOnTheNeck: Lesson = {
 			'The first drill again. Find each note by its shape, not by counting frets.',
 			FASTER_BPM,
 			FIFTHS_AND_FOURTHS
+		)
+	]
+};
+
+/** The natural notes, as the find the note drill writes them. */
+type Natural = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
+
+/** Notes to find on one string, counted as in tab. */
+const notesOn = (string: number, notes: readonly Natural[]): FindNote[] => notes.map((note) => ({ note, string }));
+
+const findNotes = (id: string, title: string, note: string, bpm: number, asked: readonly FindNote[]): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'find', find: asked }
+});
+
+/** Every natural note on a string from the open string to fret 12, by fretboard string index. */
+export const naturalsOn = (string: number): { fret: number; name: string }[] =>
+	Array.from({ length: 13 }, (_, fret) => ({ fret, name: nameOf(string, fret) })).filter(
+		({ name }) => !name.includes('♯')
+	);
+
+const naturalDots = (string: number): FretDot[] =>
+	naturalsOn(string).map(({ fret, name }) => ({ string, fret, role: 'tone', label: name }));
+
+const naturalWords = (string: number) =>
+	naturalsOn(string)
+		.map(({ fret, name }) => (fret === 0 ? `${name} open` : `${name} at fret ${fret}`))
+		.join(', ');
+
+/**
+ * Two octave shapes from fretboard strings `low` and `low + 1`, each from a note at `frets[i]` to the same note two
+ * strings up.
+ */
+const octaveFigure = (low: number, frets: readonly [number, number], caption: string): FretboardFigure => {
+	const pairs = frets.map((fret, i) => {
+		const from = { string: low + i, fret };
+		return [from, intervalPlace(from, 12)] as const;
+	});
+	const dots: FretDot[] = pairs.flatMap(([from, to]) => [
+		{ ...from, role: 'root', label: nameOf(from.string, from.fret) },
+		{ ...to, role: 'tone', label: nameOf(to.string, to.fret) }
+	]);
+	const all = dots.map((dot) => dot.fret);
+	return {
+		kind: 'fretboard',
+		from: Math.max(0, Math.min(...all) - 1),
+		to: Math.max(...all) + 1,
+		dots,
+		caption,
+		description: `Two octave shapes, each starting on a square dot. ${pairs
+			.map(([from, to]) => `${placeWords(from)}, then ${placeWords(to)}`)
+			.join('. ')}`
+	};
+};
+
+/** Strings 6 to 4 and 5 to 3: skip a string, two frets higher. */
+export const LOW_OCTAVES = octaveFigure(0, [3, 3], 'From string 6 or 5: skip a string and go two frets higher.');
+/** Strings 4 to 2 and 3 to 1: skip a string, three frets higher, because the shape crosses the B string. */
+export const HIGH_OCTAVES = octaveFigure(2, [3, 2], 'From string 4 or 3: skip a string and go three frets higher.');
+
+const STRING_6_NOTES = notesOn(6, ['G', 'A', 'C', 'F', 'B', 'D', 'E', 'G']);
+
+export const notesOnTheNeck: Lesson = {
+	id: 'notes-on-the-neck',
+	title: 'Notes on the neck',
+	summary: 'The natural notes on strings 6 and 5, and octave shapes that carry them to the other strings.',
+	needs: 'picking-down-and-up',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Barre chords, power chords and scale positions are movable shapes. Each is named by the note under its lowest finger, and that note is most often on string 6 or 5. Learn the notes on those two strings first.',
+					cites: [2]
+				},
+				{
+					text: 'Octave shapes then carry each note to the other four strings. With both, you can find any natural note on the neck.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'The musical alphabet',
+			blocks: [
+				{
+					text: 'There are seven natural notes: A, B, C, D, E, F and G. After G the alphabet starts again at A.',
+					cites: [2]
+				},
+				{
+					text: 'Most neighbors are a whole step apart, which is two frets. E to F and B to C are only a half step, one fret. Every other pair has a sharp or flat between them, on the fret in the middle.',
+					cites: [1]
+				},
+				{
+					text: 'This lesson leaves out the sharps and flats. Each one sits on the fret between two natural notes, so once you know the naturals you know where they are.'
+				}
+			]
+		},
+		{
+			heading: 'Strings 6 and 5',
+			blocks: [
+				{
+					text: 'Start on the open string and walk up: two frets for each step, one fret from B to C and from E to F. On string 6 that gives E, F at fret 1, G at 3, A at 5, B at 7, C at 8, D at 10 and E again at 12.'
+				},
+				{ text: 'On string 5 it gives A, B at fret 2, C at 3, D at 5, E at 7, F at 8, G at 10 and A again at 12.' },
+				{
+					text: 'Fret 12, with two dots, is the open note an octave higher. Past it the notes repeat, so frets 0 to 12 are all there is to learn.',
+					cites: [2]
+				},
+				{
+					text: 'Use the dots on the neck as landmarks. At frets 3, 5 and 7, string 6 is G, A and B and string 5 is C, D and E.'
+				},
+				{
+					kind: 'fretboard',
+					from: 0,
+					to: 12,
+					dots: [...naturalDots(0), ...naturalDots(1)],
+					caption: 'The natural notes on strings 6 and 5, from the open string to fret 12.',
+					description: `Frets 0 to 12 on the two lowest strings. Low E string: ${naturalWords(0)}. A string: ${naturalWords(1)}`
+				},
+				{
+					text: 'The high E string has the same notes as string 6, at the same frets. Learn string 6 and you know string 1 too.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Octave shapes',
+			blocks: [
+				{
+					text: 'An octave is the same note, higher. From a note on string 6 or 5, skip one string and go two frets higher. That note has the same name.',
+					cites: [2, 3]
+				},
+				LOW_OCTAVES,
+				{
+					text: 'From string 4 or 3 the shape crosses the B string, so it needs one more fret: skip a string and go three frets higher. This is the same B string shift as in [[intervals-on-the-neck]].',
+					cites: [3]
+				},
+				HIGH_OCTAVES,
+				{
+					text: 'To name a note on string 4 or 3, go back down the shape: two strings lower and two frets lower, onto string 6 or 5, where you know the name.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'Finding a note',
+			blocks: [
+				{
+					text: 'Each drill names a note and a string on beat 1. The place shows on beat 3, where you play it. Find it before it shows, and say its name as you play it.'
+				},
+				{
+					text: 'In the octave drills, find the note on string 6 or 5 first, then move it up with the octave shape. Do not count frets from the open string.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.halfAndWholeSteps, SOURCES.fretboardNotes, SOURCES.octaves],
+	drills: [
+		findNotes(
+			'notes-on-the-neck/string-6',
+			'Natural notes on string 6',
+			'Use the dots at frets 3, 5 and 7: G, A and B.',
+			START_BPM,
+			STRING_6_NOTES
+		),
+		findNotes(
+			'notes-on-the-neck/string-5',
+			'Natural notes on string 5',
+			'Use the dots at frets 3, 5 and 7: C, D and E.',
+			START_BPM,
+			notesOn(5, ['C', 'D', 'G', 'E', 'B', 'F', 'A', 'C'])
+		),
+		findNotes(
+			'notes-on-the-neck/octaves-on-strings-4-and-3',
+			'By octave shape, strings 4 and 3',
+			'Find the note on string 6 or 5, then skip a string and go two frets higher.',
+			START_BPM,
+			[...notesOn(4, ['G', 'A']), ...notesOn(3, ['C', 'D']), ...notesOn(4, ['F', 'B']), ...notesOn(3, ['E', 'F'])]
+		),
+		findNotes(
+			'notes-on-the-neck/octaves-on-strings-2-and-1',
+			'By octave shape, strings 2 and 1',
+			'Find the note on string 4 or 3, then skip a string and go three frets higher.',
+			START_BPM,
+			[...notesOn(2, ['G', 'F']), ...notesOn(1, ['A', 'C']), ...notesOn(2, ['A', 'E']), ...notesOn(1, ['D', 'B'])]
+		),
+		findNotes(
+			'notes-on-the-neck/string-6-faster',
+			'Natural notes on string 6, faster',
+			'The first drill again. Name each note from its landmark, not by counting from the open string.',
+			FASTER_BPM,
+			STRING_6_NOTES
+		)
+	]
+};
+
+/** What a chord note is to its chord. */
+export type ChordTone = 'root' | 'third' | 'fifth';
+
+/** The label a figure writes in a dot for each chord note. */
+export const TONE_LABELS: Readonly<Record<ChordTone, string>> = { root: 'R', third: '3', fifth: '5' };
+
+const TONE_OF_INTERVAL: Readonly<Record<number, ChordTone>> = { 0: 'root', 3: 'third', 4: 'third', 7: 'fifth' };
+
+/** Each string an open chord sounds, with its note and what that note is in the chord. Low E first. */
+export const chordTones = (shape: ChordShape) => {
+	const { root } = parseChordSymbol(shape.name);
+	return shape.frets.flatMap((fret, string) => {
+		if (fret === null) return [];
+		const tone = TONE_OF_INTERVAL[pitchClass(noteAt(TUNINGS.guitar, string, fret) - root)];
+		if (!tone) throw new RangeError(`${shape.name} has a note on string ${string} that is not a root, third or fifth`);
+		return [{ string, fret, name: nameOf(string, fret), tone }];
+	});
+};
+
+/** An open chord on the neck, every dot labeled root, third or fifth. */
+const toneFigure = (shape: ChordShape, caption: string): FretboardFigure => {
+	const tones = chordTones(shape);
+	return {
+		kind: 'fretboard',
+		from: 0,
+		to: 3,
+		dots: tones.map(({ string, fret, tone }) => ({
+			string,
+			fret,
+			role: tone === 'root' ? 'root' : 'tone',
+			label: TONE_LABELS[tone]
+		})),
+		caption,
+		description: `${shape.name} on frets 0 to 3. ${tones
+			.map(
+				({ string, fret, name, tone }) =>
+					`${STRING_NAMES[string]} string ${fret === 0 ? 'open' : `at fret ${fret}`}: ${name}, the ${tone}`
+			)
+			.join('. ')}`
+	};
+};
+
+/** The first four strings an open chord sounds, lowest first, as quarter notes of tab: its root comes first. */
+export const fromTheRoot = (shape: ChordShape): TabNote[] =>
+	shape.frets.flatMap((fret, string) => (fret === null ? [] : [{ string: 6 - string, fret }])).slice(0, 4);
+
+const tabDrill = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	shapes: readonly ChordShape[]
+): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'tab', instrument: 'guitar', notes: shapes.flatMap(fromTheRoot) }
+});
+
+const changes = (id: string, title: string, note: string, bpm: number, chords: readonly string[]): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'changes', chords: chords.map((chord) => ({ chord })) }
+});
+
+const E_TO_EM = ['E', 'Em', 'E', 'Em', 'E', 'Em', 'E', 'Em'];
+
+export const howAChordIsBuilt: Lesson = {
+	id: 'how-a-chord-is-built',
+	title: 'How a chord is built',
+	summary: 'Root, third and fifth inside the open chords, and the one note that turns major into minor.',
+	needs: 'first-chords',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A major or minor chord is three notes stacked in thirds. The lowest of the three is the root, and it names the chord. The next is the third, and the top one is the fifth.',
+					cites: [1, 2]
+				},
+				{
+					text: 'In a major chord the third is four half steps above the root. In a minor chord it is three. The fifth is seven half steps above the root in both. So the third alone decides major or minor.',
+					cites: [1, 2, 3]
+				},
+				{
+					text: 'A guitar chord rings up to six strings but has only three note names. The extra strings repeat the root, third or fifth in another octave. This lesson finds each of them in the open chords of [[first-chords]].'
+				}
+			]
+		},
+		{
+			heading: 'E and Em',
+			blocks: [
+				{
+					text: 'E is E, G♯ and B. The root E is on the open low E string, on the D string at fret 2 and on the open high E string. The fifth B is on the A string at fret 2 and on the open B string. The only third is G♯, on the G string at fret 1.'
+				},
+				toneFigure(OPEN_CHORDS.E, 'E: R is the root, 3 the third and 5 the fifth. The square dots are roots.'),
+				{
+					text: 'Lift finger 1 off the G string and the third drops one fret, from G♯ to the open G. That is Em: E, G and B. Nothing else moves.'
+				},
+				{
+					text: 'Fender fingers Em with fingers 2 and 3, the same two fingers as in E, so the change is only finger 1. The player draws Em with fingers 1 and 2, as playing lesson 3 does. Either works.',
+					cites: [3]
+				},
+				toneFigure(OPEN_CHORDS.Em, 'Em: the third is now the open G string, one fret lower.')
+			]
+		},
+		{
+			heading: 'A and Am',
+			blocks: [
+				{
+					text: 'A is A, C♯ and E. The third, C♯, is on the B string at fret 2. Move it down one fret to C and the chord is Am: A, C and E.'
+				},
+				toneFigure(OPEN_CHORDS.A, 'A: the third is on the B string at fret 2.'),
+				toneFigure(OPEN_CHORDS.Am, 'Am: the third is on the B string at fret 1, one fret lower.'),
+				{
+					text: 'Am is fingered with other fingers than A, but only the note on the B string changes. Listen for it: it is the note that makes the chord sound darker.'
+				}
+			]
+		},
+		{
+			heading: 'D, G and C',
+			blocks: [
+				{
+					text: 'The other major chords of playing lesson 3 are built the same way. D is D, F♯ and A. G is G, B and D. C is C, E and G. In each, find the root first, then the third.'
+				},
+				toneFigure(OPEN_CHORDS.D, 'D: the root is the open D string. The third, F♯, is on the high E string.'),
+				toneFigure(OPEN_CHORDS.G, 'G: the third, B, is on the A string and the open B string.'),
+				toneFigure(OPEN_CHORDS.C, 'C: the third, E, is on the D string and the open high E string.'),
+				{
+					text: 'In every open chord here the lowest string you play is the root. That is why D starts on the open D string, and A, Am and C on the A string: a lower string would put another note under the root.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'The first two drills change between a major chord and its minor, one chord a bar. Strum each chord once and let it ring. As it changes, say the name of the note that moves: G♯ to G, or C♯ to C.'
+				},
+				{
+					text: 'The tab drills pick the first four strings of each chord, lowest first, so the root always sounds first. Hold the whole chord down while you pick it, and say root, third or fifth for each note.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.triads, SOURCES.triad, SOURCES.eMinorChord],
+	drills: [
+		changes(
+			'how-a-chord-is-built/e-to-em',
+			'E to Em',
+			'Keep fingers 2 and 3 down and lift only finger 1. Say "G sharp" on E and "G" on Em.',
+			START_BPM,
+			E_TO_EM
+		),
+		changes(
+			'how-a-chord-is-built/a-to-am',
+			'A to Am',
+			'The note on the B string moves from fret 2 to fret 1. Say "C sharp" on A and "C" on Am.',
+			START_BPM,
+			['A', 'Am', 'A', 'Am', 'A', 'Am', 'A', 'Am']
+		),
+		tabDrill(
+			'how-a-chord-is-built/major-from-the-root',
+			'Major chords from the root',
+			'E, A, D, G and C, one a bar, each picked from its root up.',
+			START_BPM,
+			[OPEN_CHORDS.E, OPEN_CHORDS.A, OPEN_CHORDS.D, OPEN_CHORDS.G, OPEN_CHORDS.C]
+		),
+		tabDrill(
+			'how-a-chord-is-built/major-and-minor-from-the-root',
+			'Major and minor from the root',
+			'E, Em, A and Am picked from the root up. Listen for the fourth note: it is the third.',
+			START_BPM,
+			[OPEN_CHORDS.E, OPEN_CHORDS.Em, OPEN_CHORDS.A, OPEN_CHORDS.Am]
+		),
+		changes(
+			'how-a-chord-is-built/e-to-em-faster',
+			'E to Em, faster',
+			'The first drill again. Lift and drop only finger 1.',
+			FASTER_BPM,
+			E_TO_EM
 		)
 	]
 };
