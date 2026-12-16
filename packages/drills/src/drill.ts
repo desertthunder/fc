@@ -20,6 +20,22 @@ export type FootName = 'all' | 'oneAndThree' | 'twoAndFour' | 'none';
 /** How the guitar is tuned for a drill. Without it the guitar is in standard tuning. */
 export type Tuned = { tuning?: GuitarTuningName };
 
+/** The hand that plays a note on keys: left or right. */
+export type Hand = 'L' | 'R';
+
+/**
+ * A left hand for a scale drill. `together` plays the same scale an octave lower with the left hand, note for note.
+ * `alone` gives the whole drill to the left hand, an octave lower. Without one the right hand plays it.
+ */
+export type ScaleLeftHand = 'together' | 'alone';
+
+/**
+ * A left hand under the chords of a chords, progression or chord changes drill. `roots` holds the root of each chord,
+ * or the bass note of a slash chord, for as long as the chord lasts. `pedal` holds one note, such as `C` or `B♭`,
+ * under all the chords. Either sits below the lowest note of the chords it holds under.
+ */
+export type ChordLeftHand = 'roots' | { pedal: string };
+
 /** One note per beat or per eighth note. */
 export type NoteLength = 1 | 0.5;
 
@@ -31,6 +47,7 @@ export type ScaleDrillSettings = Tuned & {
 	pattern: PatternName;
 	/** Beats per note. Defaults to 1. */
 	noteLength?: NoteLength;
+	left?: ScaleLeftHand;
 };
 
 export type ChordDrillSettings = Tuned & {
@@ -43,6 +60,7 @@ export type ChordDrillSettings = Tuned & {
 	sevenths?: boolean;
 	/** Defaults to `led`. */
 	voicing?: VoicingMode;
+	left?: ChordLeftHand;
 };
 
 export type ProgressionDrillSettings = Tuned & {
@@ -54,11 +72,12 @@ export type ProgressionDrillSettings = Tuned & {
 	voicing?: VoicingMode;
 	/** Strum each bar in this pattern. Without one, each chord is played once at the start of its bar. */
 	strum?: StrumPatternName;
+	left?: ChordLeftHand;
 };
 
 /** One chord of a chord changes drill. */
 export type ChordChange = {
-	/** A chord symbol, such as `Em`, `F♯m` or `B7`. */
+	/** A chord symbol, such as `Em`, `F♯m` or `B7`, or a slash chord, such as `C/E`, whose bass note the left hand plays. */
 	chord: string;
 	/** Bars it lasts. Defaults to 1. */
 	bars?: number;
@@ -74,6 +93,7 @@ export type ChordChangesDrillSettings = Tuned & {
 	type: 'changes';
 	chords: readonly ChordChange[];
 	strum?: StrumPatternName;
+	left?: ChordLeftHand;
 };
 
 /** A pick stroke written over a tab note. */
@@ -213,10 +233,17 @@ export type DrillEvent = {
 	midi: number[];
 	/** Pitch classes that count as right, in any octave. Empty for a hit. */
 	pitchClasses: number[];
+	/**
+	 * The hand that plays it, on a scale, chords, progression or chord changes drill. Without a left hand setting every
+	 * event is `R`. A left hand's events come before the right hand's at the same beat. Unset on other drills.
+	 */
+	hand?: Hand;
 	/** Main label: a note name, a chord symbol, or `D` or `U` for a down or up stroke. A find drill's answer. */
 	label: string;
 	/** Second label: a scale degree, a roman numeral, or a find drill's question, such as `A fifth up from A`. */
 	detail?: string;
+	/** The bass note of a slash chord in a chord changes drill, as a pitch class. */
+	bass?: number;
 	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
 	/** The guitar shape a chord changes drill holds the chord in, when the change names a form. */
@@ -247,7 +274,7 @@ export type DrillEvent = {
 		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */
 		step: number;
 		/** Which hand plays it. */
-		hand: 'R' | 'L';
+		hand: Hand;
 		/** Played louder than the strokes around it. */
 		accent: boolean;
 		/** Grace notes played just before it by the other hand: one for a flam, two for a drag. */
@@ -265,7 +292,7 @@ export type Drill = {
 	events: DrillEvent[];
 	/** Length of the drill in beats, rounded up to a whole bar. */
 	totalBeats: number;
-	/** Smallest gap between two events, in beats. Grading uses it to size the window around each note. */
+	/** Smallest gap between two events of one hand, in beats. Grading uses it to size the window around each note. */
 	minGap: number;
 	/** Sixteenth-note steps in each bar where the foot taps: 0, 4, 8 and 12 are the four beats. Empty unless it is a rhythm drill. */
 	foot: number[];

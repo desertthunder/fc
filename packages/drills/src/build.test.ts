@@ -1,7 +1,18 @@
-import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
+import {
+	NOTE_NAMES_FLAT,
+	NOTE_NAMES_SHARP,
+	PATTERNS,
+	type PatternName,
+	type ProgressionName,
+	PROGRESSIONS,
+	RHYTHMS,
+	type RhythmName,
+	type ScaleName,
+	SCALES
+} from '@fc/theory';
 import { describe, expect, it } from 'vitest';
-import { buildDrill, drillTuning, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
-import type { FindDrillSettings, TabDrillSettings } from './drill';
+import { buildDrill, drillHands, drillTuning, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
+import type { Drill, DrillSettings, FindDrillSettings, TabDrillSettings } from './drill';
 
 const labels = (drill: ReturnType<typeof buildDrill>) => drill.events.map((event) => event.label);
 
@@ -10,7 +21,15 @@ describe('buildDrill: scales', () => {
 		const drill = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' });
 		expect(labels(drill)).toEqual(['C', 'D', 'E', 'F', 'G', 'A', 'B', 'C', 'B', 'A', 'G', 'F', 'E', 'D', 'C']);
 		expect(drill.events.map((event) => event.beat)).toEqual([...Array(15).keys()]);
-		expect(drill.events[0]).toEqual({ beat: 0, duration: 1, midi: [48], pitchClasses: [0], label: 'C', detail: '1' });
+		expect(drill.events[0]).toEqual({
+			beat: 0,
+			duration: 1,
+			midi: [48],
+			pitchClasses: [0],
+			hand: 'R',
+			label: 'C',
+			detail: '1'
+		});
 		expect(drill.events[7].midi).toEqual([60]);
 	});
 
@@ -239,6 +258,7 @@ describe('buildDrill: chord changes', () => {
 			duration: 4,
 			midi: [40, 47, 52, 55, 59, 64],
 			pitchClasses: [4, 7, 11],
+			hand: 'R',
 			label: 'Em',
 			chord: { degree: 0, intervals: [0, 3, 7], quality: 'm', root: 4, pitchClasses: [4, 7, 11] }
 		});
@@ -727,5 +747,165 @@ describe('buildDrill: find the note', () => {
 		expect(() => find({ find: [{ from: { string: 6, fret: 5 }, interval: 13, string: 5 }] })).toThrow(RangeError);
 		expect(() => find({ find: [{ from: { string: 1, fret: 0 }, interval: 2, string: 6 }] })).toThrow(/off the neck/);
 		expect(() => find({ find: [{ note: 'C♯', string: 5 }] })).toThrow('at least one event');
+	});
+});
+
+/** Every pair of a left and a right hand event that sound at the same moment. */
+const together = (drill: Drill) =>
+	drill.events
+		.filter((event) => event.hand === 'L')
+		.flatMap((left) =>
+			drill.events
+				.filter((event) => event.hand === 'R')
+				.filter((right) => left.beat < right.beat + right.duration && right.beat < left.beat + left.duration)
+				.map((right) => [left, right] as const)
+		);
+
+/** Throws when the left hand ever reaches the right hand's pitch or above it, so two parts would share a key. */
+const expectHandsApart = (drill: Drill) => {
+	for (const [left, right] of together(drill)) {
+		if (Math.max(...left.midi) >= Math.min(...right.midi)) {
+			throw new Error(
+				`${JSON.stringify(drill.settings)}: left ${left.midi.join()} meets right ${right.midi.join()} at beat ${right.beat}`
+			);
+		}
+	}
+};
+
+describe('buildDrill: left hand', () => {
+	const scale = { type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' } as const;
+
+	it('gives every note of a keys drill without a left hand setting to the right hand', () => {
+		const drills = [
+			buildDrill(scale),
+			buildDrill({ type: 'chords', key: 0, scale: 'major', order: 'up' }),
+			buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564' }),
+			buildDrill({ type: 'changes', chords: [{ chord: 'Em' }] })
+		];
+		for (const drill of drills) {
+			expect(drill.events.every((event) => event.hand === 'R')).toBe(true);
+			expect(drillHands(drill)).toEqual(['R']);
+		}
+		expect(buildDrill({ type: 'rhythm', rhythm: 'quarters' }).events[0].hand).toBeUndefined();
+	});
+
+	it('plays a scale hands together, the left hand an octave lower note for note', () => {
+		const drill = buildDrill({ ...scale, left: 'together' });
+		const left = drill.events.filter((event) => event.hand === 'L');
+		const right = drill.events.filter((event) => event.hand === 'R');
+		expect(right).toEqual(buildDrill(scale).events);
+		expect(left.map((event) => event.midi[0])).toEqual(right.map((event) => event.midi[0] - 12));
+		expect(left.map((event) => [event.beat, event.label])).toEqual(right.map((event) => [event.beat, event.label]));
+		expect(drill.events.slice(0, 2).map((event) => event.hand)).toEqual(['L', 'R']);
+		expect(drillHands(drill)).toEqual(['L', 'R']);
+		expect(drill).toMatchObject({ minGap: 1, totalBeats: 16 });
+	});
+
+	it('gives a whole scale drill to the left hand alone, an octave lower', () => {
+		const drill = buildDrill({ ...scale, left: 'alone' });
+		expect(drill.events.every((event) => event.hand === 'L')).toBe(true);
+		expect(drill.events.map((event) => event.midi[0])).toEqual(
+			buildDrill(scale).events.map((event) => event.midi[0] - 12)
+		);
+		expect(drillHands(drill)).toEqual(['L']);
+	});
+
+	it('holds the root of each chord under it for as long as the chord', () => {
+		const drill = buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564', left: 'roots' });
+		const left = drill.events.filter((event) => event.hand === 'L');
+		expect(left.map((event) => event.label).slice(0, 4)).toEqual(['C', 'G', 'A', 'F']);
+		expect(left[0]).toEqual({ beat: 0, duration: 4, midi: [36], pitchClasses: [0], hand: 'L', label: 'C' });
+		expect(left.map((event) => event.beat)).toEqual([0, 4, 8, 12, 16, 20, 24, 28]);
+		expect(drill.minGap).toBe(4);
+	});
+
+	it('holds the written bass note of a slash chord', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'C/E' }, { chord: 'G/B' }], left: 'roots' });
+		expect(labels(drill).slice(0, 4)).toEqual(['E', 'C/E', 'B', 'G/B']);
+		expect(drill.events[1]).toMatchObject({ bass: 4, pitchClasses: [0, 4, 7] });
+		expect(drill.events[0]).toMatchObject({ pitchClasses: [4], hand: 'L' });
+		expect(drill.events[0].midi[0]).toBeLessThan(Math.min(...drill.events[1].midi));
+	});
+
+	it('spells a flat bass note with a flat', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'C/B♭' }], left: 'roots' });
+		expect(labels(drill).slice(0, 2)).toEqual(['B♭', 'C/B♭']);
+	});
+
+	it('refuses a slash chord whose bass is not a note name', () => {
+		expect(() => buildDrill({ type: 'changes', chords: [{ chord: 'C/Em' }] })).toThrow(/Not a note name/);
+		expect(() => buildDrill({ type: 'changes', chords: [{ chord: 'C/E/G' }] })).toThrow(/one bass note/);
+	});
+
+	it('holds one pedal note under all the chords, below the lowest of them', () => {
+		const drill = buildDrill({ type: 'chords', key: 0, scale: 'major', order: 'up', left: { pedal: 'C' } });
+		const left = drill.events.filter((event) => event.hand === 'L');
+		const lowest = Math.min(...drill.events.filter((event) => event.hand === 'R').flatMap((event) => event.midi));
+		expect(left).toHaveLength(1);
+		expect(left[0]).toMatchObject({ beat: 0, duration: 32, label: 'C' });
+		expect(left[0].midi[0]).toBe(lowest - 1 - ((lowest - 1) % 12));
+		expect(drill.events[0]).toBe(left[0]);
+		expect(drill.minGap).toBe(4);
+	});
+
+	it('spells the pedal as it is written', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'E' }], left: { pedal: 'Bb' } });
+		expect(drill.events[0].label).toBe('B♭');
+	});
+
+	it('refuses a left hand setting the drill type does not take', () => {
+		const wrong = { ...scale, left: 'roots' } as unknown as DrillSettings;
+		expect(() => buildDrill(wrong)).toThrow(/no left hand setting/);
+		expect(() => buildDrill({ type: 'chords', key: 0, scale: 'major', order: 'up', left: { pedal: 'H' } })).toThrow(
+			/Not a note name/
+		);
+	});
+
+	it('never lets the two hands share a pitch, or the left hand reach above the right, at the same moment', () => {
+		let checked = 0;
+		for (let key = 0; key < 12; key++) {
+			/** The key's own note, and the note a half step below it, which sits closest under a chord on the key. */
+			const pedals = [key, key + 11].map((pc) => ({ pedal: NOTE_NAMES_SHARP[pc % 12] }));
+			for (const name of Object.keys(SCALES) as ScaleName[]) {
+				for (const pattern of Object.keys(PATTERNS) as PatternName[]) {
+					expectHandsApart(buildDrill({ type: 'scale', key, scale: name, pattern, left: 'together' }));
+					checked++;
+				}
+				for (const left of ['roots', ...pedals] as const) {
+					for (const sevenths of [false, true]) {
+						for (const voicing of ['root', 'led'] as const) {
+							for (const order of ['up', 'circle'] as const) {
+								expectHandsApart(buildDrill({ type: 'chords', key, scale: name, order, sevenths, voicing, left }));
+							}
+							for (const progression of Object.keys(PROGRESSIONS) as ProgressionName[]) {
+								expectHandsApart(
+									buildDrill({ type: 'progression', key, scale: name, progression, sevenths, voicing, left })
+								);
+							}
+							checked += 2 + Object.keys(PROGRESSIONS).length;
+						}
+					}
+				}
+			}
+		}
+		const changes = [
+			[{ chord: 'Em' }, { chord: 'C' }, { chord: 'G' }, { chord: 'D' }],
+			[{ chord: 'A', form: 'E' }, { chord: 'C/E' }, { chord: 'G/B' }, { chord: 'F/C' }],
+			[{ chord: 'E5' }, { chord: 'B7' }, { chord: 'F♯m/C♯' }]
+		] as const;
+		const pedals = NOTE_NAMES_SHARP.map((pedal) => ({ pedal }));
+		for (const chords of changes) {
+			for (const left of ['roots', ...pedals] as const) {
+				expectHandsApart(buildDrill({ type: 'changes', chords, left }));
+				checked++;
+			}
+		}
+		expect(checked).toBeGreaterThan(1000);
+	});
+
+	it('is caught by the check when a left hand note meets the right hand', () => {
+		const drill = buildDrill({ ...scale, left: 'together' });
+		const clash = { ...drill, events: drill.events.map((event) => ({ ...event, midi: [60] })) };
+		expect(() => expectHandsApart(clash)).toThrow(/meets right/);
 	});
 });

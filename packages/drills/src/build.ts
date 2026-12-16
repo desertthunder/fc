@@ -26,6 +26,7 @@ import {
 	shapeNotes,
 	stepToSemitones,
 	type StringedInstrument,
+	type NoteNames,
 	type Tuning,
 	TUNINGS,
 	usesSixteenths,
@@ -35,12 +36,14 @@ import type {
 	ChordChange,
 	ChordChangesDrillSettings,
 	ChordDrillSettings,
+	ChordLeftHand,
 	Drill,
 	FindDrillSettings,
 	FindInterval,
 	DrillEvent,
 	DrillSettings,
 	FootName,
+	Hand,
 	ProgressionDrillSettings,
 	RhythmDrillSettings,
 	ScaleDrillSettings,
@@ -92,6 +95,7 @@ const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 			duration: noteLength,
 			midi: [midi],
 			pitchClasses: [pitchClass(midi)],
+			hand: 'R',
 			label: names[pitchClass(midi)],
 			detail: degreeLabel(scale, semitones)
 		};
@@ -120,6 +124,7 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 			duration: BEATS_PER_BAR,
 			midi,
 			pitchClasses: chord.pitchClasses,
+			hand: 'R',
 			label: chordSymbol(chord, names),
 			detail: romanNumeral(chord, scale),
 			chord,
@@ -142,6 +147,82 @@ const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: n
 	};
 };
 
+/** The pitch class of a note name with nothing after it, such as `E` or `B♭`. Throws for anything else. */
+const notePitchClass = (name: string, written: string): number => {
+	if (!/^[A-G][#♯b♭]?$/.test(name.trim())) throw new Error(`Not a note name: ${name} in ${written}`);
+	return parseChordSymbol(name).root;
+};
+
+/** The highest MIDI note of a pitch class below `ceiling`. */
+const below = (pitch: number, ceiling: number): number => ceiling - 1 - pitchClass(ceiling - 1 - pitch);
+
+/** Throws when a left hand setting is not one the drill type takes. */
+const checkLeft = (settings: DrillSettings) => {
+	if (!('left' in settings) || settings.left === undefined) return;
+	const { left } = settings;
+	const fits =
+		settings.type === 'scale'
+			? left === 'together' || left === 'alone'
+			: left === 'roots' || (typeof left === 'object' && typeof left.pedal === 'string');
+	if (!fits) throw new Error(`A ${settings.type} drill has no left hand setting ${JSON.stringify(left)}`);
+};
+
+/** A left hand note held under one or more right hand events. */
+const leftNote = (beat: number, duration: number, pitch: number, ceiling: number, names: NoteNames): DrillEvent => {
+	const midi = below(pitch, ceiling);
+	return { beat, duration, midi: [midi], pitchClasses: [pitch], hand: 'L', label: names[pitch] };
+};
+
+/** The left hand's events under the chords of a chord drill. */
+const chordLeftEvents = (left: ChordLeftHand, right: readonly DrillEvent[], names: NoteNames): DrillEvent[] => {
+	if (left === 'roots') {
+		return right.map((event) => {
+			const note = leftNote(
+				event.beat,
+				event.duration,
+				event.bass ?? event.chord!.root,
+				Math.min(...event.midi),
+				names
+			);
+			return event.bass === undefined ? note : { ...note, label: event.label.split('/')[1] };
+		});
+	}
+	const pedal = notePitchClass(left.pedal, 'the pedal');
+	const end = Math.max(...right.map((event) => event.beat + event.duration));
+	const spelled = writtenWithFlat(left.pedal) ? NOTE_NAMES_FLAT : names;
+	return [leftNote(0, end, pedal, Math.min(...right.flatMap((event) => event.midi)), spelled)];
+};
+
+/** An event moved an octave down, for the left hand. */
+const octaveDown = (event: DrillEvent): DrillEvent => ({
+	...event,
+	midi: event.midi.map((midi) => midi - 12),
+	hand: 'L'
+});
+
+/**
+ * The events of both hands, by beat, the left hand first at the same beat. Without a left hand setting, the right
+ * hand's events as they are.
+ */
+const withLeftHand = (settings: DrillSettings, right: DrillEvent[], names: NoteNames): DrillEvent[] => {
+	checkLeft(settings);
+	if (!('left' in settings) || settings.left === undefined) return right;
+	const { left } = settings;
+	if (left === 'alone') return right.map(octaveDown);
+	const lefts = left === 'together' ? right.map(octaveDown) : chordLeftEvents(left, right, names);
+	const order = (hand?: Hand) => (hand === 'L' ? 0 : 1);
+	return [...lefts, ...right].sort((a, b) => a.beat - b.beat || order(a.hand) - order(b.hand));
+};
+
+/**
+ * The hands a drill's events are played with, left first. A drill without hands, such as a rhythm drill, is played
+ * with the right.
+ *
+ * @example drillHands(buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'up', left: 'together' })) // ['L', 'R']
+ */
+export const drillHands = (drill: Pick<Drill, 'events'>): Hand[] =>
+	(['L', 'R'] as const).filter((hand) => drill.events.some((event) => (event.hand ?? 'R') === hand));
+
 /** Whether a chord symbol is written with a flat, so its drill spells notes with flats. */
 const writtenWithFlat = (symbol: string): boolean => /^[A-G][b♭]/.test(symbol.trim());
 
@@ -163,17 +244,23 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 	return changes.map((change): DrillEvent => {
 		const bars = change.bars ?? 1;
 		if (!Number.isInteger(bars) || bars < 1) throw new Error(`A chord lasts a whole number of bars: ${change.chord}`);
-		const { root, quality } = parseChordSymbol(change.chord);
+		const [symbol, bassName, ...more] = change.chord.split('/');
+		if (more.length > 0) throw new Error(`A slash chord has one bass note: ${change.chord}`);
+		const { root, quality } = parseChordSymbol(symbol);
+		const bass = bassName === undefined ? undefined : notePitchClass(bassName, change.chord);
 		const intervals = chordIntervals(quality);
 		const pitchClasses = intervals.map((interval) => pitchClass(root + interval));
 		const names = writtenWithFlat(change.chord) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+		const bassNames = bassName && writtenWithFlat(bassName) ? NOTE_NAMES_FLAT : names;
 		const shape = change.form ? formShape(change, root, quality, tuning) : undefined;
 		const event: DrillEvent = {
 			beat,
 			duration: bars * BEATS_PER_BAR,
 			midi: shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning)),
 			pitchClasses,
-			label: chordSymbol({ root, quality }, names),
+			hand: 'R',
+			label: chordSymbol({ root, quality }, names) + (bass === undefined ? '' : `/${bassNames[bass]}`),
+			...(bass === undefined ? {} : { bass }),
 			chord: { degree: 0, intervals, quality, root, pitchClasses },
 			...(shape ? { shape } : {}),
 			...strumSteps(settings.strum, beat, bars)
@@ -447,10 +534,14 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
  * string throws. Find the note drills ask one note a bar and leave out sharps and flats unless asked for them.
  *
+ * A `left` setting adds a left hand, whose notes are always below the right hand's at the same moment: the scale an
+ * octave lower, note for note, or a root or pedal note held under each chord. `left: 'alone'` gives a scale drill to
+ * the left hand, an octave lower.
+ *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */
 export const buildDrill = (settings: DrillSettings): Drill => {
-	const events =
+	const right =
 		settings.type === 'scale'
 			? scaleEvents(settings)
 			: settings.type === 'rhythm'
@@ -462,24 +553,29 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 						: settings.type === 'find'
 							? findEvents(settings)
 							: chordEvents(settings);
-	if (events.length === 0) throw new Error('A drill needs at least one event');
+	if (right.length === 0) throw new Error('A drill needs at least one event');
+	const names =
+		settings.type === 'rhythm'
+			? []
+			: settings.type === 'changes'
+				? changesNames(settings)
+				: settings.type === 'tab'
+					? tabNames(settings)
+					: settings.type === 'find'
+						? findNames(settings)
+						: noteNames(settings.key, parentIntervals(settings.scale));
+	const events = withLeftHand(settings, right, names);
 
-	const last = events[events.length - 1];
-	const gaps = events.slice(1).map((event, i) => event.beat - events[i].beat);
+	const end = Math.max(...events.map((event) => event.beat + event.duration));
+	const gaps = drillHands({ events }).flatMap((hand) => {
+		const played = events.filter((event) => (event.hand ?? 'R') === hand);
+		return played.slice(1).map((event, i) => event.beat - played[i].beat);
+	});
 	return {
 		settings,
-		names:
-			settings.type === 'rhythm'
-				? []
-				: settings.type === 'changes'
-					? changesNames(settings)
-					: settings.type === 'tab'
-						? tabNames(settings)
-						: settings.type === 'find'
-							? findNames(settings)
-							: noteNames(settings.key, parentIntervals(settings.scale)),
+		names,
 		events,
-		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
+		totalBeats: Math.ceil(end / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
 		foot: settings.type === 'rhythm' ? [...FOOT_STEPS[settings.foot ?? 'all']] : [],
 		stepsPerBar: settings.type === 'rhythm' ? (RHYTHMS[settings.rhythm].stepsPerBar ?? 16) : 16
