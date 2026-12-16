@@ -1,10 +1,13 @@
 import {
 	type Drill,
 	type DrillEvent,
+	isSwung,
 	type Stroke,
 	STRUM_PATTERNS,
 	STRUM_STEPS,
+	type StrumPatternName,
 	type StrumStep,
+	strumStepBeat,
 	type TabStroke
 } from '@fc/drills';
 import {
@@ -312,6 +315,10 @@ export type StrumBar = {
 	step: number | undefined;
 };
 
+/** A chord drill's strum pattern, in the shape `isSwung` takes. */
+const drillStrum = ({ settings }: Drill): { strum?: StrumPatternName } =>
+	settings.type === 'progression' || settings.type === 'changes' ? settings : {};
+
 /**
  * The bar of strokes for the chord being played: the bar of the chord `beat` is in, or its first bar while stopped.
  *
@@ -321,20 +328,17 @@ export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: 
 	const event = drill.events[current];
 	const steps = part.strokes[current] ?? [];
 	if (!event || steps.length === 0) return { strokes: [], step: undefined };
+	const swing = isSwung(drillStrum(drill));
 	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
 	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
 	const start = event.beat + bar * BEATS_PER_BAR;
-	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
-	const strokes = Array.from<unknown, Stroke>(
-		{ length: STRUM_STEPS },
-		(_, step) => steps.find((each) => Math.abs(each.beat - (start + step * stepLength)) < 1e-9)?.stroke ?? 'miss'
-	);
-	return { strokes, step: inside ? Math.floor((beat - start) / stepLength) : undefined };
+	const at = Array.from({ length: STRUM_STEPS }, (_, step) => start + strumStepBeat(step, swing));
+	const strokes = at.map<Stroke>((time) => steps.find((each) => Math.abs(each.beat - time) < 1e-9)?.stroke ?? 'miss');
+	return { strokes, step: inside ? at.filter((time) => time <= beat).length - 1 : undefined };
 };
 
 /** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
 export const strumName = (drill: Drill): string => {
-	const { settings } = drill;
-	const pattern = settings.type === 'progression' || settings.type === 'changes' ? settings.strum : undefined;
+	const pattern = drillStrum(drill).strum;
 	return pattern ? STRUM_PATTERNS[pattern].name : STRUM_PATTERNS.onTheBeat.name;
 };

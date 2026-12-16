@@ -309,6 +309,13 @@ describe('buildDrill: strum patterns', () => {
 		expect(drill.minGap).toBe(4);
 	});
 
+	it('swings the off-beats of a shuffle to the last third of each beat', () => {
+		const drill = buildDrill({ type: 'progression', key: 9, scale: 'major', progression: 'blues', strum: 'shuffle' });
+		const steps = drill.events[1].strum ?? [];
+		expect(steps.map((step) => step.stroke)).toEqual(Array.from({ length: 4 }, () => ['down', 'up']).flat());
+		[0, 2 / 3, 1, 5 / 3, 2, 8 / 3, 3, 11 / 3].forEach((offset, i) => expect(steps[i].beat).toBeCloseTo(4 + offset, 9));
+	});
+
 	it('leaves a progression without a pattern as it was', () => {
 		const settings = { type: 'progression', key: 0, scale: 'major', progression: '1564' } as const;
 		const strummed = buildDrill({ ...settings, strum: 'eightStep' });
@@ -316,6 +323,40 @@ describe('buildDrill: strum patterns', () => {
 		expect(plain.events.every((event) => !('strum' in event))).toBe(true);
 		expect(strummed.events.map((event) => ({ ...event, strum: undefined }))).toEqual(plain.events);
 		expect({ ...strummed, settings: null, events: null }).toEqual({ ...plain, settings: null, events: null });
+	});
+});
+
+describe('buildDrill: twelve-bar blues', () => {
+	const bluesIn = (key: number) =>
+		labels(buildDrill({ type: 'progression', key, scale: 'major', progression: 'blues' }));
+
+	it('plays the twelve bars in A once, each a dominant seventh', () => {
+		const drill = buildDrill({ type: 'progression', key: 9, scale: 'major', progression: 'blues' });
+		expect(bluesIn(9)).toEqual(['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'A7']);
+		expect(drill.events.map((event) => event.detail)).toEqual([
+			'I7',
+			'I7',
+			'I7',
+			'I7',
+			'IV7',
+			'IV7',
+			'I7',
+			'I7',
+			'V7',
+			'IV7',
+			'I7',
+			'I7'
+		]);
+		expect(drill.events.map((event) => event.midi.length)).toEqual(Array.from({ length: 12 }, () => 4));
+		expect(drill.totalBeats).toBe(48);
+	});
+
+	it('plays the twelve bars in E', () => {
+		expect(bluesIn(4)).toEqual(['E7', 'E7', 'E7', 'E7', 'A7', 'A7', 'E7', 'E7', 'B7', 'A7', 'E7', 'E7']);
+	});
+
+	it('still plays a four-bar progression twice', () => {
+		expect(buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1451' }).totalBeats).toBe(32);
 	});
 });
 
