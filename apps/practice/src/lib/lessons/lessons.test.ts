@@ -2,6 +2,7 @@ import { buildDrill } from '@fc/drills';
 import {
 	CHORD_ORDERS,
 	chordShape,
+	parseChordSymbol,
 	PATTERNS,
 	pitchClass,
 	PROGRESSIONS,
@@ -12,6 +13,7 @@ import {
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { figureProblems, figuresOf, paragraphsOf } from '../figures';
+import { guitarChordShape } from '../guitar';
 import {
 	drillIds,
 	EVERY_TRACK,
@@ -67,10 +69,14 @@ describe('the lessons', () => {
 				expect(figureProblems(figure), `${lesson.id}: ${figure.caption}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad, tab drills on guitar and everything else on keys', () => {
+	it('plays rhythm drills on the pad, tab and chord changes drills on guitar and everything else on keys', () => {
 		for (const drill of drills)
 			expect(drill.instrument, drill.id).toBe(
-				drill.settings.type === 'rhythm' ? 'pad' : drill.settings.type === 'tab' ? 'guitar' : 'keys'
+				drill.settings.type === 'rhythm'
+					? 'pad'
+					: drill.settings.type === 'tab' || drill.settings.type === 'changes'
+						? 'guitar'
+						: 'keys'
 			);
 	});
 });
@@ -166,7 +172,7 @@ describe('tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 2]
+			['guitar-playing', 'Guitar: playing', 4]
 		]);
 	});
 
@@ -190,7 +196,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(15);
+		expect(LESSONS).toHaveLength(17);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -281,6 +287,44 @@ describe('guitar lessons', () => {
 				expect(event.tab?.stroke, `${drill.id} at beat ${event.beat}`).toBe(onBeat ? 'down' : 'up');
 			}
 		}
+	});
+
+	it('starts every chord change at 60 bpm with one chord per bar', () => {
+		for (const drill of guitar.flatMap((lesson) => lesson.drills)) {
+			if (drill.settings.type !== 'changes') continue;
+			expect(
+				drill.settings.chords.every((change) => (change.bars ?? 1) === 1),
+				drill.id
+			).toBe(true);
+			expect(new Set(drill.settings.chords.map((change) => change.chord)).size, drill.id).toBeGreaterThan(1);
+		}
+	});
+
+	it('draws each chord of first chords as the player fingers it, and every chord its drills play', () => {
+		const lesson = findLesson('first-chords')!;
+		const drawn = lesson.sections
+			.flatMap(figuresOf)
+			.flatMap((figure) => (figure.kind === 'chords' ? figure.chords : []));
+		for (const shape of drawn) {
+			const { root, quality } = parseChordSymbol(shape.name);
+			const played = guitarChordShape(root, quality);
+			expect({ frets: shape.frets, fingers: shape.fingers }, shape.name).toEqual({
+				frets: played.frets,
+				fingers: played.fingers
+			});
+		}
+		const names = new Set(drawn.map((shape) => shape.name));
+		for (const drill of lesson.drills)
+			for (const change of drill.settings.type === 'changes' ? drill.settings.chords : [])
+				expect(names.has(change.chord), `${drill.id}: ${change.chord}`).toBe(true);
+		expect([...names]).toEqual(['Em', 'Am', 'E', 'A', 'D', 'G', 'C']);
+	});
+
+	it('strums each strumming drill to a pattern, the three patterns in turn', () => {
+		const strums = findLesson('strumming')!.drills.map((drill) =>
+			drill.settings.type === 'changes' ? drill.settings.strum : undefined
+		);
+		expect(strums).toEqual(['onTheBeat', 'downDownUp', 'eightStep', 'onTheBeat']);
 	});
 
 	it('says the stroke marks are the down-bow and up-bow signs', () => {
