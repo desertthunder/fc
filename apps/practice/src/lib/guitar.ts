@@ -3,7 +3,8 @@ import {
 	type DrillEvent,
 	type Stroke,
 	STRUM_PATTERNS,
-	STRUM_STEPS,
+	type StrumPattern,
+	strumStepLength,
 	type StrumStep,
 	type TabStroke
 } from '@fc/drills';
@@ -308,7 +309,7 @@ export const chordPass = (drill: Drill, current: number): number[] => {
 /** One bar of strumming for the chord being played, and the step reached in it. */
 export type StrumBar = {
 	strokes: Stroke[];
-	/** The step being played, 0 to 7, or `undefined` while stopped or outside the chord. */
+	/** The step being played, from 0, or `undefined` while stopped or outside the chord. */
 	step: number | undefined;
 };
 
@@ -324,17 +325,21 @@ export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: 
 	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
 	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
 	const start = event.beat + bar * BEATS_PER_BAR;
-	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	const pattern = strumPattern(drill);
+	const stepLength = strumStepLength(pattern);
 	const strokes = Array.from<unknown, Stroke>(
-		{ length: STRUM_STEPS },
+		{ length: pattern.strokes.length },
 		(_, step) => steps.find((each) => Math.abs(each.beat - (start + step * stepLength)) < 1e-9)?.stroke ?? 'miss'
 	);
 	return { strokes, step: inside ? Math.floor((beat - start) / stepLength) : undefined };
 };
 
-/** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
-export const strumName = (drill: Drill): string => {
+/** A drill's strum pattern, or one down strum on each beat when it has none. */
+const strumPattern = (drill: Drill): StrumPattern => {
 	const { settings } = drill;
 	const pattern = settings.type === 'progression' || settings.type === 'changes' ? settings.strum : undefined;
-	return pattern ? STRUM_PATTERNS[pattern].name : STRUM_PATTERNS.onTheBeat.name;
+	return STRUM_PATTERNS[pattern ?? 'onTheBeat'];
 };
+
+/** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
+export const strumName = (drill: Drill): string => strumPattern(drill).name;

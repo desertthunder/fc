@@ -42,7 +42,7 @@ import type {
 	TabRest,
 	TabSlur
 } from './drill';
-import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
+import { STRUM_PATTERNS, strumStepLength, type StrumPatternName } from './strum';
 
 const BEATS_PER_BAR = 4;
 /** MIDI note of the C that scale drills on keys start from. */
@@ -118,7 +118,7 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: number): { strum?: StrumStep[] } => {
 	if (!pattern) return {};
 	const { strokes } = STRUM_PATTERNS[pattern];
-	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	const stepLength = strumStepLength(STRUM_PATTERNS[pattern]);
 	return {
 		strum: Array.from({ length: bars }, (_, bar) =>
 			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + step * stepLength, stroke }))

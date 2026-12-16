@@ -20,13 +20,19 @@
 	let { drill, part, current, beat }: Props = $props();
 
 	const BEATS_PER_BAR = 4;
-	const COUNTS = ['1', '&', '2', '&', '3', '&', '4', '&'];
+	/** How each step between the beats is counted, for eighths and for sixteenths. */
+	const BETWEEN: Record<number, string[]> = { 2: ['&'], 4: ['e', '&', 'a'] };
 
 	const shown = $derived(chordPass(drill, current));
 	/** Progression and chord drills have a key, so each chord gets its roman numeral. Chord changes have none. */
 	const numerals = $derived(drill.settings.type !== 'changes');
 	const strum = $derived(strumBar(drill, part, current, beat));
 	const name = $derived(strumName(drill));
+	/** Steps in each beat: 2 for eighths, 4 for sixteenths. */
+	const perBeat = $derived(Math.max(1, strum.strokes.length / BEATS_PER_BAR));
+	const counts = $derived(
+		Array.from({ length: BEATS_PER_BAR }, (_, beat) => [`${beat + 1}`, ...(BETWEEN[perBeat] ?? [])]).flat()
+	);
 </script>
 
 <section aria-label="Chords">
@@ -62,16 +68,18 @@
 			<span class="title">Strumming</span>
 			<span class="aside">{name}</span>
 		</div>
-		<ol class="steps" aria-label="{name}: {strum.strokes.join(', ')}">
+		<ol class="steps" class:sixteenths={perBeat === 4} aria-label="{name}: {strum.strokes.join(', ')}">
 			{#each strum.strokes as stroke, step (step)}
 				{@const now = step === strum.step}
-				<li class:now aria-current={now ? 'step' : undefined}>
-					<span class="count" aria-hidden="true">{COUNTS[step]}</span>
+				<li class:now class:beat={step % perBeat === 0} aria-current={now ? 'step' : undefined}>
+					<span class="count" aria-hidden="true">{counts[step]}</span>
 					<span class="stroke" class:miss={stroke === 'miss'} aria-hidden="true">
 						{#if stroke === 'down'}
 							<span class="i-bi-arrow-down"></span>
 						{:else if stroke === 'up'}
 							<span class="i-bi-arrow-up"></span>
+						{:else if stroke === 'muted'}
+							<span class="i-bi-x-lg"></span>
 						{/if}
 					</span>
 					<svg class="caret" aria-hidden="true" viewBox="0 0 10 6"><path d="M0 6 L5 0 L10 6 Z" /></svg>
@@ -163,6 +171,20 @@
 	.steps {
 		display: flex;
 		gap: var(--fc-space-1);
+	}
+
+	/* Sixteen steps sit closer together, with a wider gap before each beat, so the beats read at a glance. */
+	.steps.sixteenths {
+		gap: 2px;
+	}
+
+	.steps.sixteenths li.beat:not(:first-child) {
+		margin-left: var(--fc-space-2);
+	}
+
+	.sixteenths .beat .count {
+		color: var(--fc-fg);
+		font-weight: 600;
 	}
 
 	.steps li {

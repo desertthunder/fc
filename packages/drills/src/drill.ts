@@ -62,7 +62,7 @@ export type ChordChange = {
 export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly ChordChange[]; strum?: StrumPatternName };
 
 /** A pick stroke written over a tab note. */
-export type TabStroke = Exclude<Stroke, 'miss'>;
+export type TabStroke = Extract<Stroke, 'down' | 'up'>;
 
 /** A mark joining a note to the next one, which the fretting hand sounds without a new pick stroke. */
 export type TabSlur = 'hammer' | 'pull' | 'slide';
@@ -123,7 +123,7 @@ export type DrillSettings =
 	| TabDrillSettings
 	| RhythmDrillSettings;
 
-/** One eighth-note step of a strummed chord. */
+/** One step of a strummed chord: an eighth or a sixteenth note, as its pattern has. */
 export type StrumStep = {
 	/** When it falls, in beats from the start of the drill. */
 	beat: number;
@@ -146,7 +146,7 @@ export type DrillEvent = {
 	detail?: string;
 	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
-	/** Every eighth-note step of the chord's bars, misses included, when the drill has a strum pattern. */
+	/** Every step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
 	/**
 	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke and the marks written on
