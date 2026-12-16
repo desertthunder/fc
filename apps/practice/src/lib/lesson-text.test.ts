@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linkedLessons, textParts } from './lesson-text';
+import { headingSlug, linkedLessons, textParts } from './lesson-text';
 
 describe('textParts', () => {
 	it('keeps text with no links as one part', () => {
@@ -21,6 +21,19 @@ describe('textParts', () => {
 		expect(textParts('[[strumming]] next')).toEqual([{ lesson: 'strumming' }, { text: ' next' }]);
 	});
 
+	it('splits out a link to a heading inside a page', () => {
+		expect(textParts('See [[power-chords#palm-muting]].')).toEqual([
+			{ text: 'See ' },
+			{ lesson: 'power-chords', heading: 'palm-muting' },
+			{ text: '.' }
+		]);
+	});
+
+	it('leaves a link with a heading that is not a slug as text', () => {
+		expect(textParts('[[power-chords#Palm muting]]')).toEqual([{ text: '[[power-chords#Palm muting]]' }]);
+		expect(textParts('[[power-chords#]]')).toEqual([{ text: '[[power-chords#]]' }]);
+	});
+
 	it('leaves brackets that are not a lesson id as text', () => {
 		expect(textParts('[[Not An Id]] and [single]')).toEqual([{ text: '[[Not An Id]] and [single]' }]);
 	});
@@ -30,5 +43,19 @@ describe('linkedLessons', () => {
 	it('lists the lesson ids a paragraph links to', () => {
 		expect(linkedLessons('See [[chords-in-a-key]], then [[strumming]].')).toEqual(['chords-in-a-key', 'strumming']);
 		expect(linkedLessons('Nothing here.')).toEqual([]);
+	});
+
+	it('leaves out the heading', () => {
+		expect(linkedLessons('See [[power-chords#drop-d]].')).toEqual(['power-chords']);
+	});
+});
+
+describe('headingSlug', () => {
+	it('makes the form a link names a heading by', () => {
+		expect(headingSlug('Palm muting')).toBe('palm-muting');
+		expect(headingSlug('i VI VII in E minor')).toBe('i-vi-vii-in-e-minor');
+		expect(headingSlug('Two, five, one')).toBe('two-five-one');
+		expect(headingSlug('p, i, m and a')).toBe('p-i-m-and-a');
+		expect(headingSlug('Café')).toBe('cafe');
 	});
 });

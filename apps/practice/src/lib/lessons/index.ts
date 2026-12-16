@@ -120,9 +120,15 @@ export const LESSONS: readonly Lesson[] = TRACKS.flatMap((track) => track.lesson
 
 export const findLesson = (id: string): Lesson | undefined => LESSONS.find((lesson) => lesson.id === id);
 
-/** Find a drill by its full id, such as `melody-moves/sequence-down`. */
-export const findDrill = (id: string): LessonDrill | undefined =>
-	findLesson(id.split('/')[0])?.drills.find((drill) => drill.id === id);
+const DRILLS: ReadonlyMap<string, LessonDrill> = new Map(
+	LESSONS.flatMap((lesson) => lesson.drills.map((drill) => [drill.id, drill] as const))
+);
+
+/**
+ * Find a drill by its whole id, such as `melody-moves/sequence-down`. The part before the slash is only part of the
+ * id: it does not have to name the lesson or concept the drill is in.
+ */
+export const findDrill = (id: string): LessonDrill | undefined => DRILLS.get(id);
 
 /** The track a lesson or one of its drills belongs to, by lesson id or full drill id. */
 export const trackOf = (id: string): Track | undefined =>
