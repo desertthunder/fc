@@ -12,6 +12,8 @@
 	const DOT = 11;
 	/** The ring a next-note dot carries around its fill. */
 	const RING = 15;
+	/** The height of an added note's triangle. */
+	const TRIANGLE = 26;
 	/** Half the width of a harmonic's diamond. */
 	const DIAMOND = 12;
 	/** The height of one row of brackets under the fret numbers. Brackets take two rows in turn. */
@@ -163,7 +165,7 @@
 		return (
 			marked.find((dot) => dot.role === 'next') ??
 			touched.find((harmonic) => harmonic.next) ??
-			(['root', 'tone', 'scale', 'quiet'] as const)
+			(['root', 'tone', 'added', 'scale', 'quiet'] as const)
 				.map((role) => marked.find((dot) => dot.role === role))
 				.find(Boolean) ??
 			touched[0] ?? { string: strings.length - 1, fret: from }
@@ -180,6 +182,16 @@
 			x(span.to) + (cellWidth(span.to) / 2 - SPAN_INSET) * (leftHanded ? -1 : 1)
 		];
 		return { left: Math.min(a, b), right: Math.max(a, b), y: spanTop + (index % 2) * SPAN_ROW + SPAN_TICK };
+	}
+
+	/**
+	 * A triangle pointing up around a place. It sits a little high, so the label in the middle of the place has the
+	 * wide part of the triangle around it.
+	 */
+	function triangle(cx: number, cy: number) {
+		const half = TRIANGLE / Math.sqrt(3);
+		const [top, base] = [cy - TRIANGLE * 0.6, cy + TRIANGLE * 0.4];
+		return `M${cx} ${top} L${cx + half} ${base} L${cx - half} ${base} Z`;
 	}
 
 	function key({ string, fret }: FretPlace) {
@@ -290,6 +302,8 @@
 							style:--ink="var(--fc-{ROLE_COLORS[dot.role].ink})">
 							{#if dot.role === 'root'}
 								<rect class="fill" x={x(fret) - DOT} y={y(string) - DOT} width={DOT * 2} height={DOT * 2} rx="3" />
+							{:else if dot.role === 'added'}
+								<path class="fill" d={triangle(x(fret), y(string))} />
 							{:else}
 								{#if dot.role === 'next'}<circle class="ring" cx={x(fret)} cy={y(string)} r={RING} />{/if}
 								<circle class="fill" cx={x(fret)} cy={y(string)} r={DOT} />

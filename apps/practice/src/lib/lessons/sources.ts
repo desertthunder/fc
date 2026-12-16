@@ -230,6 +230,29 @@ export const SOURCES = {
 		publisher: 'Dummies',
 		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-the-major-scale-as-five-smaller-patterns-on-the-guitar-154768/'
 	},
+	relativeKey: { title: 'Relative key', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Relative_key' },
+	minorScalesOnGuitar: {
+		title: 'Minor Scales on Guitar',
+		publisher: 'Study Guitar',
+		url: 'https://study-guitar.com/blog/minor-scales-on-guitar/'
+	},
+	romanNumeralAnalysis: {
+		title: 'Roman numeral analysis',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Roman_numeral_analysis'
+	},
+	majorScaleChords: {
+		title: 'Basics of the Chord Sequence of the Major Scale on the Guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/basics-of-the-chord-sequence-of-the-major-scale-on-the-guitar-155130'
+	},
+	fretboardProgressions: {
+		title: 'Achieving Absolute Fretboard Mastery, Part 6',
+		author: 'Steve Stine',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/lessonface-steve-stine-absolute-fretboard-mastery-part-6-chord-progressions-video'
+	},
 	riffhardOctaves: {
 		title: 'How to play octaves on the guitar',
 		publisher: 'Riffhard',

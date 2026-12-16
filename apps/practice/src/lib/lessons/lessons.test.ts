@@ -23,21 +23,28 @@ import { guitarChordShape } from '../guitar';
 import { linkedLessons } from '../lesson-text';
 import {
 	AM_FORMS,
+	C_CHORDS,
 	C_FORMS,
+	C_LAYOUT,
 	chordTones,
 	crossingStart,
 	formPlaces,
 	formSpan,
 	fromTheRoot,
+	G_CHORDS,
+	G_LAYOUT,
 	HIGH_OCTAVES,
 	intervalPlace,
 	LOW_OCTAVES,
 	LOW_START,
 	MAJOR_POSITIONS,
+	MINOR_POSITIONS,
 	naturalsOn,
 	NECK_INTERVALS,
 	PENTATONIC_CLIMB,
 	PENTATONIC_POSITIONS,
+	RELATIVE_POSITIONS,
+	rootToRoot,
 	sharedPlaces,
 	SMALL_F,
 	thirds,
@@ -222,7 +229,7 @@ describe('tracks', () => {
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
 			['guitar-playing', 'Guitar: playing', 15],
-			['guitar-concepts', 'Guitar: concepts', 7]
+			['guitar-concepts', 'Guitar: concepts', 9]
 		]);
 	});
 
@@ -246,7 +253,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(35);
+		expect(LESSONS).toHaveLength(37);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -711,9 +718,8 @@ describe('guitar lessons', () => {
 });
 
 describe('guitar concepts lessons', () => {
-	const [chordsInAKey, intervals, notes, building, fiveShapes, pentatonic, major] = EVERY_TRACK.find(
-		(track) => track.id === 'guitar-concepts'
-	)!.lessons;
+	const [chordsInAKey, intervals, notes, building, fiveShapes, pentatonic, major, minor, sevenChords] =
+		EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
 
 	it('names the playing lesson each one needs', () => {
 		expect(prerequisite(chordsInAKey)).toEqual({ id: 'strumming', label: 'Needs playing lesson 4' });
@@ -721,8 +727,9 @@ describe('guitar concepts lessons', () => {
 		expect(prerequisite(notes)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
 		expect(prerequisite(building)).toEqual({ id: 'first-chords', label: 'Needs playing lesson 3' });
 		expect(prerequisite(fiveShapes)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
-		for (const lesson of [pentatonic, major])
+		for (const lesson of [pentatonic, major, minor])
 			expect(prerequisite(lesson), lesson.id).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
+		expect(prerequisite(sevenChords)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
 	});
 
 	it('links chords in a key on guitar to the keys lesson that explains it', () => {
@@ -1018,6 +1025,129 @@ describe('guitar concepts lessons', () => {
 		}
 		const pairs = Array.from({ length: up.length / 2 }, (_, i) => thirds(position).slice(2 * i, 2 * i + 2));
 		expect(thirds(position, true)).toEqual(pairs.reverse().flatMap(([low, high]) => [high, low]));
+	});
+
+	it('draws the natural minor as the pentatonic, with only B and F as triangles', () => {
+		const [figure, relative] = fretboards(minor);
+		const position = MINOR_POSITIONS[0];
+		expect(position.form).toBe('E');
+		expect(figure.dots.map(placeKey).sort()).toEqual(position.places.map(placeKey).sort());
+		const pentatonicPlaces = new Set(PENTATONIC_POSITIONS[0].position.places.map(placeKey));
+		for (const dot of figure.dots) {
+			const pc = pitchClass(noteAt(TUNINGS.guitar, dot.string, dot.fret));
+			const added = pc === 11 || pc === 5;
+			expect(dot.role, placeKey(dot)).toBe(pc === 9 ? 'root' : added ? 'added' : 'scale');
+			expect(pentatonicPlaces.has(placeKey(dot)), placeKey(dot)).toBe(!added);
+		}
+		expect(relative.dots.map(placeKey)).toEqual(figure.dots.map(placeKey));
+		for (const dot of relative.dots)
+			expect(dot.role).toBe(pitchClass(noteAt(TUNINGS.guitar, dot.string, dot.fret)) === 0 ? 'root' : 'scale');
+	});
+
+	it('finds every position of A minor among the positions of C major, form by form', () => {
+		expect(RELATIVE_POSITIONS.map(({ minor, major }) => `${minor.form} ${major.form}`)).toEqual([
+			'E G',
+			'D E',
+			'C D',
+			'A C',
+			'G A'
+		]);
+		const caged = ['C', 'A', 'G', 'E', 'D'];
+		for (const { minor, major } of RELATIVE_POSITIONS)
+			expect((caged.indexOf(major.form) + 1) % 5, `${major.form} with ${minor.form}`).toBe(caged.indexOf(minor.form));
+		for (const { minor, major } of RELATIVE_POSITIONS)
+			expect(new Set(minor.places.map((p) => pitchClass(p.note)))).toEqual(
+				new Set(major.places.map((p) => pitchClass(p.note)))
+			);
+	});
+
+	it('plays the pentatonic and then the natural minor, then C major and A minor root to root, in one position', () => {
+		const [both, , relative, faster] = minor.drills;
+		const inside = new Set(MINOR_POSITIONS[0].places.map(placeKey));
+		for (const drill of minor.drills)
+			for (const event of buildDrill(drill.settings).events) {
+				if (!event.tab) throw new Error(`${drill.id} is not a tab drill`);
+				expect(inside.has(placeKey({ string: 6 - event.tab.string, fret: event.tab.fret })), drill.id).toBe(true);
+			}
+		const pcs = (drill: Lesson['drills'][number]) =>
+			buildDrill(drill.settings).events.map((event) => pitchClass(event.midi[0]));
+		const heard = pcs(both);
+		const firstAdded = heard.findIndex((pc) => pc === 11 || pc === 5);
+		expect(firstAdded).toBe(PENTATONIC_POSITIONS[0].position.places.length * 2 - 1 + 1);
+		const line = pcs(relative);
+		const c = rootToRoot(MINOR_POSITIONS[0], 0);
+		expect(line[0]).toBe(0);
+		expect(line[c.length * 2 - 2]).toBe(0);
+		expect(line[c.length * 2 - 1]).toBe(9);
+		expect(line.at(-1)).toBe(9);
+		expect(faster.settings).toEqual(both.settings);
+	});
+
+	it('puts I, ii and iii on one string and IV, V and vi at the same three frets on the next', () => {
+		for (const [chords, layout] of [
+			[G_CHORDS, G_LAYOUT],
+			[C_CHORDS, C_LAYOUT]
+		] as const) {
+			const [one, two, three, four, five, six, seven] = chords;
+			const other = 1 - layout.string;
+			for (const chord of [one, two, three, seven]) expect(chord.root.string, chord.symbol).toBe(layout.string);
+			for (const chord of [four, five, six]) expect(chord.root.string, chord.symbol).toBe(other);
+			expect([two.root.fret, three.root.fret]).toEqual([one.root.fret + 2, one.root.fret + 4]);
+			expect(seven.root.fret).toBe(one.root.fret - 1);
+			const shift = layout.string === 0 ? 0 : -2;
+			expect([four, five, six].map((chord) => chord.root.fret)).toEqual(
+				[0, 2, 4].map((up) => one.root.fret + up + shift)
+			);
+			for (const chord of chords) {
+				expect(chord.form, chord.symbol).toBe(chord.root.string === 0 ? 'E' : 'A');
+				expect(noteAt(TUNINGS.guitar, chord.root.string, chord.root.fret) % 12, chord.symbol).toBe(
+					parseChordSymbol(chord.symbol).root
+				);
+			}
+		}
+		expect(G_CHORDS.map((chord) => `${chord.numeral} ${chord.symbol} ${chord.root.fret}`)).toEqual([
+			'I G 3',
+			'ii Am 5',
+			'iii Bm 7',
+			'IV C 3',
+			'V D 5',
+			'vi Em 7',
+			'vii° F♯° 2'
+		]);
+	});
+
+	it('marks each root by its numeral, and draws every chord of G as its drills hold it', () => {
+		const [gRoots, cRoots] = fretboards(sevenChords);
+		for (const [figure, chords] of [
+			[gRoots, G_CHORDS],
+			[cRoots, C_CHORDS]
+		] as const) {
+			expect(figure.dots.map((dot) => dot.label)).toEqual(chords.map((chord) => chord.numeral));
+			expect(figure.dots.map((dot) => dot.role)).toEqual(['root', 'scale', 'scale', 'tone', 'tone', 'scale', 'scale']);
+		}
+		const [up] = sevenChords.drills;
+		const held = buildDrill(up.settings).events.slice(0, 7);
+		const drawn = sevenChords.sections.flatMap(figuresOf).flatMap((one) => (one.kind === 'chords' ? one.chords : []));
+		expect(held.map((event) => event.shape?.frets)).toEqual(drawn.map((chord) => chord.frets));
+		expect(held.map((event) => event.label)).toEqual(G_CHORDS.map((chord) => chord.symbol));
+	});
+
+	it('goes up the scale in G and in C, then around the circle in G', () => {
+		const [g, c, circle, faster] = sevenChords.drills;
+		const chordsOf = (drill: Lesson['drills'][number]) =>
+			buildDrill(drill.settings)
+				.events.slice(0, 8)
+				.map((event) => event.label);
+		expect(chordsOf(g)).toEqual(['G', 'Am', 'Bm', 'C', 'D', 'Em', 'F♯°', 'G']);
+		expect(chordsOf(c)).toEqual(['C', 'Dm', 'Em', 'F', 'G', 'Am', 'B°', 'C']);
+		expect(chordsOf(circle)).toEqual(['G', 'C', 'F♯°', 'Bm', 'Em', 'Am', 'D', 'G']);
+		expect(faster.settings).toEqual(g.settings);
+	});
+
+	it('links the seven chords lesson to the keys lesson on chords in a key', () => {
+		const links = sevenChords.sections.flatMap(paragraphsOf).flatMap((paragraph) => linkedLessons(paragraph.text));
+		expect(links).toContain('chords-in-a-key');
+		expect(trackOf('chords-in-a-key')?.id).toBe('keys');
 	});
 
 	it('changes major to minor, then picks each open chord from its root', () => {

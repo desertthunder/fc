@@ -120,6 +120,17 @@ describe('describeBoard', () => {
 		);
 	});
 
+	it('names added notes after chord notes and before the rest of the scale', () => {
+		const dots: FretDot[] = [
+			{ string: 0, fret: 5, role: 'scale' },
+			{ string: 0, fret: 7, role: 'added' },
+			{ string: 1, fret: 7, role: 'tone' }
+		];
+		expect(describeBoard(guitar, { from: 5, to: 8 }, dots, NOTE_NAMES_SHARP)).toBe(
+			'Frets 5 to 8. Chord note: string 5, fret 7 E. Added note: string 6, fret 7 B. In the scale: string 6, fret 5 A.'
+		);
+	});
+
 	it('names each bracket and its frets after the dots', () => {
 		expect(
 			describeBoard(

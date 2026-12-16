@@ -8,10 +8,11 @@ export type FretPlace = { readonly string: number; readonly fret: number };
 
 /**
  * What a dot on the fretboard means. Each role is drawn with its own shape or fill, so none is told by color
- * alone: `next` is filled with a ring, `root` is a square, `tone` is filled, `scale` is an outline and `quiet` is
- * faded.
+ * alone: `next` is filled with a ring, `root` is a square, `tone` is filled, `added` is a triangle, `scale` is an
+ * outline and `quiet` is faded. `added` marks the notes one scale adds to another, such as the two notes the natural
+ * minor adds to the minor pentatonic.
  */
-export type FretRole = 'next' | 'root' | 'tone' | 'scale' | 'quiet';
+export type FretRole = 'next' | 'root' | 'tone' | 'added' | 'scale' | 'quiet';
 
 /** A dot to draw at a place, with the text written inside it, such as a note name, a finger or a degree. */
 export type FretDot = FretPlace & { readonly role: FretRole; readonly label?: string };
@@ -44,6 +45,7 @@ export const ROLE_NAMES: Readonly<Record<FretRole, string>> = {
 	next: 'Next note',
 	root: 'Root',
 	tone: 'Chord note',
+	added: 'Added note',
 	scale: 'In the scale',
 	quiet: 'Faded'
 };
@@ -56,6 +58,7 @@ export const ROLE_COLORS: Readonly<Record<FretRole, { readonly fill: string; rea
 	next: { fill: 'blue', ink: 'bg' },
 	root: { fill: 'purple', ink: 'bg' },
 	tone: { fill: 'blue-light', ink: 'bg' },
+	added: { fill: 'blue-light', ink: 'bg' },
 	scale: { fill: 'bg', ink: 'fg' },
 	quiet: { fill: 'raised', ink: 'muted' }
 };

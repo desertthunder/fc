@@ -5,7 +5,9 @@ import {
 	howAChordIsBuilt,
 	intervalsOnTheNeck,
 	majorScalePositions,
-	notesOnTheNeck
+	minorScaleAndRelativeMinor,
+	notesOnTheNeck,
+	sevenChordsUpTheNeck
 } from './guitar-concepts';
 import {
 	artificialHarmonics,
@@ -96,7 +98,9 @@ export const EVERY_TRACK: readonly Track[] = [
 			howAChordIsBuilt,
 			fiveShapesOfOneChord,
 			fivePositionsOfThePentatonic,
-			majorScalePositions
+			majorScalePositions,
+			minorScaleAndRelativeMinor,
+			sevenChordsUpTheNeck
 		]
 	}
 ];
