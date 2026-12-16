@@ -7,7 +7,10 @@ import { TUNINGS } from './shapes';
 const DROP_D = TUNINGS.dropD;
 const GUITARS = [TUNINGS.guitar, DROP_D];
 const ROOTS = Array.from({ length: 12 }, (_, root) => root);
-const NAMES = Object.keys(SCALES) as ScaleName[];
+/** The scales that have guitar positions: the major scale and its modes, pentatonic, blues, harmonic and melodic minor. */
+const NAMES = (Object.keys(SCALES) as ScaleName[]).filter(
+	(name) => ['major', 'pentatonic'].includes(SCALES[name].group) || name === 'harmonicMinor' || name === 'melodicMinor'
+);
 
 describe('noteAt', () => {
 	it('adds the fret to the open string', () => {

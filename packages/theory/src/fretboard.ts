@@ -157,6 +157,8 @@ const fill = (root: number, scale: readonly number[], framed: readonly Placed[])
  * so a string tuned down a tone shows its part two frets higher with the same fingers. The tuning must have six
  * strings.
  *
+ * Positions are checked for the major scale and its modes, pentatonic, blues, harmonic minor and melodic minor.
+ *
  * @param root Pitch class of the scale's root, 0 (C) to 11 (B).
  * @example scalePositions(TUNINGS.guitar, 9, 'minorPentatonic').map((p) => p.lowest) // [5, 7, 9, 12, 14]
  */
