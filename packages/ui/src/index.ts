@@ -49,6 +49,20 @@ export {
 	valueName,
 	writtenPitch
 } from './staff';
+export { default as Staff } from './Staff.svelte';
+export {
+	accidentalIn,
+	type Clef,
+	describeKey,
+	describeStaffFigure,
+	isKey,
+	keyLetters,
+	ledgerLines,
+	parsePitch,
+	type Pitch,
+	type StaffChord,
+	staffFor
+} from './staff-figure';
 export { default as StepGrid } from './StepGrid.svelte';
 export { clampCell, describeCell, type GridCell, type GridSize, moveCursor } from './step-grid';
 export {

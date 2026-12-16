@@ -6,6 +6,7 @@ import type {
 	FretboardFigure,
 	KeyboardFigure,
 	Section,
+	StaffFigure,
 	TabFigure,
 	TableFigure
 } from './lessons/types';
@@ -63,6 +64,14 @@ const scale: ExampleFigure = {
 	detail: 'Up one octave',
 	steps: [{ beats: 1, notes: [60] }, { beats: 1 }, { beats: 1, hit: true }]
 };
+const middleC: StaffFigure = {
+	kind: 'staff',
+	clef: 'grand',
+	key: -1,
+	notes: [{ pitches: ['C4'], name: 'Middle C' }, { pitches: ['F2', 'C3', 'A3', 'F4'] }],
+	caption: 'Middle C between the staves.',
+	description: 'A grand staff in F major'
+};
 
 describe('sections', () => {
 	const section: Section = { blocks: [{ text: 'One.' }, em, { text: 'Two.', cites: [1] }, line] };
@@ -76,7 +85,24 @@ describe('sections', () => {
 
 describe('figureProblems', () => {
 	it('passes figures that draw as written', () => {
-		expect([em, roots, line, nodes, triad, scale].flatMap(figureProblems)).toEqual([]);
+		expect([em, roots, line, nodes, triad, scale, middleC].flatMap(figureProblems)).toEqual([]);
+	});
+
+	it('catches a staff note it cannot read or that sits far off the staff, and a key past seven', () => {
+		expect(
+			figureProblems({
+				...middleC,
+				key: 8,
+				notes: [{ pitches: ['C#4'] }, { pitches: ['A6'] }, { pitches: ['B6'] }, { pitches: [], name: ' ' }]
+			})
+		).toEqual([
+			'key signature 8',
+			'notes 1: C#4 is not a note like C4, F♯4 or B♭3',
+			'notes 3: B6 is too far off the staff',
+			'notes 4: empty',
+			'notes 4: an empty name'
+		]);
+		expect(figureProblems({ ...middleC, notes: [] })).toEqual(['no notes']);
 	});
 
 	it('catches a keyboard note that is not drawn or has no name', () => {
