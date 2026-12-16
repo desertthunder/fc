@@ -1,4 +1,5 @@
 import {
+	type Chord,
 	CHORD_ORDERS,
 	chordIntervals,
 	chordShape,
@@ -13,7 +14,7 @@ import {
 	parseChordSymbol,
 	PATTERNS,
 	pitchClass,
-	PROGRESSIONS,
+	progressionChords,
 	RHYTHMS,
 	rhythmSteps,
 	romanNumeral,
@@ -42,15 +43,17 @@ import type {
 	TabRest,
 	TabSlur
 } from './drill';
-import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
+import { STRUM_PATTERNS, strumStepBeat, type StrumPatternName } from './strum';
 
 const BEATS_PER_BAR = 4;
 /** MIDI note of the C that scale drills on keys start from. */
 const KEYS_BASE = 48;
 /** How many bars a rhythm drill repeats its pattern for. */
 const RHYTHM_BARS = 4;
-/** How many times a progression drill plays its four bars. */
-const PROGRESSION_REPEATS = 2;
+/** A progression drill repeats its bars until it lasts at least this many: a four-bar one twice, the blues once. */
+const PROGRESSION_BARS = 8;
+/** How many times a chord changes drill plays its chords. */
+const CHANGES_REPEATS = 2;
 
 /** The highest fret a tab drill may use on each instrument. */
 export const NECK_FRETS: Readonly<Record<StringedInstrument, number>> = { guitar: 22, ukulele: 15 };
@@ -88,17 +91,18 @@ const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): DrillEvent[] => {
 	const { key, scale } = settings;
 	const names = noteNames(key, parentIntervals(scale));
-	let degrees: readonly number[];
+	const sevenths = settings.sevenths ?? false;
+	let chords: Chord[];
 	if (settings.type === 'progression') {
-		const bars = PROGRESSIONS[settings.progression];
-		degrees = Array.from({ length: PROGRESSION_REPEATS }, () => bars).flat();
+		const bars = progressionChords(key, scale, settings.progression, sevenths);
+		chords = Array.from({ length: Math.ceil(PROGRESSION_BARS / bars.length) }, () => bars).flat();
 	} else {
-		degrees = typeof settings.order === 'string' ? CHORD_ORDERS[settings.order] : settings.order;
+		const degrees = typeof settings.order === 'string' ? CHORD_ORDERS[settings.order] : settings.order;
+		chords = degrees.map((degree) => diatonicChord(key, scale, degree, sevenths));
 	}
 
 	let previous: number[] | null = null;
-	return degrees.map((degree, i) => {
-		const chord = diatonicChord(key, scale, degree, settings.sevenths ?? false);
+	return chords.map((chord, i) => {
 		const midi = voiceChord(chord, previous, settings.voicing ?? 'led');
 		previous = midi;
 		return {
@@ -109,7 +113,7 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 			label: chordSymbol(chord, names),
 			detail: romanNumeral(chord, scale),
 			chord,
-			...strumSteps(settings.type === 'progression' ? settings.strum : undefined, i * BEATS_PER_BAR, 1)
+			...(settings.type === 'progression' ? strumSteps(settings.strum, i * BEATS_PER_BAR, 1) : {})
 		};
 	});
 };
@@ -117,11 +121,10 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 /** Every strum step across `bars` bars from `beat`, or nothing without a pattern. */
 const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: number): { strum?: StrumStep[] } => {
 	if (!pattern) return {};
-	const { strokes } = STRUM_PATTERNS[pattern];
-	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	const { strokes, swing } = STRUM_PATTERNS[pattern];
 	return {
 		strum: Array.from({ length: bars }, (_, bar) =>
-			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + step * stepLength, stroke }))
+			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing), stroke }))
 		).flat()
 	};
 };
@@ -133,7 +136,7 @@ const changesNames = (settings: ChordChangesDrillSettings) =>
 	settings.chords.some((change) => writtenWithFlat(change.chord)) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
 
 const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
-	const changes = Array.from({ length: PROGRESSION_REPEATS }, () => settings.chords).flat();
+	const changes = Array.from({ length: CHANGES_REPEATS }, () => settings.chords).flat();
 	let beat = 0;
 	return changes.map((change): DrillEvent => {
 		const bars = change.bars ?? 1;
@@ -265,9 +268,10 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 /**
  * Turn a drill's settings into the timed list of notes, chords or hits to play.
  *
- * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar. Chord changes
+ * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar, and a progression
+ * repeats until it fills eight bars: a four-bar one twice, the twelve-bar blues once. Chord changes
  * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
- * each chord's event and changes nothing else. Tab drills play their notes once, as written. A bent note is labeled
+ * each chord's event and changes nothing else; a swung pattern puts each off-beat two thirds of the way through its beat. Tab drills play their notes once, as written. A bent note is labeled
  * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
  * string throws.
  *
