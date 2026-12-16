@@ -4,6 +4,9 @@ import { spokenNote } from './lattice';
 /** Which way the pick moves: down toward the floor or up toward the player's face. */
 export type Stroke = 'down' | 'up';
 
+/** The picking-hand finger that plucks a note: `p` the thumb, `i` the index, `m` the middle and `a` the ring finger. */
+export type PluckFinger = 'p' | 'i' | 'm' | 'a';
+
 /** A mark joining a note to the next one on its string, which sounds without a new pick stroke. */
 export type TabSlur = 'hammer' | 'pull' | 'slide';
 
@@ -19,6 +22,8 @@ export type TabNote = {
 	/** The slot in the bar the note starts on, from 0. Notes on the same slot sound together. */
 	at: number;
 	stroke?: Stroke;
+	/** The finger that plucks it, written as its letter where a stroke mark would go. */
+	pluck?: PluckFinger;
 	/** Joins the note to the next one on the same string: an arc with "h" or "p", or a slanted line for a slide. */
 	slur?: TabSlur;
 	/** An arrow up from the note, with "½" or "full". */
@@ -111,6 +116,14 @@ export const playingOrder = (bar: TabBar): number[] =>
 /** Semitones each bend raises a note. */
 const BEND_SEMITONES: Readonly<Record<TabBend, number>> = { half: 1, full: 2 };
 
+/** Each picking-hand finger in words, with the letter tab writes for it. */
+export const PLUCK_WORDS: Readonly<Record<PluckFinger, string>> = {
+	p: 'thumb, p',
+	i: 'index finger, i',
+	m: 'middle finger, m',
+	a: 'ring finger, a'
+};
+
 const SLUR_WORDS: Readonly<Record<TabSlur, string>> = { hammer: 'hammer-on', pull: 'pull-off', slide: 'slide' };
 const BEND_WORDS: Readonly<Record<TabBend, string>> = { half: 'a half step', full: 'a whole step' };
 
@@ -154,7 +167,7 @@ type DescribeOptions = { tuning?: Tuning; names?: NoteNames | false; current?: T
 
 /**
  * Read a strip as text, one bar at a time and each note in the order it sounds, such as
- * "Bar 1: String 5, fret 6, A sharp, upstroke." Technique marks follow, such as "hammer-on to fret 7". A bend always
+ * "Bar 1: String 5, fret 6, A sharp, upstroke." A fingerpicked note names its finger, such as "thumb, p". Technique marks follow, such as "hammer-on to fret 7". A bend always
  * names the note it reaches, even when the strip shows no names.
  */
 export const describeTab = (
@@ -168,6 +181,7 @@ export const describeTab = (
 				const note = bar[index];
 				const parts = [`String ${note.string}`, ...playedWords(note, tuning, names)];
 				if (note.stroke) parts.push(`${note.stroke}stroke`);
+				if (note.pluck) parts.push(PLUCK_WORDS[note.pluck]);
 				parts.push(...markWords(bars, { bar: b, note: index }, tuning, names || NOTE_NAMES_SHARP));
 				if (current?.bar === b && current.note === index) parts.push('current note');
 				return parts.join(', ');

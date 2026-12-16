@@ -79,6 +79,12 @@ export type ChordChangesDrillSettings = Tuned & {
 /** A pick stroke written over a tab note. */
 export type TabStroke = Extract<Stroke, 'down' | 'up'>;
 
+/**
+ * The picking-hand finger written over a fingerpicked tab note, by the first letter of its Spanish name: `p` the thumb
+ * (pulgar), `i` the index (índice), `m` the middle (medio) and `a` the ring finger (anular).
+ */
+export type TabFinger = 'p' | 'i' | 'm' | 'a';
+
 /** A mark joining a note to the next one, which the fretting hand sounds without a new pick stroke. */
 export type TabSlur = 'hammer' | 'pull' | 'slide';
 
@@ -109,6 +115,8 @@ export type TabNote = TabMarks & {
 	length?: number;
 	/** Left out when the tab marks no stroke. */
 	stroke?: TabStroke;
+	/** The finger that plucks it, for a note played without a pick. A note has a stroke or a finger, not both. */
+	pluck?: TabFinger;
 	/** Other strings struck in the same stroke, such as the top note of an octave. A note with these has no slur or bend. */
 	with?: readonly TabPlace[];
 };
@@ -201,13 +209,14 @@ export type DrillEvent = {
 	/** Every step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
 	/**
-	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke and the marks written on
+	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke or finger and the marks written on
 	 * it. `slurredFrom` is set on a note reached by a slur, which is not picked. `bendTo` is the MIDI note a bend reaches.
 	 */
 	tab?: {
 		string: number;
 		fret: number;
 		stroke?: TabStroke;
+		pluck?: TabFinger;
 		slurredFrom?: TabSlur;
 		bendTo?: number;
 		/** The other strings struck with it. */

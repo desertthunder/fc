@@ -224,7 +224,7 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 			beat += length;
 			continue;
 		}
-		const { string, fret, stroke, slur, bend, vibrato, palmMute } = written;
+		const { string, fret, stroke, pluck, slur, bend, vibrato, palmMute } = written;
 		const together = written.with ?? [];
 		const highest = NECK_FRETS[settings.instrument];
 		for (const place of [written, ...together]) {
@@ -240,6 +240,7 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 		if (new Set([string, ...together.map((place) => place.string)]).size !== together.length + 1) {
 			throw new RangeError(`${at} strikes one string twice`);
 		}
+		if (stroke && pluck) throw new RangeError(`${at} has both a pick stroke and a finger`);
 		if (together.length > 0 && (slur || bend))
 			throw new RangeError(`${at} strikes several strings and has a slur or bend`);
 		checkSlur(at, written, settings.notes[i + 1]);
@@ -262,6 +263,7 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 				fret,
 				...(together.length > 0 ? { with: together.map((place) => ({ string: place.string, fret: place.fret })) } : {}),
 				...(stroke ? { stroke } : {}),
+				...(pluck ? { pluck } : {}),
 				...(slur ? { slur } : {}),
 				...(slurredFrom ? { slurredFrom } : {}),
 				...(bend ? { bend, bendTo: sounds } : {}),

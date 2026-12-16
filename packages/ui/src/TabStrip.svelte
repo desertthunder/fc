@@ -2,7 +2,7 @@
 	/** Room on the left for the string names. */
 	const LEFT = 28;
 	const RIGHT = 6;
-	/** The stroke marks sit in a row above the top line, from here down to `MARK_BOTTOM`. */
+	/** The stroke marks and finger letters sit in a row above the top line, from here down to `MARK_BOTTOM`. */
 	const MARK_TOP = 8;
 	const MARK_BOTTOM = 18;
 	const TOP = 32;
@@ -105,6 +105,21 @@
 		return marked.map(({ at, stroke }) => ({ at, stroke: stroke as Stroke, lit: at === litAt }));
 	};
 
+	/** The finger letters of each slot that has any, lowest string first, lit when a note on that slot is current. */
+	const plucks = (bar: number, notes: TabBar) => {
+		const litAt = current?.bar === bar ? notes[current.note]?.at : undefined;
+		const slots = [...new Set(notes.filter((note) => note.pluck).map((note) => note.at))];
+		return slots.map((at) => ({
+			at,
+			letters: notes
+				.filter((note) => note.at === at && note.pluck)
+				.sort((a, b) => b.string - a.string)
+				.map((note) => note.pluck)
+				.join(''),
+			lit: at === litAt
+		}));
+	};
+
 	/** Half the width of the cut-out behind a fret number. */
 	const halfBox = (fret: number) => (fret > 9 ? 11 : 8);
 
@@ -159,6 +174,9 @@
 					d={stroke === 'down'
 						? `M${cx - 5} ${markBottom} V${markTop} H${cx + 5} V${markBottom}`
 						: `M${cx - 5} ${markTop} L${cx} ${markBottom} L${cx + 5} ${markTop}`} />
+			{/each}
+			{#each plucks(bar, notes) as { at, letters, lit } (at)}
+				<text class="pluck" class:lit x={x(onScreen, at)} y={markBottom}>{letters}</text>
 			{/each}
 			{#each palmRuns(notes) as { from, to } (from)}
 				{@const start = x(onScreen, from)}
@@ -306,6 +324,16 @@
 	.stroke.lit {
 		stroke: var(--fc-accent);
 		stroke-width: 2.2;
+	}
+
+	.pluck {
+		fill: var(--fc-fg);
+		font: italic 13px var(--fc-font-ui);
+	}
+
+	.pluck.lit {
+		fill: var(--fc-accent);
+		font-weight: 600;
 	}
 
 	.mark {

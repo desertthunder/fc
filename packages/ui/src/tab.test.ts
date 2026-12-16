@@ -61,6 +61,21 @@ describe('describeTab', () => {
 		);
 	});
 
+	it('names the finger that plucks a fingerpicked note, with its letter', () => {
+		const picked: TabBar[] = [
+			[
+				{ string: 6, fret: 0, at: 0, pluck: 'p' },
+				{ string: 3, fret: 0, at: 1, pluck: 'i' },
+				{ string: 2, fret: 0, at: 2, pluck: 'm' },
+				{ string: 1, fret: 0, at: 3, pluck: 'a' }
+			]
+		];
+		expect(describeTab(picked, { names: false })).toBe(
+			'Bar 1: String 6, open, thumb, p. String 3, open, index finger, i. String 2, open, middle finger, m. ' +
+				'String 1, open, ring finger, a.'
+		);
+	});
+
 	it('leaves the names out when the strip does not show them, and says which note is current', () => {
 		expect(describeTab(bars.slice(0, 1), { names: false, current: { bar: 0, note: 1 } })).toBe(
 			'Bar 1: String 6, fret 5, downstroke. String 5, fret 6, upstroke, current note.'

@@ -206,6 +206,24 @@ describe('words', () => {
 		expect(handText(part, 1)).toBe('Finger 2, upstroke');
 		expect(handText(guitarPart(changes), 0)).toBe('');
 	});
+
+	it('writes the finger that plucks a fingerpicked note in the tab and in what the hand does', () => {
+		const picked = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 6, fret: 0, length: 0.5, pluck: 'p' },
+				{ string: 3, fret: 0, length: 0.5, pluck: 'i' }
+			]
+		});
+		const part = guitarPart(picked);
+		expect(guitarTab(picked, part, { strokes: false }).bars[0]).toEqual([
+			{ string: 6, fret: 0, at: 0, pluck: 'p' },
+			{ string: 3, fret: 0, at: 1, pluck: 'i' }
+		]);
+		expect(handText(part, 0)).toBe('Open string, thumb, p');
+		expect(handText(part, 1)).toBe('Open string, index finger, i');
+	});
 });
 
 describe('guitarChordShape', () => {

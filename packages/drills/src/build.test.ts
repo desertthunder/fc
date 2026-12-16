@@ -445,6 +445,21 @@ describe('buildDrill: tab', () => {
 		});
 	});
 
+	it('carries the finger that plucks a fingerpicked note', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 6, fret: 0, pluck: 'p' },
+				{ string: 3, fret: 0, pluck: 'i' }
+			]
+		});
+		expect(drill.events.map((event) => event.tab)).toEqual([
+			{ string: 6, fret: 0, pluck: 'p' },
+			{ string: 3, fret: 0, pluck: 'i' }
+		]);
+	});
+
 	it('counts strings from the highest on a ukulele too', () => {
 		const drill = buildDrill({
 			type: 'tab',
@@ -473,7 +488,8 @@ describe('buildDrill: tab', () => {
 		['a second note off the neck', { string: 6, fret: 3, with: [{ string: 4, fret: 30 }] }, /fret 30/],
 		['a second note on string 7', { string: 6, fret: 3, with: [{ string: 7, fret: 0 }] }, /string 7/],
 		['one string struck twice', { string: 4, fret: 3, with: [{ string: 4, fret: 5 }] }, /one string twice/],
-		['a bend on several strings', { string: 3, fret: 7, bend: 'full', with: [{ string: 5, fret: 5 }] }, /slur or bend/]
+		['a bend on several strings', { string: 3, fret: 7, bend: 'full', with: [{ string: 5, fret: 5 }] }, /slur or bend/],
+		['a stroke and a finger', { string: 3, fret: 0, stroke: 'down', pluck: 'i' }, /stroke and a finger/]
 	])('refuses %s', (_, note, message) => {
 		expect(() => buildDrill({ type: 'tab', instrument: 'guitar', notes: [{ string: 1, fret: 0 }, note] })).toThrow(
 			message
