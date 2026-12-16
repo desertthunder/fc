@@ -42,7 +42,7 @@
 			{/each}
 			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</nav>
-		<a class="about" href={resolve('/?about')}>About</a>
+		<a class="about" href={resolve('/')}>About</a>
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 		<a class="home" href="https://functionalcomposer.dev">home</a>
 	</header>

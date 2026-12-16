@@ -2,26 +2,19 @@
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import { RingMark } from '@fc/ui';
 	import { onMount } from 'svelte';
-	import { goto } from '$app/navigation';
+	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
 	import { countTracks } from '#lib/describe.js';
 	import { findDrill, LESSONS, TRACKS } from '#lib/lessons/index.js';
-	import { loadPractice } from '#lib/progress-store.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
 	const firstLesson = resolve('/(app)/lessons/[id]', { id: TRACKS[0].lessons[0].id });
 	const hasGuitar = TRACKS.some((track) => track.id.startsWith('guitar'));
 
-	/**
-	 * This page is for a first visit. Someone with saved progress goes straight to Today, unless they asked for
-	 * this page by name with `?about`, which is where the app's own link to it points.
-	 */
+	/** Links from before this page was the home for everyone end in `?about`. The page is the same, so drop it. */
 	onMount(() => {
-		if (new URLSearchParams(location.search).has('about')) return;
-		const saved = loadPractice();
-		if (saved.takes.length || Object.keys(saved.schedule).length)
-			void goto(resolve('/(app)/today'), { replaceState: true });
+		if (new URLSearchParams(location.search).has('about')) void replaceState(resolve('/'), {});
 	});
 
 	const steps = [
