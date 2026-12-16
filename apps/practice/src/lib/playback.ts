@@ -27,6 +27,11 @@ export type PlaybackOptions = {
 	strings?: readonly (readonly number[])[];
 	/** The strokes that strum each chord in `strings`, from `guitarPart`. A chord with none is strummed down once. */
 	strums?: readonly (readonly StrumStep[])[];
+	/**
+	 * When beat 0 lands, on the audio clock in seconds, for a take that follows on from the one before with no gap.
+	 * Defaults to just after now and the count-in.
+	 */
+	startTime?: number;
 };
 
 /** One sound of a take, timed in seconds from the first beat of the drill. Count-in sounds have negative times. */
@@ -205,7 +210,7 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 	if (!engine.unlock()) return null;
 	const countIn = options.countIn ?? BEATS_PER_BAR;
 	const beat = secondsPerBeat(options.bpm);
-	const startTime = engine.now() + LEAD_IN + countIn * beat;
+	const startTime = options.startTime ?? engine.now() + LEAD_IN + countIn * beat;
 	const bus = engine.bus();
 
 	for (const sound of planPlayback(drill, options)) {

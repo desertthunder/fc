@@ -113,19 +113,19 @@ describe('keysVoicing', () => {
 describe('keysOf', () => {
 	it('finds each major and minor key a triad belongs to', () => {
 		expect(keysOf({ root: 0, quality: '' })).toEqual([
-			{ numeral: 'I', key: 'C major' },
-			{ numeral: 'IV', key: 'G major' },
-			{ numeral: 'V', key: 'F major' },
-			{ numeral: '♭III', key: 'A minor' },
-			{ numeral: '♭VI', key: 'E minor' },
-			{ numeral: '♭VII', key: 'D minor' }
+			{ numeral: 'I', key: 'C major', root: 0, scale: 'major' },
+			{ numeral: 'IV', key: 'G major', root: 7, scale: 'major' },
+			{ numeral: 'V', key: 'F major', root: 5, scale: 'major' },
+			{ numeral: '♭III', key: 'A minor', root: 9, scale: 'minor' },
+			{ numeral: '♭VI', key: 'E minor', root: 4, scale: 'minor' },
+			{ numeral: '♭VII', key: 'D minor', root: 2, scale: 'minor' }
 		]);
 	});
 
 	it('looks for seventh chords among sevenths', () => {
 		expect(keysOf({ root: 7, quality: '7' })).toEqual([
-			{ numeral: 'V7', key: 'C major' },
-			{ numeral: '♭VII7', key: 'A minor' }
+			{ numeral: 'V7', key: 'C major', root: 0, scale: 'major' },
+			{ numeral: '♭VII7', key: 'A minor', root: 9, scale: 'minor' }
 		]);
 	});
 
