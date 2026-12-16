@@ -5,7 +5,8 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import { aboutMinutes, countDrills, drillMeta, formatScore, lessonInstruments } from '#lib/describe.js';
 	import { isFigure } from '#lib/figures.js';
-	import { drillIds } from '#lib/lessons/index.js';
+	import { textParts } from '#lib/lesson-text.js';
+	import { drillIds, findLesson } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { bestScore, lastTake, lessonProgress, scheduleDrills, unscheduleDrills } from '#lib/progress.js';
 	import type { PageProps } from './$types';
@@ -54,7 +55,10 @@
 						<LessonFigure figure={block} />
 					{:else}
 						<p>
-							{block.text}{#each block.cites ?? [] as cite (cite)}<sup>
+							{#each textParts(block.text) as part, p (p)}{#if 'lesson' in part}<a
+										href={resolve('/(app)/lessons/[id]', { id: part.lesson })}>
+										{findLesson(part.lesson)?.title}
+									</a>{:else}{part.text}{/if}{/each}{#each block.cites ?? [] as cite (cite)}<sup>
 									<a href="#source-{cite}" aria-label="Source {cite}">[{cite}]</a>
 								</sup>{/each}
 						</p>

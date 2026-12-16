@@ -32,8 +32,11 @@ export const SOURCES = {
 	),
 	diatonicModes: omt('Diatonic Modes', 'Mark Gotham and Megan Lavengood', 'chapter/diatonic-modes'),
 	pentatonic: omt('Pentatonic Harmony', 'Bryn Hughes', 'chapter/pentatonic-harmony'),
+	intervals: omt('Intervals', 'Chelsey Hamm and Bryn Hughes', 'chapter/intervals'),
 	romanNumerals: omt('Roman Numerals', undefined, 'chapter/roman-numerals'),
 	seventhChords: omt('Seventh Chords', undefined, 'chapter/seventh-chords'),
+	halfAndWholeSteps: omt('Half Steps, Whole Steps, and Accidentals', 'Chelsey Hamm', 'chapter/half-and-whole-steps'),
+	triads: omt('Triads', 'Chelsey Hamm', 'chapter/triads'),
 	fourChordSchemas: omt('Four-Chord Schemas', 'Bryn Hughes and Megan Lavengood', 'chapter/4-chord-schemas'),
 	glossary: omt('Glossary', undefined, 'back-matter/glossary'),
 	popRhythm: omt(
@@ -97,6 +100,36 @@ export const SOURCES = {
 		author: 'Jimmy Brown',
 		publisher: 'Guitar World',
 		url: 'https://www.guitarworld.com/lessons/beginner-lessons/pendulum-strumming'
+	},
+	fChord: {
+		title: 'How to play the F chord on guitar',
+		author: 'Dan Macy',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/chords/learn-how-to-play-f-chord-on-guitar'
+	},
+	fretboardIntervals: {
+		title: 'Guitar fretboard intervals: the complete guide',
+		author: 'Giancarlo Facoetti',
+		publisher: 'FaChords',
+		url: 'https://www.fachords.com/fretboard-intervals/'
+	},
+	fretboardNotes: {
+		title: 'Guitar fretboard notes chart',
+		author: 'Giancarlo Facoetti',
+		publisher: 'FaChords',
+		url: 'https://www.fachords.com/guitar-fretboard-notes/'
+	},
+	octaves: {
+		title: 'How to track notes and play songs with octaves on the guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-track-notes-and-play-songs-with-octaves-on-the-guitar-155166/'
+	},
+	triad: { title: 'Triad (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Triad_(music)' },
+	eMinorChord: {
+		title: 'How to play the E minor chord on guitar',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/chords/learn-how-to-play-e-minor-chord'
 	},
 	sixteenthStrums: {
 		title: 'Where to start with funk guitar',
