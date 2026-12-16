@@ -85,8 +85,48 @@ export type TableFigure = {
 	rows: readonly (readonly string[])[];
 };
 
-/** A picture or table between a section's paragraphs. */
-export type Figure = ChordsFigure | FretboardFigure | TabFigure | TableFigure;
+/** One note a keyboard figure points out. */
+export type KeyboardNote = {
+	midi: number;
+	/** Written on the key, such as "A" or "B♭". */
+	name: string;
+	/** Drawn in a square rather than a circle. */
+	root?: boolean;
+};
+
+/** A stretch of piano keys with some notes marked and named. */
+export type KeyboardFigure = FigureText & {
+	kind: 'keyboard';
+	/** The lowest and highest keys drawn, as MIDI notes. Middle C is 60. */
+	from: number;
+	to: number;
+	notes: readonly KeyboardNote[];
+};
+
+/** One step of an example: a note, a chord, a drum hit or a rest. */
+export type ExampleStep = {
+	/** How long the step lasts, in beats. */
+	beats: number;
+	/** MIDI notes sounded together: one for a melody note, several for a chord. */
+	notes?: readonly number[];
+	/** A drum hit, for a rhythm. */
+	hit?: boolean;
+};
+
+/** Something to hear: notes, chords or a rhythm, with a Play button. It plays on the instrument the page shows. */
+export type ExampleFigure = {
+	kind: 'example';
+	/** What is played, such as "A minor pentatonic". */
+	title: string;
+	/** One short line on how it is played, such as "Up and down one octave". */
+	detail: string;
+	steps: readonly ExampleStep[];
+	/** Defaults to 90. */
+	bpm?: number;
+};
+
+/** A picture, a table or an example between a section's paragraphs. */
+export type Figure = ChordsFigure | FretboardFigure | KeyboardFigure | TabFigure | TableFigure | ExampleFigure;
 
 /** A paragraph or a figure, in the order they are read. */
 export type Block = Paragraph | Figure;
