@@ -224,6 +224,16 @@ describe('chord drills on guitar', () => {
 		expect(strumBar(spider, guitarPart(spider), 0, 0).strokes).toEqual([]);
 	});
 
+	it('shows the twelve bars of the blues as one pass, and follows a shuffle by its swung steps', () => {
+		const blues = buildDrill({ type: 'progression', key: 4, scale: 'major', progression: 'blues', strum: 'shuffle' });
+		expect(chordPass(blues, 9)).toEqual([...Array(12).keys()]);
+		const part = guitarPart(blues);
+		expect(strumBar(blues, part, 1, null).strokes).toEqual(Array.from({ length: 4 }, () => ['down', 'up']).flat());
+		expect(strumBar(blues, part, 1, 4.6).step).toBe(0);
+		expect(strumBar(blues, part, 1, 4.7).step).toBe(1);
+		expect(strumName(blues)).toBe('Shuffle');
+	});
+
 	it('names the strum pattern', () => {
 		expect(strumName(strummed)).toBe('Down, down up');
 		expect(strumName(changes)).toBe('Down on the beat');

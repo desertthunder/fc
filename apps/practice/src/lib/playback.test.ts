@@ -1,6 +1,7 @@
 import { type AudioEngine } from '@fc/audio';
 import { buildDrill } from '@fc/drills';
 import { describe, expect, it, vi } from 'vitest';
+import { guitarPart } from './guitar';
 import { type PlannedSound, planPlayback, startPlayback } from './playback';
 
 const scale = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' });
@@ -43,6 +44,34 @@ describe('planPlayback', () => {
 		const eighths = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', noteLength: 0.5 });
 		const tones = of(planPlayback(eighths, { bpm: 168, metronome: false, guide: true }), 'tone');
 		expect(tones[0].duration).toBe(0.3);
+	});
+
+	it('swings the metronome with a shuffle: a quieter click on the last third of each beat, count-in too', () => {
+		const shuffle = buildDrill({ type: 'progression', key: 9, scale: 'major', progression: 'blues', strum: 'shuffle' });
+		const clicks = of(planPlayback(shuffle, { bpm: 60, metronome: true, guide: false }), 'click');
+		const offBeats = clicks.filter((click) => click.offBeat);
+		expect(clicks).toHaveLength(2 * (4 + 48));
+		expect(offBeats.slice(0, 2).map((click) => click.time)).toEqual([-4 + 2 / 3, -3 + 2 / 3]);
+		expect(offBeats.every((click) => !click.strong)).toBe(true);
+		expect(
+			of(planPlayback(progression, { bpm: 60, metronome: true, guide: false }), 'click').some((c) => c.offBeat)
+		).toBe(false);
+	});
+
+	it('strums a shuffle on the swung clicks', () => {
+		const shuffle = buildDrill({ type: 'progression', key: 9, scale: 'major', progression: 'blues', strum: 'shuffle' });
+		const part = guitarPart(shuffle);
+		const sounds = planPlayback(shuffle, {
+			bpm: 60,
+			metronome: true,
+			guide: true,
+			strings: part.midi,
+			strums: part.strokes
+		});
+		const offBeats = of(sounds, 'click').filter((click) => click.offBeat && click.time >= 0);
+		const plucks = of(sounds, 'string').map((sound) => sound.time);
+		expect(offBeats).toHaveLength(48);
+		for (const click of offBeats) expect(plucks.some((time) => Math.abs(time - click.time) < 1e-9)).toBe(true);
 	});
 
 	it('always puts a bass note under each chord of a progression', () => {

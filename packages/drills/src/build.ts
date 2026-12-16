@@ -1,4 +1,5 @@
 import {
+	type Chord,
 	CHORD_ORDERS,
 	chordIntervals,
 	chordShape,
@@ -13,7 +14,7 @@ import {
 	parseChordSymbol,
 	PATTERNS,
 	pitchClass,
-	PROGRESSIONS,
+	progressionChords,
 	RHYTHMS,
 	rhythmSteps,
 	romanNumeral,
@@ -30,6 +31,8 @@ import type {
 	ChordChangesDrillSettings,
 	ChordDrillSettings,
 	Drill,
+	FindDrillSettings,
+	FindInterval,
 	DrillEvent,
 	DrillSettings,
 	FootName,
@@ -43,15 +46,17 @@ import type {
 	TabRest,
 	TabSlur
 } from './drill';
-import { STRUM_PATTERNS, STRUM_STEPS, type StrumPatternName } from './strum';
+import { STRUM_PATTERNS, strumStepBeat, type StrumPatternName } from './strum';
 
 const BEATS_PER_BAR = 4;
 /** MIDI note of the C that scale drills on keys start from. */
 const KEYS_BASE = 48;
 /** How many bars a rhythm drill repeats its pattern for. */
 const RHYTHM_BARS = 4;
-/** How many times a progression drill plays its four bars. */
-const PROGRESSION_REPEATS = 2;
+/** A progression drill repeats its bars until it lasts at least this many: a four-bar one twice, the blues once. */
+const PROGRESSION_BARS = 8;
+/** How many times a chord changes drill plays its chords. */
+const CHANGES_REPEATS = 2;
 
 /** The highest fret a tab drill may use on each instrument. */
 export const NECK_FRETS: Readonly<Record<StringedInstrument, number>> = { guitar: 22, ukulele: 15 };
@@ -89,17 +94,18 @@ const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): DrillEvent[] => {
 	const { key, scale } = settings;
 	const names = noteNames(key, parentIntervals(scale));
-	let degrees: readonly number[];
+	const sevenths = settings.sevenths ?? false;
+	let chords: Chord[];
 	if (settings.type === 'progression') {
-		const bars = PROGRESSIONS[settings.progression];
-		degrees = Array.from({ length: PROGRESSION_REPEATS }, () => bars).flat();
+		const bars = progressionChords(key, scale, settings.progression, sevenths);
+		chords = Array.from({ length: Math.ceil(PROGRESSION_BARS / bars.length) }, () => bars).flat();
 	} else {
-		degrees = typeof settings.order === 'string' ? CHORD_ORDERS[settings.order] : settings.order;
+		const degrees = typeof settings.order === 'string' ? CHORD_ORDERS[settings.order] : settings.order;
+		chords = degrees.map((degree) => diatonicChord(key, scale, degree, sevenths));
 	}
 
 	let previous: number[] | null = null;
-	return degrees.map((degree, i) => {
-		const chord = diatonicChord(key, scale, degree, settings.sevenths ?? false);
+	return chords.map((chord, i) => {
 		const midi = voiceChord(chord, previous, settings.voicing ?? 'led');
 		previous = midi;
 		return {
@@ -110,7 +116,7 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 			label: chordSymbol(chord, names),
 			detail: romanNumeral(chord, scale),
 			chord,
-			...strumSteps(settings.type === 'progression' ? settings.strum : undefined, i * BEATS_PER_BAR, 1)
+			...(settings.type === 'progression' ? strumSteps(settings.strum, i * BEATS_PER_BAR, 1) : {})
 		};
 	});
 };
@@ -118,11 +124,10 @@ const chordEvents = (settings: ChordDrillSettings | ProgressionDrillSettings): D
 /** Every strum step across `bars` bars from `beat`, or nothing without a pattern. */
 const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: number): { strum?: StrumStep[] } => {
 	if (!pattern) return {};
-	const { strokes } = STRUM_PATTERNS[pattern];
-	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	const { strokes, swing } = STRUM_PATTERNS[pattern];
 	return {
 		strum: Array.from({ length: bars }, (_, bar) =>
-			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + step * stepLength, stroke }))
+			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing), stroke }))
 		).flat()
 	};
 };
@@ -135,7 +140,7 @@ const changesNames = (settings: ChordChangesDrillSettings) =>
 
 const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 	const tuning = drillTuning(settings);
-	const changes = Array.from({ length: PROGRESSION_REPEATS }, () => settings.chords).flat();
+	const changes = Array.from({ length: CHANGES_REPEATS }, () => settings.chords).flat();
 	let beat = 0;
 	return changes.map((change): DrillEvent => {
 		const bars = change.bars ?? 1;
@@ -238,6 +243,98 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 	return events;
 };
 
+/** Pitch classes with no sharp or flat. */
+const NATURALS = new Set([0, 2, 4, 5, 7, 9, 11]);
+
+/** The name of each interval up to an octave, by its semitones. */
+export const INTERVAL_NAMES: readonly string[] = [
+	'Unison',
+	'Minor second',
+	'Major second',
+	'Minor third',
+	'Major third',
+	'Fourth',
+	'Tritone',
+	'Fifth',
+	'Minor sixth',
+	'Major sixth',
+	'Minor seventh',
+	'Major seventh',
+	'Octave'
+];
+
+/** Frets a find drill looks for a note in: the open string to the octave. */
+const FIND_FRETS = 12;
+
+const isInterval = (question: FindDrillSettings['find'][number]): question is FindInterval => 'interval' in question;
+
+const findNames = (settings: FindDrillSettings) =>
+	settings.find.some((question) => !isInterval(question) && writtenWithFlat(question.note))
+		? NOTE_NAMES_FLAT
+		: NOTE_NAMES_SHARP;
+
+/** Throw unless a string number is on the guitar. */
+const checkString = (at: string, string: number, strings: number) => {
+	if (!Number.isInteger(string) || string < 1 || string > strings) {
+		throw new RangeError(`${at} is on string ${string}, and the guitar has strings 1 to ${strings}`);
+	}
+};
+
+/** One question a bar, played on beat 3, after two beats to find it. Sharp and flat answers need `accidentals`. */
+const findEvents = (settings: FindDrillSettings): DrillEvent[] => {
+	const tuning = TUNINGS.guitar;
+	const strings = tuning.strings.length;
+	const names = findNames(settings);
+	const events: DrillEvent[] = [];
+	for (const [i, question] of settings.find.entries()) {
+		const at = `Question ${i + 1} of the find the note drill`;
+		checkString(at, question.string, strings);
+		const open = noteAt(tuning, strings - question.string, 0);
+		let midi: number;
+		let frets: number[];
+		let detail: string;
+		if (isInterval(question)) {
+			const { from, interval } = question;
+			checkString(at, from.string, strings);
+			if (!Number.isInteger(interval) || interval < 1 || interval > 12) {
+				throw new RangeError(`${at} asks for ${interval} semitones, and an interval is 1 to 12`);
+			}
+			if (!Number.isInteger(from.fret) || from.fret < 0 || from.fret > NECK_FRETS.guitar) {
+				throw new RangeError(`${at} starts at fret ${from.fret}, off a neck of frets 0 to ${NECK_FRETS.guitar}`);
+			}
+			const start = noteAt(tuning, strings - from.string, from.fret);
+			midi = start + interval;
+			const fret = midi - open;
+			if (fret < 0 || fret > NECK_FRETS.guitar) {
+				throw new RangeError(`${at} lands at fret ${fret} of string ${question.string}, off the neck`);
+			}
+			frets = [fret];
+			detail = `${INTERVAL_NAMES[interval]} up from ${names[pitchClass(start)]}`;
+		} else {
+			const { root } = parseChordSymbol(question.note);
+			const lowest = pitchClass(root - open);
+			frets = lowest + 12 <= FIND_FRETS ? [lowest, lowest + 12] : [lowest];
+			midi = open + lowest;
+			detail = `On string ${question.string}`;
+		}
+		if (!settings.accidentals && !NATURALS.has(pitchClass(midi))) continue;
+		events.push({
+			beat: events.length * BEATS_PER_BAR + 2,
+			duration: 2,
+			midi: [midi],
+			pitchClasses: [pitchClass(midi)],
+			label: names[pitchClass(midi)],
+			detail,
+			find: {
+				string: question.string,
+				frets,
+				...(isInterval(question) ? { from: { ...question.from }, interval: question.interval } : {})
+			}
+		});
+	}
+	return events;
+};
+
 const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 	const rhythm = RHYTHMS[settings.rhythm];
 	const stepsPerBar = rhythm.stepsPerBar ?? 16;
@@ -270,11 +367,12 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 /**
  * Turn a drill's settings into the timed list of notes, chords or hits to play.
  *
- * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar. Chord changes
+ * Scale and chord drills are laid out for keys. Chord and progression drills play one chord per bar, and a progression
+ * repeats until it fills eight bars: a four-bar one twice, the twelve-bar blues once. Chord changes
  * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
- * each chord's event and changes nothing else. Tab drills play their notes once, as written. A bent note is labeled
+ * each chord's event and changes nothing else; a swung pattern puts each off-beat two thirds of the way through its beat. Tab drills play their notes once, as written. A bent note is labeled
  * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
- * string throws.
+ * string throws. Find the note drills ask one note a bar and leave out sharps and flats unless asked for them.
  *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */
@@ -288,7 +386,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 					? changesEvents(settings)
 					: settings.type === 'tab'
 						? tabEvents(settings)
-						: chordEvents(settings);
+						: settings.type === 'find'
+							? findEvents(settings)
+							: chordEvents(settings);
 	if (events.length === 0) throw new Error('A drill needs at least one event');
 
 	const last = events[events.length - 1];
@@ -302,7 +402,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 					? changesNames(settings)
 					: settings.type === 'tab'
 						? tabNames(settings)
-						: noteNames(settings.key, parentIntervals(settings.scale)),
+						: settings.type === 'find'
+							? findNames(settings)
+							: noteNames(settings.key, parentIntervals(settings.scale)),
 		events,
 		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
@@ -317,7 +419,7 @@ export const buildDrill = (settings: DrillSettings): Drill => {
  * @example drillTuning({ type: 'changes', chords: [{ chord: 'D5' }], tuning: 'dropD' }).name // 'Drop D'
  */
 export const drillTuning = (settings: DrillSettings): Tuning =>
-	settings.type !== 'rhythm' && settings.tuning ? TUNINGS[settings.tuning] : TUNINGS.guitar;
+	'tuning' in settings && settings.tuning ? TUNINGS[settings.tuning] : TUNINGS.guitar;
 
 /** Whether a drill is graded and shown a chord at a time: chord, progression and chord changes drills. */
 export const isChordDrill = (settings: DrillSettings): boolean =>

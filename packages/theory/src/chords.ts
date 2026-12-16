@@ -214,16 +214,38 @@ export const parseChordSymbol = (symbol: string): Pick<Chord, 'root' | 'quality'
 	return { root: pitchClass(LETTERS[match[1]] + accidental), quality };
 };
 
-export type ProgressionName = '1564' | '1645' | '1637' | '251' | '1451' | '6415';
+export type ProgressionName = '1564' | '1645' | '1637' | '251' | '1451' | '6415' | 'blues';
 
-/** Four-bar chord progressions as scale degrees, one chord per bar. */
+/** Chord progressions as scale degrees, one chord per bar: six of four bars and the twelve-bar blues. */
 export const PROGRESSIONS: Readonly<Record<ProgressionName, readonly number[]>> = {
 	'1564': [0, 4, 5, 3],
 	'1645': [0, 5, 3, 4],
 	'1637': [0, 5, 2, 6],
 	'251': [1, 4, 0, 0],
 	'1451': [0, 3, 4, 0],
-	'6415': [5, 3, 0, 4]
+	'6415': [5, 3, 0, 4],
+	blues: [0, 0, 0, 0, 3, 3, 0, 0, 4, 3, 0, 0]
+};
+
+/** Progressions whose every chord takes one quality, whatever the scale says: the blues is all dominant sevenths. */
+const PROGRESSION_QUALITY: Readonly<Partial<Record<ProgressionName, ChordQuality>>> = { blues: '7' };
+
+/**
+ * The chord of each bar of a progression in a key.
+ *
+ * Chords are built on the scale, as `diatonicChord` builds them, except in the twelve-bar blues, where each is a
+ * dominant seventh on its degree's root.
+ *
+ * @example progressionChords(9, 'major', 'blues').map((chord) => chord.root) // [9, 9, 9, 9, 2, 2, 9, 9, 4, 2, 9, 9]
+ */
+export const progressionChords = (key: number, scale: ScaleName, name: ProgressionName, seventh = false): Chord[] => {
+	const quality = PROGRESSION_QUALITY[name];
+	return PROGRESSIONS[name].map((degree) => {
+		if (quality === undefined) return diatonicChord(key, scale, degree, seventh);
+		const root = diatonicChord(key, scale, degree).root;
+		const intervals = chordIntervals(quality);
+		return { degree, intervals, quality, root, pitchClasses: intervals.map((interval) => pitchClass(root + interval)) };
+	});
 };
 
 export type ChordOrderName = 'up' | 'circle';

@@ -5,6 +5,7 @@ import {
 	chordSymbol,
 	diatonicChord,
 	parseChordSymbol,
+	progressionChords,
 	PROGRESSIONS,
 	romanNumeral
 } from './chords';
@@ -73,9 +74,45 @@ describe('romanNumeral', () => {
 	});
 });
 
+describe('progressionChords', () => {
+	const bluesIn = (key: number) =>
+		progressionChords(key, 'major', 'blues').map((chord) =>
+			chordSymbol(chord, noteNames(key, parentIntervals('major')))
+		);
+
+	it('plays the twelve-bar blues in A as I I I I, IV IV I I, V IV I I, each a dominant seventh', () => {
+		expect(bluesIn(9)).toEqual(['A7', 'A7', 'A7', 'A7', 'D7', 'D7', 'A7', 'A7', 'E7', 'D7', 'A7', 'A7']);
+		expect(progressionChords(9, 'major', 'blues').map((chord) => romanNumeral(chord, 'major'))).toEqual([
+			'I7',
+			'I7',
+			'I7',
+			'I7',
+			'IV7',
+			'IV7',
+			'I7',
+			'I7',
+			'V7',
+			'IV7',
+			'I7',
+			'I7'
+		]);
+	});
+
+	it('plays the twelve-bar blues in E', () => {
+		expect(bluesIn(4)).toEqual(['E7', 'E7', 'E7', 'E7', 'A7', 'A7', 'E7', 'E7', 'B7', 'A7', 'E7', 'E7']);
+		expect(progressionChords(4, 'minor', 'blues', true)[8].pitchClasses).toEqual([11, 3, 6, 9]);
+	});
+
+	it('builds the other progressions on the scale, as diatonicChord does', () => {
+		expect(progressionChords(0, 'major', '251', true)).toEqual(
+			[1, 4, 0, 0].map((degree) => diatonicChord(0, 'major', degree, true))
+		);
+	});
+});
+
 describe('PROGRESSIONS and CHORD_ORDERS', () => {
-	it('names each progression by its degrees, counting from 1', () => {
-		for (const [name, steps] of Object.entries(PROGRESSIONS)) {
+	it('names each four-bar progression by its degrees, counting from 1', () => {
+		for (const [name, steps] of Object.entries(PROGRESSIONS).filter(([name]) => name !== 'blues')) {
 			expect(
 				steps
 					.slice(0, name.length)

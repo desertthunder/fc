@@ -24,7 +24,9 @@
 		spellChord,
 		TYPE_LABELS
 	} from '#lib/chord-reference.js';
+	import ReferenceNav from '#lib/components/ReferenceNav.svelte';
 	import { TRACKS } from '#lib/lessons/index.js';
+	import { progressionSearch } from '#lib/progression-reference.js';
 
 	const KEYS_FROM = 48;
 	const KEYS_TO = 84;
@@ -89,6 +91,10 @@
 	};
 
 	const typeLabel = (quality: ChordQuality) => TYPE_LABELS[quality];
+
+	/** The Progressions page in a key, on its first progression. */
+	const progressionsIn = ({ root, scale }: { root: number; scale: 'major' | 'minor' }) =>
+		resolve('/(app)/reference/progressions') + progressionSearch({ key: root, scale, progression: '1564' });
 </script>
 
 <svelte:head>
@@ -103,6 +109,8 @@
 		<h1>Chords</h1>
 		<p class="lead">Every chord type in all twelve roots, in each shape on the neck. Pick a root and a type.</p>
 	</div>
+
+	<ReferenceNav current="chords" />
 
 	<section class="pickers" aria-label="Pick a chord">
 		<div class="field" role="group" aria-labelledby="root-label">
@@ -200,7 +208,11 @@
 			{#if keys.length > 0}
 				<ul>
 					{#each keys as found (found.key)}
-						<li>{found.numeral} in {found.key}</li>
+						<li>
+							{found.numeral} in
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved; only the search is added -->
+							<a href={progressionsIn(found)}>{found.key}</a>
+						</li>
 					{/each}
 				</ul>
 			{:else}

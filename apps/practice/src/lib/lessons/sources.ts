@@ -73,6 +73,31 @@ export const SOURCES = {
 		url: 'https://en.wikipedia.org/wiki/Alternate_picking'
 	},
 	bowStroke: { title: 'Bow stroke', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Bow_stroke' },
+	openChord: { title: 'Open chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Open_chord' },
+	firstChords: {
+		title: 'How to play guitar chords: the first 8 chords you need to learn',
+		author: 'Chris Bird',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/how-to-play-your-first-guitar-chords'
+	},
+	chordChanges: {
+		title: '5 tips to master chord changes',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/chords/5-tips-to-master-chord-changes'
+	},
+	strum: { title: 'Strum', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Strum' },
+	howToStrum: {
+		title: '6 ways to strum like a pro',
+		author: 'Nick Stoubis',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/techniques/how-to-strum-beginner-guitar-tips'
+	},
+	pendulumStrumming: {
+		title: 'Learn “pendulum” strumming – the secret to natural-sounding chords',
+		author: 'Jimmy Brown',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/beginner-lessons/pendulum-strumming'
+	},
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',

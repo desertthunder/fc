@@ -1,7 +1,7 @@
 <!--
 	@component
-	The guitar view's switches, beside the player: the tuning, a left-handed board, note names and stroke marks.
-	Every switch is saved.
+	The guitar view's switches, beside the player: the tuning, a left-handed board, note names, stroke marks and the
+	find the note switches. Every switch is saved.
 -->
 <script lang="ts">
 	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
@@ -19,9 +19,20 @@
 		names?: NoteNames;
 		/** The drill's tuning. Defaults to standard. */
 		tuning?: Tuning;
+		/** The drill is a find the note drill, so its switches apply. */
+		find?: boolean;
+		/** The find switches wait while a take plays, since sharps and flats change the notes asked. */
+		playing?: boolean;
 	};
 
-	let { tab, strokes, names = NOTE_NAMES_SHARP, tuning = TUNINGS.guitar }: Props = $props();
+	let {
+		tab,
+		strokes,
+		names = NOTE_NAMES_SHARP,
+		tuning = TUNINGS.guitar,
+		find = false,
+		playing = false
+	}: Props = $props();
 
 	const settings = $derived(practice.data.settings.guitar);
 	const open = $derived(openStrings(tuning, names));
@@ -47,6 +58,20 @@
 	<section aria-labelledby="picking">
 		<h2 id="picking">Picking</h2>
 		<Toggle checked={settings.strokes} disabled={!practice.ready} onchange={set('strokes')}>Stroke marks in tab</Toggle>
+	</section>
+{/if}
+
+{#if find}
+	<section aria-labelledby="find">
+		<h2 id="find">Find the note</h2>
+		<div class="switches">
+			<Toggle checked={settings.showPlace} disabled={!practice.ready} onchange={set('showPlace')}>
+				Show the place on beat 3
+			</Toggle>
+			<Toggle checked={settings.accidentals} disabled={!practice.ready || playing} onchange={set('accidentals')}>
+				Sharps and flats
+			</Toggle>
+		</div>
 	</section>
 {/if}
 

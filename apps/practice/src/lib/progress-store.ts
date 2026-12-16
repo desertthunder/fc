@@ -41,7 +41,9 @@ const guitarSettings = (saved: unknown): GuitarSettings => {
 		leftHanded: pick('leftHanded'),
 		dotNames: pick('dotNames'),
 		tabNames: pick('tabNames'),
-		strokes: pick('strokes')
+		strokes: pick('strokes'),
+		showPlace: pick('showPlace'),
+		accidentals: pick('accidentals')
 	};
 };
 
