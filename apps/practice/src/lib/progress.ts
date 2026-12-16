@@ -94,6 +94,12 @@ export const setStaffAboveTab = (data: PracticeData, on: boolean): PracticeData 
 	settings: { ...data.settings, staffAboveTab: on }
 });
 
+/** Pick the instrument every concept page opens on. */
+export const setInstrument = (data: PracticeData, instrument: Instrument): PracticeData => ({
+	...data,
+	settings: { ...data.settings, instrument }
+});
+
 /** Change some of the guitar view's switches. */
 export const setGuitar = (data: PracticeData, change: Partial<GuitarSettings>): PracticeData => ({
 	...data,
@@ -138,23 +144,4 @@ export const lastTake = (data: PracticeData, drillId: string): Take | undefined 
 export const bestScore = (data: PracticeData, drillId: string): number | null => {
 	const scores = data.takes.flatMap((take) => (take.drillId === drillId && take.score !== null ? [take.score] : []));
 	return scores.length ? Math.max(...scores) : null;
-};
-
-export type LessonProgress = {
-	/** How many of the lesson's drills have been played at least once. */
-	played: number;
-	total: number;
-	/** Best graded score for each drill that has one. */
-	best: Record<string, number>;
-};
-
-/** How far someone is through a lesson, given the ids of its drills. */
-export const lessonProgress = (data: PracticeData, drillIds: readonly string[]): LessonProgress => {
-	const played = new Set(data.takes.map((take) => take.drillId));
-	const best: Record<string, number> = {};
-	for (const id of drillIds) {
-		const score = bestScore(data, id);
-		if (score !== null) best[id] = score;
-	}
-	return { played: drillIds.filter((id) => played.has(id)).length, total: drillIds.length, best };
 };

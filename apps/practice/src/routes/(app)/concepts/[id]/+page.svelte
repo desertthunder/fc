@@ -1,0 +1,376 @@
+<script lang="ts">
+	import { Segmented } from '@fc/ui';
+	import { afterNavigate, replaceState } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import LessonFigure from '#lib/components/LessonFigure.svelte';
+	import LinkButton from '#lib/components/LinkButton.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
+	import {
+		type ConceptLink,
+		findConcept,
+		leadsTo,
+		linkTarget,
+		partsOf,
+		shownPart,
+		tagName
+	} from '#lib/concepts/index.js';
+	import { type Concept, PART_NAMES, type PartInstrument } from '#lib/concepts/types.js';
+	import { formatScore } from '#lib/describe.js';
+	import { isFigure } from '#lib/figures.js';
+	import { headingSlug, textParts } from '#lib/lesson-text.js';
+	import type { Section } from '#lib/lessons/types.js';
+	import { practice } from '#lib/practice.svelte.js';
+	import { bestScore, setInstrument } from '#lib/progress.js';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+	const concept = $derived(data.concept);
+	const parts = $derived(partsOf(concept));
+
+	/**
+	 * The instrument the address names with `?on=`. It is read after each navigation, in the browser, because the
+	 * page is built ahead of time with no address to read.
+	 */
+	let on = $state<string | null>(null);
+	afterNavigate(() => (on = page.url.searchParams.get('on')));
+
+	const shown = $derived(shownPart(concept, practice.data.settings.instrument, on));
+	const part = $derived(shown ? concept.parts[shown] : undefined);
+	const drills = $derived(part?.drills ?? []);
+	/** Examples in the idea play on the part shown, or on the saved instrument when the concept has no part. */
+	const voice = $derived(shown ?? practice.data.settings.instrument);
+
+	const builds = $derived(concept.buildsOn.flatMap((id) => findConcept(id) ?? []));
+	const leads = $derived(leadsTo(concept.id).flatMap((id) => findConcept(id) ?? []));
+
+	/** Using the switch saves the choice for every concept page and puts it in the address. */
+	const pick = (value: string) => {
+		const instrument = value as PartInstrument;
+		on = instrument;
+		practice.update((saved) => setInstrument(saved, instrument));
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved; only the search is added
+		void replaceState(`${conceptHref(concept)}?on=${instrument}`, page.state);
+	};
+
+	const conceptHref = (target: Concept) => resolve('/(app)/concepts/[id]', { id: target.id });
+	const linkHref = (link: ConceptLink) =>
+		`${conceptHref(link.concept)}${link.on ? `?on=${link.on}` : ''}${link.heading ? `#${link.heading}` : ''}`;
+</script>
+
+<svelte:head>
+	<title>{concept.title}: practice</title>
+	<meta name="description" content={concept.summary} />
+</svelte:head>
+
+{#snippet sections(list: readonly Section[])}
+	{#each list as section, s (s)}
+		{#if section.heading}<h2 id={headingSlug(section.heading)}>{section.heading}</h2>{/if}
+		{#each section.blocks as block, i (i)}
+			{#if isFigure(block)}
+				<LessonFigure figure={block} instrument={voice} />
+			{:else}
+				<p>
+					{#each textParts(block.text) as text, p (p)}{#if 'lesson' in text}{@const link = linkTarget(
+								text.lesson,
+								text.heading
+							)}{#if link}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in linkHref -->
+								<a href={linkHref(link)}>
+									{link.concept.title}
+								</a>{/if}{:else}{text.text}{/if}{/each}{#each block.cites ?? [] as cite (cite)}<sup>
+							<a href="#source-{cite}" aria-label="Source {cite}">[{cite}]</a>
+						</sup>{/each}
+				</p>
+			{/if}
+		{/each}
+	{/each}
+{/snippet}
+
+{#snippet links(id: string, title: string, list: readonly Concept[])}
+	{#if list.length > 0}
+		<section class="links" aria-labelledby={id}>
+			<h2 {id}>{title}</h2>
+			<ul>
+				{#each list as other (other.id)}
+					<li><a href={conceptHref(other)}>{other.title}</a></li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
+{/snippet}
+
+<main class:rail={drills.length > 0}>
+	<div class="text">
+		<header>
+			<h1>{concept.title}</h1>
+			{#if concept.aka.length > 0}<p class="aka">Also called {concept.aka.join(', ')}</p>{/if}
+			<ul class="tags" aria-label="Tags">
+				{#each concept.tags as tag (tag)}<li>{tagName(tag)}</li>{/each}
+			</ul>
+		</header>
+
+		{@render sections(concept.sections)}
+
+		{#if shown && part}
+			<div class="switch">
+				{#if parts.length > 1}
+					<Segmented
+						label="Instrument"
+						items={parts.map((instrument) => ({ value: instrument, label: PART_NAMES[instrument] }))}
+						value={shown}
+						onpick={pick} />
+				{:else}
+					<p class="one">{PART_NAMES[shown]}</p>
+				{/if}
+			</div>
+			{@render sections(part.sections)}
+		{/if}
+	</div>
+
+	{#if drills.length > 0}
+		<aside aria-labelledby="drills">
+			<h2 id="drills">Drills</h2>
+			<ul class="drills">
+				{#each drills as drill (drill.id)}
+					{@const best = bestScore(practice.data, drill.id)}
+					<li>
+						<span class="title">{drill.title}</span>
+						<span class="meta">
+							{drill.bpm} bpm{#if practice.ready}, {best === null
+									? 'no best score yet'
+									: `best ${formatScore(best)}`}{/if}
+						</span>
+						<span class="actions">
+							<SaveButton drillId={drill.id} />
+							<LinkButton href={resolve(`/(app)/play?drill=${drill.id}`)}>Start</LinkButton>
+						</span>
+					</li>
+				{/each}
+			</ul>
+		</aside>
+	{/if}
+
+	<div class="after">
+		{@render links('builds-on', 'Builds on', builds)}
+		{@render links('leads-to', 'Leads to', leads)}
+
+		{#if concept.sources.length > 0}
+			<section class="sources" aria-labelledby="sources">
+				<h2 id="sources">Sources</h2>
+				<ol>
+					{#each concept.sources as source, i (source.url)}
+						<li id="source-{i + 1}">
+							<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
+							<a href={source.url} rel="external">{source.title}</a>{source.author ? `, ${source.author}` : ''}. {source.publisher}.
+						</li>
+					{/each}
+				</ol>
+			</section>
+		{/if}
+	</div>
+</main>
+
+<style>
+	main {
+		display: grid;
+		grid-template-columns: minmax(0, 42rem);
+		gap: var(--fc-space-8);
+		justify-content: center;
+		margin: 0 auto;
+		padding: var(--fc-space-8) var(--fc-space-8) var(--fc-space-16);
+	}
+
+	/* From 900px the drills sit in a rail on the right that stays in view while the text scrolls. */
+	@media (min-width: 900px) {
+		main.rail {
+			grid-template-columns: minmax(0, 42rem) minmax(16rem, 20rem);
+			grid-template-areas: 'text rail' 'after rail';
+			column-gap: 3rem;
+		}
+
+		.rail .text {
+			grid-area: text;
+		}
+
+		.rail .after {
+			grid-area: after;
+		}
+
+		.rail aside {
+			grid-area: rail;
+			align-self: start;
+			position: sticky;
+			top: var(--fc-space-8);
+			max-height: calc(100vh - 2 * var(--fc-space-8));
+			overflow-y: auto;
+		}
+	}
+
+	.text,
+	.after {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-4);
+		min-width: 0;
+	}
+
+	header {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-2);
+	}
+
+	h1 {
+		margin: 0;
+		font: 500 2.75rem / 1.1 var(--fc-font-title);
+	}
+
+	.aka {
+		margin: 0;
+		color: var(--fc-muted);
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fc-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.tags li {
+		padding: 0.125rem 0.5rem;
+		border: 1px solid var(--fc-line);
+		border-radius: var(--fc-radius);
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
+	}
+
+	a {
+		color: var(--fc-accent);
+	}
+
+	.text p {
+		margin: 0;
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+
+	h2 {
+		margin: var(--fc-space-4) 0 0;
+		font-size: 1.25rem;
+		font-weight: 500;
+	}
+
+	sup a {
+		margin-left: 0.125rem;
+		font-size: var(--fc-text-xs);
+		text-decoration: none;
+	}
+
+	.switch {
+		margin-top: var(--fc-space-4);
+		padding-top: var(--fc-space-4);
+		border-top: 1px solid var(--fc-line);
+	}
+
+	.switch .one {
+		font-weight: 500;
+	}
+
+	aside {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-3);
+	}
+
+	aside h2 {
+		margin: 0;
+		font-size: 1.0625rem;
+	}
+
+	.drills {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-2);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.drills li {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-2);
+		padding: 0.75rem var(--fc-space-4);
+		border: 1px solid var(--fc-line);
+		border-radius: var(--fc-radius-lg);
+	}
+
+	.title {
+		font-weight: 500;
+	}
+
+	.meta {
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
+	}
+
+	.actions {
+		display: flex;
+		gap: var(--fc-space-2);
+		align-items: center;
+	}
+
+	.links ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--fc-space-2) var(--fc-space-4);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.links a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.5rem;
+	}
+
+	.links h2,
+	.sources h2 {
+		margin: 0 0 var(--fc-space-2);
+		font-size: 0.9375rem;
+	}
+
+	.sources {
+		margin-top: var(--fc-space-4);
+		padding-top: var(--fc-space-4);
+		border-top: 1px solid var(--fc-line);
+	}
+
+	.sources ol {
+		display: flex;
+		flex-direction: column;
+		gap: 0.375rem;
+		margin: 0;
+		padding-left: 1.25rem;
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
+	}
+
+	.sources li:target {
+		color: var(--fc-fg);
+	}
+
+	@media (max-width: 40rem) {
+		main {
+			padding-inline: var(--fc-space-4);
+		}
+
+		h1 {
+			font-size: 2rem;
+		}
+	}
+</style>

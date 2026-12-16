@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../lessons/sources';
 import type { Lesson, LessonDrill, Paragraph, Section } from '../lessons/types';
+import { headingSlug, linkedLessons, textParts } from '../lesson-text';
 import { findDrill, LESSONS } from '../lessons';
 import { compose } from './compose';
 import {
@@ -10,8 +11,11 @@ import {
 	findConcept,
 	leadsTo,
 	linkProblems,
+	linkTarget,
 	mainTag,
 	orderProblems,
+	partsOf,
+	shownPart,
 	tagName,
 	tagProblems
 } from '.';
@@ -337,6 +341,83 @@ describe('links between concepts', () => {
 		expect(orderProblems([concept('a', ['b']), concept('b')])).toEqual(['a sits above b, which it builds on']);
 		expect(orderProblems([concept('a', ['b'], ['chords']), concept('b')])).toEqual([]);
 		expect(orderProblems([concept('b'), concept('a', ['b'])])).toEqual([]);
+	});
+});
+
+describe('the instrument a page shows', () => {
+	const major = findConcept('major-scale')!;
+	const grid = findConcept('sixteenth-note-grid')!;
+
+	it('lists the parts a concept has, in the order Keys, Guitar, Pad', () => {
+		expect(partsOf(major)).toEqual(['keys', 'guitar']);
+		expect(partsOf(findConcept('flams-and-drags')!)).toEqual(['pad']);
+		expect(partsOf(concept('empty'))).toEqual([]);
+	});
+
+	it('opens on the saved instrument when the concept has a part for it', () => {
+		expect(shownPart(major, 'guitar')).toBe('guitar');
+		expect(shownPart(major, 'keys')).toBe('keys');
+	});
+
+	it('shows the first part when the saved instrument has none, without changing the saved choice', () => {
+		expect(shownPart(major, 'pad')).toBe('keys');
+		expect(shownPart(findConcept('note-names')!, 'keys')).toBe('guitar');
+		expect(shownPart(grid, 'guitar')).toBe(partsOf(grid)[0]);
+	});
+
+	it('lets ?on= win over the saved choice, and ignores it when the concept has no such part', () => {
+		expect(shownPart(major, 'keys', 'guitar')).toBe('guitar');
+		expect(shownPart(major, 'guitar', 'pad')).toBe('guitar');
+		expect(shownPart(major, 'guitar', 'nonsense')).toBe('guitar');
+	});
+
+	it('shows nothing for a concept with no part', () => {
+		expect(shownPart(concept('empty'), 'keys', 'keys')).toBeUndefined();
+	});
+});
+
+describe('links in the text', () => {
+	it('leads every link in every concept to a concept', () => {
+		let links = 0;
+		for (const one of CONCEPTS)
+			for (const paragraph of paragraphs(sectionsOf(one)))
+				for (const part of textParts(paragraph.text))
+					if ('lesson' in part) {
+						links++;
+						expect(linkTarget(part.lesson, part.heading), `${one.id} links to ${part.lesson}`).toBeDefined();
+					}
+		expect(links).toBeGreaterThan(0);
+		expect(CONCEPTS.flatMap((one) => paragraphs(sectionsOf(one))).flatMap((p) => linkedLessons(p.text)).length).toBe(
+			links
+		);
+	});
+
+	it('leads a concept id to its page', () => {
+		expect(linkTarget('modes')).toEqual({ concept: findConcept('modes') });
+		expect(linkTarget('nope')).toBeUndefined();
+	});
+
+	it("leads a lesson id to the concept its text went into, on that lesson's part", () => {
+		expect(linkTarget('chords-in-a-key')).toEqual({ concept: findConcept('chords-in-a-key') });
+		expect(linkTarget('chords-in-a-key-on-guitar')).toEqual({ concept: findConcept('chords-in-a-key'), on: 'guitar' });
+		expect(linkTarget('intervals-on-the-neck')).toEqual({ concept: findConcept('intervals') });
+		expect(linkTarget('first-chords')).toEqual({ concept: findConcept('open-chords') });
+	});
+
+	it('leads a heading to the concept and the part that hold it, and to the page when no part does', () => {
+		const major = findConcept('major-scale')!;
+		const heading = major.parts.guitar!.sections.find((section) => section.heading)!.heading!;
+		expect(linkTarget('major-scale-positions', headingSlug(heading))).toEqual({
+			concept: major,
+			on: 'guitar',
+			heading: headingSlug(heading)
+		});
+		expect(linkTarget('major-scale', headingSlug(heading))).toEqual({
+			concept: major,
+			on: 'guitar',
+			heading: headingSlug(heading)
+		});
+		expect(linkTarget('major-scale', 'no-such-heading')).toEqual({ concept: major });
 	});
 });
 

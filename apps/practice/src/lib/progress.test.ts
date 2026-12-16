@@ -5,7 +5,6 @@ import {
 	emptyPractice,
 	isSaved,
 	lastTake,
-	lessonProgress,
 	type PracticeData,
 	RECENT_SHOWN,
 	recentDrills,
@@ -13,6 +12,7 @@ import {
 	removeSaved,
 	saveDrill,
 	setGuitar,
+	setInstrument,
 	setStaffAboveTab,
 	type Take,
 	TAKES_KEPT,
@@ -111,10 +111,6 @@ describe('progress', () => {
 		expect(bestScore(data, 'b')).toBeNull();
 		expect(lastTake(data, 'c')).toBeUndefined();
 	});
-
-	it('counts the drills of a lesson that have been played, graded or not', () => {
-		expect(lessonProgress(data, ['a', 'b', 'c'])).toEqual({ played: 2, total: 3, best: { a: 0.8 } });
-	});
 });
 
 describe('setStaffAboveTab', () => {
@@ -125,6 +121,16 @@ describe('setStaffAboveTab', () => {
 		expect(on.settings).toEqual({ instrument: 'keys', timingOffset: 0, staffAboveTab: true, guitar: DEFAULT_GUITAR });
 		expect(on.saved).toBe(data.saved);
 		expect(setStaffAboveTab(on, false).settings.staffAboveTab).toBe(false);
+	});
+});
+
+describe('setInstrument', () => {
+	it('starts on keys and changes only that setting', () => {
+		const data = emptyPractice();
+		expect(data.settings.instrument).toBe('keys');
+		const guitar = setInstrument(data, 'guitar');
+		expect(guitar.settings).toEqual({ ...data.settings, instrument: 'guitar' });
+		expect(guitar.saved).toBe(data.saved);
 	});
 });
 

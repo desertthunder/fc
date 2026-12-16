@@ -1,12 +1,12 @@
 /**
- * How deep a page sits: the landing page, then the section pages, then a lesson, then the drill player.
+ * How deep a page sits: the landing page, then the section pages, then a concept, then the drill player.
  * Going deeper moves forward and coming back moves back, so the transition between pages shows which way you went.
  */
 export const pageDepth = (pathname: string): number => {
 	const path = pathname.replace(/\/+$/, '') || '/';
 	if (path === '/') return 0;
 	if (path === '/play') return 3;
-	if (/^\/lessons\/[^/]+$/.test(path)) return 2;
+	if (/^\/concepts\/[^/]+$/.test(path)) return 2;
 	return 1;
 };
 
@@ -14,7 +14,7 @@ export const pageDepth = (pathname: string): number => {
 export type NavDirection = 'forward' | 'back' | 'same';
 
 /**
- * @example navDirection('/saved', '/lessons/melody-moves') // 'forward'
+ * @example navDirection('/saved', '/concepts/modes') // 'forward'
  */
 export const navDirection = (from: string, to: string): NavDirection => {
 	const change = pageDepth(to) - pageDepth(from);
