@@ -1,7 +1,7 @@
-import type { TabNote, TabStroke } from '@fc/drills';
+import type { StrumPatternName, TabNote, TabStroke } from '@fc/drills';
 import type { FretDot } from '@fc/ui';
 import { SOURCES } from './sources';
-import type { Lesson, LessonDrill } from './types';
+import type { ChordShape, Lesson, LessonDrill } from './types';
 
 /** Every guitar lesson starts its drills here. */
 const START_BPM = 60;
@@ -377,6 +377,279 @@ export const pickingDownAndUp: Lesson = {
 			'The first drill again. Keep the strokes as even as they were at 60.',
 			FASTER_BPM,
 			QUARTER_DOWNS
+		)
+	]
+};
+
+const changes = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	chords: readonly string[],
+	strum?: StrumPatternName
+): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'changes', chords: chords.map((chord) => ({ chord })), ...(strum ? { strum } : {}) }
+});
+
+/** The open shapes of lessons 3 and 4, fingered as the player's chord diagrams finger them. */
+export const OPEN_CHORDS = {
+	Em: { name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 1, 2, 0, 0, 0] },
+	Am: { name: 'Am', frets: [null, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] },
+	E: { name: 'E', frets: [0, 2, 2, 1, 0, 0], fingers: [0, 2, 3, 1, 0, 0] },
+	A: { name: 'A', frets: [null, 0, 2, 2, 2, 0], fingers: [0, 0, 1, 2, 3, 0] },
+	D: { name: 'D', frets: [null, null, 0, 2, 3, 2], fingers: [0, 0, 0, 1, 3, 2] },
+	G: { name: 'G', frets: [3, 2, 0, 0, 0, 3], fingers: [2, 1, 0, 0, 0, 3] },
+	C: { name: 'C', frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
+} as const satisfies Record<string, ChordShape>;
+
+/** Every chord of lesson 3, one bar each. */
+const SEVEN_CHORDS = ['Em', 'Am', 'E', 'A', 'D', 'G', 'C'];
+
+export const firstChords: Lesson = {
+	id: 'first-chords',
+	title: 'First chords',
+	summary: 'Em, Am, E, A, D, G and C, and the moves between them.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'An open chord leaves one or more strings unfretted, so they ring freely. The seven chords here are the open chords most songs start from. Each one sits in the first three frets.',
+					cites: [1]
+				},
+				{
+					text: 'Press with the very tip of each finger, just behind the fret wire. Getting closer to the fret does more than squeezing harder. Arch each finger so it comes down on the string from above and clears the string below it, or that open string goes dead.',
+					cites: [2]
+				},
+				{
+					text: 'Keep your thumb on the back of the neck, behind your fingers. When it creeps away you have to squeeze harder to hold the same notes.',
+					cites: [2]
+				},
+				{
+					text: 'A string marked X in a diagram stays silent. Start the strum on the first string that rings and let the pick pass over the ones below it.',
+					cites: [2, 3]
+				},
+				{
+					text: 'After you fret a chord, pick it one string at a time, low to high. Every string marked O or with a dot should ring. A string that buzzes needs the fingertip closer to the fret. A string that sounds dead is touched by the finger beside it.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Em, Am and E',
+			blocks: [
+				{ text: 'Em takes two fingers: 1 and 2 at fret 2 on the A and D strings. Strum all six strings.' },
+				{
+					text: 'Am keeps finger 2 where it was, on the D string at fret 2. Finger 3 goes beside it on the G string, and finger 1 on the B string at fret 1. The low E string stays silent, so start the strum on the A string.'
+				},
+				{
+					text: 'E is the Am shape moved across one string toward the low strings: fingers 2 and 3 on the A and D strings at fret 2, finger 1 on the G string at fret 1. Strum all six.'
+				},
+				{
+					kind: 'chords',
+					chords: [OPEN_CHORDS.Em, OPEN_CHORDS.Am, OPEN_CHORDS.E],
+					note: 'Em to Am: finger 2 stays on the D string. Am and E are the same shape, one string apart.',
+					caption: 'Em, Am and E.',
+					description:
+						'Three chord diagrams. Em: all six strings, finger 1 on the A string at fret 2, finger 2 on the D string at fret 2. Am: low E silent, finger 2 on the D string at fret 2, finger 3 on the G string at fret 2, finger 1 on the B string at fret 1. E: all six strings, finger 2 on the A string at fret 2, finger 3 on the D string at fret 2, finger 1 on the G string at fret 1'
+				}
+			]
+		},
+		{
+			heading: 'A and D',
+			blocks: [
+				{
+					text: 'A puts fingers 1, 2 and 3 side by side at fret 2 on the D, G and B strings. They will not all fit right behind the fret, so finger 3 sits a little further back. Leave out the low E string.'
+				},
+				{
+					text: 'D is three notes on the top three strings: finger 1 on the G string at fret 2, finger 3 on the B string at fret 3 and finger 2 on the high E string at fret 2. Start the strum on the open D string and leave out the low E and A.'
+				},
+				{
+					kind: 'chords',
+					chords: [OPEN_CHORDS.A, OPEN_CHORDS.D],
+					note: 'A to D: finger 3 slides along the B string from fret 2 to fret 3. Keep it touching the string as it moves.',
+					caption: 'A and D.',
+					description:
+						'Two chord diagrams. A: low E silent, fingers 1, 2 and 3 at fret 2 on the D, G and B strings. D: low E and A silent, finger 1 on the G string at fret 2, finger 3 on the B string at fret 3, finger 2 on the high E string at fret 2'
+				}
+			]
+		},
+		{
+			heading: 'G and C',
+			blocks: [
+				{
+					text: 'G spans all six strings: finger 2 on the low E string at fret 3, finger 1 on the A string at fret 2 and finger 3 on the high E string at fret 3. The middle three strings ring open.'
+				},
+				{
+					text: 'C is a staircase down from the A string: finger 3 at fret 3 on the A string, finger 2 at fret 2 on the D string and finger 1 at fret 1 on the B string. Leave out the low E.'
+				},
+				{
+					kind: 'chords',
+					chords: [OPEN_CHORDS.G, OPEN_CHORDS.C],
+					note: 'G to C: finger 3 stays at fret 3 and crosses from the high E string to the A string. Move it first, then fingers 2 and 1 drop in.',
+					caption: 'G and C.',
+					description:
+						'Two chord diagrams. G: all six strings, finger 2 on the low E string at fret 3, finger 1 on the A string at fret 2, finger 3 on the high E string at fret 3. C: low E silent, finger 3 on the A string at fret 3, finger 2 on the D string at fret 2, finger 1 on the B string at fret 1'
+				},
+				{
+					text: 'D to G works the same way: finger 3 stays at fret 3 and moves one string, from the B string to the high E string. Fingers 1 and 2 cross to the low strings.'
+				}
+			]
+		},
+		{
+			heading: 'Changing chords',
+			blocks: [
+				{
+					text: 'Look for the finger that stays put or slides along its string, and let it guide the others. Keep the other fingers low over the strings and put them down together, not one at a time. Know which chord comes next before the bar ends.',
+					cites: [4]
+				},
+				{
+					text: 'In these drills the strumming hand plays down on each beat and never stops for the fretting hand. If a chord is not ready on beat 1, strum anyway. The fingers learn to arrive in time.',
+					cites: [4]
+				}
+			]
+		}
+	],
+	sources: [SOURCES.openChord, SOURCES.firstChords, SOURCES.guitarNotation, SOURCES.chordChanges],
+	drills: [
+		changes(
+			'first-chords/seven-chords',
+			'All seven chords, one bar each',
+			'Em, Am, E, A, D, G and C. Strum down on each beat and leave out the strings marked X.',
+			START_BPM,
+			SEVEN_CHORDS
+		),
+		changes(
+			'first-chords/em-am',
+			'Em to Am',
+			'Finger 2 stays on the D string. Lift the other one and put the new two down together.',
+			START_BPM,
+			['Em', 'Am', 'Em', 'Am']
+		),
+		changes(
+			'first-chords/a-d',
+			'A to D',
+			'Finger 3 slides along the B string between frets 2 and 3. Start the D strum on the D string.',
+			START_BPM,
+			['A', 'D', 'A', 'D']
+		),
+		changes(
+			'first-chords/g-c-g-d',
+			'G to C, and D to G',
+			'Finger 3 stays at fret 3 in every change and moves across the strings. Lead with it.',
+			START_BPM,
+			['G', 'C', 'G', 'D']
+		),
+		changes(
+			'first-chords/seven-chords-faster',
+			'All seven chords, faster',
+			'The first drill again. Every string that should ring still rings.',
+			FASTER_BPM,
+			SEVEN_CHORDS
+		)
+	]
+};
+
+export const strumming: Lesson = {
+	id: 'strumming',
+	title: 'Strumming',
+	summary: 'The hand swings down and up on every eighth and misses the strings on some.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A strum brushes the pick across several strings in one sweep. A strum pattern is a set order of strokes that repeats, here every bar.',
+					cites: [1]
+				},
+				{
+					text: 'A downstroke sweeps from the low strings to the high ones. An upstroke comes back across the top three or four strings, not all six.'
+				},
+				{
+					text: 'Move from the wrist, loosely, and keep the elbow for accents. Strum lightly and quickly, and make the upstroke as loud as the downstroke. Angle the pick slightly across the strings.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'The swing',
+			blocks: [
+				{
+					text: 'Count eighth notes: 1 & 2 & 3 & 4 &. The hand swings down on every number and up on every &, all the time, like a pendulum. That is eight swings a bar.',
+					cites: [3]
+				},
+				{
+					text: 'A pattern is made by missing the strings on some swings. The hand still moves, but passes just above the strings so the chord keeps ringing. Because the swing never stops, a down is always on a number and an up always on an &, and the hand stays in time.',
+					cites: [3]
+				},
+				{
+					text: 'The strum row under the chord diagrams shows each swing of the bar. An arrow is a stroke, and a dashed cell is a swing that misses.'
+				}
+			]
+		},
+		{
+			heading: 'Three patterns',
+			blocks: [
+				{
+					text: 'Down on the beat strums only on the numbers and misses every &. Start here: it is the swing with half its strokes held back.'
+				},
+				{ text: 'Down, down up adds the & of beats 2 and 4: down on 1, down up on 2 &, down on 3, down up on 4 &.' },
+				{
+					text: 'The eight-step pattern is down on 1, a miss on its &, down up on 2 &, a miss on 3, then up on its &, and down up on 4 &. Written out: D . D U . U D U. The miss on 3 is the hard one: the hand swings down past the strings so it can come back up on the &.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'Changing on the beat',
+			blocks: [
+				{
+					text: 'Each drill changes chord every bar. Keep the strumming hand moving through the change: it sets the time, and the fretting hand has to keep up. Know the next chord before the bar ends.',
+					cites: [4]
+				},
+				{
+					text: 'The last up before beat 1 may catch a few open strings while the fingers move. That is normal. The new chord must be down by the downstroke on 1.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.strum, SOURCES.howToStrum, SOURCES.pendulumStrumming, SOURCES.chordChanges],
+	drills: [
+		changes(
+			'strumming/on-the-beat',
+			'Down on the beat',
+			'Em to Am. Swing up between the beats without touching the strings.',
+			START_BPM,
+			['Em', 'Am', 'Em', 'Am'],
+			'onTheBeat'
+		),
+		changes(
+			'strumming/down-down-up',
+			'Down, down up',
+			'A to D. The up strokes are as loud as the downs.',
+			START_BPM,
+			['A', 'D', 'A', 'D'],
+			'downDownUp'
+		),
+		changes(
+			'strumming/eight-step',
+			'The eight-step pattern',
+			'G, C, G, D. Swing down past the strings on 3 and catch them on the way up.',
+			START_BPM,
+			['G', 'C', 'G', 'D'],
+			'eightStep'
+		),
+		changes(
+			'strumming/on-the-beat-faster',
+			'Down on the beat, faster',
+			'The first drill again. The hand keeps swinging on every &.',
+			FASTER_BPM,
+			['Em', 'Am', 'Em', 'Am'],
+			'onTheBeat'
 		)
 	]
 };
