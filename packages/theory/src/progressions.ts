@@ -1,5 +1,4 @@
 import { parseChordSymbol, PROGRESSIONS, type ProgressionName } from './chords';
-import { SCALES, type ScaleName } from './scales';
 
 const ROMAN = ['i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii'];
 
@@ -50,27 +49,4 @@ export const parseProgression = (text: string): { progression: ProgressionName; 
 		(name) => spoken(PROGRESSIONS[name]).join() === degrees.join()
 	);
 	return progression && { progression, key };
-};
-
-/** Every name a scale answers to: its name and the one in brackets, such as "natural minor" and "aeolian". */
-const scaleNames = (name: ScaleName): string[] => {
-	const [main, other] = SCALES[name].name.toLowerCase().split(/\s*\(|\)/);
-	return [main, ...(other ? [other] : []), ...(name === 'minor' ? ['minor'] : [])].map((each) => words(each).join(' '));
-};
-
-/**
- * Read a scale with a root, such as `D dorian`, `f# minor pentatonic` or `A aeolian`. The word "scale" may follow.
- *
- * @example parseScale('Bb major scale') // { root: 10, scale: 'major' }
- */
-export const parseScale = (text: string): { root: number; scale: ScaleName } | undefined => {
-	const list = words(text);
-	const root = readRoot(list);
-	if (!root) return undefined;
-	const rest = list
-		.slice(root.used)
-		.filter((word, index, all) => !(word === 'scale' && index === all.length - 1))
-		.join(' ');
-	const scale = (Object.keys(SCALES) as ScaleName[]).find((name) => scaleNames(name).includes(rest));
-	return scale && { root: root.root, scale };
 };

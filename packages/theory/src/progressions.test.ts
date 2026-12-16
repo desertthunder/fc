@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseProgression, parseScale } from './reading';
+import { parseProgression } from './progressions';
 
 describe('parseProgression', () => {
 	it('reads roman numerals and digits the same, with spaces or hyphens', () => {
@@ -22,24 +22,5 @@ describe('parseProgression', () => {
 	it('refuses what is not a known progression', () => {
 		for (const text of ['', 'I', '1 2 3', 'ii V I in H', 'major scale', '8 5 1'])
 			expect(parseProgression(text)).toBeUndefined();
-	});
-});
-
-describe('parseScale', () => {
-	it('reads a root and a scale name in any case', () => {
-		expect(parseScale('D dorian')).toEqual({ root: 2, scale: 'dorian' });
-		expect(parseScale('f# minor pentatonic')).toEqual({ root: 6, scale: 'minorPentatonic' });
-		expect(parseScale('B♭ major scale')).toEqual({ root: 10, scale: 'major' });
-		expect(parseScale('e flat harmonic minor')).toEqual({ root: 3, scale: 'harmonicMinor' });
-	});
-
-	it('reads the name in brackets and plain "minor"', () => {
-		expect(parseScale('A aeolian')).toEqual({ root: 9, scale: 'minor' });
-		expect(parseScale('A minor')).toEqual({ root: 9, scale: 'minor' });
-		expect(parseScale('C ionian')).toEqual({ root: 0, scale: 'major' });
-	});
-
-	it('refuses text with no root or no scale', () => {
-		for (const text of ['dorian', 'D', 'D chord', 'H major', 'Am7']) expect(parseScale(text)).toBeUndefined();
 	});
 });

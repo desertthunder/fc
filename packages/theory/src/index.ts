@@ -4,7 +4,7 @@ export * from './harmonics';
 export * from './lattice';
 export * from './notes';
 export * from './patterns';
-export * from './reading';
+export * from './progressions';
 export * from './rhythms';
 export * from './scales';
 export * from './shapes';
