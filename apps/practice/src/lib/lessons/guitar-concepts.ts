@@ -72,19 +72,18 @@ export const chordsInAKeyOnGuitar: Lesson = {
 	id: 'chords-in-a-key-on-guitar',
 	title: 'Chords in a key on guitar',
 	summary: 'I, IV, V and vi in G and in C, named by roman numeral.',
-	needs: 'strumming',
 	sections: [
 		{
 			blocks: [
 				{
-					text: 'The open chords of playing lesson 3 are not a random set. G, C, D and Em are four chords of G major. C, G and Am are three of the same four chords in C major. This lesson names each one by its roman numeral, so one progression can be played in either key.'
+					text: 'The first open chords are not a random set. G, C, D and Em are four chords of G major. C, G and Am are three of the same four chords in C major. Here each one is named by its roman numeral, so one progression can be played in either key.'
 				},
 				{
 					text: 'A roman numeral names a chord by the scale degree of its root. A capital numeral is a chord with a major third above its root, and a lower-case one a chord with a minor third. In every major key, I, IV and V are major and vi is minor.',
 					cites: [1]
 				},
 				{
-					text: 'Why each chord of a key comes out major or minor is in the keys lesson [[chords-in-a-key]]. This lesson only finds the chords on the neck.'
+					text: 'Why each chord of a key comes out major or minor is in [[chords-in-a-key]]. Here the chords are only found on the neck.'
 				}
 			]
 		},
@@ -106,7 +105,7 @@ export const chordsInAKeyOnGuitar: Lesson = {
 			heading: 'C major',
 			blocks: [
 				{
-					text: 'In C major, I is C, IV is F, V is G and vi is Am. F is the only one that is not an open chord. Its full shape is a barre: finger 1 presses all six strings at fret 1. Playing lesson 10 teaches it.',
+					text: 'In C major, I is C, IV is F, V is G and vi is Am. F is the only one that is not an open chord. Its full shape is a barre: finger 1 presses all six strings at fret 1. [[barre-chords]] teaches it.',
 					cites: [3]
 				},
 				{
@@ -139,9 +138,7 @@ export const chordsInAKeyOnGuitar: Lesson = {
 				{
 					text: 'When the key changes, the numerals stay the same and the chords move. Say each numeral as you strum its chord, not the chord name.'
 				},
-				{
-					text: 'The drills strum down, down up from playing lesson 4, one chord a bar. Keep the strumming hand moving through each change.'
-				}
+				{ text: 'The drills strum down, down up, one chord a bar. Keep the strumming hand moving through each change.' }
 			]
 		}
 	],
@@ -293,7 +290,6 @@ export const intervalsOnTheNeck: Lesson = {
 	id: 'intervals-on-the-neck',
 	title: 'Intervals on the neck',
 	summary: 'One fret is a half step. Five interval shapes on two strings, and how each moves at the B string.',
-	needs: 'picking-down-and-up',
 	sections: [
 		{
 			blocks: [
@@ -495,7 +491,6 @@ export const notesOnTheNeck: Lesson = {
 	id: 'notes-on-the-neck',
 	title: 'Notes on the neck',
 	summary: 'The natural notes on strings 6 and 5, and octave shapes that carry them to the other strings.',
-	needs: 'picking-down-and-up',
 	sections: [
 		{
 			blocks: [
@@ -521,7 +516,7 @@ export const notesOnTheNeck: Lesson = {
 					cites: [1]
 				},
 				{
-					text: 'This lesson leaves out the sharps and flats. Each one sits on the fret between two natural notes, so once you know the naturals you know where they are.'
+					text: 'The drills leave out the sharps and flats. Each one sits on the fret between two natural notes, so once you know the naturals you know where they are.'
 				}
 			]
 		},
@@ -700,7 +695,6 @@ export const howAChordIsBuilt: Lesson = {
 	id: 'how-a-chord-is-built',
 	title: 'How a chord is built',
 	summary: 'Root, third and fifth inside the open chords, and the one note that turns major into minor.',
-	needs: 'first-chords',
 	sections: [
 		{
 			blocks: [
@@ -713,7 +707,7 @@ export const howAChordIsBuilt: Lesson = {
 					cites: [1, 2, 3]
 				},
 				{
-					text: 'A guitar chord rings up to six strings but has only three note names. The extra strings repeat the root, third or fifth in another octave. This lesson finds each of them in the open chords of [[first-chords]].'
+					text: 'A guitar chord rings up to six strings but has only three note names. The extra strings repeat the root, third or fifth in another octave. Each of them is found here in the open chords of [[first-chords]].'
 				}
 			]
 		},
@@ -728,7 +722,7 @@ export const howAChordIsBuilt: Lesson = {
 					text: 'Lift finger 1 off the G string and the third drops one fret, from G♯ to the open G. That is Em: E, G and B. Nothing else moves.'
 				},
 				{
-					text: 'Fender fingers Em with fingers 2 and 3, the same two fingers as in E, so the change is only finger 1. The player draws Em with fingers 1 and 2, as playing lesson 3 does. Either works.',
+					text: 'Fender fingers Em with fingers 2 and 3, the same two fingers as in E, so the change is only finger 1. The player draws Em with fingers 1 and 2, as [[first-chords]] does. Either works.',
 					cites: [3]
 				},
 				toneFigure(OPEN_CHORDS.Em, 'Em: the third is now the open G string, one fret lower.')
@@ -751,7 +745,7 @@ export const howAChordIsBuilt: Lesson = {
 			heading: 'D, G and C',
 			blocks: [
 				{
-					text: 'The other major chords of playing lesson 3 are built the same way. D is D, F♯ and A. G is G, B and D. C is C, E and G. In each, find the root first, then the third.'
+					text: 'The other major open chords are built the same way. D is D, F♯ and A. G is G, B and D. C is C, E and G. In each, find the root first, then the third.'
 				},
 				toneFigure(OPEN_CHORDS.D, 'D: the root is the open D string. The third, F♯, is on the high E string.'),
 				toneFigure(OPEN_CHORDS.G, 'G: the third, B, is on the A string and the open B string.'),
@@ -912,7 +906,6 @@ export const fiveShapesOfOneChord: Lesson = {
 	id: 'five-shapes-of-one-chord',
 	title: 'Five shapes of one chord',
 	summary: 'CAGED: the C, A, G, E and D forms of one chord, in order up the neck, and the notes neighbors share.',
-	needs: 'barre-chords',
 	sections: [
 		{
 			blocks: [
@@ -921,7 +914,7 @@ export const fiveShapesOfOneChord: Lesson = {
 					cites: [1, 2, 3]
 				},
 				{
-					text: 'Playing lesson 10 moved the E and A shapes up the neck as barre chords. The index finger takes the place of the nut. The C, G and D shapes move the same way, and each one moved is called a form: the C form, the G form and so on.',
+					text: '[[barre-chords]] moved the E and A shapes up the neck as barre chords. The index finger takes the place of the nut. The C, G and D shapes move the same way, and each one moved is called a form: the C form, the G form and so on.',
 					cites: [1, 2]
 				},
 				{
@@ -1142,12 +1135,11 @@ export const fivePositionsOfThePentatonic: Lesson = {
 	id: 'five-positions-of-the-pentatonic',
 	title: 'Five positions of the pentatonic',
 	summary: 'A minor pentatonic in five positions up the neck, each on a form of Am, and how two positions join.',
-	needs: 'minor-pentatonic',
 	sections: [
 		{
 			blocks: [
 				{
-					text: 'Playing lesson 7 taught A minor pentatonic at fret 5. That is one of five positions. Together the five cover the neck, and each one is named for the chord form it sits on.',
+					text: '[[minor-pentatonic]] taught A minor pentatonic at fret 5. That is one of five positions. Together the five cover the neck, and each one is named for the chord form it sits on.',
 					cites: [2]
 				},
 				{
@@ -1163,7 +1155,7 @@ export const fivePositionsOfThePentatonic: Lesson = {
 					text: 'In each figure the A notes are squares, the rest of the chord form is filled and every other note of the scale is an outline. Find the chord form first, then the notes around it.'
 				},
 				{
-					text: 'Position 1 is the one from playing lesson 7. It sits on the E form of Am: the Em shape barred at fret 5.'
+					text: 'Position 1 is the one from [[minor-pentatonic]]. It sits on the E form of Am: the Em shape barred at fret 5.'
 				},
 				positionFigure(PENTATONIC_POSITIONS[0], 0, A, 'Am'),
 				{
@@ -1273,7 +1265,6 @@ export const majorScalePositions: Lesson = {
 	id: 'major-scale-positions',
 	title: 'Major scale positions',
 	summary: 'G major in five positions, each built on a form of the G chord, played in steps and in thirds.',
-	needs: 'minor-pentatonic',
 	sections: [
 		{
 			blocks: [
@@ -1290,7 +1281,7 @@ export const majorScalePositions: Lesson = {
 					cites: [4]
 				},
 				{
-					text: 'These positions have two or three notes on each string and span four or five frets. There are other ways to finger the scale, such as three notes on every string. This lesson keeps to the five positions, so the chord forms stay in view.',
+					text: 'These positions have two or three notes on each string and span four or five frets. There are other ways to finger the scale, such as three notes on every string. These drills keep to the five positions, so the chord forms stay in view.',
 					cites: [3]
 				}
 			]
@@ -1426,7 +1417,6 @@ export const minorScaleAndRelativeMinor: Lesson = {
 	id: 'minor-scale-and-relative-minor',
 	title: 'The minor scale and the relative minor',
 	summary: 'The natural minor is the minor pentatonic with two more notes. A minor and C major share every position.',
-	needs: 'minor-pentatonic',
 	sections: [
 		{
 			blocks: [
@@ -1435,7 +1425,7 @@ export const minorScaleAndRelativeMinor: Lesson = {
 					cites: [1]
 				},
 				{
-					text: 'The minor pentatonic of playing lesson 7 is the same scale with two notes left out: the 2nd and the ♭6th. In A those are B and F. Put them back and the pentatonic becomes the natural minor.',
+					text: 'The minor pentatonic of [[minor-pentatonic]] is the same scale with two notes left out: the 2nd and the ♭6th. In A those are B and F. Put them back and the pentatonic becomes the natural minor.',
 					cites: [2]
 				}
 			]
@@ -1452,7 +1442,7 @@ export const minorScaleAndRelativeMinor: Lesson = {
 					to: 10,
 					dots: minorPositionDots(MINOR_FIRST),
 					caption: 'A natural minor at fret 5. The triangles are B and F, the notes the pentatonic leaves out.',
-					description: `A natural minor from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}: the pentatonic of playing lesson 7 with B and F added. B is on ${placeList(
+					description: `A natural minor from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}: the A minor pentatonic at fret 5 with B and F added. B is on ${placeList(
 						MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 11)
 					)}. F is on ${placeList(MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 5))}`
 				},
@@ -1662,16 +1652,15 @@ export const sevenChordsUpTheNeck: Lesson = {
 	id: 'seven-chords-up-the-neck',
 	title: 'The seven chords of a key, up the neck',
 	summary: 'The chords of a major key as barre chords on strings 6 and 5, and where IV and V sit next to I.',
-	needs: 'barre-chords',
 	sections: [
 		{
 			blocks: [
 				{
-					text: 'A major key has seven chords, one on each note of its scale. I, IV and V are major, ii, iii and vi are minor, and vii° is diminished. Why is in the keys lesson [[chords-in-a-key]]. This lesson finds all seven on the neck.',
+					text: 'A major key has seven chords, one on each note of its scale. I, IV and V are major, ii, iii and vi are minor, and vii° is diminished. Why is in [[chords-in-a-key]]. Here all seven are found on the neck.',
 					cites: [1, 2]
 				},
 				{
-					text: '[[chords-in-a-key-on-guitar]] played four of them as open chords. Barre chords from playing lesson 10 reach all seven, and the same pattern of frets works in every key.'
+					text: '[[chords-in-a-key-on-guitar]] played four of them as open chords. Barre chords from [[barre-chords]] reach all seven, and the same pattern of frets works in every key.'
 				}
 			]
 		},
@@ -1724,7 +1713,7 @@ export const sevenChordsUpTheNeck: Lesson = {
 					cites: [3]
 				},
 				{
-					text: 'Around the circle is the other order from the keys lesson: I, IV, vii°, iii, vi, ii, V and back to I. Each root is a fourth above the last, except C to F♯ in G, which is a half step wider.'
+					text: 'Around the circle is the other order from [[chords-in-a-key]]: I, IV, vii°, iii, vi, ii, V and back to I. Each root is a fourth above the last, except C to F♯ in G, which is a half step wider.'
 				}
 			]
 		},
@@ -1911,7 +1900,6 @@ export const triadsOnTheTopThreeStrings: Lesson = {
 	id: 'triads-on-the-top-three-strings',
 	title: 'Triads on the top three strings',
 	summary: 'Three shapes of each triad on strings 3, 2 and 1, and moving to the closest shape of the next chord.',
-	needs: 'barre-chords',
 	sections: [
 		{
 			blocks: [
@@ -1924,7 +1912,7 @@ export const triadsOnTheTopThreeStrings: Lesson = {
 					cites: [1, 2]
 				},
 				{
-					text: 'This lesson names each shape by the note on top, on string 1: root on top, third on top or fifth on top. The top note is the one a listener hears first, and the one to follow when chords change.'
+					text: 'Each shape here is named by the note on top, on string 1: root on top, third on top or fifth on top. The top note is the one a listener hears first, and the one to follow when chords change.'
 				}
 			]
 		},
@@ -1960,7 +1948,7 @@ export const triadsOnTheTopThreeStrings: Lesson = {
 					cites: [3]
 				},
 				{
-					text: 'Count the frets the three fingers move in all and pick the shape with the fewest. When two shapes are just as close, this lesson takes the lower one.'
+					text: 'Count the frets the three fingers move in all and pick the shape with the fewest. When two shapes are just as close, take the lower one.'
 				},
 				movesTable(
 					ONE_FOUR_FIVE,
@@ -2093,7 +2081,6 @@ export const thirdsAndSixths: Lesson = {
 	id: 'thirds-and-sixths',
 	title: 'Thirds and sixths along a string pair',
 	summary: 'The major scale in two-note shapes, and which thirds and sixths are major and which minor.',
-	needs: 'minor-pentatonic',
 	sections: [
 		{
 			blocks: [
@@ -2102,7 +2089,7 @@ export const thirdsAndSixths: Lesson = {
 					cites: [1, 4]
 				},
 				{
-					text: '[[intervals-on-the-neck]] found thirds from any note. This lesson keeps to the notes of one key, G major, and plays the whole scale in thirds along one pair of strings.',
+					text: '[[intervals-on-the-neck]] found thirds from any note. Here the drills keep to the notes of one key, G major, and plays the whole scale in thirds along one pair of strings.',
 					cites: [4]
 				}
 			]

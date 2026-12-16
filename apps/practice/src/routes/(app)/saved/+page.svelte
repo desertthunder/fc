@@ -4,12 +4,13 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
-	import { findDrill, findLesson, type LessonDrill } from '#lib/lessons/index.js';
+	import { conceptOfDrill } from '#lib/concepts/index.js';
+	import { findDrill, type LessonDrill } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { exportFileName, exportPractice, importPractice } from '#lib/progress-store.js';
 	import { bestScore, lastTake, type PracticeData, recentDrills, removeSaved } from '#lib/progress.js';
 
-	/** Drills by id, leaving out any id that no lesson has any more. */
+	/** Drills by id, leaving out any id that no concept has any more. */
 	const drillsOf = (ids: readonly string[]) =>
 		ids.map((id) => findDrill(id)).filter((drill): drill is LessonDrill => drill !== undefined);
 
@@ -21,7 +22,7 @@
 		const take = lastTake(practice.data, drill.id);
 		const best = bestScore(practice.data, drill.id);
 		return {
-			lesson: findLesson(drill.id.split('/')[0]),
+			concept: conceptOfDrill(drill.id),
 			bpm: take?.bpm ?? drill.bpm,
 			last: take ? (take.score === null ? 'Played' : formatScore(take.score)) : 'Not played',
 			best: best === null ? (take ? 'Not graded' : 'None') : formatScore(best)
@@ -70,9 +71,9 @@
 	<li>
 		<div class="what">
 			<span class="title">{drill.title}</span>
-			{#if about.lesson}
+			{#if about.concept}
 				<span class="from">
-					From <a href={resolve('/(app)/lessons/[id]', { id: about.lesson.id })}>{about.lesson.title}</a>
+					From <a href={resolve('/(app)/concepts/[id]', { id: about.concept.id })}>{about.concept.title}</a>
 				</span>
 			{/if}
 		</div>

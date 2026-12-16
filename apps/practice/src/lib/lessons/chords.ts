@@ -211,7 +211,7 @@ export const fourChords: Lesson = {
 					cites: [1]
 				},
 				{
-					text: 'Start that second loop on vi and hear vi as home, and it becomes a minor-key loop: i, VI, III, VII. It is the chord loop from the first lesson.',
+					text: 'Start that second loop on vi and hear vi as home, and it becomes a minor-key loop: i, VI, III, VII. It is the chord loop from [[melody-moves]].',
 					cites: [1]
 				}
 			]

@@ -1,5 +1,6 @@
 import { isKey, ledgerLines, parsePitch, staffFor, type TabBar, tabView } from '@fc/ui';
 import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './lessons/types';
+import { rhythmProblems } from './rhythm-figure';
 
 /** Guitar strings a figure draws. */
 const STRINGS = 6;
@@ -57,6 +58,10 @@ export const figureProblems = (figure: Figure): string[] => {
 	if (!figure.caption.trim()) problems.push('no caption');
 	if (figure.kind !== 'table' && !figure.description.trim()) problems.push('no description');
 	switch (figure.kind) {
+		case 'rhythm': {
+			problems.push(...rhythmProblems(figure));
+			break;
+		}
 		case 'keyboard': {
 			if (figure.to <= figure.from) problems.push(`keys ${figure.from} to ${figure.to}`);
 			if (figure.notes.length === 0) problems.push('no marked notes');

@@ -12,7 +12,7 @@
 		chordSearch,
 		keysOf,
 		keysVoicing,
-		lessonsUsing,
+		conceptsUsing,
 		NECK_FRETS,
 		neckDots,
 		type PickedChord,
@@ -24,8 +24,7 @@
 		spellChord,
 		TYPE_LABELS
 	} from '#lib/chord-reference.js';
-	import ReferenceNav from '#lib/components/ReferenceNav.svelte';
-	import { TRACKS } from '#lib/lessons/index.js';
+	import { CONCEPTS } from '#lib/concepts/index.js';
 	import { progressionSearch } from '#lib/progression-reference.js';
 
 	const KEYS_FROM = 48;
@@ -47,7 +46,7 @@
 	const symbol = $derived(pickedSymbol(chord));
 	const shapes = $derived(chordShapes('guitar', chord.root, chord.quality));
 	const keys = $derived(keysOf(chord));
-	const lessons = $derived(lessonsUsing(chord, TRACKS));
+	const concepts = $derived(conceptsUsing(chord, CONCEPTS));
 
 	/** The shape whose dots the fretboard marks. Picking another chord goes back to its first shape. */
 	let picked = $state(0);
@@ -109,8 +108,6 @@
 		<h1>Chords</h1>
 		<p class="lead">Every chord type in all twelve roots, in each shape on the neck. Pick a root and a type.</p>
 	</div>
-
-	<ReferenceNav current="chords" />
 
 	<section class="pickers" aria-label="Pick a chord">
 		<div class="field" role="group" aria-labelledby="root-label">
@@ -220,20 +217,15 @@
 			{/if}
 		</div>
 		<div>
-			<h3>Lessons that use it</h3>
-			{#if lessons.length > 0}
+			<h3>Concepts that use it</h3>
+			{#if concepts.length > 0}
 				<ul>
-					{#each lessons as { lesson, track, number } (lesson.id)}
-						<li>
-							<a href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>
-								{track.short.charAt(0).toUpperCase() + track.short.slice(1)}
-								{number}: {lesson.title}
-							</a>
-						</li>
+					{#each concepts as concept (concept.id)}
+						<li><a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a></li>
 					{/each}
 				</ul>
 			{:else}
-				<p>No lesson plays it yet.</p>
+				<p>No drill plays it yet.</p>
 			{/if}
 		</div>
 	</section>

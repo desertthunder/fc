@@ -3,16 +3,16 @@ import { describe, expect, it } from 'vitest';
 import {
 	chordName,
 	chordSearch,
+	conceptsUsing,
 	keysOf,
 	keysVoicing,
-	lessonsUsing,
 	neckDots,
 	readChord,
 	shapeForm,
 	shapePlace,
 	spellChord
 } from './chord-reference';
-import { TRACKS } from './lessons';
+import { CONCEPTS } from './concepts';
 
 const names = (root: number, quality: Parameters<typeof spellChord>[0]['quality']) =>
 	spellChord({ root, quality }).map((tone) => tone.name);
@@ -135,15 +135,14 @@ describe('keysOf', () => {
 	});
 });
 
-describe('lessonsUsing', () => {
-	it('lists the lessons with a drill that plays the chord', () => {
-		const found = lessonsUsing({ root: 0, quality: '' }, TRACKS);
-		expect(found.length).toBeGreaterThan(0);
-		expect(found.every(({ track, lesson, number }) => track.lessons[number - 1] === lesson)).toBe(true);
-		expect(found.map(({ lesson }) => lesson.id)).toContain('chords-in-a-key');
+describe('conceptsUsing', () => {
+	it('lists the concepts with a drill that plays the chord', () => {
+		const found = conceptsUsing({ root: 0, quality: '' }, CONCEPTS);
+		expect(found.map((concept) => concept.id)).toContain('chords-in-a-key');
+		expect(found).toEqual(CONCEPTS.filter((concept) => found.includes(concept)));
 	});
 
 	it('lists none for a chord no drill plays', () => {
-		expect(lessonsUsing({ root: 1, quality: 'maj7#5' }, TRACKS)).toEqual([]);
+		expect(conceptsUsing({ root: 1, quality: 'maj7#5' }, CONCEPTS)).toEqual([]);
 	});
 });

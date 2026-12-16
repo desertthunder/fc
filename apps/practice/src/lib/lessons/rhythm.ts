@@ -32,6 +32,12 @@ export const feelingTheGrid: Lesson = {
 					cites: [1]
 				},
 				{
+					kind: 'rhythm',
+					bars: ['>... ..x. .... x...'],
+					caption: 'The tresillo: three hits in one bar, three eighths apart, then two.',
+					description: 'The tresillo in one bar of sixteenth notes'
+				},
+				{
 					text: 'Start with the patterns that land on the beat, and only then move the hands off it. If the foot wavers, slow down.'
 				}
 			]
@@ -99,7 +105,7 @@ export const sticksWarmUps: Lesson = {
 			heading: 'Rudiments',
 			blocks: [
 				{
-					text: 'Rudiments are the short sticking patterns drumming is built from. The Percussive Arts Society lists forty, in four families: rolls, diddles, flams and drags. This lesson starts with three of them.',
+					text: 'Rudiments are the short sticking patterns drumming is built from. The Percussive Arts Society lists forty, in four families: rolls, diddles, flams and drags. These drills start with three of them.',
 					cites: [1]
 				},
 				{

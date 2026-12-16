@@ -169,7 +169,7 @@ export const neckAndOpenStrings: Lesson = {
 						{ name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 2, 3, 0, 0, 0] },
 						{ name: 'C', frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
 					],
-					note: 'Em plays all six strings. C leaves out the low E string, marked X. Lesson 3 teaches both.',
+					note: 'Em plays all six strings. C leaves out the low E string, marked X. Both are open chords.',
 					caption: 'Two chord diagrams, to read rather than play yet.',
 					description:
 						'Two chord diagrams. Em: all six strings, with the A and D strings at fret 2. C: the low E string silent, A string at fret 3, D string at fret 2, G open, B string at fret 1, high E open'
@@ -297,7 +297,7 @@ export const pickingDownAndUp: Lesson = {
 		{
 			blocks: [
 				{
-					text: 'Every later lesson picks notes, so this one trains the picking hand on its own. Hold the pick between the pad of your thumb and the side of your index finger, with the index finger pointing toward the tip. Let only a little of the tip show for single notes. Hold it firmly but not tightly: too tight and the hand cramps, too loose and the pick slips.',
+					text: 'Almost everything on guitar picks notes, so this trains the picking hand on its own. Hold the pick between the pad of your thumb and the side of your index finger, with the index finger pointing toward the tip. Let only a little of the tip show for single notes. Hold it firmly but not tightly: too tight and the hand cramps, too loose and the pick slips.',
 					cites: [1]
 				}
 			]
@@ -680,7 +680,7 @@ export const sixteenthStrums: Lesson = {
 					cites: [1, 2]
 				},
 				{
-					text: 'The hand swings down on 1, up on e, down on & and up on a. That is the swing of lesson 4 at twice the speed: a full down and up every half beat. A down still always falls on a number or an &, and an up on an e or an a.',
+					text: 'The hand swings down on 1, up on e, down on & and up on a. That is the swing of [[strumming]] at twice the speed: a full down and up every half beat. A down still always falls on a number or an &, and an up on an e or an a.',
 					cites: [2]
 				}
 			]
@@ -824,7 +824,7 @@ export const powerChords: Lesson = {
 					cites: [1, 2]
 				},
 				{
-					text: 'Power chords are made for an electric guitar with distortion or overdrive. With distortion the root and fifth sound fuller and heavier, because their overtones line up. If you play through a guitar-to-USB cable, turn up the drive in your amp software for this lesson.',
+					text: 'Power chords are made for an electric guitar with distortion or overdrive. With distortion the root and fifth sound fuller and heavier, because their overtones line up. If you play through a guitar-to-USB cable, turn up the drive in your amp software for these drills.',
 					cites: [1]
 				}
 			]
@@ -922,7 +922,7 @@ export const powerChords: Lesson = {
 					cites: [5]
 				},
 				{
-					text: 'To get back to standard, tune string 6 up until the tuner reads E. By ear, fret string 6 at fret 5 and tune it until it matches the open A string, as in lesson 1.'
+					text: 'To get back to standard, tune string 6 up until the tuner reads E. By ear, fret string 6 at fret 5 and tune it until it matches the open A string, as in [[neck-and-open-strings]].'
 				},
 				{
 					text: 'Now the three lowest strings are D, A and D: a root, its fifth and the root again. Played open they are D5. Lay finger 1 flat across all three at one fret and the power chord moves with it: fret 2 is E5, fret 3 is F5 and fret 5 is G5. One finger moves as fast as the hand does.',
@@ -1086,7 +1086,7 @@ export const minorPentatonic: Lesson = {
 			heading: 'Three ways through it',
 			blocks: [
 				{
-					text: 'Up and down plays the twelve notes from the low A to the high C and back, with alternate picking as in lesson 2. Say the note names as you go.',
+					text: 'Up and down plays the twelve notes from the low A to the high C and back, with alternate picking as in [[picking-down-and-up]]. Say the note names as you go.',
 					cites: [2]
 				},
 				{
@@ -1095,7 +1095,9 @@ export const minorPentatonic: Lesson = {
 				{
 					text: 'In pairs of strings stays on two strings at a time, four notes up and four back down, then moves across one string. Each pair is a small shape of its own, and lead lines often stay inside one.'
 				},
-				{ text: 'Lesson 8 plays hammer-ons and pull-offs inside this position, and lesson 9 bends its notes.' }
+				{
+					text: '[[hammer-ons-pull-offs-and-slides]] plays hammer-ons and pull-offs inside this position, and [[bends-and-vibrato]] bends its notes.'
+				}
 			]
 		}
 	],
@@ -1253,7 +1255,7 @@ export const hammerOnsPullOffsAndSlides: Lesson = {
 			heading: 'In the position',
 			blocks: [
 				{
-					text: 'Every string of the pentatonic position from lesson 7 has two notes, so each string holds one hammer-on or one pull-off. The fourth drill pulls off down strings 1 to 4 and hammers back up. Fingers 1 and 3, or 1 and 4, do all the work, and the hand stays at fret 5.'
+					text: 'Every string of the pentatonic position from [[minor-pentatonic]] has two notes, so each string holds one hammer-on or one pull-off. The fourth drill pulls off down strings 1 to 4 and hammers back up. Fingers 1 and 3, or 1 and 4, do all the work, and the hand stays at fret 5.'
 				}
 			]
 		}
@@ -1384,7 +1386,7 @@ export const bendsAndVibrato: Lesson = {
 			blocks: [
 				{ text: 'The half-step bend raises D, on string 3 at fret 7, to E♭, the note at fret 8.', cites: [2] },
 				{
-					text: 'The whole-step bends raise the same D to E, the note at fret 9, and G, on string 2 at fret 8, to A, the note at fret 10. Both start in the pentatonic position of lesson 7 and both land on notes of the scale.'
+					text: 'The whole-step bends raise the same D to E, the note at fret 9, and G, on string 2 at fret 8, to A, the note at fret 10. Both start in the pentatonic position of [[minor-pentatonic]] and both land on notes of the scale.'
 				},
 				{
 					text: 'In the position, fret 8 belongs to finger 4, the weakest finger. For the bend on string 2 use finger 3 there instead, with fingers 1 and 2 behind it.',
@@ -1547,7 +1549,7 @@ export const barreChords: Lesson = {
 					cites: [2, 3]
 				},
 				{
-					text: 'After you fret a barre chord, pick it one string at a time, as in lesson 3. A string that buzzes is the one to fix.',
+					text: 'After you fret a barre chord, pick it one string at a time, as in [[first-chords]]. A string that buzzes is the one to fix.',
 					cites: [2]
 				},
 				{
@@ -1754,7 +1756,7 @@ export const octavesAndTremoloPicking: Lesson = {
 					cites: [1, 2]
 				},
 				{
-					text: 'With the root on string 5 the shape is the same: finger 1 on string 5, and finger 3 or 4 on string 3 two frets higher. Moved to strings 4 and 2, the top note sits three frets higher instead, because string 2 is tuned a major third above string 3, as in lesson 1.',
+					text: 'With the root on string 5 the shape is the same: finger 1 on string 5, and finger 3 or 4 on string 3 two frets higher. Moved to strings 4 and 2, the top note sits three frets higher instead, because string 2 is tuned a major third above string 3, as in [[neck-and-open-strings]].',
 					cites: [2]
 				},
 				{
@@ -1780,11 +1782,11 @@ export const octavesAndTremoloPicking: Lesson = {
 			heading: 'Tremolo picking',
 			blocks: [
 				{
-					text: 'Tremolo picking is the alternate picking of lesson 2, kept up fast and even on one note: down, up, down, up with no gap, so the note seems to hold and pulse. Surf guitar and many kinds of metal are built on it.',
+					text: 'Tremolo picking is the alternate picking of [[picking-down-and-up]], kept up fast and even on one note: down, up, down, up with no gap, so the note seems to hold and pulse. Surf guitar and many kinds of metal are built on it.',
 					cites: [3, 4]
 				},
 				{
-					text: 'Measured tremolo locks to the beat, most often in sixteenth notes: four picks a beat, counted 1 e & a as in lesson 5. The drills here play it that way.',
+					text: 'Measured tremolo locks to the beat, most often in sixteenth notes: four picks a beat, counted 1 e & a as in [[sixteenth-strums]]. The drills here play it that way.',
 					cites: [4]
 				},
 				{
@@ -1946,7 +1948,7 @@ export const pickingAcrossStrings: Lesson = {
 		{
 			blocks: [
 				{
-					text: 'Lesson 2 picked down and up on one string. Most lines cross strings, and the pick has to get from one string to the next without losing time. There are two common ways to do it: alternate picking and economy picking.',
+					text: '[[picking-down-and-up]] picked down and up on one string. Most lines cross strings, and the pick has to get from one string to the next without losing time. There are two common ways to do it: alternate picking and economy picking.',
 					cites: [2]
 				}
 			]
@@ -2004,7 +2006,7 @@ export const pickingAcrossStrings: Lesson = {
 					cites: [4]
 				},
 				{
-					text: 'The drill uses the A minor pentatonic position of lesson 7. Keep the pick close to the strings as it jumps, and let the fretting fingers lie lightly against the string being skipped so it stays quiet.'
+					text: 'The drill uses the A minor pentatonic position of [[minor-pentatonic]]. Keep the pick close to the strings as it jumps, and let the fretting fingers lie lightly against the string being skipped so it stays quiet.'
 				}
 			]
 		},
@@ -2135,7 +2137,7 @@ export const fingerpickingPatterns: Lesson = {
 					cites: [1, 2]
 				},
 				{
-					text: 'It is less common on a solid-body electric guitar than on an acoustic, but nothing about it is harder there. Set the pick down for this lesson.',
+					text: 'It is less common on a solid-body electric guitar than on an acoustic, but nothing about it is harder there. Set the pick down for these drills.',
 					cites: [1]
 				}
 			]
@@ -2180,7 +2182,7 @@ export const fingerpickingPatterns: Lesson = {
 					kind: 'chords',
 					chords: [OPEN_CHORDS.Em, OPEN_CHORDS.G, OPEN_CHORDS.C, OPEN_CHORDS.Am],
 					note: 'The thumb starts each pattern on the root: string 6 for Em and G, string 5 for C and Am.',
-					caption: 'The chords of the pattern drills, from lesson 3.',
+					caption: 'The chords of the pattern drills, the open chords G, C, D and Em.',
 					description:
 						'Four chord diagrams. Em: fingers 1 and 2 on the A and D strings at fret 2. G: finger 2 on the low E string at fret 3, finger 1 on the A string at fret 2, finger 3 on the high E string at fret 3. C: low E silent, finger 3 on the A string at fret 3, finger 2 on the D string at fret 2, finger 1 on the B string at fret 1. Am: low E silent, fingers 2 and 3 on the D and G strings at fret 2, finger 1 on the B string at fret 1'
 				},
@@ -2527,7 +2529,7 @@ export const artificialHarmonics: Lesson = {
 				},
 				{ text: 'Expect misses at first. Find the spot on one note before playing it in time.', cites: [4] },
 				{
-					text: 'Tab writes P.H. over a pinch harmonic, and its fret number in a diamond. Unlike a natural harmonic, an artificial one can take vibrato, as in lesson 9. The pinch drill plays the harmonic two octaves above the fretted note.',
+					text: 'Tab writes P.H. over a pinch harmonic, and its fret number in a diamond. Unlike a natural harmonic, an artificial one can take vibrato, as in [[bends-and-vibrato]]. The pinch drill plays the harmonic two octaves above the fretted note.',
 					cites: [1]
 				}
 			]

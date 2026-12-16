@@ -135,9 +135,50 @@ export type ExampleFigure = {
 	bpm?: number;
 };
 
+export type Meter = '4/4' | '3/4' | '5/4' | '6/8' | '7/8';
+
+export type NoteValueName = 'whole' | 'half' | 'quarter' | 'eighth' | 'sixteenth';
+
+/** One note or rest in a rhythm figure's row of note values, shown with its name and its length in beats. */
+export type RhythmValue = {
+	value: NoteValueName;
+	rest?: boolean;
+	dotted?: boolean;
+	/** A note held on through the next one, drawn with a tie between them. */
+	tiedTo?: Omit<RhythmValue, 'rest'>;
+};
+
+/**
+ * Bars drawn as a grid of steps with the count under each, and the note-value symbols. Each bar is a string with one
+ * character a step: `x` a hit, `>` an accented hit and `.` a rest. Spaces are ignored, so `'x... x.x. >... ....'`
+ * reads as four beats of sixteenths.
+ */
+export type RhythmFigure = FigureText & {
+	kind: 'rhythm';
+	/** Defaults to 4/4. In 6/8 and 7/8 the eighth note is the counted beat. */
+	meter?: Meter;
+	/**
+	 * Steps each counted beat is split into: 1, 2, 3 for triplets or 4 in x/4, and 1 or 2 in x/8. Defaults to 4 in x/4
+	 * and to 1 in x/8.
+	 */
+	split?: number;
+	/** Counted beats in each group, adding up to the meter, such as `[2, 3]` in 5/4. Defaults to 3+2 in 5/4, 3+3 in 6/8 and 2+2+3 in 7/8. */
+	groups?: readonly number[];
+	bars?: readonly string[];
+	/** Note values drawn in a row under the bars, each with its name and its length, counting a quarter note as one beat. */
+	values?: readonly RhythmValue[];
+};
+
 /** A picture, a table or an example between a section's paragraphs. */
 export type Figure =
-	ChordsFigure | FretboardFigure | KeyboardFigure | StaffFigure | TabFigure | TableFigure | ExampleFigure;
+	| ChordsFigure
+	| FretboardFigure
+	| KeyboardFigure
+	| StaffFigure
+	| TabFigure
+	| TableFigure
+	| ExampleFigure
+	| RhythmFigure;
 
 /** A paragraph or a figure, in the order they are read. */
 export type Block = Paragraph | Figure;
@@ -161,9 +202,9 @@ export type LessonDrill = {
 	settings: DrillSettings;
 };
 
-/** One idea, explained briefly with sources, and the drills that work on it. */
+/** One idea, explained briefly with sources, and the drills that work on it. Concepts are put together from lessons. */
 export type Lesson = {
-	/** Stable id, used in the address of the lesson's page. */
+	/** Stable id. Text links to a lesson by it until the text moves into concepts. */
 	id: string;
 	title: string;
 	/** One line for lists. */
@@ -171,25 +212,4 @@ export type Lesson = {
 	sections: Section[];
 	sources: Source[];
 	drills: LessonDrill[];
-	/**
-	 * Id of a lesson in another track that this one builds on, such as a concepts lesson that needs a playing lesson.
-	 * Its card links to that lesson. It never stops anyone opening this one.
-	 */
-	needs?: string;
-};
-
-export type TrackId = 'keys' | 'drums' | 'guitar-playing' | 'guitar-concepts';
-
-/**
- * The lessons for one instrument, in the order they are meant to be taken. There is no timetable: each person goes
- * at their own pace.
- */
-export type Track = {
-	id: TrackId;
-	title: string;
-	/** The track's name inside a sentence, as in "Needs playing lesson 7". */
-	short: string;
-	/** One line for lists. */
-	summary: string;
-	lessons: Lesson[];
 };

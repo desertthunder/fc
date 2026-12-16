@@ -1,6 +1,6 @@
 import { pitchClass } from '@fc/theory';
-import { isChordDrill } from './build';
-import type { Drill } from './drill';
+import { drillHands, isChordDrill } from './build';
+import type { Drill, DrillEvent, Hand } from './drill';
 
 /** A note or hit the player made. */
 export type PlayedNote = {
@@ -18,13 +18,31 @@ export type GradeOptions = {
 	 * It makes up for the delay between pressing a key and the app hearing about it.
 	 */
 	offset?: number;
+	/**
+	 * Grade this hand only. The other hand's events are skipped, and notes that belong to it are not counted at all.
+	 * Without it every hand is graded. A hand the drill does not have grades nothing.
+	 */
+	hand?: Hand;
 };
 
 export type EventResult = {
-	/** `right`: the expected note or chord. `wrong`: something else was played in its place. `missed`: nothing. */
-	status: 'right' | 'wrong' | 'missed';
+	/**
+	 * `right`: the expected note or chord. `wrong`: something else was played in its place. `missed`: nothing.
+	 * `skipped`: the event is the other hand's, and the take graded one hand only.
+	 */
+	status: 'right' | 'wrong' | 'missed' | 'skipped';
 	/** Milliseconds from the event's beat. Negative is early. Absent when missed. */
 	timing?: number;
+};
+
+/** How one hand did. */
+export type HandResult = {
+	/** How many of the hand's events were right. */
+	right: number;
+	/** Notes of the hand's that matched none of its events. */
+	extra: number;
+	/** 0 to 1, as `TakeResult.score`, over the hand's events. */
+	score: number;
 };
 
 export type TakeResult = {
@@ -40,6 +58,8 @@ export type TakeResult = {
 	averageTiming: number | null;
 	/** Average timing in milliseconds with direction: negative means rushing, positive means dragging. */
 	bias: number | null;
+	/** A result for each hand graded. A drill without a left hand has only `R`. */
+	hands: Partial<Record<Hand, HandResult>>;
 };
 
 /** Timing this close to the beat, in milliseconds, earns full marks. */
@@ -68,7 +88,7 @@ export const timingScore = (timing: number): number => {
 type Timed = { midi: number; time: number; beat: number };
 
 /** Chords: every note played inside a bar's window is collected, and the bar is right if they are exactly the chord. */
-const gradeChords = (drill: Drill, beats: Timed[], msPerBeat: number): EventResult[] => {
+const gradeChords = (drill: Pick<Drill, 'events'>, beats: Timed[], msPerBeat: number): EventResult[] => {
 	const played = drill.events.map(() => ({ pitchClasses: new Set<number>(), timing: undefined as number | undefined }));
 	for (const note of beats) {
 		const index = drill.events.findIndex(
@@ -88,7 +108,7 @@ const gradeChords = (drill: Drill, beats: Timed[], msPerBeat: number): EventResu
 };
 
 /** Single notes and hits: each played note goes to the nearest event, if it is close enough and still free. */
-const gradeNotes = (drill: Drill, beats: Timed[], msPerBeat: number) => {
+const gradeNotes = (drill: Pick<Drill, 'events' | 'minGap'>, beats: Timed[], msPerBeat: number) => {
 	const window = Math.min(drill.minGap / 2, WIDEST_WINDOW / msPerBeat);
 	const events: EventResult[] = drill.events.map(() => ({ status: 'missed' }));
 	let extra = 0;
@@ -108,12 +128,53 @@ const gradeNotes = (drill: Drill, beats: Timed[], msPerBeat: number) => {
 	return { events, extra };
 };
 
+const handOf = (event: DrillEvent): Hand => event.hand ?? 'R';
+
+/**
+ * How far, in semitones, a played note is from what one hand's events expect around its beat: the notes of the events
+ * sounding at that beat, a chord's from half a beat before its start, and of the events starting nearest to it.
+ */
+const pitchDistance = (events: readonly DrillEvent[], note: Timed): number => {
+	const nearest = Math.min(...events.map((event) => Math.abs(note.beat - event.beat)));
+	const near = events.filter(
+		(event) =>
+			Math.abs(note.beat - event.beat) === nearest ||
+			(note.beat >= event.beat - CHORD_LEAD && note.beat < event.beat + event.duration)
+	);
+	return Math.min(...near.flatMap((event) => event.midi.map((midi) => Math.abs(midi - note.midi))));
+};
+
+/**
+ * The hand a played note belongs to: the one whose part is nearest its pitch at its time. A tie goes to the right
+ * hand. With one hand in the drill every note is that hand's.
+ */
+const handOfNote = (parts: ReadonlyMap<Hand, DrillEvent[]>, note: Timed): Hand => {
+	const left = parts.get('L');
+	const right = parts.get('R');
+	if (!left) return 'R';
+	if (!right) return 'L';
+	return pitchDistance(left, note) < pitchDistance(right, note) ? 'L' : 'R';
+};
+
+const mean = (values: number[]) =>
+	values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+
+/** Each right event earns its timing score, everything else nothing, averaged over the events. 0 with no events. */
+const scoreOf = (events: readonly EventResult[]): number =>
+	events.length
+		? events.reduce((sum, event) => sum + (event.status === 'right' ? timingScore(event.timing ?? 0) : 0), 0) /
+			events.length
+		: 0;
+
 /**
  * Compare what was played with what the drill expected.
  *
  * Any octave counts. In chord drills the notes of a chord can arrive in any order and inversion; stray notes inside
  * a bar make it wrong, and its timing is taken from the first note. Extra notes are only counted in scale, tab and
  * rhythm drills.
+ *
+ * In a drill with two hands, each played note first goes to the hand whose part is nearest its pitch at its time,
+ * and each hand is then graded on its own, as above. The score is over the events of every hand graded.
  */
 export const gradeTake = (drill: Drill, played: readonly PlayedNote[], options: GradeOptions): TakeResult => {
 	const msPerBeat = 60_000 / options.bpm;
@@ -124,21 +185,39 @@ export const gradeTake = (drill: Drill, played: readonly PlayedNote[], options: 
 			return { midi: note.midi, time, beat: time / msPerBeat };
 		});
 
-	const { events, extra } = isChordDrill(drill.settings)
-		? { events: gradeChords(drill, beats, msPerBeat), extra: 0 }
-		: gradeNotes(drill, beats, msPerBeat);
+	/** Each hand's events, in drill order. */
+	const parts = new Map(
+		drillHands(drill).map((hand) => [hand, drill.events.filter((event) => handOf(event) === hand)] as const)
+	);
+	const graded = [...parts.keys()].filter((hand) => options.hand === undefined || options.hand === hand);
+	const events: EventResult[] = drill.events.map(() => ({ status: 'skipped' }));
+	const hands: Partial<Record<Hand, HandResult>> = {};
+	let extra = 0;
+	for (const hand of graded) {
+		const part = parts.get(hand)!;
+		const notes = beats.filter((note) => handOfNote(parts, note) === hand);
+		const result = isChordDrill(drill.settings)
+			? { events: gradeChords({ events: part }, notes, msPerBeat), extra: 0 }
+			: gradeNotes({ events: part, minGap: drill.minGap }, notes, msPerBeat);
+		const indexes = drill.events.flatMap((event, i) => (handOf(event) === hand ? [i] : []));
+		result.events.forEach((event, i) => (events[indexes[i]] = event));
+		extra += result.extra;
+		hands[hand] = {
+			right: result.events.filter((event) => event.status === 'right').length,
+			extra: result.extra,
+			score: scoreOf(result.events)
+		};
+	}
 
-	const timings = events.flatMap((event) => (event.timing === undefined ? [] : [event.timing]));
-	const mean = (values: number[]) =>
-		values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+	const counted = events.filter((event) => event.status !== 'skipped');
+	const timings = counted.flatMap((event) => (event.timing === undefined ? [] : [event.timing]));
 	return {
 		events,
-		right: events.filter((event) => event.status === 'right').length,
+		right: counted.filter((event) => event.status === 'right').length,
 		extra,
-		score:
-			events.reduce((sum, event) => sum + (event.status === 'right' ? timingScore(event.timing ?? 0) : 0), 0) /
-			events.length,
+		score: scoreOf(counted),
 		averageTiming: mean(timings.map(Math.abs)),
-		bias: mean(timings)
+		bias: mean(timings),
+		hands
 	};
 };
