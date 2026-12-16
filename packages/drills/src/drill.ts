@@ -108,6 +108,35 @@ export type TabDrillSettings = {
 	flats?: boolean;
 };
 
+/** Find a named note on one string. */
+export type FindNote = {
+	/** A note name, such as `G`, `F♯` or `B♭`. `#` and `b` work too. */
+	note: string;
+	/** The string to find it on, counted as in tab: 1 is the highest. */
+	string: number;
+};
+
+/** Find the note an interval above a starting place, on a given string. */
+export type FindInterval = {
+	/** Where to start, with the string counted as in tab. */
+	from: { string: number; fret: number };
+	/** Semitones up from the starting note, 1 to 12. */
+	interval: number;
+	/** The string to find it on, counted as in tab. */
+	string: number;
+};
+
+/**
+ * Notes to find on the guitar neck, one a bar. Each bar shows the question on beat 1 and the place on beat 3, the
+ * beat it is played on.
+ */
+export type FindDrillSettings = {
+	type: 'find';
+	find: readonly (FindNote | FindInterval)[];
+	/** Ask the notes that are sharp or flat. Without it they are left out. */
+	accidentals?: boolean;
+};
+
 export type RhythmDrillSettings = {
 	type: 'rhythm';
 	rhythm: RhythmName;
@@ -121,6 +150,7 @@ export type DrillSettings =
 	| ProgressionDrillSettings
 	| ChordChangesDrillSettings
 	| TabDrillSettings
+	| FindDrillSettings
 	| RhythmDrillSettings;
 
 /** One step of a strummed chord: an eighth or a sixteenth note, as its pattern has. */
@@ -140,9 +170,9 @@ export type DrillEvent = {
 	midi: number[];
 	/** Pitch classes that count as right, in any octave. Empty for a hit. */
 	pitchClasses: number[];
-	/** Main label: a note name, a chord symbol, or `D` or `U` for a down or up stroke. */
+	/** Main label: a note name, a chord symbol, or `D` or `U` for a down or up stroke. A find drill's answer. */
 	label: string;
-	/** Second label: a scale degree or a roman numeral. */
+	/** Second label: a scale degree, a roman numeral, or a find drill's question, such as `A fifth up from A`. */
 	detail?: string;
 	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
@@ -153,6 +183,11 @@ export type DrillEvent = {
 	 * it. `slurredFrom` is set on a note reached by a slur, which is not picked. `bendTo` is the MIDI note a bend reaches.
 	 */
 	tab?: { string: number; fret: number; stroke?: TabStroke; slurredFrom?: TabSlur; bendTo?: number } & TabMarks;
+	/**
+	 * The question of a find the note drill and its answer. `frets` are every place of the note on its string up to
+	 * fret 12, lowest first. `from` and `interval` are set on an interval question.
+	 */
+	find?: { string: number; frets: number[]; from?: { string: number; fret: number }; interval?: number };
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
 		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */

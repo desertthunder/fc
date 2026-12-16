@@ -1,7 +1,8 @@
 <!--
 	@component
 	The chords of a chord drill on guitar: a diagram for each bar of one time through, with the bar being played
-	marked, and the strumming for that bar under them.
+	marked, and the strumming for that bar under them. A form longer than four bars, such as the twelve-bar blues, is
+	laid out in rows of four.
 -->
 <script lang="ts">
 	import type { Drill } from '@fc/drills';
@@ -20,10 +21,12 @@
 	let { drill, part, current, beat }: Props = $props();
 
 	const BEATS_PER_BAR = 4;
+	const BARS_PER_ROW = 4;
 	/** How each step between the beats is counted, for eighths and for sixteenths. */
 	const BETWEEN: Record<number, string[]> = { 2: ['&'], 4: ['e', '&', 'a'] };
 
 	const shown = $derived(chordPass(drill, current));
+	const rows = $derived(shown.length > BARS_PER_ROW && shown.length % BARS_PER_ROW === 0);
 	/** Progression and chord drills have a key, so each chord gets its roman numeral. Chord changes have none. */
 	const numerals = $derived(drill.settings.type !== 'changes');
 	const strum = $derived(strumBar(drill, part, current, beat));
@@ -36,7 +39,7 @@
 </script>
 
 <section aria-label="Chords">
-	<ol class="chords">
+	<ol class="chords" class:rows>
 		{#each shown as index (index)}
 			{@const event = drill.events[index]}
 			{@const shape = part.shapes[index]}
@@ -118,6 +121,25 @@
 		flex-direction: column;
 		gap: var(--fc-space-1);
 		max-width: 10rem;
+	}
+
+	.rows {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: var(--fc-space-2);
+	}
+
+	.rows li {
+		max-width: none;
+	}
+
+	.rows .card {
+		padding: var(--fc-space-2);
+	}
+
+	/* Four diagrams to a row may be narrower than they are drawn, so they shrink to fit. */
+	.rows .card :global(svg) {
+		max-width: 100%;
 	}
 
 	.bar,

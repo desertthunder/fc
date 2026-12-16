@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SIXTEENTH_STEPS, STRUM_PATTERNS, STRUM_STEPS, strumStepLength } from './strum';
+import { isSwung, SIXTEENTH_STEPS, STRUM_PATTERNS, STRUM_STEPS, strumStepBeat } from './strum';
 
 describe('STRUM_PATTERNS', () => {
 	it('takes the eight-step pattern from the strum rhythm', () => {
@@ -31,8 +31,24 @@ describe('STRUM_PATTERNS', () => {
 		expect(new Set(strokes)).toEqual(new Set(['down', 'up', 'miss', 'muted']));
 	});
 
-	it('times a step as an eighth or a sixteenth of a bar', () => {
-		expect(strumStepLength(STRUM_PATTERNS.eightStep)).toBe(0.5);
-		expect(strumStepLength(STRUM_PATTERNS.sixteenths)).toBe(0.25);
+	it('times a step as an eighth or a sixteenth of a bar, and swings only eighths', () => {
+		expect(strumStepBeat(3)).toBe(1.5);
+		expect(strumStepBeat(7, false, SIXTEENTH_STEPS)).toBe(1.75);
+		expect(strumStepBeat(5, true, SIXTEENTH_STEPS)).toBe(1.25);
+	});
+});
+
+describe('swing', () => {
+	it('puts a swung off-beat two thirds of the way through its beat, and leaves the beat where it is', () => {
+		expect(strumStepBeat(6)).toBe(3);
+		expect(strumStepBeat(6, true)).toBe(3);
+		expect(strumStepBeat(1)).toBe(0.5);
+		expect(strumStepBeat(1, true)).toBeCloseTo(2 / 3, 9);
+	});
+
+	it('swings only the shuffle', () => {
+		expect(isSwung({ strum: 'shuffle' })).toBe(true);
+		expect(isSwung({ strum: 'eightStep' })).toBe(false);
+		expect(isSwung({})).toBe(false);
 	});
 });

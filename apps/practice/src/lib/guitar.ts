@@ -1,11 +1,12 @@
 import {
 	type Drill,
 	type DrillEvent,
+	isSwung,
 	type Stroke,
 	STRUM_PATTERNS,
-	type StrumPattern,
-	strumStepLength,
+	type StrumPatternName,
 	type StrumStep,
+	strumStepBeat,
 	type TabStroke
 } from '@fc/drills';
 import {
@@ -105,7 +106,7 @@ const onTheBeat = (event: DrillEvent): StrumStep[] =>
 /**
  * Where each note of a drill is played on the guitar.
  *
- * - A tab drill is played where it is written.
+ * - A tab drill is played where it is written, and a find the note drill at the lowest place of each answer.
  * - A scale drill is played in the lowest CAGED position that holds all its notes, with that position's fingers.
  * - A chord, progression or chord changes drill is played in each chord's `guitarChordShape`, strummed to the
  *   drill's pattern or down on each beat.
@@ -120,6 +121,10 @@ export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): Guita
 	const fit = fitPosition(drill, tuning);
 	if (drill.settings.type === 'tab') {
 		places = drill.events.map((event) => (event.tab ? [{ ...event.tab }] : []));
+	} else if (drill.settings.type === 'find') {
+		places = drill.events.map((event) =>
+			event.find ? [{ string: event.find.string, fret: event.find.frets[0] }] : []
+		);
 	} else if (fit) {
 		position = fit.position;
 		places = drill.events.map((event) => {
@@ -313,6 +318,10 @@ export type StrumBar = {
 	step: number | undefined;
 };
 
+/** A chord drill's strum pattern, in the shape `isSwung` takes. */
+const drillStrum = ({ settings }: Drill): { strum?: StrumPatternName } =>
+	settings.type === 'progression' || settings.type === 'changes' ? settings : {};
+
 /**
  * The bar of strokes for the chord being played: the bar of the chord `beat` is in, or its first bar while stopped.
  *
@@ -322,24 +331,15 @@ export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: 
 	const event = drill.events[current];
 	const steps = part.strokes[current] ?? [];
 	if (!event || steps.length === 0) return { strokes: [], step: undefined };
+	const swing = isSwung(drillStrum(drill));
 	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
 	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
 	const start = event.beat + bar * BEATS_PER_BAR;
-	const pattern = strumPattern(drill);
-	const stepLength = strumStepLength(pattern);
-	const strokes = Array.from<unknown, Stroke>(
-		{ length: pattern.strokes.length },
-		(_, step) => steps.find((each) => Math.abs(each.beat - (start + step * stepLength)) < 1e-9)?.stroke ?? 'miss'
-	);
-	return { strokes, step: inside ? Math.floor((beat - start) / stepLength) : undefined };
-};
-
-/** A drill's strum pattern, or one down strum on each beat when it has none. */
-const strumPattern = (drill: Drill): StrumPattern => {
-	const { settings } = drill;
-	const pattern = settings.type === 'progression' || settings.type === 'changes' ? settings.strum : undefined;
-	return STRUM_PATTERNS[pattern ?? 'onTheBeat'];
+	const { strokes: pattern } = STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'];
+	const at = Array.from({ length: pattern.length }, (_, step) => start + strumStepBeat(step, swing, pattern.length));
+	const strokes = at.map<Stroke>((time) => steps.find((each) => Math.abs(each.beat - time) < 1e-9)?.stroke ?? 'miss');
+	return { strokes, step: inside ? at.filter((time) => time <= beat).length - 1 : undefined };
 };
 
 /** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
-export const strumName = (drill: Drill): string => strumPattern(drill).name;
+export const strumName = (drill: Drill): string => STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'].name;
