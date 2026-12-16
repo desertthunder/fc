@@ -1,5 +1,5 @@
 import type { DrillSettings } from '@fc/drills';
-import type { FretDot, TabBar } from '@fc/ui';
+import type { FretDot, FretSpan, TabBar } from '@fc/ui';
 import type { Instrument } from '../progress';
 
 /** Something a lesson's text relies on. Every source has been opened and read. */
@@ -58,6 +58,8 @@ export type FretboardFigure = FigureText & {
 	/** The highest fret drawn. */
 	to: number;
 	dots: readonly FretDot[];
+	/** Brackets under the board, in order up the neck, such as the five forms of a chord. */
+	spans?: readonly FretSpan[];
 };
 
 /** A line of tab. Bars that do not fit across the page wrap onto the next line. */

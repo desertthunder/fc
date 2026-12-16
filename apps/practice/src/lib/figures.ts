@@ -49,6 +49,11 @@ export const figureProblems = (figure: Figure): string[] => {
 				if (dot.string < 0 || dot.string >= STRINGS || dot.fret < figure.from || dot.fret > figure.to)
 					problems.push(`a dot off the board at string index ${dot.string}, fret ${dot.fret}`);
 			}
+			for (const span of figure.spans ?? []) {
+				if (!span.label.trim()) problems.push('a bracket with no label');
+				if (span.from < figure.from || span.to > figure.to || span.to < span.from)
+					problems.push(`${span.label}: frets ${span.from} to ${span.to}`);
+			}
 			break;
 		}
 		case 'tab': {

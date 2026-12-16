@@ -1,14 +1,20 @@
-import type { FindInterval, FindNote, StrumPatternName, TabNote } from '@fc/drills';
+import type { FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
 import {
+	type CagedForm,
+	type ChordQuality,
+	chordShapes,
 	intervalShape,
 	noteAt,
 	NOTE_NAMES_SHARP,
 	parseChordSymbol,
 	pitchClass,
 	type ProgressionName,
+	type ScaleName,
+	type ScalePosition,
+	scalePositions,
 	TUNINGS
 } from '@fc/theory';
-import type { FretDot } from '@fc/ui';
+import type { FretDot, FretPlace } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import type { ChordShape, FretboardFigure, Lesson, LessonDrill } from './types';
@@ -792,6 +798,565 @@ export const howAChordIsBuilt: Lesson = {
 			'The first drill again. Lift and drop only finger 1.',
 			FASTER_BPM,
 			E_TO_EM
+		)
+	]
+};
+
+const A = 9;
+
+/** The strings a form or a position is played on, by fretboard index, with the string's number as in tab. */
+const stringNumber = (string: number) => 6 - string;
+
+/** One way to hold a chord, from `chordShapes`: its CAGED form, frets, fingers and barre. */
+type FormShape = ReturnType<typeof chordShapes>[number];
+
+/** A chord's CAGED forms in order up the neck, each as a diagram named by its form. */
+export const formsOf = (root: number, quality: ChordQuality) =>
+	chordShapes('guitar', root, quality).map((shape) => ({
+		form: shape.form as CagedForm,
+		shape,
+		diagram: {
+			name: `${shape.form} form`,
+			frets: shape.frets,
+			fingers: shape.fingers,
+			...(shape.barre ? { barre: shape.barre } : {}),
+			...(shape.base > 1 ? { base: shape.base } : {})
+		} satisfies ChordShape
+	}));
+
+/** C major in its five forms, from the open C up to the D form at fret 10: C, A, G, E and D. */
+export const C_FORMS = formsOf(C, '');
+/** A minor in its five forms, from the open Am: A, G, E, D and C. */
+export const AM_FORMS = formsOf(A, 'm');
+
+/** Every place a shape frets or plays open. */
+export const formPlaces = (shape: Pick<FormShape, 'frets'>, shift = 0): FretPlace[] =>
+	shape.frets.flatMap((fret, string) => (fret === null ? [] : [{ string, fret: fret + shift }]));
+
+const samePlace = (a: FretPlace, b: FretPlace) => a.string === b.string && a.fret === b.fret;
+
+/** The places two forms both play: where they meet on the neck. */
+export const sharedPlaces = (a: Pick<FormShape, 'frets'>, b: Pick<FormShape, 'frets'>): FretPlace[] =>
+	formPlaces(a).filter((place) => formPlaces(b).some((other) => samePlace(place, other)));
+
+/** The frets a form covers, open strings included. */
+export const formSpan = (shape: Pick<FormShape, 'frets'>) => {
+	const frets = formPlaces(shape).map((place) => place.fret);
+	return { from: Math.min(...frets), to: Math.max(...frets) };
+};
+
+const fretWords = (fret: number) => (fret === 0 ? 'open' : `at fret ${fret}`);
+
+/** C major's five forms on one neck, each bracketed, with every C as a root. */
+const formsFigure = (): FretboardFigure => {
+	const places = C_FORMS.flatMap(({ shape }) => formPlaces(shape)).filter(
+		(place, i, all) => all.findIndex((other) => samePlace(place, other)) === i
+	);
+	const dots: FretDot[] = places.map(({ string, fret }) => {
+		const name = nameOf(string, fret);
+		return { string, fret, role: name === 'C' ? 'root' : 'tone', label: name };
+	});
+	const meets = C_FORMS.slice(1).map(({ form, shape }, i) => {
+		const shared = sharedPlaces(C_FORMS[i].shape, shape).map(
+			({ string, fret }) => `${nameOf(string, fret)} on string ${stringNumber(string)} ${fretWords(fret)}`
+		);
+		return `The ${C_FORMS[i].form} and ${form} forms share ${shared.join(', ')}`;
+	});
+	return {
+		kind: 'fretboard',
+		from: 0,
+		to: 13,
+		dots,
+		spans: C_FORMS.map(({ form, shape }) => ({ ...formSpan(shape), label: `${form} form` })),
+		caption:
+			'C major in its five forms. Two neighboring brackets meet on the fret where both forms play the same notes.',
+		description: `Every note of C major's five forms from the nut to fret 13, the C's as squares. ${C_FORMS.map(
+			({ form, shape }) => {
+				const { from, to } = formSpan(shape);
+				return `${form} form: frets ${from} to ${to}`;
+			}
+		).join('. ')}. ${meets.join('. ')}`
+	};
+};
+
+const formChanges = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	chord: string,
+	forms: readonly CagedForm[]
+): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'changes', chords: forms.map((form) => ({ chord, form })), strum: 'onTheBeat' }
+});
+
+const C_UP = C_FORMS.map(({ form }) => form);
+
+export const fiveShapesOfOneChord: Lesson = {
+	id: 'five-shapes-of-one-chord',
+	title: 'Five shapes of one chord',
+	summary: 'CAGED: the C, A, G, E and D forms of one chord, in order up the neck, and the notes neighbors share.',
+	needs: 'barre-chords',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Every major or minor chord can be played in five places on the neck. Each place moves one open chord shape up the neck: C, A, G, E or D. That is where the name CAGED comes from.',
+					cites: [1, 2, 3]
+				},
+				{
+					text: 'Playing lesson 10 moved the E and A shapes up the neck as barre chords. The index finger takes the place of the nut. The C, G and D shapes move the same way, and each one moved is called a form: the C form, the G form and so on.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Each form has its root on a known string. The E and G forms have it on string 6, the A and C forms on string 5 and the D form on string 4.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'C major up the neck',
+			blocks: [
+				{
+					text: 'The open C chord is the C form. Going up the neck, the A form comes next at fret 3, then the G form from fret 5, the E form at fret 8 and the D form from fret 10. After the D form the C form comes back at fret 12, an octave higher.',
+					cites: [1, 2]
+				},
+				{
+					kind: 'chords',
+					chords: C_FORMS.map(({ diagram }) => diagram),
+					note: 'C major five times. The square dots in the fretboard below are the same C notes.',
+					caption: 'C major in the C, A, G, E and D forms, in order up the neck.',
+					description: `Five chord diagrams of C major. ${C_FORMS.map(
+						({ form, shape }) =>
+							`${form} form: ${shape.frets
+								.map((fret, string) =>
+									fret === null
+										? `${STRING_NAMES[string]} string silent`
+										: `${STRING_NAMES[string]} string ${fret === 0 ? 'open' : `at fret ${fret}`}`
+								)
+								.join(', ')}`
+					).join('. ')}`
+				},
+				{
+					text: 'The order is the same for every chord: C, A, G, E, D, then C again. Only the form you start from changes. A minor starts on the open Am, which is the A form, so its order is A, G, E, D, C.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Where two forms meet',
+			blocks: [
+				{
+					text: 'Two neighboring forms always share at least one note. One form ends on the fret where the next begins, and the notes on that fret belong to both.',
+					cites: [2]
+				},
+				formsFigure(),
+				{
+					text: 'The C and A forms share the C on string 5 at fret 3. The A and G forms share all of fret 5 on strings 4, 3 and 2: G, C and E, a whole C chord. The G and E forms share both C notes at fret 8, on strings 6 and 1. The E and D forms share the C on string 4 at fret 10.'
+				},
+				{
+					text: 'Use the shared notes to move. Before you leave a form, find the note it shares with the next one: the next form is built around it.'
+				}
+			]
+		},
+		{
+			heading: 'Any chord, any form',
+			blocks: [
+				{
+					text: 'To play a chord in a form, put the form root on the chord root. For C in the E form, find C on string 6 at fret 8, the same as in [[notes-on-the-neck]]. For C in the A form, find C on string 5 at fret 3.'
+				},
+				{
+					text: 'Minor chords have the same five forms, each one built from an open minor shape. The A minor drill plays them: the open Am, then the G form from fret 2, the E form at fret 5, the D form from fret 7 and the C form from fret 9.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'Each form gets one bar, strummed down on every beat, and the drill goes through the forms twice. Move to the next form during beat 4. Say the name of the form as you strum it.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.barChord, SOURCES.cagedGuide, SOURCES.cagedScales],
+	drills: [
+		formChanges(
+			'five-shapes-of-one-chord/c-up-the-neck',
+			'C major up the neck',
+			'C, A, G, E and D forms, a bar each. Every chord is C.',
+			START_BPM,
+			'C',
+			C_UP
+		),
+		formChanges(
+			'five-shapes-of-one-chord/c-down-the-neck',
+			'C major back down',
+			'D, E, G, A and C forms, from fret 10 back to the open C.',
+			START_BPM,
+			'C',
+			[...C_UP].reverse()
+		),
+		formChanges(
+			'five-shapes-of-one-chord/am-up-the-neck',
+			'A minor up the neck',
+			'A, G, E, D and C forms, from the open Am to fret 9.',
+			START_BPM,
+			'Am',
+			AM_FORMS.map(({ form }) => form)
+		),
+		formChanges(
+			'five-shapes-of-one-chord/c-up-the-neck-faster',
+			'C major up the neck, faster',
+			'The first drill again. Move on beat 4, so each form lands on beat 1.',
+			FASTER_BPM,
+			'C',
+			C_UP
+		)
+	]
+};
+
+/**
+ * The places of a chord form inside a scale position: the form's shape moved by octaves until every note it plays
+ * is in the position.
+ */
+export const formInPosition = (shape: Pick<FormShape, 'frets'>, position: ScalePosition): FretPlace[] => {
+	for (const shift of [0, 12, -12, 24]) {
+		const places = formPlaces(shape, shift);
+		if (places.every((place) => position.places.some((other) => samePlace(place, other)))) return places;
+	}
+	throw new RangeError(`No octave of the ${position.form} form fits its position`);
+};
+
+/** One key's five positions, each with the chord form it sits on. */
+const positionsOf = (root: number, scale: ScaleName, quality: ChordQuality) => {
+	const forms = chordShapes('guitar', root, quality);
+	return scalePositions(TUNINGS.guitar, root, scale).map((position) => {
+		const shape = forms.find((one) => one.form === position.form);
+		if (!shape) throw new RangeError(`No ${position.form} form for the position`);
+		return { position, chord: formInPosition(shape, position) };
+	});
+};
+
+/** A minor pentatonic in five positions, from the one at fret 5, each on its form of Am. */
+export const PENTATONIC_POSITIONS = positionsOf(A, 'minorPentatonic', 'm');
+/** G major in five positions, from the one at fret 2, each on its form of G. */
+export const MAJOR_POSITIONS = positionsOf(G, 'major', '');
+
+/** A position as dots: roots as squares, the chord form filled and the other scale notes as outlines. */
+const positionDots = ({ position, chord }: (typeof PENTATONIC_POSITIONS)[number], root: number): FretDot[] =>
+	position.places.map(({ string, fret, note }) => ({
+		string,
+		fret,
+		role:
+			pitchClass(note) === root ? 'root' : chord.some((place) => samePlace(place, { string, fret })) ? 'tone' : 'scale',
+		label: nameOf(string, fret)
+	}));
+
+const placeList = (places: readonly FretPlace[]) =>
+	[...places]
+		.sort((a, b) => b.string - a.string || a.fret - b.fret)
+		.map(({ string, fret }) => `string ${stringNumber(string)} ${fretWords(fret)}`)
+		.join(', ');
+
+/** One position on its own board, a fret either side. */
+const positionFigure = (
+	placed: (typeof PENTATONIC_POSITIONS)[number],
+	index: number,
+	root: number,
+	chordName: string
+): FretboardFigure => {
+	const { position, chord } = placed;
+	return {
+		kind: 'fretboard',
+		from: position.lowest - 1,
+		to: position.highest + 1,
+		dots: positionDots(placed, root),
+		caption: `Position ${index + 1}, frets ${position.lowest} to ${position.highest}, on the ${position.form} form of ${chordName}.`,
+		description: `Position ${index + 1}: ${position.places.length} notes from fret ${position.lowest} to fret ${position.highest}. The ${position.form} form of ${chordName} is filled in, on ${placeList(chord)}. Every ${NOTE_NAMES_SHARP[root]} is a square`
+	};
+};
+
+/** A position as tab places, lowest note first. */
+const tabPlaces = (position: ScalePosition): TabPlace[] =>
+	position.places.map(({ string, fret }) => ({ string: stringNumber(string), fret }));
+
+/** Up a line and back down it, the top note played once. */
+const upAndDown = <T>(line: readonly T[]): T[] => [...line, ...line.slice(0, -1).reverse()];
+
+/** Eighth notes picked down and up in turn, the last one held to the end of its bar. */
+export const eighths = (places: readonly TabPlace[]): TabNote[] => {
+	const notes: TabNote[] = places.map((place, i) => ({ ...place, length: 0.5, stroke: i % 2 === 0 ? 'down' : 'up' }));
+	const left = (4 - ((places.length * 0.5) % 4)) % 4;
+	notes[notes.length - 1] = { ...notes[notes.length - 1], length: 0.5 + left };
+	return notes;
+};
+
+const positionTab = (id: string, title: string, note: string, bpm: number, notes: readonly TabNote[]): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'tab', instrument: 'guitar', notes }
+});
+
+/** Each position up and back down, one after another. */
+const eachPosition = (positions: readonly { position: ScalePosition }[]) =>
+	positions.flatMap(({ position }) => eighths(upAndDown(tabPlaces(position))));
+
+/**
+ * Up through positions 1 to 3, two strings in each: strings 6 and 5 in position 1, 4 and 3 in position 2, 2 and 1
+ * in position 3. Each shift goes on up the string it is on, so every note is the next one of the scale.
+ */
+export const PENTATONIC_CLIMB: TabPlace[] = PENTATONIC_POSITIONS.slice(0, 3)
+	.reduce<{ string: number; fret: number; note: number }[]>((line, { position }, i) => {
+		const last = line.at(-1)?.note ?? -Infinity;
+		const lowest = Math.max(0, 2 * i - 1);
+		return [
+			...line,
+			...position.places.filter((place) => place.string >= lowest && place.string <= 2 * i + 1 && place.note > last)
+		];
+	}, [])
+	.map(({ string, fret }) => ({ string: stringNumber(string), fret }));
+
+const FIRST_THREE_PENTATONIC = eachPosition(PENTATONIC_POSITIONS.slice(0, 3));
+
+export const fivePositionsOfThePentatonic: Lesson = {
+	id: 'five-positions-of-the-pentatonic',
+	title: 'Five positions of the pentatonic',
+	summary: 'A minor pentatonic in five positions up the neck, each on a form of Am, and how two positions join.',
+	needs: 'minor-pentatonic',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Playing lesson 7 taught A minor pentatonic at fret 5. That is one of five positions. Together the five cover the neck, and each one is named for the chord form it sits on.',
+					cites: [2]
+				},
+				{
+					text: 'A minor pentatonic is A, C, D, E and G. A, C and E are the A minor chord, so every position holds one of the five forms of Am from [[five-shapes-of-one-chord]]. D and G sit around it.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'The five positions',
+			blocks: [
+				{
+					text: 'In each figure the A notes are squares, the rest of the chord form is filled and every other note of the scale is an outline. Find the chord form first, then the notes around it.'
+				},
+				{
+					text: 'Position 1 is the one from playing lesson 7. It sits on the E form of Am: the Em shape barred at fret 5.'
+				},
+				positionFigure(PENTATONIC_POSITIONS[0], 0, A, 'Am'),
+				{
+					text: 'Position 2 sits on the D form, with its root on string 4 at fret 7. Position 3 sits on the C form, with its root on string 5 at fret 12.'
+				},
+				positionFigure(PENTATONIC_POSITIONS[1], 1, A, 'Am'),
+				positionFigure(PENTATONIC_POSITIONS[2], 2, A, 'Am'),
+				{
+					text: 'Position 4 sits on the A form at fret 12: the open Am, an octave higher. Position 5 sits on the G form. It is also at frets 2 to 5, twelve frets lower, and from there it joins position 1.'
+				},
+				positionFigure(PENTATONIC_POSITIONS[3], 3, A, 'Am'),
+				positionFigure(PENTATONIC_POSITIONS[4], 4, A, 'Am'),
+				{
+					text: 'Every position has two notes on each string. Use one finger for each fret, finger 1 on the lowest fret. Position 3 spans five frets: finger 1 takes fret 9 and finger 4 stretches to fret 13 on string 2.'
+				}
+			]
+		},
+		{
+			heading: 'How two positions join',
+			blocks: [
+				{
+					text: 'Neighboring positions share notes. The top note on each string of position 1 is the bottom note of position 2 on the same string. The same is true of every pair, so the five positions are one pattern cut into overlapping pieces.',
+					cites: [3]
+				},
+				{
+					kind: 'fretboard',
+					from: 4,
+					to: 11,
+					dots: [...positionDots(PENTATONIC_POSITIONS[0], A), ...positionDots(PENTATONIC_POSITIONS[1], A)].filter(
+						(dot, i, all) => all.findIndex((other) => samePlace(dot, other)) === i
+					),
+					spans: PENTATONIC_POSITIONS.slice(0, 2).map(({ position }, i) => ({
+						from: position.lowest,
+						to: position.highest,
+						label: `Position ${i + 1}`
+					})),
+					caption: 'Positions 1 and 2 together. The notes at frets 7 and 8 belong to both.',
+					description: `Positions 1 and 2 on one board, frets 5 to 10. They share ${placeList(
+						PENTATONIC_POSITIONS[0].position.places.filter((place) =>
+							PENTATONIC_POSITIONS[1].position.places.some((other) => samePlace(place, other))
+						)
+					)}`
+				},
+				{
+					text: 'To move from one position to the next, keep going up a string past the shared note. On string 5, play D and E in position 1, then G at fret 10. The hand is now in position 2.'
+				},
+				{
+					text: 'The climb drill goes up two strings in each position: strings 6 and 5 in position 1, 4 and 3 in position 2, then 2 and 1 in position 3. It shifts on string 5 to G at fret 10 and on string 3 to G at fret 12, then comes back down the same way.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'The position drills play each position up and back down in eighth notes, picking down and up in turn. Before each position starts, look at where its chord form is.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.pentatonicScale, SOURCES.cagedPentatonic, SOURCES.connectPentatonic],
+	drills: [
+		positionTab(
+			'five-positions-of-the-pentatonic/positions-1-to-3',
+			'Positions 1 to 3',
+			'Each position up and down, three bars each. Move the hand during the held last note.',
+			START_BPM,
+			FIRST_THREE_PENTATONIC
+		),
+		positionTab(
+			'five-positions-of-the-pentatonic/positions-4-and-5',
+			'Positions 4 and 5',
+			'Position 4 from fret 12 on the A form, then position 5 from fret 14 on the G form.',
+			START_BPM,
+			eachPosition(PENTATONIC_POSITIONS.slice(3))
+		),
+		positionTab(
+			'five-positions-of-the-pentatonic/climb',
+			'Climb through positions 1 to 3',
+			'Two strings in each position. Shift on string 5 and on string 3, and come back down the same way.',
+			START_BPM,
+			eighths(upAndDown(PENTATONIC_CLIMB))
+		),
+		positionTab(
+			'five-positions-of-the-pentatonic/positions-1-to-3-faster',
+			'Positions 1 to 3, faster',
+			'The first drill again. Find each chord form before you play its position.',
+			FASTER_BPM,
+			FIRST_THREE_PENTATONIC
+		)
+	]
+};
+
+/**
+ * Thirds through a position: each note with the note two steps above it. Up the position when `down` is false, and
+ * down it, from the top, when it is true.
+ */
+export const thirds = (position: ScalePosition, down = false): TabPlace[] => {
+	const places = tabPlaces(position);
+	const pairs = places.slice(0, -2).map((place, i) => [place, places[i + 2]]);
+	return down ? pairs.reverse().flatMap(([low, high]) => [high, low]) : pairs.flat();
+};
+
+const FIRST_THREE_MAJOR = eachPosition(MAJOR_POSITIONS.slice(0, 3));
+
+export const majorScalePositions: Lesson = {
+	id: 'major-scale-positions',
+	title: 'Major scale positions',
+	summary: 'G major in five positions, each built on a form of the G chord, played in steps and in thirds.',
+	needs: 'minor-pentatonic',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'The major scale fills the same five places on the neck. Each position holds one form of the major chord, and the other notes of the scale sit around it.',
+					cites: [2]
+				},
+				{
+					text: 'A major scale goes up in whole steps and half steps: whole, whole, half, whole, whole, whole, half. From G that gives G, A, B, C, D, E and F♯.',
+					cites: [1]
+				},
+				{
+					text: 'Leave out C and F♯, the 4th and the 7th, and what is left is G major pentatonic: G, A, B, D and E. So each major position is a pentatonic position with two notes added.',
+					cites: [4]
+				},
+				{
+					text: 'These positions have two or three notes on each string and span four or five frets. There are other ways to finger the scale, such as three notes on every string. This lesson keeps to the five positions, so the chord forms stay in view.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'The five positions of G major',
+			blocks: [
+				{
+					text: 'A position does not start on G. It starts on the lowest note of the scale on string 6 inside the position. Position 1 starts on F♯ at fret 2, one fret below the root.',
+					cites: [3]
+				},
+				{
+					text: 'Position 1 sits on the E form of G: the E shape barred at fret 3. Position 2 sits on the D form, with its root on string 4 at fret 5.'
+				},
+				positionFigure(MAJOR_POSITIONS[0], 0, G, 'G'),
+				positionFigure(MAJOR_POSITIONS[1], 1, G, 'G'),
+				{
+					text: 'Position 3 sits on the C form, with its root on string 5 at fret 10. Position 4 sits on the A form, barred at fret 10.'
+				},
+				positionFigure(MAJOR_POSITIONS[2], 2, G, 'G'),
+				positionFigure(MAJOR_POSITIONS[3], 3, G, 'G'),
+				{
+					text: 'Position 5 sits on the G form: the open G chord, twelve frets higher. Past it, position 1 starts again at fret 14.'
+				},
+				positionFigure(MAJOR_POSITIONS[4], 4, G, 'G'),
+				{
+					text: 'Use one finger for each fret, starting with finger 1 on the lowest fret. Where a position spans five frets, finger 1 or finger 4 reaches one fret further.',
+					cites: [3]
+				},
+				{
+					text: 'Neighboring positions overlap, as the pentatonic positions do, so one position leads into the next.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'Steps and thirds',
+			blocks: [
+				{ text: 'In steps, play a position from its lowest note to its highest and back down, every note in turn.' },
+				{
+					text: 'In thirds, skip one note each time: F♯ A, G B, A C, and on up. Each pair is a third. The thirds drill goes up position 1, down position 2, up position 3 and so on, so the hand only moves up the neck.'
+				},
+				{
+					text: 'Pick down and up in turn. Every note gets its own pick stroke, even where two notes in a row are on the same string.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.majorScales, SOURCES.cagedScales, SOURCES.majorScalePatterns, SOURCES.pentatonicScale],
+	drills: [
+		positionTab(
+			'major-scale-positions/steps-positions-1-to-3',
+			'In steps, positions 1 to 3',
+			'Each position up and down. Find its G chord form before you start it.',
+			START_BPM,
+			FIRST_THREE_MAJOR
+		),
+		positionTab(
+			'major-scale-positions/steps-positions-4-and-5',
+			'In steps, positions 4 and 5',
+			'Position 4 on the A form at fret 10, then position 5 on the G form from fret 12.',
+			START_BPM,
+			eachPosition(MAJOR_POSITIONS.slice(3))
+		),
+		positionTab(
+			'major-scale-positions/thirds',
+			'In thirds, all five positions',
+			'Up position 1, down position 2, and on up the neck. Each pair skips one note.',
+			START_BPM,
+			MAJOR_POSITIONS.flatMap(({ position }, i) => eighths(thirds(position, i % 2 === 1)))
+		),
+		positionTab(
+			'major-scale-positions/steps-positions-1-to-3-faster',
+			'In steps, positions 1 to 3, faster',
+			'The first drill again. Keep each finger over its fret.',
+			FASTER_BPM,
+			FIRST_THREE_MAJOR
 		)
 	]
 };
