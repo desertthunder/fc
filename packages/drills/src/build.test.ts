@@ -258,6 +258,26 @@ describe('buildDrill: chord changes', () => {
 		expect(drill.totalBeats).toBe(24);
 	});
 
+	it('holds a chord in the form a change names, and in its usual shape without one', () => {
+		const drill = buildDrill({
+			type: 'changes',
+			chords: [{ chord: 'A', form: 'E' }, { chord: 'D', form: 'A' }, { chord: 'A' }]
+		});
+		expect(drill.events[0].shape?.frets).toEqual([5, 7, 7, 6, 5, 5]);
+		expect(drill.events[0].midi).toEqual([45, 52, 57, 61, 64, 69]);
+		expect(drill.events[1].shape?.frets).toEqual([null, 5, 7, 7, 7, 5]);
+		expect(drill.events[1].midi).toEqual([50, 57, 62, 66, 69]);
+		expect(drill.events[2].shape).toBeUndefined();
+		expect(drill.events[2].midi).toEqual([45, 52, 57, 61, 64]);
+	});
+
+	it('refuses a form the chord does not have, or a form in another tuning', () => {
+		expect(() => buildDrill({ type: 'changes', chords: [{ chord: 'Bdim', form: 'G' }] })).toThrow('no G form');
+		expect(() => buildDrill({ type: 'changes', tuning: 'dropD', chords: [{ chord: 'F', form: 'E' }] })).toThrow(
+			'standard tuning'
+		);
+	});
+
 	it('spells with flats when a chord is written with one', () => {
 		expect(labels(buildDrill({ type: 'changes', chords: [{ chord: 'Bb' }, { chord: 'F' }] })).slice(0, 2)).toEqual([
 			'B♭',
@@ -409,6 +429,22 @@ describe('buildDrill: tab', () => {
 		expect(twoBars.events[6].tab).toEqual({ string: 3, fret: 0 });
 	});
 
+	it('strikes the strings a note is written with in the same stroke', () => {
+		const octave = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [{ string: 6, fret: 3, stroke: 'down', with: [{ string: 4, fret: 5 }] }]
+		});
+		expect(octave.events[0]).toEqual({
+			beat: 0,
+			duration: 1,
+			midi: [43, 55],
+			pitchClasses: [7],
+			label: 'G',
+			tab: { string: 6, fret: 3, stroke: 'down', with: [{ string: 4, fret: 5 }] }
+		});
+	});
+
 	it('counts strings from the highest on a ukulele too', () => {
 		const drill = buildDrill({
 			type: 'tab',
@@ -433,7 +469,11 @@ describe('buildDrill: tab', () => {
 		['a seventh string', { string: 7, fret: 0 }, /string 7/],
 		['string 0', { string: 0, fret: 0 }, /string 0/],
 		['a note with no length', { string: 1, fret: 0, length: 0 }, /lasts 0 beats/],
-		['a rest with no length', { rest: 0 }, /lasts 0 beats/]
+		['a rest with no length', { rest: 0 }, /lasts 0 beats/],
+		['a second note off the neck', { string: 6, fret: 3, with: [{ string: 4, fret: 30 }] }, /fret 30/],
+		['a second note on string 7', { string: 6, fret: 3, with: [{ string: 7, fret: 0 }] }, /string 7/],
+		['one string struck twice', { string: 4, fret: 3, with: [{ string: 4, fret: 5 }] }, /one string twice/],
+		['a bend on several strings', { string: 3, fret: 7, bend: 'full', with: [{ string: 5, fret: 5 }] }, /slur or bend/]
 	])('refuses %s', (_, note, message) => {
 		expect(() => buildDrill({ type: 'tab', instrument: 'guitar', notes: [{ string: 1, fret: 0 }, note] })).toThrow(
 			message

@@ -115,10 +115,11 @@ const onTheBeat = (event: DrillEvent): StrumStep[] =>
 /**
  * Where each note of a drill is played on the guitar.
  *
- * - A tab drill is played where it is written, and a find the note drill at the lowest place of each answer.
+ * - A tab drill is played where it is written, with each string struck together, and a find the note drill at the
+ *   lowest place of each answer.
  * - A scale drill is played in the lowest CAGED position that holds all its notes, with that position's fingers.
- * - A chord, progression or chord changes drill is played in each chord's `guitarChordShape`, or in the shapes
- *   given, strummed to the drill's pattern or down on each beat.
+ * - A chord, progression or chord changes drill is played in each chord's `guitarChordShape`, in the form a change
+ *   names, or in the shapes given, strummed to the drill's pattern or down on each beat.
  *
  * @param shapes The shape for each event of a chord drill, in place of `guitarChordShape`.
  */
@@ -127,7 +128,7 @@ export const guitarPart = (
 	tuning: Tuning = TUNINGS.guitar,
 	shapes: (ChordShape | undefined)[] = drill.events.map((event) =>
 		event.chord && drill.settings.type !== 'tab'
-			? guitarChordShape(event.chord.root, event.chord.quality, tuning)
+			? (event.shape ?? guitarChordShape(event.chord.root, event.chord.quality, tuning))
 			: undefined
 	)
 ): GuitarPart => {
@@ -136,7 +137,11 @@ export const guitarPart = (
 
 	const fit = fitPosition(drill, tuning);
 	if (drill.settings.type === 'tab') {
-		places = drill.events.map((event) => (event.tab ? [{ ...event.tab }] : []));
+		places = drill.events.map((event) => {
+			if (!event.tab) return [];
+			const { with: together = [], ...first } = event.tab;
+			return [{ ...first }, ...together.map((place) => ({ ...place }))];
+		});
 	} else if (drill.settings.type === 'find') {
 		places = drill.events.map((event) =>
 			event.find ? [{ string: event.find.string, fret: event.find.frets[0] }] : []

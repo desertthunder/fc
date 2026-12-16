@@ -2,7 +2,10 @@ import {
 	type Chord,
 	CHORD_ORDERS,
 	chordIntervals,
+	type ChordQuality,
 	chordShape,
+	chordShapes,
+	type ChordShape,
 	chordSymbol,
 	degreeLabel,
 	diatonicChord,
@@ -28,6 +31,7 @@ import {
 	voiceChord
 } from '@fc/theory';
 import type {
+	ChordChange,
 	ChordChangesDrillSettings,
 	ChordDrillSettings,
 	Drill,
@@ -43,6 +47,7 @@ import type {
 	TabBend,
 	TabDrillSettings,
 	TabNote,
+	TabPlace,
 	TabRest,
 	TabSlur
 } from './drill';
@@ -141,6 +146,14 @@ const writtenWithFlat = (symbol: string): boolean => /^[A-G][b♭]/.test(symbol.
 const changesNames = (settings: ChordChangesDrillSettings) =>
 	settings.chords.some((change) => writtenWithFlat(change.chord)) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
 
+/** The guitar shape of a chord in the form a change names. Throws when the chord has no shape in that form. */
+const formShape = (change: ChordChange, root: number, quality: ChordQuality, tuning: Tuning): ChordShape => {
+	if (tuning !== TUNINGS.guitar) throw new RangeError(`${change.chord} names a form, and forms are in standard tuning`);
+	const shape = chordShapes('guitar', root, quality).find((one) => one.form === change.form);
+	if (!shape) throw new RangeError(`${change.chord} has no ${change.form} form`);
+	return shape;
+};
+
 const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 	const tuning = drillTuning(settings);
 	const changes = Array.from({ length: CHANGES_REPEATS }, () => settings.chords).flat();
@@ -152,13 +165,15 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 		const intervals = chordIntervals(quality);
 		const pitchClasses = intervals.map((interval) => pitchClass(root + interval));
 		const names = writtenWithFlat(change.chord) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
+		const shape = change.form ? formShape(change, root, quality, tuning) : undefined;
 		const event: DrillEvent = {
 			beat,
 			duration: bars * BEATS_PER_BAR,
-			midi: shapeNotes(tuning, chordShape('guitar', root, quality, tuning)),
+			midi: shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning)),
 			pitchClasses,
 			label: chordSymbol({ root, quality }, names),
 			chord: { degree: 0, intervals, quality, root, pitchClasses },
+			...(shape ? { shape } : {}),
 			...strumSteps(settings.strum, beat, bars)
 		};
 		beat += event.duration;
@@ -210,16 +225,28 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 			continue;
 		}
 		const { string, fret, stroke, slur, bend, vibrato, palmMute } = written;
-		if (!Number.isInteger(string) || string < 1 || string > strings) {
-			throw new RangeError(`${at} is on string ${string}, and the ${settings.instrument} has strings 1 to ${strings}`);
-		}
+		const together = written.with ?? [];
 		const highest = NECK_FRETS[settings.instrument];
-		if (!Number.isInteger(fret) || fret < 0 || fret > highest) {
-			throw new RangeError(`${at} is at fret ${fret}, off a neck of frets 0 to ${highest}`);
+		for (const place of [written, ...together]) {
+			if (!Number.isInteger(place.string) || place.string < 1 || place.string > strings) {
+				throw new RangeError(
+					`${at} is on string ${place.string}, and the ${settings.instrument} has strings 1 to ${strings}`
+				);
+			}
+			if (!Number.isInteger(place.fret) || place.fret < 0 || place.fret > highest) {
+				throw new RangeError(`${at} is at fret ${place.fret}, off a neck of frets 0 to ${highest}`);
+			}
 		}
+		if (new Set([string, ...together.map((place) => place.string)]).size !== together.length + 1) {
+			throw new RangeError(`${at} strikes one string twice`);
+		}
+		if (together.length > 0 && (slur || bend))
+			throw new RangeError(`${at} strikes several strings and has a slur or bend`);
 		checkSlur(at, written, settings.notes[i + 1]);
 		// Tab counts strings from the highest, and the tuning lists them from the one nearest the player's face.
-		const midi = noteAt(tuning, strings - string, fret);
+		const sound = (place: TabPlace) => noteAt(tuning, strings - place.string, place.fret);
+		const midi = sound(written);
+		const others = together.map(sound);
 		const before = settings.notes[i - 1];
 		const slurredFrom = before && !('rest' in before) ? before.slur : undefined;
 		// A bend is heard, and graded, at the pitch it reaches.
@@ -227,12 +254,13 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 		events.push({
 			beat,
 			duration: length,
-			midi: [midi],
-			pitchClasses: [pitchClass(sounds)],
+			midi: [midi, ...others].sort((a, b) => a - b),
+			pitchClasses: [...new Set([sounds, ...others].map(pitchClass))],
 			label: names[pitchClass(sounds)],
 			tab: {
 				string,
 				fret,
+				...(together.length > 0 ? { with: together.map((place) => ({ string: place.string, fret: place.fret })) } : {}),
 				...(stroke ? { stroke } : {}),
 				...(slur ? { slur } : {}),
 				...(slurredFrom ? { slurredFrom } : {}),

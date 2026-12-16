@@ -1,4 +1,5 @@
 import { BEND_SEMITONES, type StrumPatternName, type TabNote, type TabRest, type TabStroke } from '@fc/drills';
+import type { CagedForm } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
 import { SOURCES } from './sources';
 import type { ChordShape, Lesson, LessonDrill } from './types';
@@ -1455,6 +1456,376 @@ export const bendsAndVibrato: Lesson = {
 			'The first drill again. The bend still reaches the target and stops there.',
 			FASTER_BPM,
 			HALF_BENDS
+		)
+	]
+};
+
+/** The barre shapes of lesson 10, fingered as the player's chord diagrams finger them. */
+export const BARRE_CHORDS = {
+	F: { name: 'F', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 1, from: 0, to: 5 } },
+	Fm: { name: 'Fm', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 2, 3, 1, 1, 1], barre: { fret: 1, from: 0, to: 5 } },
+	B: { name: 'B', frets: [null, 2, 4, 4, 4, 2], fingers: [0, 1, 2, 3, 4, 1], barre: { fret: 2, from: 1, to: 5 } },
+	Bm: { name: 'Bm', frets: [null, 2, 4, 4, 3, 2], fingers: [0, 1, 3, 4, 2, 1], barre: { fret: 2, from: 1, to: 5 } },
+	A: { name: 'A', frets: [5, 7, 7, 6, 5, 5], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 5, from: 0, to: 5 }, base: 5 },
+	D: {
+		name: 'D',
+		frets: [null, 5, 7, 7, 7, 5],
+		fingers: [0, 1, 2, 3, 4, 1],
+		barre: { fret: 5, from: 1, to: 5 },
+		base: 5
+	},
+	E: {
+		name: 'E',
+		frets: [null, 7, 9, 9, 9, 7],
+		fingers: [0, 1, 2, 3, 4, 1],
+		barre: { fret: 7, from: 1, to: 5 },
+		base: 7
+	}
+} as const satisfies Record<string, ChordShape>;
+
+/** A chord changes drill whose chords are each held in the form given with it. */
+const barres = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	chords: readonly (readonly [string, CagedForm])[],
+	strum?: StrumPatternName
+): LessonDrill => ({
+	id,
+	title,
+	note,
+	instrument: 'guitar',
+	bpm,
+	settings: { type: 'changes', chords: chords.map(([chord, form]) => ({ chord, form })), ...(strum ? { strum } : {}) }
+});
+
+/** F in the E form for four bars. */
+const F_ALONE = Array.from({ length: 4 }, () => ['F', 'E'] as const);
+
+export const barreChords: Lesson = {
+	id: 'barre-chords',
+	title: 'Barre chords',
+	summary: 'The open E and A shapes moved up the neck, with the index finger as the nut.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A barre chord lays the index finger flat across several strings at one fret, and the other fingers make a chord shape above it. The barre does the job of the nut, so the shape can move to any fret and play the same kind of chord from a new root.',
+					cites: [1]
+				},
+				{
+					text: 'Two shapes cover most of them: the open E chord and the open A chord, moved up the neck. Each has a major and a minor version, so four shapes play every major and minor chord.',
+					cites: [1, 2]
+				}
+			]
+		},
+		{
+			heading: 'Where the index finger lies',
+			blocks: [
+				{
+					text: 'Lay finger 1 straight across the strings, just behind the fret wire and in line with it, where a fingertip goes for a single note. The nearer the fret, the less you have to press.',
+					cites: [2, 3]
+				},
+				{
+					text: 'Roll the finger a little onto its bony side, the side that faces the headstock. The firm edge then presses the strings, not the soft creases at the joints.',
+					cites: [2]
+				},
+				{
+					text: 'The string that most often buzzes or goes dead is the B string, string 2. It tends to fall in the crease of the index finger’s first joint. Slide the finger a little along the fret, or roll it a little more, until the crease sits between strings.',
+					cites: [2]
+				},
+				{
+					text: 'Keep the thumb in the middle of the back of the neck, behind finger 1 or 2, and squeeze between thumb and finger. A thumb hooked over the top of the neck pulls the barre out of line.',
+					cites: [2, 3]
+				},
+				{
+					text: 'After you fret a barre chord, pick it one string at a time, as in lesson 3. A string that buzzes is the one to fix.',
+					cites: [2]
+				},
+				{
+					text: 'A barre takes real effort at first, and fret 1 takes the most. The light strings of an electric guitar make it easier than an acoustic. If your wrist hurts, stop and rest.',
+					cites: [4]
+				}
+			]
+		},
+		{
+			heading: 'The E form',
+			blocks: [
+				{
+					text: 'Play an open E with fingers 2, 3 and 4 in place of 1, 2 and 3. Slide the whole shape up one fret and lay finger 1 across all six strings at fret 1. That is F: the barre holds strings 6, 2 and 1, finger 2 is on string 3 at fret 2, and fingers 3 and 4 are on strings 5 and 4 at fret 3.',
+					cites: [1, 3]
+				},
+				{
+					text: 'The root is on string 6, under the barre, and it names the chord. At fret 1 the chord is F, at fret 3 G and at fret 5 A.',
+					cites: [2]
+				},
+				{
+					text: 'For the minor form, take away the note on string 3. The barre now holds that string a fret lower, which makes the third minor. Fm has the barre at fret 1 and fingers 2 and 3 on strings 5 and 4 at fret 3.',
+					cites: [1]
+				},
+				{
+					kind: 'chords',
+					chords: [BARRE_CHORDS.F, BARRE_CHORDS.Fm],
+					note: 'F to Fm: the note on string 3 comes off, and the barre sounds that string a fret lower.',
+					caption: 'F and Fm, the E form at fret 1.',
+					description:
+						'Two chord diagrams. F: finger 1 across all six strings at fret 1, finger 2 on the G string at fret 2, fingers 3 and 4 on the A and D strings at fret 3. Fm: finger 1 across all six strings at fret 1, fingers 2 and 3 on the A and D strings at fret 3'
+				}
+			]
+		},
+		{
+			heading: 'The A form',
+			blocks: [
+				{
+					text: 'The open A shape moves up the same way, with the root on string 5. B has finger 1 across strings 5 to 1 at fret 2, and fingers 2, 3 and 4 on strings 4, 3 and 2 at fret 4. Leave out string 6, and let the tip of finger 1 touch it so it stays quiet.',
+					cites: [1]
+				},
+				{
+					text: 'Bm is the open Am shape moved up, with the barre in place of the nut: finger 1 across fret 2, finger 2 on string 2 at fret 3, and fingers 3 and 4 on strings 4 and 3 at fret 4.',
+					cites: [1, 2]
+				},
+				{
+					kind: 'chords',
+					chords: [BARRE_CHORDS.B, BARRE_CHORDS.Bm],
+					note: 'B to Bm: finger 4 lifts, and finger 2 moves to fret 3 on string 2.',
+					caption: 'B and Bm, the A form at fret 2.',
+					description:
+						'Two chord diagrams, low E silent in both. B: finger 1 across the A string to the high E string at fret 2, fingers 2, 3 and 4 on the D, G and B strings at fret 4. Bm: finger 1 across the A string to the high E string at fret 2, finger 3 on the D string and finger 4 on the G string at fret 4, finger 2 on the B string at fret 3'
+				}
+			]
+		},
+		{
+			heading: 'I IV V with barres',
+			blocks: [
+				{
+					text: 'In A, the I, IV and V chords are A, D and E. Hold A in the E form at fret 5. D and E go on string 5 in the A form, at frets 5 and 7. The hand stays near fret 5 and only the root string changes.'
+				},
+				{
+					text: 'This layout works in any key: I on string 6, IV on string 5 at the same fret, and V on string 5 two frets higher. In B the whole move sits two frets higher: B at fret 7, E at fret 7 and F♯ at fret 9.'
+				},
+				{
+					kind: 'chords',
+					chords: [BARRE_CHORDS.A, BARRE_CHORDS.D, BARRE_CHORDS.E],
+					note: 'A to D: the barre stays at fret 5 and the shape crosses to string 5. D to E: the same shape, two frets higher.',
+					caption: 'A, D and E: I, IV and V in A.',
+					description:
+						'Three chord diagrams. A, the E form at fret 5: finger 1 across all six strings at fret 5, finger 2 on the G string at fret 6, fingers 3 and 4 on the A and D strings at fret 7. D, the A form at fret 5: low E silent, finger 1 across the A string to the high E string at fret 5, fingers 2, 3 and 4 on the D, G and B strings at fret 7. E, the A form at fret 7: the D shape two frets higher'
+				},
+				{
+					text: 'Between chords, ease off the barre without lifting it off the strings, move, then press again on the beat.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.barChord, SOURCES.barreChords, SOURCES.betterBarreChords, SOURCES.fChord],
+	drills: [
+		barres(
+			'barre-chords/f',
+			'F alone',
+			'The E form at fret 1, strummed down on each beat. Pick it one string at a time first, and fix any string that buzzes.',
+			START_BPM,
+			F_ALONE,
+			'onTheBeat'
+		),
+		barres(
+			'barre-chords/bm',
+			'Bm alone',
+			'The A form at fret 2. Start the strum on string 5, and keep string 6 quiet under the tip of finger 1.',
+			START_BPM,
+			Array.from({ length: 4 }, () => ['Bm', 'A'] as const),
+			'onTheBeat'
+		),
+		barres(
+			'barre-chords/i-iv-v-in-a',
+			'I IV V in A',
+			'A at fret 5 on string 6, then D and E on string 5. The barre never leaves the strings.',
+			START_BPM,
+			[
+				['A', 'E'],
+				['D', 'A'],
+				['E', 'A'],
+				['A', 'E']
+			]
+		),
+		barres(
+			'barre-chords/i-iv-v-in-b',
+			'I IV V in B',
+			'The same moves two frets higher: B at fret 7, E at fret 7 and F♯ at fret 9.',
+			START_BPM,
+			[
+				['B', 'E'],
+				['E', 'A'],
+				['F#', 'A'],
+				['B', 'E']
+			]
+		),
+		barres(
+			'barre-chords/f-faster',
+			'F alone, faster',
+			'The first drill again. Every string still rings clear.',
+			FASTER_BPM,
+			F_ALONE,
+			'onTheBeat'
+		)
+	]
+};
+
+/** An octave with its root on string 6 or 5: finger 1 on the root, the top note two strings over and two frets up. */
+const octave = (string: 6 | 5, fret: number, length = 1): TabNote => ({
+	string,
+	fret,
+	length,
+	stroke: 'down',
+	with: [{ string: string - 2, fret: fret + 2 }]
+});
+
+/** Four quarter-note octaves on each of G and A on string 6, then C and D on string 5. */
+const OCTAVES_ALONG = (
+	[
+		[6, 3],
+		[6, 5],
+		[5, 3],
+		[5, 5]
+	] as const
+).flatMap(([string, fret]) => Array.from({ length: 4 }, () => octave(string, fret)));
+
+/** A four-bar line in A minor, in octaves: up string 6, down string 5 and back to A. */
+const OCTAVE_MELODY: TabNote[] = [
+	octave(6, 5),
+	octave(6, 8),
+	octave(6, 10, 2),
+	octave(5, 7),
+	octave(5, 5),
+	octave(5, 3, 2),
+	octave(5, 5),
+	octave(5, 3),
+	octave(5, 2),
+	octave(6, 3),
+	octave(6, 5, 4)
+];
+
+/** Sixteen sixteenth notes on one string and fret, picked down and up. */
+const tremoloBar = (string: number, fret: number): TabNote[] =>
+	alternate(
+		line(
+			Array.from({ length: 16 }, () => [string, fret] as const),
+			0.25
+		)
+	);
+
+/** E on string 2 at fret 5, four bars of sixteenths. */
+const TREMOLO_ONE_NOTE = [5, 5, 5, 5].flatMap((fret) => tremoloBar(2, fret));
+
+/** A bar of sixteenths on each of E, D, C and D on string 2. */
+const TREMOLO_LINE = [5, 3, 1, 3].flatMap((fret) => tremoloBar(2, fret));
+
+/** The octave shapes of lesson 11, with the strings between and above marked as not played. */
+export const OCTAVE_SHAPES = {
+	G: { name: 'G', frets: [3, null, 5, null, null, null], fingers: [1, 0, 3, 0, 0, 0], base: 3 },
+	C: { name: 'C', frets: [null, 3, null, 5, null, null], fingers: [0, 1, 0, 3, 0, 0], base: 3 }
+} as const satisfies Record<string, ChordShape>;
+
+export const octavesAndTremoloPicking: Lesson = {
+	id: 'octaves-and-tremolo-picking',
+	title: 'Octaves and tremolo picking',
+	summary: 'One note on two strings at once, and one note picked down and up as fast as it stays even.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'An octave is the same note twice, twelve frets or eight scale steps apart. On the guitar the two notes make one small shape that moves anywhere on the neck. Played together they thicken a melody without changing its notes.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'The octave shape',
+			blocks: [
+				{
+					text: 'Put finger 1 on string 6. Skip string 5, and put finger 3 or 4 on string 4, two frets higher. That note is the same as the first, an octave up. With finger 1 at fret 3, both notes are G.',
+					cites: [1, 2]
+				},
+				{
+					text: 'With the root on string 5 the shape is the same: finger 1 on string 5, and finger 3 or 4 on string 3 two frets higher. Moved to strings 4 and 2, the top note sits three frets higher instead, because string 2 is tuned a major third above string 3, as in lesson 1.',
+					cites: [2]
+				},
+				{
+					text: 'Finger 1 mutes the string between the two notes. Let the underside of finger 1 lie lightly against it, touching but not pressing. With the root on string 6 that is string 5. With the root on string 5 it is string 4.',
+					cites: [1, 2]
+				},
+				{
+					text: 'The thinner strings are muted the same way: the fretting fingers lean flat enough to touch them. With the root on string 5, the tip of finger 1 also touches string 6. Then one downstroke can strike through all the strings and only the two notes ring.',
+					cites: [1, 2]
+				},
+				{
+					kind: 'chords',
+					chords: [OCTAVE_SHAPES.G, OCTAVE_SHAPES.C],
+					note: 'Finger 1 frets the root and lies against the string marked X next to it, so that string stays silent.',
+					caption: 'G and C in octaves, the root on string 6 and on string 5.',
+					description:
+						'Two diagrams starting at fret 3. G: finger 1 on the low E string at fret 3, finger 3 on the D string at fret 5. The A string between them is muted by the underside of finger 1, and the G, B and high E strings are muted. C: finger 1 on the A string at fret 3, finger 3 on the G string at fret 5. The D string between them is muted by the underside of finger 1, and the low E, B and high E strings are muted'
+				},
+				{ text: 'Tab writes an octave as two fret numbers in the same column, one above the other.' }
+			]
+		},
+		{
+			heading: 'Tremolo picking',
+			blocks: [
+				{
+					text: 'Tremolo picking is the alternate picking of lesson 2, kept up fast and even on one note: down, up, down, up with no gap, so the note seems to hold and pulse. Surf guitar and many kinds of metal are built on it.',
+					cites: [3, 4]
+				},
+				{
+					text: 'Measured tremolo locks to the beat, most often in sixteenth notes: four picks a beat, counted 1 e & a as in lesson 5. The drills here play it that way.',
+					cites: [4]
+				},
+				{
+					text: 'Move from the wrist, not the elbow, and keep the strokes small. Hold the pick with only a little of its tip showing, and grip it no harder than you need to. If the arm tightens up, stop, shake it out and start again.',
+					cites: [4]
+				},
+				{
+					text: 'Speed comes in steps. The first tremolo drill holds one note at 60, the next moves along the string at 70. Raise the tempo only when every pick still lands even.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.riffhardOctaves, SOURCES.octaves, SOURCES.alternatePicking, SOURCES.tremoloPicking],
+	drills: [
+		tab(
+			'octaves-and-tremolo-picking/octaves-along-strings',
+			'Octaves along strings 6 and 5',
+			'G and A with the root on string 6, then C and D on string 5. One downstroke each, and only two strings ring.',
+			START_BPM,
+			OCTAVES_ALONG
+		),
+		tab(
+			'octaves-and-tremolo-picking/melody-in-octaves',
+			'A melody in octaves',
+			'Four bars in A minor. Keep the shape locked as it moves, and finger 1 against the middle string.',
+			START_BPM,
+			OCTAVE_MELODY
+		),
+		tab(
+			'octaves-and-tremolo-picking/tremolo-one-note',
+			'Tremolo on one note',
+			'E on string 2, sixteenth notes picked down and up. Every pick as loud as the last.',
+			START_BPM,
+			TREMOLO_ONE_NOTE
+		),
+		tab(
+			'octaves-and-tremolo-picking/tremolo-line',
+			'Tremolo along the string, faster',
+			'E, D, C and D on string 2, a bar each. The picking hand keeps going while the fretting hand moves.',
+			70,
+			TREMOLO_LINE
+		),
+		tab(
+			'octaves-and-tremolo-picking/octaves-along-strings-faster',
+			'Octaves along strings 6 and 5, faster',
+			'The first drill again. The muted strings stay silent at speed.',
+			FASTER_BPM,
+			OCTAVES_ALONG
 		)
 	]
 };

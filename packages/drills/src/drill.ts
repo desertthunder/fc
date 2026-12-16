@@ -1,6 +1,8 @@
 import type {
+	CagedForm,
 	Chord,
 	ChordOrderName,
+	ChordShape,
 	GuitarTuningName,
 	NoteNames,
 	PatternName,
@@ -60,6 +62,11 @@ export type ChordChange = {
 	chord: string;
 	/** Bars it lasts. Defaults to 1. */
 	bars?: number;
+	/**
+	 * The CAGED form to hold it in, such as `E` for a barre chord with its root on string 6. Only in standard tuning.
+	 * Without one the chord takes its usual shape.
+	 */
+	form?: CagedForm;
 };
 
 /** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
@@ -102,7 +109,12 @@ export type TabNote = TabMarks & {
 	length?: number;
 	/** Left out when the tab marks no stroke. */
 	stroke?: TabStroke;
+	/** Other strings struck in the same stroke, such as the top note of an octave. A note with these has no slur or bend. */
+	with?: readonly TabPlace[];
 };
+
+/** Where a string is fretted, with the string counted as in tab. */
+export type TabPlace = { string: number; fret: number };
 
 /** A silence in a tab drill, as many beats long as `rest`. */
 export type TabRest = { rest: number };
@@ -184,13 +196,23 @@ export type DrillEvent = {
 	detail?: string;
 	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
+	/** The guitar shape a chord changes drill holds the chord in, when the change names a form. */
+	shape?: ChordShape;
 	/** Every step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
 	/**
 	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke and the marks written on
 	 * it. `slurredFrom` is set on a note reached by a slur, which is not picked. `bendTo` is the MIDI note a bend reaches.
 	 */
-	tab?: { string: number; fret: number; stroke?: TabStroke; slurredFrom?: TabSlur; bendTo?: number } & TabMarks;
+	tab?: {
+		string: number;
+		fret: number;
+		stroke?: TabStroke;
+		slurredFrom?: TabSlur;
+		bendTo?: number;
+		/** The other strings struck with it. */
+		with?: TabPlace[];
+	} & TabMarks;
 	/**
 	 * The question of a find the note drill and its answer. `frets` are every place of the note on its string up to
 	 * fret 12, lowest first. `from` and `interval` are set on an interval question.

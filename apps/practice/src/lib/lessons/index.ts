@@ -1,10 +1,12 @@
 import { chordsInAKeyOnGuitar, howAChordIsBuilt, intervalsOnTheNeck, notesOnTheNeck } from './guitar-concepts';
 import {
+	barreChords,
 	bendsAndVibrato,
 	firstChords,
 	hammerOnsPullOffsAndSlides,
 	minorPentatonic,
 	neckAndOpenStrings,
+	octavesAndTremoloPicking,
 	pickingDownAndUp,
 	powerChords,
 	sixteenthStrums,
@@ -61,7 +63,9 @@ export const EVERY_TRACK: readonly Track[] = [
 			powerChords,
 			minorPentatonic,
 			hammerOnsPullOffsAndSlides,
-			bendsAndVibrato
+			bendsAndVibrato,
+			barreChords,
+			octavesAndTremoloPicking
 		]
 	},
 	{
