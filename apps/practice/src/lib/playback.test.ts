@@ -87,6 +87,24 @@ describe('planPlayback', () => {
 		expect(strings[1].time).toBeGreaterThan(strings[0].time);
 	});
 
+	it('strums a chord on its strokes: down from the lowest string, up across the highest four from the top', () => {
+		const sounds = planPlayback(progression, {
+			bpm: 60,
+			metronome: false,
+			guide: true,
+			strings: progression.events.map(() => [40, 47, 52, 55, 59, 64]),
+			strums: progression.events.map((event) => [
+				{ beat: event.beat, stroke: 'down' as const },
+				{ beat: event.beat + 0.5, stroke: 'miss' as const },
+				{ beat: event.beat + 1.5, stroke: 'up' as const }
+			])
+		});
+		const first = of(sounds, 'string').filter((sound) => sound.time < 4);
+		expect(first.map((sound) => sound.midi)).toEqual([40, 47, 52, 55, 59, 64, 64, 59, 55, 52]);
+		expect(first[0].duration).toBe(1.5);
+		expect(first[6].time).toBe(1.5);
+	});
+
 	it('plays tab on a plucked string, carrying slurs and bends without a new pluck', () => {
 		const tab = buildDrill({
 			type: 'tab',

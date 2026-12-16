@@ -141,7 +141,7 @@
 			metronome,
 			guide,
 			countIn: countIn ? 4 : 0,
-			...(part ? { strings: part.midi } : {})
+			...(part ? { strings: part.midi, strums: part.strokes } : {})
 		});
 		if (!playback) {
 			noAudio = true;
@@ -372,7 +372,7 @@
 		{#if isFind}
 			<FindView drill={built} {beat} title={drill.title}>{@render transport()}</FindView>
 		{:else if part}
-			<GuitarView drill={built} {part} {current} title={drill.title}>{@render transport()}</GuitarView>
+			<GuitarView drill={built} {part} {current} {beat} title={drill.title}>{@render transport()}</GuitarView>
 		{:else if isRhythm}
 			<div class="grids">
 				{#each grid as bar, b (b)}

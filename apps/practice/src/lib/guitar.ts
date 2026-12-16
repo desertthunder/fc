@@ -1,5 +1,23 @@
-import type { Drill, TabStroke } from '@fc/drills';
-import { chordShape, noteAt, scalePositions, type ScalePosition, type Tuning, TUNINGS } from '@fc/theory';
+import {
+	type Drill,
+	type DrillEvent,
+	type Stroke,
+	STRUM_PATTERNS,
+	STRUM_STEPS,
+	type StrumStep,
+	type TabStroke
+} from '@fc/drills';
+import {
+	type ChordQuality,
+	chordShape,
+	type ChordShape,
+	chordShapes,
+	noteAt,
+	scalePositions,
+	type ScalePosition,
+	type Tuning,
+	TUNINGS
+} from '@fc/theory';
 import type { FretDot, FretRange, TabBar, TabPosition } from '@fc/ui';
 
 /** Where one note is played. `string` is counted as in tab: 1 is the highest string. */
@@ -17,6 +35,10 @@ export type GuitarPart = {
 	places: GuitarPlace[][];
 	/** The notes each event sounds on the guitar, lowest first, for "Play it for me". */
 	midi: number[][];
+	/** The shape each chord of a chord drill is held in, for its diagram. Missing for an event with no chord. */
+	shapes: (ChordShape | undefined)[];
+	/** The strokes that strum each chord of a chord drill, empty for any other event. */
+	strokes: StrumStep[][];
 	/** The scale position a scale drill is played in. */
 	position?: ScalePosition;
 	/** The lowest fret the fretting hand sits at, which names the position. */
@@ -71,16 +93,28 @@ const nearestPlace = (tuning: Tuning, midi: number, previous: GuitarPlace | unde
 	return options.sort((a, b) => Math.abs(a.fret - from) - Math.abs(b.fret - from) || b.string - a.string)[0];
 };
 
+/** A chord's shape on the guitar: the open shape when it has one, otherwise the lowest movable shape. */
+export const guitarChordShape = (root: number, quality: ChordQuality): ChordShape =>
+	chordShapes('guitar', root, quality)[0] ?? chordShape('guitar', root, quality);
+
+/** The strokes of a chord without a strum pattern: one down strum on each beat. */
+const onTheBeat = (event: DrillEvent): StrumStep[] =>
+	Array.from({ length: Math.ceil(event.duration) }, (_, beat) => ({ beat: event.beat + beat, stroke: 'down' }));
+
 /**
  * Where each note of a drill is played on the guitar.
  *
  * - A tab drill is played where it is written, and a find the note drill at the lowest place of each answer.
  * - A scale drill is played in the lowest CAGED position that holds all its notes, with that position's fingers.
- * - A chord, progression or chord changes drill is played in each chord's usual shape.
+ * - A chord, progression or chord changes drill is played in each chord's `guitarChordShape`, strummed to the
+ *   drill's pattern or down on each beat.
  */
 export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): GuitarPart => {
 	let places: GuitarPlace[][];
 	let position: ScalePosition | undefined;
+	const shapes = drill.events.map((event) =>
+		event.chord && drill.settings.type !== 'tab' ? guitarChordShape(event.chord.root, event.chord.quality) : undefined
+	);
 
 	const fit = fitPosition(drill, tuning);
 	if (drill.settings.type === 'tab') {
@@ -96,9 +130,8 @@ export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): Guita
 			return place ? [{ string: tabString(tuning, place.string), fret: place.fret, finger: place.finger }] : [];
 		});
 	} else if (drill.events.some((event) => event.chord)) {
-		places = drill.events.map((event) => {
-			if (!event.chord) return [];
-			const shape = chordShape('guitar', event.chord.root, event.chord.quality);
+		places = shapes.map((shape) => {
+			if (!shape) return [];
 			return shape.frets.flatMap((fret, index) =>
 				fret === null
 					? []
@@ -134,7 +167,8 @@ export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): Guita
 	const midi = places.map((notes) =>
 		notes.map((place) => noteAt(tuning, toTuningIndex(tuning, place.string), place.fret)).sort((a, b) => a - b)
 	);
-	return { places, midi, position, lowest, highest };
+	const strokes = drill.events.map((event, index) => (shapes[index] ? (event.strum ?? onTheBeat(event)) : []));
+	return { places, midi, shapes, strokes, position, lowest, highest };
 };
 
 /** Tab for a drill: its bars, the slots in each, and where each event sits. */
@@ -254,4 +288,57 @@ export const handText = (part: GuitarPart, current: number): string => {
 	const parts = [place.fret === 0 ? 'Open string' : place.finger ? `Finger ${place.finger}` : `Fret ${place.fret}`];
 	if (place.stroke) parts.push(`${place.stroke}stroke`);
 	return parts.join(', ');
+};
+
+/**
+ * The events whose chord diagrams are shown: one time through the chords around the current event. A drill that
+ * plays its chords more than once shows them once, the time through being played.
+ */
+export const chordPass = (drill: Drill, current: number): number[] => {
+	const { events } = drill;
+	const count = events.length;
+	const period =
+		Array.from({ length: count }, (_, i) => i + 1).find(
+			(length) =>
+				count % length === 0 &&
+				events.every(
+					(event, i) => event.label === events[i % length].label && event.duration === events[i % length].duration
+				)
+		) ?? count;
+	const first = Math.floor(Math.max(0, current) / period) * period;
+	return Array.from({ length: period }, (_, i) => first + i);
+};
+
+/** One bar of strumming for the chord being played, and the step reached in it. */
+export type StrumBar = {
+	strokes: Stroke[];
+	/** The step being played, 0 to 7, or `undefined` while stopped or outside the chord. */
+	step: number | undefined;
+};
+
+/**
+ * The bar of strokes for the chord being played: the bar of the chord `beat` is in, or its first bar while stopped.
+ *
+ * @param beat Where the take has got to, in beats, or `null` when stopped.
+ */
+export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: number | null): StrumBar => {
+	const event = drill.events[current];
+	const steps = part.strokes[current] ?? [];
+	if (!event || steps.length === 0) return { strokes: [], step: undefined };
+	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
+	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
+	const start = event.beat + bar * BEATS_PER_BAR;
+	const stepLength = BEATS_PER_BAR / STRUM_STEPS;
+	const strokes = Array.from<unknown, Stroke>(
+		{ length: STRUM_STEPS },
+		(_, step) => steps.find((each) => Math.abs(each.beat - (start + step * stepLength)) < 1e-9)?.stroke ?? 'miss'
+	);
+	return { strokes, step: inside ? Math.floor((beat - start) / stepLength) : undefined };
+};
+
+/** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
+export const strumName = (drill: Drill): string => {
+	const { settings } = drill;
+	const pattern = settings.type === 'progression' || settings.type === 'changes' ? settings.strum : undefined;
+	return pattern ? STRUM_PATTERNS[pattern].name : STRUM_PATTERNS.onTheBeat.name;
 };
