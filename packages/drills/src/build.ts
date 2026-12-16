@@ -447,9 +447,13 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
  * string throws. Find the note drills ask one note a bar and leave out sharps and flats unless asked for them.
  *
+ * An ear drill asks questions instead of playing timed events: build it with `buildEarDrill`.
+ *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
+ * @throws For an ear drill.
  */
 export const buildDrill = (settings: DrillSettings): Drill => {
+	if (settings.type === 'ear') throw new TypeError('An ear drill has questions, not events: use buildEarDrill');
 	const events =
 		settings.type === 'scale'
 			? scaleEvents(settings)

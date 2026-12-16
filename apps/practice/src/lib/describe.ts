@@ -15,6 +15,7 @@ export const drillMeta = (drill: LessonDrill): string => {
 	if (settings.type === 'rhythm') return `Pad · ${drill.bpm} bpm`;
 	if (settings.type === 'tab') return `Tab · ${drill.bpm} bpm`;
 	if (settings.type === 'find') return `Find the note · ${drill.bpm} bpm`;
+	if (settings.type === 'ear') return 'By ear';
 	if (settings.type === 'changes') {
 		const chords = buildDrill(settings).events.slice(0, settings.chords.length);
 		return `${chords.map((event) => event.label).join(', ')} · ${drill.bpm} bpm`;
