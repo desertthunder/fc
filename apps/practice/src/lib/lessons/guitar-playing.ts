@@ -1,4 +1,4 @@
-import type { StrumPatternName, TabNote, TabStroke } from '@fc/drills';
+import { BEND_SEMITONES, type StrumPatternName, type TabNote, type TabRest, type TabStroke } from '@fc/drills';
 import type { FretDot } from '@fc/ui';
 import { SOURCES } from './sources';
 import type { ChordShape, Lesson, LessonDrill } from './types';
@@ -8,7 +8,13 @@ const START_BPM = 60;
 /** The last drill of a lesson is its first one again, at this tempo. */
 const FASTER_BPM = 80;
 
-const tab = (id: string, title: string, note: string, bpm: number, notes: readonly TabNote[]): LessonDrill => ({
+const tab = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	notes: readonly (TabNote | TabRest)[]
+): LessonDrill => ({
 	id,
 	title,
 	note,
@@ -965,6 +971,490 @@ export const powerChords: Lesson = {
 			'The first drill again. Each chord lands on the beat, with no gap before it.',
 			FASTER_BPM,
 			MOVING_SHAPE
+		)
+	]
+};
+
+/** A minor pentatonic at fret 5, `[string, fret]` each, from the low A on string 6 to C on string 1. */
+export const PENTATONIC_POSITION: readonly (readonly [number, number])[] = [
+	[6, 5],
+	[6, 8],
+	[5, 5],
+	[5, 7],
+	[4, 5],
+	[4, 7],
+	[3, 5],
+	[3, 7],
+	[2, 5],
+	[2, 8],
+	[1, 5],
+	[1, 8]
+];
+
+/** The note names of the position, in the same order. */
+const PENTATONIC_NAMES = ['A', 'C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A', 'C'];
+
+/** The position as fretboard dots, the A's as roots. The figure counts strings from low E at 0. */
+const PENTATONIC_DOTS: FretDot[] = PENTATONIC_POSITION.map(([string, fret], i) => ({
+	string: 6 - string,
+	fret,
+	role: PENTATONIC_NAMES[i] === 'A' ? 'root' : 'scale',
+	label: PENTATONIC_NAMES[i]
+}));
+
+/** Up the position in eighths and straight back down, playing the top C twice. */
+const PENTATONIC_UP_AND_DOWN = alternate(line([...PENTATONIC_POSITION, ...[...PENTATONIC_POSITION].reverse()], 0.5));
+
+/** Three notes, then three from one note higher, up to the top, ending on the high A for a beat. */
+const PENTATONIC_THREES = alternate([
+	...line(
+		Array.from({ length: PENTATONIC_POSITION.length - 2 }, (_, i) => PENTATONIC_POSITION.slice(i, i + 3)).flat(),
+		0.5
+	),
+	{ string: 1, fret: 5 }
+]);
+
+/** Each pair of neighboring strings, four notes up and four down, one bar each. */
+const PENTATONIC_PAIRS = alternate(
+	line(
+		[0, 2, 4, 6, 8].flatMap((first) => {
+			const four = PENTATONIC_POSITION.slice(first, first + 4);
+			return [...four, ...[...four].reverse()];
+		}),
+		0.5
+	)
+);
+
+export const minorPentatonic: Lesson = {
+	id: 'minor-pentatonic',
+	title: 'Minor pentatonic, first position',
+	summary: 'A minor pentatonic at fret 5, one finger to a fret: the scale most rock and blues lead lines start from.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A scale position is a set of notes the fretting hand reaches without moving along the neck. The minor pentatonic is the one to learn first. It has five notes, and blues and rock players improvise with it more than with any other scale.',
+					cites: [1]
+				},
+				{
+					text: 'A minor pentatonic is A, C, D, E and G. Counted from A they are degrees 1, ♭3, 4, 5 and ♭7 of the A minor scale, which is the natural minor with its 2nd and 6th left out.',
+					cites: [1, 2]
+				},
+				{
+					text: 'It holds all three notes of an A minor chord, A, C and E, so every note of it sits well over that chord.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'The position at fret 5',
+			blocks: [
+				{
+					text: 'Put finger 1 on string 6 at fret 5. That is A, the root. The hand stays here, one finger to a fret: finger 1 plays fret 5, finger 3 fret 7 and finger 4 fret 8.',
+					cites: [2]
+				},
+				{
+					text: 'Finger 2 has no note in this position. Keep it over fret 6 anyway, so the other fingers stay one fret apart.'
+				},
+				{
+					text: 'Every string has two notes. Strings 6, 2 and 1 use frets 5 and 8, with fingers 1 and 4. Strings 5, 4 and 3 use frets 5 and 7, with fingers 1 and 3.',
+					cites: [2]
+				},
+				{
+					text: 'The roots are on string 6 at fret 5, string 4 at fret 7 and string 1 at fret 5: three A’s, an octave apart. Start and end on one of them and the scale sounds finished.'
+				},
+				{
+					kind: 'fretboard',
+					from: 5,
+					to: 8,
+					dots: PENTATONIC_DOTS,
+					caption: 'A minor pentatonic at fret 5. The squares are the roots, A.',
+					description:
+						'Frets 5 to 8 on all six strings. Low E string: A at fret 5, the root, and C at fret 8. A string: D at fret 5, E at fret 7. D string: G at fret 5, A at fret 7, the root. G string: C at fret 5, D at fret 7. B string: E at fret 5, G at fret 8. High E string: A at fret 5, the root, and C at fret 8'
+				}
+			]
+		},
+		{
+			heading: 'Three ways through it',
+			blocks: [
+				{
+					text: 'Up and down plays the twelve notes from the low A to the high C and back, with alternate picking as in lesson 2. Say the note names as you go.',
+					cites: [2]
+				},
+				{
+					text: 'In threes plays three notes, then starts again one note higher: A C D, C D E, D E G, and on up to G A C. It breaks the habit of running the scale as one line.'
+				},
+				{
+					text: 'In pairs of strings stays on two strings at a time, four notes up and four back down, then moves across one string. Each pair is a small shape of its own, and lead lines often stay inside one.'
+				},
+				{ text: 'Lesson 8 plays hammer-ons and pull-offs inside this position, and lesson 9 bends its notes.' }
+			]
+		}
+	],
+	sources: [SOURCES.pentatonicScale, SOURCES.aMinorPentatonic],
+	drills: [
+		tab(
+			'minor-pentatonic/up-and-down',
+			'Up and down the position',
+			'Low A to high C and back in eighths, alternate picking. Fingers 1, 3 and 4 only.',
+			START_BPM,
+			PENTATONIC_UP_AND_DOWN
+		),
+		tab(
+			'minor-pentatonic/threes',
+			'In threes',
+			'A C D, C D E, D E G, and on up. Each group starts one note higher than the last.',
+			START_BPM,
+			PENTATONIC_THREES
+		),
+		tab(
+			'minor-pentatonic/pairs-of-strings',
+			'In pairs of strings',
+			'Four notes up and four down on strings 6 and 5, then one string higher each bar.',
+			START_BPM,
+			PENTATONIC_PAIRS
+		),
+		tab(
+			'minor-pentatonic/up-and-down-faster',
+			'Up and down the position, faster',
+			'The first drill again. Keep each finger over its fret, so the hand never moves.',
+			FASTER_BPM,
+			PENTATONIC_UP_AND_DOWN
+		)
+	]
+};
+
+/** Two eighth notes on one string: the first picked down and joined to the second by `slur`. */
+const slurred = (slur: 'hammer' | 'pull', string: number, from: number, to: number): TabNote[] => [
+	{ string, fret: from, length: 0.5, stroke: 'down', slur },
+	{ string, fret: to, length: 0.5 }
+];
+
+/** Two quarter notes on one string, the first picked down and slid to the second. */
+const slid = (string: number, from: number, to: number): TabNote[] => [
+	{ string, fret: from, stroke: 'down', slur: 'slide' },
+	{ string, fret: to }
+];
+
+/** A bar of the same two notes four times. */
+const fourTimes = (notes: readonly TabNote[]): TabNote[] => Array.from({ length: 4 }, () => notes).flat();
+
+/** Hammer-ons in the position: a bar on string 3, fret 5 to 7, then a bar on string 2, fret 5 to 8. */
+const HAMMER_ONS = [...fourTimes(slurred('hammer', 3, 5, 7)), ...fourTimes(slurred('hammer', 2, 5, 8))];
+
+/** The same notes pulled off: string 3, fret 7 to 5, then string 2, fret 8 to 5. */
+const PULL_OFFS = [...fourTimes(slurred('pull', 3, 7, 5)), ...fourTimes(slurred('pull', 2, 8, 5))];
+
+/** Slides up and back between frets 5 and 7: two bars on string 3, then two on string 4. */
+const SLIDES = [3, 3, 4, 4].flatMap((string) => [...slid(string, 5, 7), ...slid(string, 7, 5)]);
+
+/** The position down from string 1 with pull-offs and back up with hammer-ons, two notes a string, twice. */
+const LEGATO_POSITION: TabNote[] = Array.from({ length: 2 }, () => [
+	...[1, 2, 3, 4].flatMap((string) => {
+		const [, high] = PENTATONIC_POSITION.filter(([on]) => on === string);
+		return slurred('pull', string, high[1], 5);
+	}),
+	...[4, 3, 2, 1].flatMap((string) => {
+		const [, high] = PENTATONIC_POSITION.filter(([on]) => on === string);
+		return slurred('hammer', string, 5, high[1]);
+	})
+]).flat();
+
+export const hammerOnsPullOffsAndSlides: Lesson = {
+	id: 'hammer-ons-pull-offs-and-slides',
+	title: 'Hammer-ons, pull-offs and slides',
+	summary: 'Sounding a note with the fretting hand alone, so one pick stroke plays two notes.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A picked note starts with the pick. Hammer-ons, pull-offs and slides start the next note with the fretting hand instead, so one pick stroke sounds two notes. Nothing stops the string between them, so the line sounds smooth and joined. Playing this way is called legato.',
+					cites: [1, 3]
+				},
+				{
+					text: 'The second note is quieter than a picked one, because the string is not struck again. An electric guitar sustains it well, which makes these easier to learn on.',
+					cites: [1, 3]
+				}
+			]
+		},
+		{
+			heading: 'Hammer-ons',
+			blocks: [
+				{
+					text: 'Fret a note and pick it. While it rings, bring another finger down sharply on the same string, one to three frets higher, just behind the fret. The string now sounds the higher note.',
+					cites: [1, 3]
+				},
+				{
+					text: 'Bring the fingertip down fast, from just above the string. A slow or soft hammer-on gives a weak note or none at all.',
+					cites: [1, 3]
+				},
+				{ text: 'Tab joins the two notes with an arc marked h. Only the first note has a pick stroke.', cites: [1, 3] }
+			]
+		},
+		{
+			heading: 'Pull-offs',
+			blocks: [
+				{
+					text: 'A pull-off goes the other way. Put both fingers down first, on the higher fret and on the lower fret of the same string. Pick, then pull the higher finger off sideways so it plucks the string as it leaves. The lower finger is already there, so its note sounds.',
+					cites: [2, 3]
+				},
+				{
+					text: 'Lifting the finger straight up gives a quiet note. Pull it slightly across the string toward the floor and the lower note is nearly as loud as a picked one.',
+					cites: [2]
+				},
+				{ text: 'Tab joins the two notes with an arc marked p.', cites: [3] }
+			]
+		},
+		{
+			heading: 'Slides',
+			blocks: [
+				{
+					text: 'A slide moves the fretting finger along the string to a new fret while the note rings. Pick the first note, keep the finger on the string and move it. The second note sounds as the finger arrives.',
+					cites: [4]
+				},
+				{
+					text: 'Ease the pressure slightly as the finger starts to move, then press fully again when it lands. Press too hard and the finger sticks. Press too lightly and the note dies on the way.',
+					cites: [4]
+				},
+				{
+					text: 'The note you slide to is on the beat, so start moving just before it. Tab draws a slide as a slanted line between the two frets, rising for a slide up and falling for a slide down.',
+					cites: [4]
+				},
+				{
+					kind: 'tab',
+					bars: [
+						[
+							{ string: 3, fret: 5, at: 0, stroke: 'down', slur: 'hammer' },
+							{ string: 3, fret: 7, at: 1 },
+							{ string: 3, fret: 7, at: 2, stroke: 'down', slur: 'pull' },
+							{ string: 3, fret: 5, at: 3 },
+							{ string: 3, fret: 5, at: 4, stroke: 'down', slur: 'slide' },
+							{ string: 3, fret: 7, at: 5 },
+							{ string: 3, fret: 7, at: 6, stroke: 'down', slur: 'slide' },
+							{ string: 3, fret: 5, at: 7 }
+						]
+					],
+					slots: 8,
+					caption: 'A hammer-on, a pull-off, a slide up and a slide down, all between frets 5 and 7 on the G string.',
+					description:
+						'One bar of tab on the G string. Fret 5 picked and hammered on to fret 7. Fret 7 picked and pulled off to fret 5. Fret 5 picked and slid up to fret 7. Fret 7 picked and slid down to fret 5'
+				}
+			]
+		},
+		{
+			heading: 'In the position',
+			blocks: [
+				{
+					text: 'Every string of the pentatonic position from lesson 7 has two notes, so each string holds one hammer-on or one pull-off. The fourth drill pulls off down strings 1 to 4 and hammers back up. Fingers 1 and 3, or 1 and 4, do all the work, and the hand stays at fret 5.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.hammerOn, SOURCES.pullOff, SOURCES.hammerOnsAndPullOffs, SOURCES.slides],
+	drills: [
+		tab(
+			'hammer-ons-pull-offs-and-slides/hammer-ons',
+			'Hammer-ons on one string',
+			'Pick fret 5 and hammer on: to fret 7 on the G string, then to fret 8 on the B string. Both notes equally loud.',
+			START_BPM,
+			HAMMER_ONS
+		),
+		tab(
+			'hammer-ons-pull-offs-and-slides/pull-offs',
+			'Pull-offs on one string',
+			'Both fingers down, pick, then pull the higher one off sideways. Finger 1 stays on fret 5 the whole time.',
+			START_BPM,
+			PULL_OFFS
+		),
+		tab(
+			'hammer-ons-pull-offs-and-slides/slides',
+			'Slides between frets 5 and 7',
+			'Up and back on the G string, then on the D string. Each note you slide to lands on the beat.',
+			START_BPM,
+			SLIDES
+		),
+		tab(
+			'hammer-ons-pull-offs-and-slides/in-the-position',
+			'Pull-offs down, hammer-ons up',
+			'The pentatonic position on strings 1 to 4, one pick stroke for each string. The hand stays at fret 5.',
+			START_BPM,
+			LEGATO_POSITION
+		),
+		tab(
+			'hammer-ons-pull-offs-and-slides/hammer-ons-faster',
+			'Hammer-ons on one string, faster',
+			'The first drill again. The hammered note stays as loud as the picked one.',
+			FASTER_BPM,
+			HAMMER_ONS
+		)
+	]
+};
+
+/** A bar that plays the target fretted for a beat, then bends up to it for two, then rests. */
+const bendBar = (string: number, fret: number, bend: 'half' | 'full', vibrato = false): (TabNote | TabRest)[] => [
+	{ string, fret: fret + BEND_SEMITONES[bend], stroke: 'down' },
+	{ string, fret, length: 2, stroke: 'down', bend, ...(vibrato ? { vibrato } : {}) },
+	{ rest: 1 }
+];
+
+/** D on string 3 bent a half step to E♭, four times. */
+const HALF_BENDS = Array.from({ length: 4 }, () => bendBar(3, 7, 'half')).flat();
+
+/** D on string 3 bent a whole step to E, four times. */
+const WHOLE_BENDS = Array.from({ length: 4 }, () => bendBar(3, 7, 'full')).flat();
+
+/** G on string 2 bent a whole step to A, then D on string 3 to E, twice. */
+const WHOLE_BENDS_TWO_STRINGS = Array.from({ length: 2 }, () => [
+	...bendBar(2, 8, 'full'),
+	...bendBar(3, 7, 'full')
+]).flat();
+
+/** Notes of the position held for three beats with vibrato, then a whole-step bend held with vibrato. */
+const VIBRATO: (TabNote | TabRest)[] = [
+	...(
+		[
+			[3, 7],
+			[2, 8],
+			[1, 5],
+			[4, 7]
+		] as const
+	).flatMap(([string, fret]): (TabNote | TabRest)[] => [
+		{ string, fret, length: 3, stroke: 'down', vibrato: true },
+		{ rest: 1 }
+	]),
+	...bendBar(3, 7, 'full', true)
+];
+
+export const bendsAndVibrato: Lesson = {
+	id: 'bends-and-vibrato',
+	title: 'Bends and vibrato',
+	summary: 'Pushing a string up to a note you have just heard, and a steady wobble on a held note.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A bend pushes the string across the fretboard while it rings. The string tightens and its pitch rises smoothly. It gives a lead line a sound close to a voice.',
+					cites: [1]
+				},
+				{
+					text: 'How far to push cannot be judged by eye. The pitch does not rise evenly with the distance, and each string takes a different push. The ear has to judge it.',
+					cites: [1, 2]
+				}
+			]
+		},
+		{
+			heading: 'Hear the target first',
+			blocks: [
+				{
+					text: 'A half-step bend raises a note by one fret, so its target is the note one fret higher. A whole-step bend raises it by two frets. Play the target fretted, then go back and bend until the bent note matches it.',
+					cites: [2]
+				},
+				{
+					text: 'Every bend drill here works that way: the fretted target on beat 1, then the bend for two beats. A bend that falls short sounds flat against the note you just heard, and one that goes past sounds sharp.'
+				}
+			]
+		},
+		{
+			heading: 'How to bend',
+			blocks: [
+				{
+					text: 'Bend with finger 3 and put fingers 1 and 2 on the same string behind it, so three fingers push together. Hook the thumb over the top of the neck.',
+					cites: [2]
+				},
+				{
+					text: 'Let the push come from turning the wrist, not from curling the fingers, which keep their shape. On strings 3, 2 and 1 push the string up, toward the thicker strings.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Rest the side of the picking hand on the strings you are not playing so they stay quiet. Keep bending practice short at first: it is hard on the fingers and the wrist.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'The bends',
+			blocks: [
+				{ text: 'The half-step bend raises D, on string 3 at fret 7, to E♭, the note at fret 8.', cites: [2] },
+				{
+					text: 'The whole-step bends raise the same D to E, the note at fret 9, and G, on string 2 at fret 8, to A, the note at fret 10. Both start in the pentatonic position of lesson 7 and both land on notes of the scale.'
+				},
+				{
+					text: 'In the position, fret 8 belongs to finger 4, the weakest finger. For the bend on string 2 use finger 3 there instead, with fingers 1 and 2 behind it.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Vibrato',
+			blocks: [
+				{
+					text: 'Vibrato is a steady wobble in pitch on a held note. It has a width, how far the pitch moves, and a speed. Electric guitarists often use a wide one, up to a whole step.',
+					cites: [3]
+				},
+				{
+					text: 'On the guitar it is a run of small bends. Push the string a little, let it back to the fretted pitch and repeat, evenly, from the wrist. The pitch keeps coming back to the note and never hangs above it.',
+					cites: [2, 3]
+				},
+				{
+					text: 'On a bent note, bend up to the target, ease off a little and push back up, again and again. The last bar of the vibrato drill does this.',
+					cites: [2]
+				},
+				{
+					text: 'Tab draws a bend as an arrow up from the note, marked ½ for a half step and full for a whole step. Vibrato is a wavy line over the note.'
+				},
+				{
+					kind: 'tab',
+					bars: [
+						[
+							{ string: 3, fret: 9, at: 0, stroke: 'down' },
+							{ string: 3, fret: 7, at: 2, stroke: 'down', bend: 'full' }
+						],
+						[{ string: 1, fret: 5, at: 0, stroke: 'down', vibrato: true }]
+					],
+					slots: 8,
+					caption: 'A whole-step bend after its target, then a held note with vibrato.',
+					description:
+						'Two bars of tab. Bar 1: the G string at fret 9, then the G string at fret 7 bent a whole step up to the same note. Bar 2: the high E string at fret 5, held, with vibrato'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.stringBending, SOURCES.bendStrings, SOURCES.vibrato],
+	drills: [
+		tab(
+			'bends-and-vibrato/half-step-bends',
+			'Half-step bends',
+			'Fret 8 on the G string, then fret 7 bent up to match it. Stop the bend when the two notes agree.',
+			START_BPM,
+			HALF_BENDS
+		),
+		tab(
+			'bends-and-vibrato/whole-step-bends',
+			'Whole-step bends',
+			'Fret 9 on the G string, then fret 7 bent up two frets to match it. Push from the wrist, three fingers together.',
+			START_BPM,
+			WHOLE_BENDS
+		),
+		tab(
+			'bends-and-vibrato/whole-step-bends-two-strings',
+			'Whole-step bends on two strings',
+			'Fret 10 then fret 8 bent on the B string, then fret 9 then fret 7 bent on the G string. Finger 3 bends both.',
+			START_BPM,
+			WHOLE_BENDS_TWO_STRINGS
+		),
+		tab(
+			'bends-and-vibrato/vibrato',
+			'Held notes with vibrato',
+			'Three beats on each note with an even, narrow vibrato. The last bar bends a whole step and adds vibrato at the top.',
+			START_BPM,
+			VIBRATO
+		),
+		tab(
+			'bends-and-vibrato/half-step-bends-faster',
+			'Half-step bends, faster',
+			'The first drill again. The bend still reaches the target and stops there.',
+			FASTER_BPM,
+			HALF_BENDS
 		)
 	]
 };

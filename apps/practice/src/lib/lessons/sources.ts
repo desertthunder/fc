@@ -119,6 +119,43 @@ export const SOURCES = {
 		publisher: 'Fender',
 		url: 'https://www.fender.com/articles/how-to/drop-d-tuning-on-guitar'
 	},
+	pentatonicScale: {
+		title: 'Pentatonic scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Pentatonic_scale'
+	},
+	aMinorPentatonic: {
+		title: 'How to play the A minor pentatonic scale on guitar',
+		author: 'Ben Nemeroff',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/scales/a-minor-pentatonic-guitar-scale'
+	},
+	hammerOn: { title: 'Hammer-on', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Hammer-on' },
+	pullOff: { title: 'Pull-off', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Pull-off' },
+	hammerOnsAndPullOffs: {
+		title: 'Master hammer-ons and pull-offs',
+		author: 'Jeff Owens',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/techniques/master-hammer-ons-and-pull-offs'
+	},
+	slides: {
+		title: 'Learning to slide: how this legato technique can enhance your sound',
+		author: 'Kathy Dickson',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/learning-slide-how-legato-technique-can-enhance-your-sound'
+	},
+	stringBending: {
+		title: 'String bending',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/String_bending'
+	},
+	bendStrings: {
+		title: 'How to bend guitar strings correctly',
+		author: 'Stuart Ryan',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/how-to-bend-guitar-strings'
+	},
+	vibrato: { title: 'Vibrato', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Vibrato' },
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',
