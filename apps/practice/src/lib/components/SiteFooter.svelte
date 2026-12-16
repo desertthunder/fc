@@ -25,7 +25,7 @@
 			<h2>Practice</h2>
 			<a href={resolve('/(app)/today')}>Today</a>
 			<a href={resolve('/(app)/lessons')}>Lessons</a>
-			<a href={resolve('/?about')}>About</a>
+			<a href={resolve('/')}>About</a>
 		</nav>
 		<nav aria-label="More">
 			<h2>More</h2>
