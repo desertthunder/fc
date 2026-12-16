@@ -581,6 +581,63 @@ describe('buildDrill: tab marks', () => {
 	});
 });
 
+describe('buildDrill: harmonics', () => {
+	const tab = (notes: TabDrillSettings['notes']) => buildDrill({ type: 'tab', instrument: 'guitar', notes });
+
+	it('sounds a natural harmonic at its node above the open string, and labels it by that pitch', () => {
+		const drill = tab([
+			{ string: 1, fret: 12, harmonic: 'natural' },
+			{ string: 2, fret: 7, harmonic: 'natural' },
+			{ string: 6, fret: 5, harmonic: 'natural' },
+			{ string: 3, fret: 4, harmonic: 'natural' }
+		]);
+		expect(drill.events.map((event) => event.midi[0])).toEqual([76, 78, 64, 83]);
+		expect(labels(drill)).toEqual(['E', 'F♯', 'E', 'B']);
+		expect(drill.events[0].tab).toEqual({ string: 1, fret: 12, harmonic: 'natural' });
+	});
+
+	it('sounds an artificial harmonic above its fretted note, twelve frets up unless it says where it touches', () => {
+		const drill = tab([
+			{ string: 5, fret: 3, harmonic: 'artificial', pluck: 'p' },
+			{ string: 5, fret: 3, harmonic: 'artificial', touch: 10 }
+		]);
+		expect(drill.events.map((event) => event.midi[0])).toEqual([60, 67]);
+		expect(drill.events[0].tab).toEqual({ string: 5, fret: 3, pluck: 'p', harmonic: 'artificial', touch: 15 });
+		expect(drill.events[1].tab?.touch).toBe(10);
+	});
+
+	it('sounds a pinch harmonic two octaves above its fretted note unless it says where it touches', () => {
+		const drill = tab([
+			{ string: 3, fret: 7, harmonic: 'pinch', stroke: 'down', vibrato: true },
+			{ string: 3, fret: 7, harmonic: 'pinch', touch: 26 }
+		]);
+		expect(drill.events.map((event) => event.midi[0])).toEqual([86, 81]);
+		expect(drill.events[0].tab).toEqual({
+			string: 3,
+			fret: 7,
+			stroke: 'down',
+			vibrato: true,
+			harmonic: 'pinch',
+			touch: 31
+		});
+	});
+
+	it.each<[string, TabDrillSettings['notes'][number], RegExp]>([
+		['a natural harmonic off a node', { string: 1, fret: 6, harmonic: 'natural' }, /where none rings/],
+		['a natural harmonic with a touch', { string: 1, fret: 12, harmonic: 'natural', touch: 12 }, /its own fret/],
+		['an artificial harmonic off a node', { string: 1, fret: 3, harmonic: 'artificial', touch: 9 }, /no harmonic/],
+		['an artificial harmonic off the neck', { string: 1, fret: 15, harmonic: 'artificial' }, /off a neck/],
+		['a bent harmonic', { string: 1, fret: 12, harmonic: 'natural', bend: 'full' }, /slur, a bend/],
+		[
+			'a harmonic with another string',
+			{ string: 1, fret: 12, harmonic: 'natural', with: [{ string: 2, fret: 12 }] },
+			/slur, a bend or other strings/
+		]
+	])('refuses %s', (_, note, message) => {
+		expect(() => tab([note])).toThrow(message);
+	});
+});
+
 describe('buildDrill: drop D', () => {
 	it('sounds string 6 a whole step lower in a drop D tab', () => {
 		const notes = [

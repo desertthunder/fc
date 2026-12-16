@@ -8,6 +8,10 @@
 	const TOP = 32;
 	/** A row on top for "P.M.", added when a note is palm muted. */
 	const PALM_ROW = 14;
+	/** A row under it for where an artificial harmonic is touched, or "P.H." over a pinch harmonic. */
+	const TOUCH_ROW = 14;
+	/** The baseline of the text in the top row. */
+	const ROW_TEXT = 11;
 	/** Room over the top line for an arc, a bend or a vibrato on string 1. */
 	const HEADROOM = 20;
 	const STRING_GAP = 18;
@@ -69,11 +73,15 @@
 	const barWidth = $derived(inner / view.count);
 	const lines = $derived(stringNames(tuning, spelling));
 	const palmRow = $derived(bars.some((bar) => bar.some((note) => note.palmMute)) ? PALM_ROW : 0);
-	const markTop = $derived(MARK_TOP + palmRow);
-	const markBottom = $derived(MARK_BOTTOM + palmRow);
+	const touchRow = $derived(
+		bars.some((bar) => bar.some((note) => note.harmonic === 'artificial' || note.harmonic === 'pinch')) ? TOUCH_ROW : 0
+	);
+	const markTop = $derived(MARK_TOP + palmRow + touchRow);
+	const markBottom = $derived(MARK_BOTTOM + palmRow + touchRow);
 	const top = $derived(
 		TOP +
 			palmRow +
+			touchRow +
 			(bars.some((bar) => bar.some((note) => note.string === 1 && (note.slur || note.bend || note.vibrato)))
 				? HEADROOM
 				: 0)
@@ -181,7 +189,7 @@
 			{#each palmRuns(notes) as { from, to } (from)}
 				{@const start = x(onScreen, from)}
 				{@const end = x(onScreen, to)}
-				<text class="mark-text" x={start} y="11">P.M.</text>
+				<text class="mark-text" x={start} y={ROW_TEXT}>P.M.</text>
 				{#if end - start > 20}
 					<line class="palm" x1={start + 15} y1="7" x2={end + 4} y2="7" />
 				{/if}
@@ -228,7 +236,9 @@
 						class:lit
 						d="M{cx} {cy - 11} L{cx + half} {cy} L{cx} {cy + 11} L{cx - half} {cy} Z" />
 					{#if note.harmonic === 'artificial'}
-						<text class="touch" class:lit x={cx} y={MARK_BOTTOM}>touch {harmonicTouch(note).touch}</text>
+						<text class="touch" class:lit x={cx} y={ROW_TEXT + palmRow}>touch {harmonicTouch(note).touch}</text>
+					{:else if note.harmonic === 'pinch'}
+						<text class="touch" class:lit x={cx} y={ROW_TEXT + palmRow}>P.H.</text>
 					{/if}
 				{:else}
 					<rect

@@ -30,7 +30,7 @@ export const tabLines = (width: number, bars: readonly TabBar[], slots: number):
 export const figureProblems = (figure: Figure): string[] => {
 	const problems: string[] = [];
 	if (!figure.caption.trim()) problems.push('no caption');
-	if (!figure.description.trim()) problems.push('no description');
+	if (figure.kind !== 'table' && !figure.description.trim()) problems.push('no description');
 	switch (figure.kind) {
 		case 'chords': {
 			if (figure.chords.length === 0) problems.push('no chords');
@@ -49,11 +49,28 @@ export const figureProblems = (figure: Figure): string[] => {
 				if (dot.string < 0 || dot.string >= STRINGS || dot.fret < figure.from || dot.fret > figure.to)
 					problems.push(`a dot off the board at string index ${dot.string}, fret ${dot.fret}`);
 			}
+			for (const harmonic of figure.harmonics ?? []) {
+				if (
+					harmonic.string < 0 ||
+					harmonic.string >= STRINGS ||
+					harmonic.touch < figure.from ||
+					harmonic.touch > figure.to
+				)
+					problems.push(`a harmonic off the board at string index ${harmonic.string}, fret ${harmonic.touch}`);
+			}
 			for (const span of figure.spans ?? []) {
 				if (!span.label.trim()) problems.push('a bracket with no label');
 				if (span.from < figure.from || span.to > figure.to || span.to < span.from)
 					problems.push(`${span.label}: frets ${span.from} to ${span.to}`);
 			}
+			break;
+		}
+		case 'table': {
+			if (figure.head.length === 0 || figure.rows.length === 0) problems.push('an empty table');
+			figure.rows.forEach((row, r) => {
+				if (row.length !== figure.head.length)
+					problems.push(`row ${r + 1}: ${row.length} cells under ${figure.head.length} headings`);
+			});
 			break;
 		}
 		case 'tab': {

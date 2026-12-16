@@ -47,6 +47,14 @@
 		]
 	];
 
+	/** A pinch harmonic on D, held with vibrato, twice. */
+	const pinch: TabBar[] = [
+		[
+			{ string: 3, fret: 7, at: 0, harmonic: 'pinch', stroke: 'down', vibrato: true },
+			{ string: 3, fret: 7, at: 4, harmonic: 'pinch', stroke: 'down', vibrato: true }
+		]
+	];
+
 	/** A short melody with sixteenths, a dotted rhythm, a rest and accidentals, to show the staff's marks. */
 	const melody: TabBar[] = [
 		[
@@ -160,6 +168,12 @@
 <Story name="Artificial harmonics">
 	{#snippet template()}
 		<TabStrip label="C major arpeggio in artificial harmonics" bars={artificial} noteNames />
+	{/snippet}
+</Story>
+
+<Story name="Pinch harmonics">
+	{#snippet template()}
+		<TabStrip label="Pinch harmonics on D" bars={pinch} noteNames />
 	{/snippet}
 </Story>
 

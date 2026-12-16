@@ -9,6 +9,7 @@ import {
 	chordSymbol,
 	degreeLabel,
 	diatonicChord,
+	harmonicNode,
 	NOTE_NAMES_FLAT,
 	NOTE_NAMES_SHARP,
 	noteAt,
@@ -46,6 +47,7 @@ import type {
 	StrumStep,
 	TabBend,
 	TabDrillSettings,
+	TabHarmonic,
 	TabNote,
 	TabPlace,
 	TabRest,
@@ -188,6 +190,38 @@ export const BEND_SEMITONES: Readonly<Record<TabBend, number>> = { half: 1, full
 
 const SLUR_NAMES: Readonly<Record<TabSlur, string>> = { hammer: 'hammer-on', pull: 'pull-off', slide: 'slide' };
 
+/** Frets above the fretted note an artificial or pinch harmonic touches when the drill does not say. */
+const HARMONIC_TOUCH: Readonly<Record<Exclude<TabHarmonic, 'natural'>, number>> = { artificial: 12, pinch: 24 };
+
+/**
+ * Where a harmonic is touched and the fret pressed under it, after checking that a harmonic rings there. A natural
+ * harmonic touches its own fret over the open string. Throws for a node that rings no harmonic.
+ */
+const harmonicPlace = (
+	at: string,
+	harmonic: TabHarmonic,
+	note: TabNote,
+	highest: number
+): { touch: number; fretted: number } => {
+	const { fret, touch } = note;
+	if (note.slur || note.bend || note.with?.length) {
+		throw new RangeError(`${at} is a harmonic with a slur, a bend or other strings`);
+	}
+	if (harmonic === 'natural') {
+		if (touch !== undefined) throw new RangeError(`${at} is a natural harmonic and touches its own fret`);
+		if (!harmonicNode(fret)) throw new RangeError(`${at} is a natural harmonic at fret ${fret}, where none rings`);
+		return { touch: fret, fretted: 0 };
+	}
+	const touched = touch ?? fret + HARMONIC_TOUCH[harmonic];
+	if (!harmonicNode(touched - fret)) {
+		throw new RangeError(`${at} touches fret ${touched} over fret ${fret}, where no harmonic rings`);
+	}
+	if (harmonic === 'artificial' && touched > highest) {
+		throw new RangeError(`${at} touches fret ${touched}, off a neck of frets 0 to ${highest}`);
+	}
+	return { touch: touched, fretted: fret };
+};
+
 /** Throw unless a slur leads to a second note on the same string, in the direction the slur moves. */
 const checkSlur = (at: string, note: TabNote, next: TabNote | TabRest | undefined) => {
 	if (!note.slur) return;
@@ -224,7 +258,7 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 			beat += length;
 			continue;
 		}
-		const { string, fret, stroke, pluck, slur, bend, vibrato, palmMute } = written;
+		const { string, fret, stroke, pluck, slur, bend, vibrato, palmMute, harmonic } = written;
 		const together = written.with ?? [];
 		const highest = NECK_FRETS[settings.instrument];
 		for (const place of [written, ...together]) {
@@ -246,7 +280,11 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 		checkSlur(at, written, settings.notes[i + 1]);
 		// Tab counts strings from the highest, and the tuning lists them from the one nearest the player's face.
 		const sound = (place: TabPlace) => noteAt(tuning, strings - place.string, place.fret);
-		const midi = sound(written);
+		const ringing = harmonic ? harmonicPlace(at, harmonic, written, highest) : undefined;
+		// A harmonic is heard, and graded, at the pitch it rings, not the fret under it.
+		const midi = ringing
+			? sound({ string, fret: ringing.fretted }) + harmonicNode(ringing.touch - ringing.fretted)!.above
+			: sound(written);
 		const others = together.map(sound);
 		const before = settings.notes[i - 1];
 		const slurredFrom = before && !('rest' in before) ? before.slur : undefined;
@@ -268,7 +306,9 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 				...(slurredFrom ? { slurredFrom } : {}),
 				...(bend ? { bend, bendTo: sounds } : {}),
 				...(vibrato ? { vibrato } : {}),
-				...(palmMute ? { palmMute } : {})
+				...(palmMute ? { palmMute } : {}),
+				...(harmonic ? { harmonic } : {}),
+				...(ringing && harmonic !== 'natural' ? { touch: ringing.touch } : {})
 			}
 		});
 		beat += length;

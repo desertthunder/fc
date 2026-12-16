@@ -29,7 +29,32 @@
 		</div>
 	{:else if figure.kind === 'fretboard'}
 		<div class="neck">
-			<Fretboard label={figure.description} from={figure.from} to={figure.to} dots={figure.dots} spans={figure.spans} />
+			<Fretboard
+				label={figure.description}
+				from={figure.from}
+				to={figure.to}
+				dots={figure.dots}
+				harmonics={figure.harmonics}
+				spans={figure.spans} />
+		</div>
+	{:else if figure.kind === 'table'}
+		<div class="table">
+			<table>
+				<thead>
+					<tr>
+						{#each figure.head as heading, i (i)}<th scope="col">{heading}</th>{/each}
+					</tr>
+				</thead>
+				<tbody>
+					{#each figure.rows as row, r (r)}
+						<tr>
+							{#each row as cell, i (i)}
+								{#if i === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		</div>
 	{:else}
 		<div class="tab" role="img" aria-label={tabText}>
@@ -95,6 +120,37 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--fc-space-2);
+	}
+
+	.table {
+		overflow-x: auto;
+	}
+
+	table {
+		border-collapse: collapse;
+		font-size: var(--fc-text-sm);
+		line-height: 1.5;
+	}
+
+	th,
+	td {
+		padding: 0.375rem 1rem 0.375rem 0;
+		border-bottom: 1px solid var(--fc-line);
+		text-align: left;
+		vertical-align: top;
+	}
+
+	thead th {
+		color: var(--fc-muted);
+		font-weight: 600;
+	}
+
+	tbody th {
+		font-weight: 600;
+	}
+
+	tbody tr:last-child > * {
+		border-bottom: none;
 	}
 
 	figcaption {

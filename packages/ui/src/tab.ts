@@ -34,10 +34,14 @@ export type TabNote = {
 	palmMute?: boolean;
 	/**
 	 * Played as a harmonic, drawn as a diamond around the fret number. A natural harmonic touches the open string over
-	 * the wire of `fret`. An artificial one frets `fret` and touches the string at `touch`.
+	 * the wire of `fret`. An artificial one frets `fret` and touches the string at `touch`, written above it. A pinch
+	 * harmonic frets `fret`, and "P.H." above it says the picking thumb catches the string.
 	 */
-	harmonic?: 'natural' | 'artificial';
-	/** Where an artificial harmonic touches the string. Defaults to 12 frets above `fret`, an octave up. */
+	harmonic?: 'natural' | 'artificial' | 'pinch';
+	/**
+	 * Where an artificial or pinch harmonic touches the string. An artificial one defaults to 12 frets above `fret`, an
+	 * octave up, and a pinch to 24 frets above, two octaves up.
+	 */
 	touch?: number;
 };
 
@@ -59,10 +63,11 @@ export const openNote = (tuning: Tuning, string: number): number => tuning.strin
 /** Where a harmonic touches the string, and the fret pressed under it: 0 for a natural harmonic. */
 export const harmonicTouch = (
 	note: Pick<TabNote, 'fret' | 'harmonic' | 'touch'>
-): { touch: number; fretted: number } =>
-	note.harmonic === 'artificial'
-		? { touch: note.touch ?? note.fret + 12, fretted: note.fret }
-		: { touch: note.fret, fretted: 0 };
+): { touch: number; fretted: number } => {
+	if (note.harmonic === 'artificial') return { touch: note.touch ?? note.fret + 12, fretted: note.fret };
+	if (note.harmonic === 'pinch') return { touch: note.touch ?? note.fret + 24, fretted: note.fret };
+	return { touch: note.fret, fretted: 0 };
+};
 
 type Sounded = Pick<TabNote, 'string' | 'fret' | 'harmonic' | 'touch'>;
 
@@ -82,7 +87,7 @@ export const tabNoteName = (
 
 /**
  * How a note is played, in words, such as "fret 5" or "artificial harmonic, fret 5, C, touch fret 17". Names come
- * with `names`, except that a harmonic always says what it sounds and an artificial one its fretted note.
+ * with `names`, except that a harmonic always says what it sounds and an artificial or pinch one its fretted note.
  */
 const playedWords = (note: TabNote, tuning: Tuning, names: NoteNames | false): string[] => {
 	const spelling = names || NOTE_NAMES_SHARP;
@@ -97,12 +102,9 @@ const playedWords = (note: TabNote, tuning: Tuning, names: NoteNames | false): s
 	const behind = node?.behind ? 'just behind ' : '';
 	const sounds = `sounds ${name(tabMidi(note, tuning))}`;
 	if (note.harmonic === 'natural') return [`harmonic ${behind || 'at '}fret ${touch}`, sounds];
-	return [
-		'artificial harmonic',
-		`fret ${fretted}, ${name(openNote(tuning, note.string) + fretted)}`,
-		`touch ${behind}fret ${touch}`,
-		sounds
-	];
+	const held = `fret ${fretted}, ${name(openNote(tuning, note.string) + fretted)}`;
+	if (note.harmonic === 'pinch') return ['pinch harmonic', held, sounds];
+	return ['artificial harmonic', held, `touch ${behind}fret ${touch}`, sounds];
 };
 
 /** The name of each open string, highest string first, as tab labels its lines. */

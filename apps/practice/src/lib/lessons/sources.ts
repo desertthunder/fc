@@ -286,6 +286,44 @@ export const SOURCES = {
 		publisher: 'Fender',
 		url: 'https://www.fender.com/articles/techniques/travis-picking-on-guitar'
 	},
+	stringHarmonic: {
+		title: 'String harmonic',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/String_harmonic'
+	},
+	guitarHarmonics: {
+		title: 'Guitar/Harmonics',
+		publisher: 'Wikibooks',
+		url: 'https://en.wikibooks.org/wiki/Guitar/Harmonics'
+	},
+	violinTechnique: {
+		title: 'Violin technique',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Violin_technique'
+	},
+	harmonicsGuide: {
+		title: 'A quick, straightforward guide to playing harmonics',
+		publisher: 'Guitar Player',
+		url: 'https://www.guitarplayer.com/lessons/a-quick-straightforward-guide-to-playing-harmonics'
+	},
+	naturalHarmonics: {
+		title: 'How to play natural harmonics on the guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-natural-harmonics-on-the-guitar-143490'
+	},
+	artificialHarmonics: {
+		title: 'How to play artificial harmonics on the guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-artificial-harmonics-on-the-guitar-143505'
+	},
+	pinchHarmonics: {
+		title: 'Pinch harmonics made easy: how to get the perfect squeal',
+		author: 'Jamie Humphries',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/techniques/pinch-harmonics'
+	},
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',

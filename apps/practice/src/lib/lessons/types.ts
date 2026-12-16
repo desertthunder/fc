@@ -1,5 +1,5 @@
 import type { DrillSettings } from '@fc/drills';
-import type { FretDot, FretSpan, TabBar } from '@fc/ui';
+import type { FretDot, FretHarmonic, FretSpan, TabBar } from '@fc/ui';
 import type { Instrument } from '../progress';
 
 /** Something a lesson's text relies on. Every source has been opened and read. */
@@ -58,6 +58,8 @@ export type FretboardFigure = FigureText & {
 	/** The highest fret drawn. */
 	to: number;
 	dots: readonly FretDot[];
+	/** Diamonds on the wires where a string is touched for a harmonic. */
+	harmonics?: readonly FretHarmonic[];
 	/** Brackets under the board, in order up the neck, such as the five forms of a chord. */
 	spans?: readonly FretSpan[];
 };
@@ -72,8 +74,19 @@ export type TabFigure = FigureText & {
 	noteNames?: boolean;
 };
 
-/** A picture between a section's paragraphs. */
-export type Figure = ChordsFigure | FretboardFigure | TabFigure;
+/** A small table of facts, such as the harmonic nodes of a string. It reads itself out, so it needs no description. */
+export type TableFigure = {
+	kind: 'table';
+	/** Shown under the table. */
+	caption: string;
+	/** The column headings. */
+	head: readonly string[];
+	/** One row per item, one cell per heading. */
+	rows: readonly (readonly string[])[];
+};
+
+/** A picture or table between a section's paragraphs. */
+export type Figure = ChordsFigure | FretboardFigure | TabFigure | TableFigure;
 
 /** A paragraph or a figure, in the order they are read. */
 export type Block = Paragraph | Figure;

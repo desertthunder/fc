@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { figureProblems, figuresOf, isFigure, paragraphsOf, tabLines } from './figures';
-import type { ChordsFigure, FretboardFigure, Section, TabFigure } from './lessons/types';
+import type { ChordsFigure, FretboardFigure, Section, TabFigure, TableFigure } from './lessons/types';
 
 const em: ChordsFigure = {
 	kind: 'chords',
@@ -27,6 +27,16 @@ const line: TabFigure = {
 	description: 'Open E then fret 2 on string 5, four times.'
 };
 
+const nodes: TableFigure = {
+	kind: 'table',
+	head: ['Fret', 'Parts'],
+	rows: [
+		['12', '2'],
+		['7', '3']
+	],
+	caption: 'Two nodes.'
+};
+
 describe('sections', () => {
 	const section: Section = { blocks: [{ text: 'One.' }, em, { text: 'Two.', cites: [1] }, line] };
 
@@ -39,7 +49,7 @@ describe('sections', () => {
 
 describe('figureProblems', () => {
 	it('passes figures that draw as written', () => {
-		expect([em, roots, line].flatMap(figureProblems)).toEqual([]);
+		expect([em, roots, line, nodes].flatMap(figureProblems)).toEqual([]);
 	});
 
 	it('asks for a caption and a description', () => {
@@ -52,6 +62,16 @@ describe('figureProblems', () => {
 
 	it('catches a dot off the board', () => {
 		expect(figureProblems({ ...roots, dots: [{ string: 0, fret: 7, role: 'root' }] })).toHaveLength(1);
+	});
+
+	it('catches a harmonic off the board', () => {
+		expect(figureProblems({ ...roots, harmonics: [{ string: 0, touch: 7 }] })).toHaveLength(1);
+		expect(figureProblems({ ...roots, harmonics: [{ string: 0, touch: 5 }] })).toEqual([]);
+	});
+
+	it('asks a table for a caption and a cell under every heading, but no description', () => {
+		expect(figureProblems({ ...nodes, rows: [['12']] })).toEqual(['row 1: 1 cells under 2 headings']);
+		expect(figureProblems({ ...nodes, caption: '' })).toEqual(['no caption']);
 	});
 
 	it('finds a bracket off the board or with no label', () => {
