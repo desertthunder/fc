@@ -18,15 +18,13 @@
 
 	const sections = [
 		{ name: 'Lessons', href: resolve('/(app)/lessons') },
-		{
-			name: 'Reference',
-			href: resolve('/(app)/reference/chords'),
-			under: resolve('/(app)/reference/chords').replace(/\/chords$/, '')
-		},
+		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
+		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
+		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
 		{ name: 'Saved', href: resolve('/(app)/saved') }
 	];
-	const isCurrent = ({ href, under = href }: { href: string; under?: string }) =>
-		page.url.pathname === href || page.url.pathname.startsWith(`${under}/`);
+	const isCurrent = ({ href }: { href: string }) =>
+		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 </script>
 
 <div class="app">
@@ -96,6 +94,7 @@
 	nav {
 		display: flex;
 		flex: 1 1 auto;
+		flex-wrap: wrap;
 		gap: var(--fc-space-1);
 	}
 
