@@ -8,7 +8,10 @@ const omt = (title: string, author: string | undefined, slug: string): Source =>
 	url: `https://viva.pressbooks.pub/openmusictheory/${slug}/`
 });
 
-/** Open Music Theory is free to read and licensed CC BY-SA 4.0. The lessons restate its ideas in their own words. */
+/**
+ * Open Music Theory is free to read and licensed CC BY-SA 4.0. Wikipedia is licensed CC BY-SA 4.0 and is the open
+ * source for guitar technique. The other pages are free to read. The lessons restate every source in their own words.
+ */
 export const SOURCES = {
 	sequences: omt('Diatonic Sequences in Middles', 'John Peterson', 'chapter/diatonic-sequences'),
 	embellishingTones: omt('Embellishing Tones', 'John Peterson', 'chapter/embellishing-tones'),
@@ -42,6 +45,38 @@ export const SOURCES = {
 		title: 'PAS International Drum Rudiments',
 		publisher: 'Percussive Arts Society',
 		url: 'https://pas.org/resources/rudiments'
+	},
+	standardTuning: {
+		title: 'Standard tuning',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Standard_tuning'
+	},
+	stringNames: {
+		title: 'Never forget string names again',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/play/never-forget-string-names-again'
+	},
+	guitarNotation: {
+		title: 'A beginner’s guide to reading guitar music through notation, tab, and chord diagrams',
+		publisher: 'Berklee Online Take Note',
+		url: 'https://online.berklee.edu/takenote/guitar-notation-basics/'
+	},
+	guitarTab: { title: 'Guitar tab', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Guitar_tab' },
+	holdAPick: {
+		title: 'Get a grip: how to hold a pick',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/how-to/get-a-grip-how-to-hold-a-pick'
+	},
+	alternatePicking: {
+		title: 'Alternate picking',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Alternate_picking'
+	},
+	bowStroke: { title: 'Bow stroke', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Bow_stroke' },
+	readingTab: {
+		title: 'How to read guitar tab',
+		publisher: 'MusicRadar',
+		url: 'https://www.musicradar.com/news/how-to-read-guitar-tab'
 	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
