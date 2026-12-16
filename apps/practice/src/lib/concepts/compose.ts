@@ -1,4 +1,4 @@
-import type { Block, Lesson, Section, Source } from '../lessons/types';
+import type { Block, Lesson, LessonDrill, Section, Source } from '../lessons/types';
 import { type Concept, PART_INSTRUMENTS, type Part, type PartInstrument } from './types';
 
 /** What a concept takes from one lesson. */
@@ -13,7 +13,7 @@ export type Piece = {
 };
 
 /** A concept as the registry writes it: its own fields, and the lessons its text and drills come from. */
-export type ConceptEntry = Omit<Concept, 'sections' | 'parts' | 'sources'> & { from: readonly Piece[] };
+export type ConceptEntry = Omit<Concept, 'sections' | 'parts' | 'ear' | 'sources'> & { from: readonly Piece[] };
 
 const isPartInstrument = (instrument: string): instrument is PartInstrument =>
 	(PART_INSTRUMENTS as readonly string[]).includes(instrument);
@@ -29,12 +29,13 @@ const recite = (section: Section, renumber: (cite: number) => number): Section =
 /**
  * Put a concept together from lesson objects, without changing a word of them. Each lesson's sources join the
  * concept's list once, and its paragraphs' `cites` are renumbered to match. Each drill goes into the part of the
- * instrument it is played on.
+ * instrument it is played on, and each ear drill into the concept's ear drills.
  */
 export const compose = ({ from, ...entry }: ConceptEntry): Concept => {
 	const sources: Source[] = [];
 	const sections: Section[] = [];
 	const parts: Partial<Record<PartInstrument, Part>> = {};
+	const ear: LessonDrill[] = [];
 	const part = (instrument: PartInstrument): Part => (parts[instrument] ??= { sections: [], drills: [] });
 
 	for (const piece of from) {
@@ -52,9 +53,13 @@ export const compose = ({ from, ...entry }: ConceptEntry): Concept => {
 			? piece.lesson.drills.filter((drill) => piece.drills?.includes(drill.id))
 			: piece.lesson.drills;
 		for (const drill of drills) {
+			if (drill.settings.type === 'ear') {
+				ear.push(drill);
+				continue;
+			}
 			if (!isPartInstrument(drill.instrument)) throw new Error(`${drill.id} is played on ${drill.instrument}`);
 			part(drill.instrument).drills.push(drill);
 		}
 	}
-	return { ...entry, sections, parts, sources };
+	return { ...entry, sections, parts, ear, sources };
 };

@@ -15,7 +15,9 @@ export type Instrument = 'keys' | 'pad' | 'guitar' | 'ukulele';
 /** One play-through of a drill. */
 export type Take = {
 	drillId: string;
+	/** The instrument it was played on. For an ear drill, the one its questions sounded on. */
 	instrument: Instrument;
+	/** 0 for an ear drill, which has no tempo. */
 	bpm: number;
 	/** When it finished, in milliseconds since 1970. */
 	time: number;
