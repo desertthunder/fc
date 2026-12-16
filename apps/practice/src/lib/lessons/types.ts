@@ -125,8 +125,43 @@ export type ExampleFigure = {
 	bpm?: number;
 };
 
+export type Meter = '4/4' | '3/4' | '5/4' | '6/8' | '7/8';
+
+export type NoteValueName = 'whole' | 'half' | 'quarter' | 'eighth' | 'sixteenth';
+
+/** One note or rest in a rhythm figure's row of note values, shown with its name and its length in beats. */
+export type RhythmValue = {
+	value: NoteValueName;
+	rest?: boolean;
+	dotted?: boolean;
+	/** A note held on through the next one, drawn with a tie between them. */
+	tiedTo?: Omit<RhythmValue, 'rest'>;
+};
+
+/**
+ * Bars drawn as a grid of steps with the count under each, and the note-value symbols. Each bar is a string with one
+ * character a step: `x` a hit, `>` an accented hit and `.` a rest. Spaces are ignored, so `'x... x.x. >... ....'`
+ * reads as four beats of sixteenths.
+ */
+export type RhythmFigure = FigureText & {
+	kind: 'rhythm';
+	/** Defaults to 4/4. In 6/8 and 7/8 the eighth note is the counted beat. */
+	meter?: Meter;
+	/**
+	 * Steps each counted beat is split into: 1, 2, 3 for triplets or 4 in x/4, and 1 or 2 in x/8. Defaults to 4 in x/4
+	 * and to 1 in x/8.
+	 */
+	split?: number;
+	/** Counted beats in each group, adding up to the meter, such as `[2, 3]` in 5/4. Defaults to 3+2 in 5/4, 3+3 in 6/8 and 2+2+3 in 7/8. */
+	groups?: readonly number[];
+	bars?: readonly string[];
+	/** Note values drawn in a row under the bars, each with its name and its length, counting a quarter note as one beat. */
+	values?: readonly RhythmValue[];
+};
+
 /** A picture, a table or an example between a section's paragraphs. */
-export type Figure = ChordsFigure | FretboardFigure | KeyboardFigure | TabFigure | TableFigure | ExampleFigure;
+export type Figure =
+	ChordsFigure | FretboardFigure | KeyboardFigure | TabFigure | TableFigure | ExampleFigure | RhythmFigure;
 
 /** A paragraph or a figure, in the order they are read. */
 export type Block = Paragraph | Figure;

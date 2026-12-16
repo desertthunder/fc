@@ -32,6 +32,12 @@ export const feelingTheGrid: Lesson = {
 					cites: [1]
 				},
 				{
+					kind: 'rhythm',
+					bars: ['>... ..x. .... x...'],
+					caption: 'The tresillo: three hits in one bar, three eighths apart, then two.',
+					description: 'The tresillo in one bar of sixteenth notes'
+				},
+				{
 					text: 'Start with the patterns that land on the beat, and only then move the hands off it. If the foot wavers, slow down.'
 				}
 			]
