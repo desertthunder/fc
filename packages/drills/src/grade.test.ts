@@ -218,3 +218,79 @@ describe('gradeTake: tab', () => {
 		expect(result).toMatchObject({ right: 4, extra: 1, score: 1 });
 	});
 });
+
+describe('gradeTake: two hands', () => {
+	const together = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', left: 'together' });
+	const roots = buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564', left: 'roots' });
+	const pedal = buildDrill({ type: 'chords', key: 0, scale: 'major', order: 'up', left: { pedal: 'C' } });
+	/** Every event of one hand, or of both, played on its beat, a chord's notes 10 ms apart. */
+	const play = (drill: typeof together, hand?: 'L' | 'R'): PlayedNote[] =>
+		drill.events
+			.filter((event) => hand === undefined || event.hand === hand)
+			.flatMap((event) => event.midi.map((midi, i) => ({ midi, time: event.beat * 1000 + i * 10 })));
+
+	it('scores both hands played right as perfect, with a score for each hand', () => {
+		const result = gradeTake(together, play(together), { bpm });
+		expect(result).toMatchObject({ right: 30, extra: 0, score: 1 });
+		expect(result.hands).toEqual({ L: { right: 15, extra: 0, score: 1 }, R: { right: 15, extra: 0, score: 1 } });
+	});
+
+	it('gives a note to the hand whose part has its pitch at its time', () => {
+		const result = gradeTake(together, play(together, 'R'), { bpm });
+		expect(result.hands.R).toEqual({ right: 15, extra: 0, score: 1 });
+		expect(result.hands.L).toEqual({ right: 0, extra: 0, score: 0 });
+		expect(result.score).toBeCloseTo(0.5);
+		expect(result.events.filter((event) => event.status === 'missed')).toHaveLength(15);
+	});
+
+	it('marks a wrong note in the hand it was played near', () => {
+		const played = play(together);
+		played[0] = { ...played[0], midi: played[0].midi + 1 };
+		const result = gradeTake(together, played, { bpm });
+		expect(together.events[0].hand).toBe('L');
+		expect(result.events[0]).toEqual({ status: 'wrong', timing: 0 });
+		expect(result.hands.L?.right).toBe(14);
+		expect(result.hands.R?.right).toBe(15);
+	});
+
+	it('grades one hand only, skipping the other and not counting its notes', () => {
+		const result = gradeTake(together, play(together), { bpm, hand: 'R' });
+		expect(result).toMatchObject({ right: 15, extra: 0, score: 1 });
+		expect(result.hands).toEqual({ R: { right: 15, extra: 0, score: 1 } });
+		expect(result.events.filter((event) => event.status === 'skipped')).toHaveLength(15);
+		expect(gradeTake(together, play(together, 'L'), { bpm, hand: 'L' })).toMatchObject({ right: 15, score: 1 });
+	});
+
+	it('grades chords over roots by the bar, each hand on its own', () => {
+		expect(gradeTake(roots, play(roots), { bpm })).toMatchObject({ right: 16, score: 1 });
+		const chordsOnly = gradeTake(roots, play(roots, 'R'), { bpm });
+		expect(chordsOnly.hands).toEqual({ L: { right: 0, extra: 0, score: 0 }, R: { right: 8, extra: 0, score: 1 } });
+	});
+
+	it('keeps a root played inside the chord with the right hand', () => {
+		const played = play(roots).filter((note) => note.time < 4000);
+		const result = gradeTake(roots, [...played, { midi: 60, time: 30 }], { bpm });
+		expect(result.events.slice(0, 2).map((event) => event.status)).toEqual(['right', 'right']);
+	});
+
+	it('grades a pedal held from the first bar as one right note', () => {
+		const result = gradeTake(pedal, play(pedal), { bpm });
+		expect(result.hands.L).toEqual({ right: 1, extra: 0, score: 1 });
+		expect(result).toMatchObject({ right: 9, score: 1 });
+	});
+
+	it('gives every note of a one-hand drill to the right hand, whatever its octave', () => {
+		const result = gradeTake(
+			scale,
+			perfect().map((note) => ({ ...note, midi: note.midi - 24 })),
+			{ bpm }
+		);
+		expect(result.hands).toEqual({ R: { right: 15, extra: 0, score: 1 } });
+	});
+
+	it('grades nothing when told to grade a hand the drill does not have', () => {
+		const result = gradeTake(scale, perfect(), { bpm, hand: 'L' });
+		expect(result).toMatchObject({ right: 0, extra: 0, score: 0, hands: {} });
+		expect(result.events.every((event) => event.status === 'skipped')).toBe(true);
+	});
+});
