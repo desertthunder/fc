@@ -16,7 +16,19 @@ import { describe, expect, it } from 'vitest';
 import { figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
 import { linkedLessons } from '../lesson-text';
-import { crossingStart, intervalPlace, LOW_START, NECK_INTERVALS, SMALL_F } from './guitar-concepts';
+import {
+	chordTones,
+	crossingStart,
+	fromTheRoot,
+	HIGH_OCTAVES,
+	intervalPlace,
+	LOW_OCTAVES,
+	LOW_START,
+	naturalsOn,
+	NECK_INTERVALS,
+	SMALL_F,
+	TONE_LABELS
+} from './guitar-concepts';
 import {
 	drillIds,
 	EVERY_TRACK,
@@ -29,7 +41,7 @@ import {
 	trackOf,
 	TRACKS
 } from './index';
-import { DROP_D_POWER_CHORDS, PENTATONIC_POSITION, POWER_CHORDS } from './guitar-playing';
+import { DROP_D_POWER_CHORDS, OPEN_CHORDS, PENTATONIC_POSITION, POWER_CHORDS } from './guitar-playing';
 import type { ChordShape, Lesson, Track } from './types';
 
 const lessons = LESSONS;
@@ -187,7 +199,7 @@ describe('tracks', () => {
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
 			['guitar-playing', 'Guitar: playing', 9],
-			['guitar-concepts', 'Guitar: concepts', 2]
+			['guitar-concepts', 'Guitar: concepts', 4]
 		]);
 	});
 
@@ -211,7 +223,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(24);
+		expect(LESSONS).toHaveLength(26);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -462,11 +474,15 @@ describe('guitar lessons', () => {
 });
 
 describe('guitar concepts lessons', () => {
-	const [chordsInAKey, intervals] = EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
+	const [chordsInAKey, intervals, notes, building] = EVERY_TRACK.find(
+		(track) => track.id === 'guitar-concepts'
+	)!.lessons;
 
 	it('names the playing lesson each one needs', () => {
 		expect(prerequisite(chordsInAKey)).toEqual({ id: 'strumming', label: 'Needs playing lesson 4' });
 		expect(prerequisite(intervals)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
+		expect(prerequisite(notes)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
+		expect(prerequisite(building)).toEqual({ id: 'first-chords', label: 'Needs playing lesson 3' });
 	});
 
 	it('links chords in a key on guitar to the keys lesson that explains it', () => {
@@ -536,6 +552,136 @@ describe('guitar concepts lessons', () => {
 		for (const question of across.settings.find) {
 			expect('from' in question && question.from.string, across.id).toBeGreaterThanOrEqual(3);
 			expect(question.string, across.id).toBe(2);
+		}
+	});
+	it('asks the natural notes of notes on the neck one a bar, the name on beat 1 and the place on beat 3', () => {
+		for (const drill of notes.drills) {
+			if (drill.settings.type !== 'find') throw new Error(`${drill.id} is not a find drill`);
+			expect(drill.settings.accidentals, drill.id).toBeUndefined();
+			const events = buildDrill(drill.settings).events;
+			expect(events, drill.id).toHaveLength(drill.settings.find.length);
+			for (const [bar, event] of events.entries()) {
+				expect(event.beat, drill.id).toBe(bar * 4 + 2);
+				expect(event.label, drill.id).toMatch(/^[A-G]$/);
+				expect(event.find?.from, drill.id).toBeUndefined();
+			}
+		}
+	});
+
+	it('draws the natural notes of strings 6 and 5 to fret 12 and asks on them first', () => {
+		expect(naturalsOn(0).map(({ name, fret }) => `${name}${fret}`)).toEqual([
+			'E0',
+			'F1',
+			'G3',
+			'A5',
+			'B7',
+			'C8',
+			'D10',
+			'E12'
+		]);
+		expect(naturalsOn(1).map(({ name, fret }) => `${name}${fret}`)).toEqual([
+			'A0',
+			'B2',
+			'C3',
+			'D5',
+			'E7',
+			'F8',
+			'G10',
+			'A12'
+		]);
+		const strings = notes.drills.map((drill) =>
+			drill.settings.type === 'find' ? [...new Set(drill.settings.find.map((question) => question.string))] : []
+		);
+		expect(strings).toEqual([[6], [5], [4, 3], [2, 1], [6]]);
+	});
+
+	it('draws octaves two frets higher from strings 6 and 5 and three frets higher from strings 4 and 3', () => {
+		const pitch = ({ string, fret }: { string: number; fret: number }) => TUNINGS.guitar.strings[string] + fret;
+		for (const [figure, frets] of [
+			[LOW_OCTAVES, 2],
+			[HIGH_OCTAVES, 3]
+		] as const) {
+			const [from1, to1, from2, to2] = figure.dots;
+			for (const [from, to] of [
+				[from1, to1],
+				[from2, to2]
+			]) {
+				expect(to.string - from.string).toBe(2);
+				expect(to.fret - from.fret).toBe(frets);
+				expect(pitch(to) - pitch(from)).toBe(12);
+				expect(to.label).toBe(from.label);
+			}
+		}
+	});
+
+	it('asks each octave question where its octave shape reaches it from two strings lower', () => {
+		for (const drill of notes.drills.slice(2, 4)) {
+			for (const event of buildDrill(drill.settings).events) {
+				const find = event.find!;
+				const shift = find.string >= 3 ? 2 : 3;
+				expect(
+					find.frets.some((fret) => fret - shift >= 0),
+					`${drill.id}: ${event.label} on string ${find.string}`
+				).toBe(true);
+			}
+		}
+	});
+
+	it('labels every dot of every chord in how a chord is built as its root, third or fifth', () => {
+		const figures = building.sections.flatMap(figuresOf);
+		expect(figures.length).toBeGreaterThan(0);
+		for (const figure of figures) {
+			if (figure.kind !== 'fretboard') throw new Error(`${figure.caption} is not a fretboard`);
+			const name = figure.description.split(' ')[0];
+			const { root, quality } = parseChordSymbol(name);
+			const third = quality === 'm' ? 3 : 4;
+			const expected: Record<number, string> = { 0: 'R', [third]: '3', 7: '5' };
+			for (const dot of figure.dots) {
+				const interval = pitchClass(TUNINGS.guitar.strings[dot.string] + dot.fret - root);
+				expect(dot.label, `${name} string ${dot.string}`).toBe(expected[interval]);
+				expect(dot.role === 'root', `${name} string ${dot.string}`).toBe(dot.label === TONE_LABELS.root);
+			}
+			const shape = guitarChordShape(root, quality);
+			const sounded = shape.frets.filter((fret) => fret !== null).length;
+			expect(figure.dots, name).toHaveLength(sounded);
+		}
+	});
+
+	it('moves only the third, by one fret, from E to Em and from A to Am', () => {
+		for (const [major, minor] of [
+			[OPEN_CHORDS.E, OPEN_CHORDS.Em],
+			[OPEN_CHORDS.A, OPEN_CHORDS.Am]
+		]) {
+			const moved = major.frets.flatMap((fret, string) => (fret === minor.frets[string] ? [] : [string]));
+			expect(moved, major.name).toHaveLength(1);
+			const [string] = moved;
+			expect(major.frets[string]! - minor.frets[string]!, major.name).toBe(1);
+			expect(chordTones(major).find((tone) => tone.string === string)?.tone, major.name).toBe('third');
+			expect(chordTones(minor).find((tone) => tone.string === string)?.tone, minor.name).toBe('third');
+		}
+	});
+
+	it('changes major to minor, then picks each open chord from its root', () => {
+		const [eToEm, aToAm, major, both] = building.drills;
+		for (const [drill, chords] of [
+			[eToEm, ['E', 'Em']],
+			[aToAm, ['A', 'Am']]
+		] as const) {
+			if (drill.settings.type !== 'changes') throw new Error(`${drill.id} is not a chord changes drill`);
+			expect([...new Set(drill.settings.chords.map((change) => change.chord))], drill.id).toEqual(chords);
+		}
+		for (const drill of [major, both]) {
+			const events = buildDrill(drill.settings).events;
+			for (let bar = 0; bar * 4 < events.length; bar++) {
+				const [first, ...rest] = events.slice(bar * 4, bar * 4 + 4);
+				expect(first.beat, drill.id).toBe(bar * 4);
+				expect(Math.min(...rest.map((event) => event.midi[0])), drill.id).toBeGreaterThan(first.midi[0]);
+			}
+		}
+		for (const shape of Object.values(OPEN_CHORDS)) {
+			const [root] = fromTheRoot(shape);
+			const tones = chordTones(shape);
+			expect(tones.find((tone) => 6 - tone.string === root.string)?.tone, shape.name).toBe('root');
 		}
 	});
 });
