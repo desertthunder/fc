@@ -1,5 +1,14 @@
 # @fc/ui
 
+## 0.8.0
+
+### Minor Changes
+
+- c177108: Add Guitar: concepts lessons 5 to 7. Five shapes of one chord brackets C major's C, A, G, E and D forms on one neck and names the notes each pair of neighbors shares, then holds C and Am in every form. Five positions of the pentatonic draws A minor pentatonic in its five positions, each on its form of Am, and how two positions join. Major scale positions draws G major in five positions on the forms of G, drilled in steps and in thirds. The fretboard can now draw labeled brackets under the neck (`spans`), and a lesson's fretboard figure passes them through.
+- 0b30949: Add Guitar: concepts lessons 8 and 9. The minor scale and the relative minor draws A natural minor at fret 5 as the minor pentatonic with B and F added, then shows the same position as C major and pairs every A minor position with its C major one. The seven chords of a key, up the neck places I to vii° as E and A form barre chords, with I on string 6 in G and on string 5 in C, and drills both keys up the scale and G around the circle. The fretboard gains an `added` dot role, drawn as a triangle, for notes one scale adds to another.
+- b6f920b: Add Guitar: playing lessons 12 and 13. Picking across strings plays one A minor line with alternate picking and then with economy picking, then drills string skipping in the pentatonic position and arpeggios through held Em and C chords. Fingerpicking patterns teaches p, i, m and a, the thumb on strings 6 to 4 and one finger for each of strings 3 to 1, then drills p i m a on Em, an up-and-back pattern from Em to G and an alternating thumb from C to Am. A tab note can now name the picking-hand finger that plucks it, which the tab strip writes as its letter over the note and reads out in its text description.
+- db39317: Add Guitar: playing lessons 14 and 15, which end the playing track. Natural harmonics tables the nodes of a string (the fret, how many parts it rings in and the pitch above the open string), says they are the same harmonics a violinist plays, and drills frets 12, 7 and 5 on every string and a melody in harmonics. Artificial harmonics teaches touch, pinch and tapped harmonics, and drills G and C barre shapes as touch harmonics and a pinch on one held note. A tab drill note can now be a natural, artificial or pinch harmonic: it sounds and is graded at the pitch it rings, the player draws it as a diamond on the fretboard and plays it as a harmonic, and the tab strip writes "P.H." over a pinch harmonic. A lesson can show a small table, and its fretboard figures can mark harmonics.
+
 ## 0.7.0
 
 ### Minor Changes

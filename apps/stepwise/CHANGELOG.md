@@ -1,5 +1,16 @@
 # @fc/stepwise-site
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [c177108]
+- Updated dependencies [0b30949]
+- Updated dependencies [b6f920b]
+- Updated dependencies [db39317]
+  - @fc/ui@0.8.0
+  - @fc/stepwise@0.1.4
+
 ## 0.1.3
 
 ### Patch Changes

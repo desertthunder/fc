@@ -1,5 +1,30 @@
 # @fc/practice
 
+## 0.9.0
+
+### Minor Changes
+
+- 9e94c10: Add Guitar: concepts lessons 1 and 2. Chords in a key on guitar names I, IV, V and vi in G and in C, links to the keys lesson Chords in a key for why each is major or minor, and plays F on its top four strings until the barre lesson. Intervals on the neck shows the octave, fifth, fourth and both thirds on two strings, each beside its shape across the B string, one fret higher. Its drills are find the note drills that ask for an interval from a given note. Lesson text can now link to another lesson by its id.
+- bfa4a23: Add Guitar: concepts lessons 10 and 11. Triads on the top three strings draws G in its three shapes on strings 3, 2 and 1, named by the note on string 1 (root, third or fifth on top), and drills I IV V I and I V vi IV in G, each chord in the shape closest to the one before. Thirds and sixths along a string pair plays G major in thirds on strings 2 and 1, which run major, minor, minor, major, major, minor, minor like the chords of the key, then in sixths on strings 3 and 1.
+- d72f60d: Add Guitar: concepts lessons 3 and 4. Notes on the neck draws the natural notes on strings 6 and 5 and the octave shapes that carry them to the other strings, with find the note drills on one string, then by octave shape. How a chord is built labels every note of the open chords as root, third or fifth, shows that E to Em and A to Am move only the third by one fret, and picks each open chord from its root.
+- c177108: Add Guitar: concepts lessons 5 to 7. Five shapes of one chord brackets C major's C, A, G, E and D forms on one neck and names the notes each pair of neighbors shares, then holds C and Am in every form. Five positions of the pentatonic draws A minor pentatonic in its five positions, each on its form of Am, and how two positions join. Major scale positions draws G major in five positions on the forms of G, drilled in steps and in thirds. The fretboard can now draw labeled brackets under the neck (`spans`), and a lesson's fretboard figure passes them through.
+- 0b30949: Add Guitar: concepts lessons 8 and 9. The minor scale and the relative minor draws A natural minor at fret 5 as the minor pentatonic with B and F added, then shows the same position as C major and pairs every A minor position with its C major one. The seven chords of a key, up the neck places I to vii° as E and A form barre chords, with I on string 6 in G and on string 5 in C, and drills both keys up the scale and G around the circle. The fretboard gains an `added` dot role, drawn as a triangle, for notes one scale adds to another.
+- fbf30cc: Add Guitar: playing lessons 10 and 11. Barre chords teaches the E and A forms, major and minor, where the index finger lies and why the B string buzzes, then drills F and Bm alone and I IV V in A and in B with barres. Octaves and tremolo picking shows the octave shape with finger 1 muting the string between, drills octaves along strings 6 and 5 and a melody in octaves, then tremolo picking in sixteenths at 60 and 70. A chord change can now name the CAGED form it is held in, and a tab note can strike other strings with it, such as the top note of an octave.
+- b6f920b: Add Guitar: playing lessons 12 and 13. Picking across strings plays one A minor line with alternate picking and then with economy picking, then drills string skipping in the pentatonic position and arpeggios through held Em and C chords. Fingerpicking patterns teaches p, i, m and a, the thumb on strings 6 to 4 and one finger for each of strings 3 to 1, then drills p i m a on Em, an up-and-back pattern from Em to G and an alternating thumb from C to Am. A tab note can now name the picking-hand finger that plucks it, which the tab strip writes as its letter over the note and reads out in its text description.
+- db39317: Add Guitar: playing lessons 14 and 15, which end the playing track. Natural harmonics tables the nodes of a string (the fret, how many parts it rings in and the pitch above the open string), says they are the same harmonics a violinist plays, and drills frets 12, 7 and 5 on every string and a melody in harmonics. Artificial harmonics teaches touch, pinch and tapped harmonics, and drills G and C barre shapes as touch harmonics and a pinch on one held note. A tab drill note can now be a natural, artificial or pinch harmonic: it sounds and is graded at the pitch it rings, the player draws it as a diamond on the fretboard and plays it as a harmonic, and the tab strip writes "P.H." over a pinch harmonic. A lesson can show a small table, and its fretboard figures can mark harmonics.
+- 87f949c: Add Guitar: playing lessons 7 to 9. Minor pentatonic, first position teaches A minor pentatonic at fret 5 on a fretboard figure with the roots marked, played up and down, in threes and in pairs of strings. Hammer-ons, pull-offs and slides teaches each one on a single string, then pull-offs and hammer-ons through the position. Bends and vibrato plays each bend's target fretted first, then the half-step or whole-step bend up to it, then held notes with vibrato. Each lesson ends on its first drill again at 80 bpm.
+- d29db96: The home page always shows About, also for someone with saved progress, instead of sending them to Today. The About links in the header and footer go to `/`, and old `/?about` links still open it.
+
+### Patch Changes
+
+- Updated dependencies [c177108]
+- Updated dependencies [0b30949]
+- Updated dependencies [fbf30cc]
+- Updated dependencies [b6f920b]
+- Updated dependencies [db39317]
+  - @fc/ui@0.8.0
+  - @fc/drills@0.3.0
+
 ## 0.8.0
 
 ### Minor Changes
