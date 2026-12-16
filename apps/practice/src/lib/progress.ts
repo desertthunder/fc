@@ -1,20 +1,10 @@
 /**
- * A person's practice schedule and history. It lives in their own browser and is never sent anywhere.
+ * A person's saved drills, takes and settings. They live in their own browser and are never sent anywhere.
  *
  * Everything here is a pure function over `PracticeData`: pass the data in, get new data back. Saving is in
  * `progress-store.ts`.
  *
- * ## How scheduling works
- *
- * Every drill someone has added has a due day and an interval. Today shows the drills whose due day has arrived.
- * After a take the drill is given a new interval and comes back that many days later:
- *
- * - A rough take (score below `ROUGH_BELOW`) comes back tomorrow, and its interval starts again from one day.
- * - A clean take (score of `CLEAN_FROM` or more) doubles the interval, up to `LONGEST_INTERVAL` days.
- * - Anything in between, and any take that was not graded, keeps the interval it had.
- *
- * So a drill that keeps going badly stays in daily rotation, and one that keeps going well fades to once a month
- * without ever disappearing.
+ * A drill can be saved, and that is all: nothing is due, and playing a drill never saves or removes it.
  */
 
 /** A calendar day in the person's own time zone, as `YYYY-MM-DD`. */
@@ -33,10 +23,9 @@ export type Take = {
 	score: number | null;
 };
 
-/** When a drill is next due and how long it waits between visits. */
-export type DrillSchedule = { due: Day; interval: number };
-
 export type PracticeSettings = {
+	/** The instrument the concept pages show. Starts on keys. */
+	instrument: Instrument;
 	/** Milliseconds taken off every played note before grading, to make up for input delay. */
 	timingOffset: number;
 	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
@@ -72,34 +61,31 @@ export const DEFAULT_GUITAR: Readonly<GuitarSettings> = {
 export type PracticeData = {
 	/**
 	 * Format version. Raise it and add a step to `migrate` in `progress-store.ts` when the shape changes.
-	 * Version 1 also held the start day of a week-by-week course, which tracks replaced.
+	 * Version 1 also held the start day of a week-by-week course, which tracks replaced. Version 2 held a schedule
+	 * of due days, which saved drills replaced.
 	 */
-	version: 2;
-	/** Scheduled drills by id. */
-	schedule: Record<string, DrillSchedule>;
+	version: 3;
+	/** Saved drill ids, newest first. */
+	saved: string[];
 	/** Newest first. */
 	takes: Take[];
 	settings: PracticeSettings;
 };
 
-/** A take scoring below this was rough: the drill comes back tomorrow. */
+/** A take scoring below this was rough: the advice after it is to slow down. */
 export const ROUGH_BELOW = 0.6;
-/** A take scoring this or more was clean: the drill waits twice as long as last time. */
+/** A take scoring this or more was clean: the advice after it is to speed up. */
 export const CLEAN_FROM = 0.85;
-/** The interval a drill starts with, and returns to after a rough take, in days. */
-export const FIRST_INTERVAL = 1;
-/** No drill waits longer than this many days, however well it is going. */
-export const LONGEST_INTERVAL = 30;
-/** A new lesson's drills are spread across this many days, so they do not all land at once. */
-export const SPREAD_DAYS = 7;
 /** How many takes are kept. The oldest are dropped first. */
 export const TAKES_KEPT = 500;
+/** How many different drills the Recently played list shows. */
+export const RECENT_SHOWN = 10;
 
 export const emptyPractice = (): PracticeData => ({
-	version: 2,
-	schedule: {},
+	version: 3,
+	saved: [],
 	takes: [],
-	settings: { timingOffset: 0, staffAboveTab: false, guitar: { ...DEFAULT_GUITAR } }
+	settings: { instrument: 'keys', timingOffset: 0, staffAboveTab: false, guitar: { ...DEFAULT_GUITAR } }
 });
 
 /** Switch the treble staff above guitar tab on or off. */
@@ -120,70 +106,29 @@ export const toDay = (date: Date): Day => {
 	return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 };
 
-const DAY_MS = 86_400_000;
-/** Days are counted in UTC, where every day is 24 hours, so daylight saving changes can never shift a date. */
-const dayNumber = (day: Day) => Date.parse(`${day}T00:00:00Z`) / DAY_MS;
+/** Save a drill, as the newest. A drill already saved moves to the top. */
+export const saveDrill = (data: PracticeData, drillId: string): PracticeData => ({
+	...data,
+	saved: [drillId, ...data.saved.filter((id) => id !== drillId)]
+});
 
-/** The day `count` days after `day`. Negative counts go back. */
-export const addDays = (day: Day, count: number): Day =>
-	new Date((dayNumber(day) + count) * DAY_MS).toISOString().slice(0, 10);
+/** Remove a saved drill. Its takes are kept. */
+export const removeSaved = (data: PracticeData, drillId: string): PracticeData => ({
+	...data,
+	saved: data.saved.filter((id) => id !== drillId)
+});
 
-/** Whole days from `from` to `to`. Negative when `to` is earlier. */
-export const daysBetween = (from: Day, to: Day): number => dayNumber(to) - dayNumber(from);
+export const isSaved = (data: PracticeData, drillId: string): boolean => data.saved.includes(drillId);
 
-/**
- * Put a lesson's drills on the schedule, spread across a week from today in the order given.
- * Drills that are already scheduled keep their place.
- */
-export const scheduleDrills = (data: PracticeData, drillIds: readonly string[], today: Day): PracticeData => {
-	const schedule = { ...data.schedule };
-	drillIds.forEach((id, i) => {
-		if (schedule[id]) return;
-		const offset = Math.floor((i * SPREAD_DAYS) / drillIds.length);
-		schedule[id] = { due: addDays(today, offset), interval: FIRST_INTERVAL };
-	});
-	return { ...data, schedule };
-};
+/** Save a take. Playing a drill never saves or removes it. */
+export const recordTake = (data: PracticeData, take: Take): PracticeData => ({
+	...data,
+	takes: [take, ...data.takes].slice(0, TAKES_KEPT)
+});
 
-/** Take drills off the schedule. Their takes are kept. */
-export const unscheduleDrills = (data: PracticeData, drillIds: readonly string[]): PracticeData => {
-	const schedule = { ...data.schedule };
-	for (const id of drillIds) delete schedule[id];
-	return { ...data, schedule };
-};
-
-/**
- * The interval a drill gets after a take, in days. This is the whole scheduling rule: see the top of the file.
- *
- * @param interval The interval the drill had before the take.
- * @param score The take's score, or `null` if it was not graded.
- */
-export const nextInterval = (interval: number, score: number | null): number => {
-	if (score === null) return interval;
-	if (score < ROUGH_BELOW) return FIRST_INTERVAL;
-	if (score >= CLEAN_FROM) return Math.min(LONGEST_INTERVAL, interval * 2);
-	return interval;
-};
-
-/**
- * Save a take. If the drill is on the schedule, it is given its next due day by the scheduling rule;
- * a drill played from free play is recorded without being scheduled.
- */
-export const recordTake = (data: PracticeData, take: Take): PracticeData => {
-	const takes = [take, ...data.takes].slice(0, TAKES_KEPT);
-	const scheduled = data.schedule[take.drillId];
-	if (!scheduled) return { ...data, takes };
-	const interval = nextInterval(scheduled.interval, take.score);
-	const due = addDays(toDay(new Date(take.time)), interval);
-	return { ...data, takes, schedule: { ...data.schedule, [take.drillId]: { due, interval } } };
-};
-
-/** Drills due today or earlier, the most overdue first. */
-export const dueDrills = (data: PracticeData, today: Day): string[] =>
-	Object.entries(data.schedule)
-		.filter(([, drill]) => daysBetween(drill.due, today) >= 0)
-		.sort(([, a], [, b]) => daysBetween(b.due, a.due))
-		.map(([id]) => id);
+/** The last `count` different drills that have a take, the most recently played first. */
+export const recentDrills = (data: PracticeData, count = RECENT_SHOWN): string[] =>
+	[...new Set(data.takes.map((take) => take.drillId))].slice(0, count);
 
 /** The most recent take of a drill, if there is one. */
 export const lastTake = (data: PracticeData, drillId: string): Take | undefined =>
@@ -212,12 +157,4 @@ export const lessonProgress = (data: PracticeData, drillIds: readonly string[]):
 		if (score !== null) best[id] = score;
 	}
 	return { played: drillIds.filter((id) => played.has(id)).length, total: drillIds.length, best };
-};
-
-/** The days in the week of `today`, Monday first, each with whether anything was practiced on it. */
-export const weekActivity = (data: PracticeData, today: Day): { day: Day; practiced: boolean }[] => {
-	const weekday = (new Date(`${today}T12:00:00Z`).getUTCDay() + 6) % 7;
-	const monday = addDays(today, -weekday);
-	const practiced = new Set(data.takes.map((take) => toDay(new Date(take.time))));
-	return Array.from({ length: 7 }, (_, i) => addDays(monday, i)).map((day) => ({ day, practiced: practiced.has(day) }));
 };

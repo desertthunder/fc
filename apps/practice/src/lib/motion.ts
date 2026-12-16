@@ -10,11 +10,11 @@ export const pageDepth = (pathname: string): number => {
 	return 1;
 };
 
-/** Which way a move between two pages goes. Pages at the same depth, such as Today and Lessons, cross-fade. */
+/** Which way a move between two pages goes. Pages at the same depth, such as Saved and Lessons, cross-fade. */
 export type NavDirection = 'forward' | 'back' | 'same';
 
 /**
- * @example navDirection('/today', '/lessons/melody-moves') // 'forward'
+ * @example navDirection('/saved', '/lessons/melody-moves') // 'forward'
  */
 export const navDirection = (from: string, to: string): NavDirection => {
 	const change = pageDepth(to) - pageDepth(from);

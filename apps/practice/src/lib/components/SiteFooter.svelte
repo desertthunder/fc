@@ -23,8 +23,8 @@
 		</div>
 		<nav aria-label="Practice">
 			<h2>Practice</h2>
-			<a href={resolve('/(app)/today')}>Today</a>
 			<a href={resolve('/(app)/lessons')}>Lessons</a>
+			<a href={resolve('/(app)/saved')}>Saved</a>
 			<a href={resolve('/')}>About</a>
 		</nav>
 		<nav aria-label="More">

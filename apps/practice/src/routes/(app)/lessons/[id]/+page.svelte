@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { Button } from '@fc/ui';
 	import { resolve } from '$app/paths';
 	import LessonFigure from '#lib/components/LessonFigure.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
 	import {
 		aboutMinutes,
 		countDrills,
@@ -15,19 +15,15 @@
 	import { textParts } from '#lib/lesson-text.js';
 	import { drillIds, findLesson } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
-	import { bestScore, lastTake, lessonProgress, scheduleDrills, unscheduleDrills } from '#lib/progress.js';
+	import { bestScore, lastTake, lessonProgress } from '#lib/progress.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const lesson = $derived(data.lesson);
 	const ids = $derived(drillIds(lesson));
 	const progress = $derived(lessonProgress(practice.data, ids));
-	const onSchedule = $derived(ids.some((id) => id in practice.data.schedule));
 	/** The first drill not played yet, which gets the main button. */
 	const nextUp = $derived(lesson.drills.find((drill) => !lastTake(practice.data, drill.id))?.id ?? lesson.drills[0].id);
-
-	const add = () => practice.update((saved) => scheduleDrills(saved, ids, practice.today));
-	const remove = () => practice.update((saved) => unscheduleDrills(saved, ids));
 
 	const status = (id: string) => {
 		const best = bestScore(practice.data, id);
@@ -102,6 +98,7 @@
 						<p>{drill.note}</p>
 						<div class="row">
 							<span class="meta grow">{drillMeta(drill)}{practice.ready ? ` · ${status(drill.id)}` : ''}</span>
+							<SaveButton drillId={drill.id} />
 							<LinkButton href={resolve(`/(app)/play?drill=${drill.id}`)} variant={first ? 'primary' : 'default'}>
 								Start
 							</LinkButton>
@@ -115,15 +112,6 @@
 					<a href={resolve('/(app)/lessons/[id]', { id: data.next.id })}>{data.next.title}</a>
 				</p>
 			{/if}
-			<div class="schedule">
-				{#if practice.ready && onSchedule}
-					<p>This lesson is on your schedule. Its drills show up under Today when they are due.</p>
-					<Button onclick={remove}>Take off my schedule</Button>
-				{:else}
-					<p>Add this lesson and its drills show up under Today, spread over the week.</p>
-					<Button onclick={add} disabled={!practice.ready}>Add to my schedule</Button>
-				{/if}
-			</div>
 		</aside>
 	</div>
 </main>
@@ -273,8 +261,7 @@
 		list-style: none;
 	}
 
-	.drills li,
-	.schedule {
+	.drills li {
 		display: flex;
 		flex-direction: column;
 		gap: var(--fc-space-2);
@@ -293,8 +280,7 @@
 		font-weight: 500;
 	}
 
-	.drills p,
-	.schedule p {
+	.drills p {
 		margin: 0;
 		font-size: var(--fc-text-sm);
 		color: var(--fc-muted);
@@ -307,10 +293,6 @@
 	.grow {
 		flex: 1 1 auto;
 		font-size: var(--fc-text-xs);
-	}
-
-	.schedule {
-		align-items: flex-start;
 	}
 
 	.after {

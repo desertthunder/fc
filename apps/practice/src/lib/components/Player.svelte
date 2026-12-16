@@ -10,12 +10,13 @@
 	import GuitarSettings from '#lib/components/GuitarSettings.svelte';
 	import GuitarView from '#lib/components/GuitarView.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
+	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
-	import { findDrill, type Lesson, type LessonDrill } from '#lib/lessons/index.js';
+	import type { Lesson, LessonDrill } from '#lib/lessons/index.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
-	import { bestScore, daysBetween, dueDrills, lastTake, recordTake } from '#lib/progress.js';
+	import { bestScore, lastTake, recordTake } from '#lib/progress.js';
 	import {
 		barsOf,
 		biasLabel,
@@ -290,20 +291,8 @@
 
 	const place = $derived(lesson.drills.indexOf(drill));
 	const best = $derived(bestScore(practice.data, drill.id));
-	const scheduled = $derived(practice.data.schedule[drill.id]);
-	const comesBack = $derived.by(() => {
-		if (!scheduled) return 'This drill is not on your schedule, so the take is saved without a due day.';
-		const days = daysBetween(practice.today, scheduled.due);
-		return days <= 0 ? 'Due again today.' : days === 1 ? 'Comes back tomorrow.' : `Comes back in ${days} days.`;
-	});
-	/** Where to go next: something else that is due, or the next drill of the lesson. */
-	const next = $derived.by(() => {
-		const due = dueDrills(practice.data, practice.today).find((id) => id !== drill.id);
-		const dueDrill = due ? findDrill(due) : undefined;
-		if (practice.ready && dueDrill) return { drill: dueDrill, text: 'Next due' };
-		const following = lesson.drills[place + 1];
-		return following ? { drill: following, text: 'Next in this lesson' } : undefined;
-	});
+	/** The next drill of the lesson, if there is one. */
+	const next = $derived(lesson.drills[place + 1]);
 
 	const midiText = $derived(
 		{
@@ -484,11 +473,12 @@
 							<span class="label">average timing</span>
 						</div>
 					</div>
+					<SaveButton drillId={drill.id} size="sm" />
 					<p>{takeAdvice(built, result)}</p>
 					{#if result.extra}<p class="quiet">{result.extra} extra {result.extra === 1 ? 'note' : 'notes'}.</p>{/if}
-					<p class="quiet">{comesBack}</p>
 				{:else if outcome === 'ungraded'}
-					<p>Played along and saved, without a grade. {comesBack}</p>
+					<p>Played along and saved, without a grade.</p>
+					<SaveButton drillId={drill.id} size="sm" />
 				{:else if outcome === 'silent'}
 					<p>Nothing was played, so nothing was saved. Check the list below shows how you are playing.</p>
 				{:else}
@@ -517,9 +507,7 @@
 				{playing} />
 			<section aria-labelledby="along">
 				<h2 id="along">Play-along</h2>
-				<p class="quiet">
-					Guitar is not graded. Finish the take and it is saved, and the drill comes back on its next due day.
-				</p>
+				<p class="quiet">Guitar is not graded. Finish the take and it is saved.</p>
 			</section>
 		{:else}
 			<section aria-labelledby="with">
@@ -548,15 +536,15 @@
 
 		{#if next}
 			<div class="next">
-				<span class="label">{next.text}</span>
+				<span class="label">Next in this lesson</span>
 				<LinkButton
-					href={resolve(`/(app)/play?drill=${next.drill.id}`)}
+					href={resolve(`/(app)/play?drill=${next.id}`)}
 					variant={outcome && !playing ? 'primary' : 'default'}>
-					{next.drill.title}
+					{next.title}
 				</LinkButton>
 			</div>
 		{/if}
-		<a class="back" href={resolve('/(app)/today')}>Back to Today</a>
+		<a class="back" href={resolve('/(app)/saved')}>Back to Saved</a>
 	</aside>
 </main>
 
@@ -874,6 +862,10 @@
 		flex-direction: column;
 		gap: var(--fc-space-3);
 		font-size: 0.875rem;
+	}
+
+	[role='status'] > :global(.btn) {
+		align-self: flex-start;
 	}
 
 	.stats {
