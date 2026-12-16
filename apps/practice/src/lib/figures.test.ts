@@ -54,6 +54,19 @@ describe('figureProblems', () => {
 		expect(figureProblems({ ...roots, dots: [{ string: 0, fret: 7, role: 'root' }] })).toHaveLength(1);
 	});
 
+	it('finds a bracket off the board or with no label', () => {
+		expect(
+			figureProblems({
+				...roots,
+				spans: [
+					{ from: roots.from, to: roots.to, label: 'Whole board' },
+					{ from: roots.from, to: roots.to + 1, label: 'Too far' },
+					{ from: roots.from, to: roots.from, label: ' ' }
+				]
+			})
+		).toEqual([`Too far: frets ${roots.from} to ${roots.to + 1}`, 'a bracket with no label']);
+	});
+
 	it('catches a tab note on a string or slot that is not there', () => {
 		expect(figureProblems({ ...line, bars: [[{ string: 7, fret: 0, at: 8 }]] })).toEqual([
 			'bar 1: string 7',

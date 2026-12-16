@@ -120,6 +120,22 @@ describe('describeBoard', () => {
 		);
 	});
 
+	it('names each bracket and its frets after the dots', () => {
+		expect(
+			describeBoard(
+				guitar,
+				{ from: 0, to: 5 },
+				[{ string: 1, fret: 3, role: 'root' }],
+				NOTE_NAMES_SHARP,
+				[],
+				[
+					{ from: 0, to: 3, label: 'C form' },
+					{ from: 3, to: 3, label: 'Shared' }
+				]
+			)
+		).toBe('Frets 0 to 5. Root: string 5, fret 3 C. Brackets: C form, frets 0 to 3; Shared, fret 3.');
+	});
+
 	it('names the strings of a four-string board', () => {
 		expect(describeBoard(ukulele, { from: 0, to: 0 }, [{ string: 0, fret: 0, role: 'tone' }], NOTE_NAMES_SHARP)).toBe(
 			'Fret 0. Chord note: string 4, open G.'

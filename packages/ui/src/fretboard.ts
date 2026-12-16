@@ -33,6 +33,12 @@ export type FretHarmonic = {
 /** The frets a fretboard draws, both included. A board with `from` 0 draws the open strings and the nut. */
 export type FretRange = { readonly from: number; readonly to: number };
 
+/**
+ * A bracket under the board from fret `from` to fret `to`, both included, named by `label`, such as a chord form.
+ * Two brackets that meet at a fret are drawn on alternate rows, so the fret they share stays visible.
+ */
+export type FretSpan = FretRange & { readonly label: string };
+
 /** The order roles are listed in a description, and the words used for each. */
 export const ROLE_NAMES: Readonly<Record<FretRole, string>> = {
 	next: 'Next note',
@@ -179,7 +185,8 @@ export const describeBoard = (
 	range: FretRange,
 	dots: readonly FretDot[],
 	names: NoteNames,
-	harmonics: readonly FretHarmonic[] = []
+	harmonics: readonly FretHarmonic[] = [],
+	spans: readonly FretSpan[] = []
 ): string => {
 	const shown = dots.filter((dot) => onBoard(strings, range, dot));
 	const ringing = harmonics
@@ -206,8 +213,12 @@ export const describeBoard = (
 		(harmonic) => `string ${stringNumber(strings, harmonic.string)}, ${harmonicWords(strings, harmonic, names)}`
 	);
 	const harmonicList = touched.length ? [`Harmonics: ${touched.join('; ')}.`] : [];
-	return [frets, ...roles, ...harmonicList].join(' ');
+	const bracketed = spans.map((span) => `${span.label}, ${spanWords(span)}`);
+	const spanList = bracketed.length ? [`Brackets: ${bracketed.join('; ')}.`] : [];
+	return [frets, ...roles, ...harmonicList, ...spanList].join(' ');
 };
+
+const spanWords = ({ from, to }: FretRange) => (from === to ? `fret ${from}` : `frets ${from} to ${to}`);
 
 /** Words joined as a reader says a list: "a", "a and b", "a, b and c". */
 const listWords = (words: readonly string[]): string =>

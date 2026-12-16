@@ -1,4 +1,12 @@
-import { chordsInAKeyOnGuitar, howAChordIsBuilt, intervalsOnTheNeck, notesOnTheNeck } from './guitar-concepts';
+import {
+	chordsInAKeyOnGuitar,
+	fivePositionsOfThePentatonic,
+	fiveShapesOfOneChord,
+	howAChordIsBuilt,
+	intervalsOnTheNeck,
+	majorScalePositions,
+	notesOnTheNeck
+} from './guitar-concepts';
 import {
 	barreChords,
 	bendsAndVibrato,
@@ -77,7 +85,15 @@ export const EVERY_TRACK: readonly Track[] = [
 		title: 'Guitar: concepts',
 		short: 'concepts',
 		summary: 'How intervals, chords, scales and keys lie on the neck.',
-		lessons: [chordsInAKeyOnGuitar, intervalsOnTheNeck, notesOnTheNeck, howAChordIsBuilt]
+		lessons: [
+			chordsInAKeyOnGuitar,
+			intervalsOnTheNeck,
+			notesOnTheNeck,
+			howAChordIsBuilt,
+			fiveShapesOfOneChord,
+			fivePositionsOfThePentatonic,
+			majorScalePositions
+		]
 	}
 ];
 

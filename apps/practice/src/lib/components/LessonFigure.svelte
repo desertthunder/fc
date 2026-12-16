@@ -29,7 +29,7 @@
 		</div>
 	{:else if figure.kind === 'fretboard'}
 		<div class="neck">
-			<Fretboard label={figure.description} from={figure.from} to={figure.to} dots={figure.dots} />
+			<Fretboard label={figure.description} from={figure.from} to={figure.to} dots={figure.dots} spans={figure.spans} />
 		</div>
 	{:else}
 		<div class="tab" role="img" aria-label={tabText}>

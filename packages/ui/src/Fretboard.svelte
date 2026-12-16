@@ -14,6 +14,12 @@
 	const RING = 15;
 	/** Half the width of a harmonic's diamond. */
 	const DIAMOND = 12;
+	/** The height of one row of brackets under the fret numbers. Brackets take two rows in turn. */
+	const SPAN_ROW = 30;
+	/** How far a bracket's ends rise toward the board. */
+	const SPAN_TICK = 6;
+	/** Room between a bracket's end and the edge of the fret's cell it ends on. */
+	const SPAN_INSET = 5;
 </script>
 
 <script lang="ts">
@@ -25,6 +31,7 @@
 		type FretDot,
 		type FretHarmonic,
 		type FretPlace,
+		type FretSpan,
 		harmonicOnBoard,
 		harmonicWire,
 		harmonicWords,
@@ -52,6 +59,11 @@
 		harmonics?: readonly FretHarmonic[];
 		/** How each pitch class is spelled, in the string names and in what a screen reader hears. */
 		names?: NoteNames;
+		/**
+		 * Brackets under the board, each over a stretch of frets with a name, such as the five forms of a chord. They
+		 * take two rows in turn, so list them in order up the neck.
+		 */
+		spans?: readonly FretSpan[];
 		/** Strings drawn faint, by their index in `strings`, so the ones left stand out. */
 		dim?: readonly number[];
 		/** Mirrors the board for a left-handed player: the nut on the right. The highest string stays on top. */
@@ -75,6 +87,7 @@
 		to = 12,
 		dots = [],
 		harmonics = [],
+		spans = [],
 		names = NOTE_NAMES_SHARP,
 		dim = [],
 		leftHanded = false,
@@ -96,7 +109,14 @@
 	const end = $derived(harmonics.length > 0 ? DIAMOND + 4 : END);
 	const width = $derived(start + cells * fretWidth + end);
 	const bottom = $derived(TOP + (strings.length - 1) * stringGap);
-	const height = $derived(bottom + (numbers ? NUMBERS : BOTTOM));
+	/** The brackets that reach the board, cut to the frets it draws. */
+	const shownSpans = $derived(
+		spans
+			.map((span) => ({ ...span, from: Math.max(span.from, from), to: Math.min(span.to, to) }))
+			.filter((span) => span.from <= span.to)
+	);
+	const spanTop = $derived(bottom + (numbers ? NUMBERS : BOTTOM));
+	const height = $derived(spanTop + (shownSpans.length === 0 ? 0 : shownSpans.length > 1 ? 2 : 1) * SPAN_ROW);
 
 	/** Mirrors an x for a left-handed board. */
 	const flip = (x: number) => (leftHanded ? width - x : x);
@@ -128,7 +148,7 @@
 				.map((harmonic) => [key({ string: harmonic.string, fret: harmonic.touch }), harmonic])
 		)
 	);
-	const description = $derived(describeBoard(strings, range, dots, names, harmonics));
+	const description = $derived(describeBoard(strings, range, dots, names, harmonics, shownSpans));
 	/** The x of a fret wire, or of a point between wires for a node just behind one. */
 	const wireX = (position: number) => flip(start + (position - first + 1) * fretWidth);
 
@@ -152,6 +172,15 @@
 	const focusable = $derived(cursor ? clampPlace(strings, range, cursor) : clampPlace(strings, range, home));
 
 	let svg: SVGSVGElement | undefined = $state();
+
+	/** A bracket's ends, left to right as drawn, and the height of its bar. */
+	function bracket(span: FretSpan, index: number) {
+		const [a, b] = [
+			x(span.from) - (cellWidth(span.from) / 2 - SPAN_INSET) * (leftHanded ? -1 : 1),
+			x(span.to) + (cellWidth(span.to) / 2 - SPAN_INSET) * (leftHanded ? -1 : 1)
+		];
+		return { left: Math.min(a, b), right: Math.max(a, b), y: spanTop + (index % 2) * SPAN_ROW + SPAN_TICK };
+	}
 
 	function key({ string, fret }: FretPlace) {
 		return `${string}-${fret}`;
@@ -224,6 +253,11 @@
 				<text class="number" x={x(fret)} y={bottom + NUMBERS - 10}>{fret}</text>
 			{/each}
 		{/if}
+		{#each shownSpans as span, index (index)}
+			{@const { left, right, y: barY } = bracket(span, index)}
+			<path class="bracket" d="M{left} {barY - SPAN_TICK} V{barY} H{right} V{barY - SPAN_TICK}" />
+			<text class="span-label" x={(left + right) / 2} y={barY + 12}>{span.label}</text>
+		{/each}
 	</g>
 	{#each rows as string (string)}
 		<g role="row">
@@ -329,6 +363,17 @@
 
 	.string.dim {
 		opacity: 0.3;
+	}
+
+	.bracket {
+		fill: none;
+		stroke: var(--fc-muted);
+		stroke-width: 1.5;
+	}
+
+	.span-label {
+		fill: var(--fc-fg);
+		font-size: 13px;
 	}
 
 	.name,
