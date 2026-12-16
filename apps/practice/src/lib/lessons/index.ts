@@ -7,7 +7,9 @@ import {
 	majorScalePositions,
 	minorScaleAndRelativeMinor,
 	notesOnTheNeck,
-	sevenChordsUpTheNeck
+	sevenChordsUpTheNeck,
+	thirdsAndSixths,
+	triadsOnTheTopThreeStrings
 } from './guitar-concepts';
 import {
 	artificialHarmonics,
@@ -100,7 +102,9 @@ export const EVERY_TRACK: readonly Track[] = [
 			fivePositionsOfThePentatonic,
 			majorScalePositions,
 			minorScaleAndRelativeMinor,
-			sevenChordsUpTheNeck
+			sevenChordsUpTheNeck,
+			triadsOnTheTopThreeStrings,
+			thirdsAndSixths
 		]
 	}
 ];

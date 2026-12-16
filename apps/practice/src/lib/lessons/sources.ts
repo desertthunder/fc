@@ -253,6 +253,30 @@ export const SOURCES = {
 		publisher: 'Guitar World',
 		url: 'https://www.guitarworld.com/lessons/lessonface-steve-stine-absolute-fretboard-mastery-part-6-chord-progressions-video'
 	},
+	inversion: {
+		title: 'Inversion (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Inversion_(music)'
+	},
+	voiceLeading: { title: 'Voice leading', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Voice_leading' },
+	whyTriads: {
+		title: 'Fretboard Workshop: Why Triads are Essential',
+		author: 'Alex Nolan',
+		publisher: 'Premier Guitar',
+		url: 'https://www.premierguitar.com/fretboard-workshop-why-triads-are-essential'
+	},
+	thirdsAndSixths: {
+		title: 'Do Your Solos Sound One-Dimensional? These Are the Shapes Every Guitarist Must Know',
+		author: 'Tom Kolb',
+		publisher: 'Guitar Player',
+		url: 'https://www.guitarplayer.com/lessons/do-your-solos-sound-one-dimensional-these-are-the-shapes-every-guitarist-must-know'
+	},
+	diatonicThirds: {
+		title: 'Exploring Ways to Utilize Diatonic Thirds in the Key of G',
+		author: 'Joel Hoekstra',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/exploring-ways-to-utilize-diatonic-thirds-in-the-key-of-g'
+	},
 	riffhardOctaves: {
 		title: 'How to play octaves on the guitar',
 		publisher: 'Riffhard',
