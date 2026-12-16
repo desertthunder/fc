@@ -30,15 +30,26 @@
 		foot?: readonly number[];
 		/** Short text under a step, such as its timing in milliseconds. */
 		notes?: Readonly<Record<number, string>>;
+		/** The words counted between beats, after the number, such as `['e', 'and', 'a']`. Defaults to `e & a`, `& a` or `&` by the steps in a beat. */
+		counts?: readonly string[];
 	};
 
-	let { label = 'One bar', steps, beats = 4, firstBeat = 1, current = null, foot = [], notes = {} }: Props = $props();
+	let {
+		label = 'One bar',
+		steps,
+		beats = 4,
+		firstBeat = 1,
+		current = null,
+		foot = [],
+		notes = {},
+		counts
+	}: Props = $props();
 
 	const perBeat = $derived(Math.max(1, Math.round(steps.length / beats)));
 	const count = (index: number) =>
 		index % perBeat === 0
 			? String(Math.floor(index / perBeat) + firstBeat)
-			: (COUNTS[perBeat]?.[index % perBeat] ?? '');
+			: ((counts ? counts[(index % perBeat) - 1] : COUNTS[perBeat]?.[index % perBeat]) ?? '');
 	const graceText = (step: BeatStep) => {
 		if (!step.grace || !step.hand) return '';
 		const other = step.hand === 'R' ? 'l' : 'r';
@@ -62,6 +73,7 @@
 		<li
 			class={['step', step.hand === 'L' ? 'left' : step.hand === 'R' ? 'right' : 'either']}
 			class:rest={!step.hit}
+			class:accented={step.hit && step.accent}
 			class:now={index === current}
 			class:beat={index % perBeat === 0 && index > 0}
 			aria-label={describe(step, index)}
