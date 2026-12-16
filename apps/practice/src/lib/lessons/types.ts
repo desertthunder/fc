@@ -13,6 +13,7 @@ export type Source = {
 };
 
 export type Paragraph = {
+	/** A lesson's id in double brackets, such as `[[chords-in-a-key]]`, is shown as a link to it, titled. */
 	text: string;
 	/** The sources this paragraph draws on, as numbers counting from 1 in the lesson's `sources`. */
 	cites?: number[];

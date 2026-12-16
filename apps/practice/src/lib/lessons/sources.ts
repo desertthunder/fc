@@ -32,6 +32,7 @@ export const SOURCES = {
 	),
 	diatonicModes: omt('Diatonic Modes', 'Mark Gotham and Megan Lavengood', 'chapter/diatonic-modes'),
 	pentatonic: omt('Pentatonic Harmony', 'Bryn Hughes', 'chapter/pentatonic-harmony'),
+	intervals: omt('Intervals', 'Chelsey Hamm and Bryn Hughes', 'chapter/intervals'),
 	romanNumerals: omt('Roman Numerals', undefined, 'chapter/roman-numerals'),
 	seventhChords: omt('Seventh Chords', undefined, 'chapter/seventh-chords'),
 	fourChordSchemas: omt('Four-Chord Schemas', 'Bryn Hughes and Megan Lavengood', 'chapter/4-chord-schemas'),
@@ -97,6 +98,18 @@ export const SOURCES = {
 		author: 'Jimmy Brown',
 		publisher: 'Guitar World',
 		url: 'https://www.guitarworld.com/lessons/beginner-lessons/pendulum-strumming'
+	},
+	fChord: {
+		title: 'How to play the F chord on guitar',
+		author: 'Dan Macy',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/chords/learn-how-to-play-f-chord-on-guitar'
+	},
+	fretboardIntervals: {
+		title: 'Guitar fretboard intervals: the complete guide',
+		author: 'Giancarlo Facoetti',
+		publisher: 'FaChords',
+		url: 'https://www.fachords.com/fretboard-intervals/'
 	},
 	sixteenthStrums: {
 		title: 'Where to start with funk guitar',
