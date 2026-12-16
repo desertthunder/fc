@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ChordDiagram, describeTab, Fretboard, type KeyMark, PianoKeys, TabStrip } from '@fc/ui';
+	import { ChordDiagram, describeTab, Fretboard, type KeyMark, PianoKeys, Staff, TabStrip } from '@fc/ui';
 	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
 	import { describeKeyboard, tabLines } from '#lib/figures.js';
 	import type { Figure } from '#lib/lessons/types.js';
@@ -62,6 +62,10 @@
 				<div inert>
 					<PianoKeys from={figure.from} to={figure.to} marks={keyMarks} labels={keyLabels} />
 				</div>
+			</div>
+		{:else if figure.kind === 'staff'}
+			<div class="notation">
+				<Staff label={figure.description} clef={figure.clef} key={figure.key} chords={figure.notes} />
 			</div>
 		{:else if figure.kind === 'table'}
 			<div class="table">
@@ -151,6 +155,16 @@
 
 	.table {
 		overflow-x: auto;
+	}
+
+	/* A long line of notes scrolls rather than shrink its noteheads and names past reading on a phone. */
+	.notation {
+		contain: inline-size;
+		overflow-x: auto;
+	}
+
+	.notation :global(.staff) {
+		max-width: none;
 	}
 
 	.keyboard {

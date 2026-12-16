@@ -1,8 +1,10 @@
-import { type TabBar, tabView } from '@fc/ui';
+import { isKey, ledgerLines, parsePitch, staffFor, type TabBar, tabView } from '@fc/ui';
 import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './lessons/types';
 
 /** Guitar strings a figure draws. */
 const STRINGS = 6;
+/** The most ledger lines a staff figure draws for one note, past which it is easier read on the other clef. */
+const MOST_LEDGERS = 4;
 /** The room a tab strip keeps beside its bars for the string names and the end line. */
 const TAB_MARGIN = 34;
 
@@ -62,6 +64,21 @@ export const figureProblems = (figure: Figure): string[] => {
 				if (!note.name.trim()) problems.push(`key ${note.midi} with no name`);
 				if (note.midi < figure.from || note.midi > figure.to) problems.push(`${note.name}: key ${note.midi} not drawn`);
 			}
+			break;
+		}
+		case 'staff': {
+			if (figure.key !== undefined && !isKey(figure.key)) problems.push(`key signature ${figure.key}`);
+			if (figure.notes.length === 0) problems.push('no notes');
+			figure.notes.forEach((chord, c) => {
+				if (chord.pitches.length === 0) problems.push(`notes ${c + 1}: empty`);
+				if (chord.name !== undefined && !chord.name.trim()) problems.push(`notes ${c + 1}: an empty name`);
+				for (const text of chord.pitches) {
+					const pitch = parsePitch(text);
+					if (!pitch) problems.push(`notes ${c + 1}: ${text} is not a note like C4, F♯4 or B♭3`);
+					else if (ledgerLines(pitch.step, staffFor(pitch.step, figure.clef)).length > MOST_LEDGERS)
+						problems.push(`notes ${c + 1}: ${text} is too far off the staff`);
+				}
+			});
 			break;
 		}
 		case 'chords': {
