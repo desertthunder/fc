@@ -1,7 +1,8 @@
 <!--
 	@component
 	What to play on a guitar: the tab, with the fretboard under it following the current note. A scale drill shows
-	its whole position on the fretboard. A chord drill shows each chord's shape on the fretboard and no tab.
+	its whole position on the fretboard. A chord drill shows chord diagrams and the strumming in place of the tab,
+	and the chord being played on the fretboard.
 -->
 <script lang="ts">
 	import type { Drill } from '@fc/drills';
@@ -10,19 +11,22 @@
 	import { Fretboard, TabStrip, type TabView } from '@fc/ui';
 	import { boardDots, boardRange, type GuitarPart, guitarTab, handText, positionName } from '../guitar';
 	import { practice } from '../practice.svelte';
+	import GuitarChords from './GuitarChords.svelte';
 
 	type Props = {
 		drill: Drill;
 		part: GuitarPart;
 		/** The index of the event being played, or of the first one while stopped. */
 		current: number;
+		/** Where the take has got to, in beats, or `null` when stopped. */
+		beat: number | null;
 		/** The title of the drill, read before the tab and the fretboard. */
 		title: string;
 		/** Shown between the tab and the fretboard: the transport, in reach of both. */
 		children?: Snippet;
 	};
 
-	let { drill, part, current, title, children }: Props = $props();
+	let { drill, part, current, beat, title, children }: Props = $props();
 
 	/** Below this width the fretboard shows only the frets around the hand. */
 	const NARROW = 560;
@@ -43,6 +47,8 @@
 		})
 	);
 	const event = $derived(drill.events[current]);
+	const chords = $derived(part.shapes.some(Boolean));
+	const following = $derived(drill.events[current + 1]?.label);
 
 	const barsText = $derived.by(() => {
 		const total = tab.bars.length;
@@ -87,6 +93,8 @@
 				</ul>
 			{/if}
 		</section>
+	{:else if chords}
+		<GuitarChords {drill} {part} {current} {beat} />
 	{/if}
 
 	{@render children?.()}
@@ -94,7 +102,7 @@
 	<section aria-label="Fretboard">
 		<div class="head">
 			<span class="title">{single ? positionName(part) : (event?.label ?? '')}</span>
-			<span class="aside">{handText(part, current)}</span>
+			<span class="aside">{chords ? (following ? `Next: ${following}` : '') : handText(part, current)}</span>
 		</div>
 		<Fretboard
 			label="{title} on the fretboard"
