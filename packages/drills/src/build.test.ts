@@ -1,7 +1,7 @@
-import { NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
+import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { buildDrill, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
-import type { TabDrillSettings } from './drill';
+import type { FindDrillSettings, TabDrillSettings } from './drill';
 
 const labels = (drill: ReturnType<typeof buildDrill>) => drill.events.map((event) => event.label);
 
@@ -523,5 +523,54 @@ describe('isChordDrill', () => {
 		expect(isChordDrill({ type: 'chords', key: 0, scale: 'major', order: 'up' })).toBe(true);
 		expect(isChordDrill({ type: 'tab', instrument: 'guitar', notes: [] })).toBe(false);
 		expect(isChordDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' })).toBe(false);
+	});
+});
+
+describe('buildDrill: find the note', () => {
+	const find = (settings: Omit<FindDrillSettings, 'type'>) => buildDrill({ type: 'find', ...settings });
+
+	it('asks one note a bar and plays it on beat 3, at every place on its string up to fret 12', () => {
+		const drill = find({
+			find: [
+				{ note: 'G', string: 6 },
+				{ note: 'E', string: 1 },
+				{ note: 'C', string: 5 }
+			]
+		});
+		expect(drill.events.map((event) => event.beat)).toEqual([2, 6, 10]);
+		expect(drill.events.map((event) => event.label)).toEqual(['G', 'E', 'C']);
+		expect(drill.events.map((event) => event.find?.frets)).toEqual([[3], [0, 12], [3]]);
+		expect(drill.events[0]).toMatchObject({ midi: [43], detail: 'On string 6', find: { string: 6 } });
+		expect(drill.totalBeats).toBe(12);
+	});
+
+	it('leaves out sharps and flats unless asked for them, and spells with flats when one is written', () => {
+		const questions = [
+			{ note: 'B♭', string: 5 },
+			{ note: 'D', string: 4 },
+			{ note: 'F#', string: 6 }
+		];
+		expect(find({ find: questions }).events.map((event) => event.label)).toEqual(['D']);
+		const all = find({ find: questions, accidentals: true });
+		expect(all.events.map((event) => event.label)).toEqual(['B♭', 'D', 'G♭']);
+		expect(all.events.map((event) => event.find?.frets[0])).toEqual([1, 0, 2]);
+		expect(all.names).toEqual(NOTE_NAMES_FLAT);
+	});
+
+	it('finds an interval from a starting place on the string it names', () => {
+		const drill = find({ find: [{ from: { string: 6, fret: 5 }, interval: 7, string: 5 }] });
+		expect(drill.events[0]).toMatchObject({
+			label: 'E',
+			detail: 'Fifth up from A',
+			midi: [52],
+			find: { string: 5, frets: [7], from: { string: 6, fret: 5 }, interval: 7 }
+		});
+	});
+
+	it('throws on a string, interval or place off the guitar', () => {
+		expect(() => find({ find: [{ note: 'G', string: 7 }] })).toThrow(RangeError);
+		expect(() => find({ find: [{ from: { string: 6, fret: 5 }, interval: 13, string: 5 }] })).toThrow(RangeError);
+		expect(() => find({ find: [{ from: { string: 1, fret: 0 }, interval: 2, string: 6 }] })).toThrow(/off the neck/);
+		expect(() => find({ find: [{ note: 'C♯', string: 5 }] })).toThrow('at least one event');
 	});
 });

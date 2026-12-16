@@ -9,11 +9,12 @@ const COUNT_IN_BEATS = 4;
 
 const SHORT_SCALE: Partial<Record<keyof typeof SCALES, string>> = { major: 'major', minor: 'minor' };
 
-/** What a drill is in and how fast, such as `A minor · 72 bpm`, `Em, Am · 60 bpm`, `Tab · 80 bpm` or `Pad · 84 bpm`. */
+/** What a drill is in and how fast, such as `A minor · 72 bpm`, `Em, Am · 60 bpm`, `Tab · 80 bpm`, `Find the note · 60 bpm` or `Pad · 84 bpm`. */
 export const drillMeta = (drill: LessonDrill): string => {
 	const { settings } = drill;
 	if (settings.type === 'rhythm') return `Pad · ${drill.bpm} bpm`;
 	if (settings.type === 'tab') return `Tab · ${drill.bpm} bpm`;
+	if (settings.type === 'find') return `Find the note · ${drill.bpm} bpm`;
 	if (settings.type === 'changes') {
 		const chords = buildDrill(settings).events.slice(0, settings.chords.length);
 		return `${chords.map((event) => event.label).join(', ')} · ${drill.bpm} bpm`;

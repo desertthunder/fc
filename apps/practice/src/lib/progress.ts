@@ -54,13 +54,19 @@ export type GuitarSettings = {
 	tabNames: boolean;
 	/** Draw the pick strokes a drill marks over its tab. */
 	strokes: boolean;
+	/** Show where a find the note drill's note is on beat 3. Off, it shows once the bar is over. */
+	showPlace: boolean;
+	/** Ask the sharp and flat notes in a find the note drill. */
+	accidentals: boolean;
 };
 
 export const DEFAULT_GUITAR: Readonly<GuitarSettings> = {
 	leftHanded: false,
 	dotNames: true,
 	tabNames: true,
-	strokes: true
+	strokes: true,
+	showPlace: true,
+	accidentals: false
 };
 
 export type PracticeData = {

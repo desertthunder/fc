@@ -107,7 +107,7 @@ const onTheBeat = (event: DrillEvent): StrumStep[] =>
 /**
  * Where each note of a drill is played on the guitar.
  *
- * - A tab drill is played where it is written.
+ * - A tab drill is played where it is written, and a find the note drill at the lowest place of each answer.
  * - A scale drill is played in the lowest CAGED position that holds all its notes, with that position's fingers.
  * - A chord, progression or chord changes drill is played in each chord's `guitarChordShape`, strummed to the
  *   drill's pattern or down on each beat.
@@ -122,6 +122,10 @@ export const guitarPart = (drill: Drill, tuning: Tuning = TUNINGS.guitar): Guita
 	const fit = fitPosition(drill, tuning);
 	if (drill.settings.type === 'tab') {
 		places = drill.events.map((event) => (event.tab ? [{ ...event.tab }] : []));
+	} else if (drill.settings.type === 'find') {
+		places = drill.events.map((event) =>
+			event.find ? [{ string: event.find.string, fret: event.find.frets[0] }] : []
+		);
 	} else if (fit) {
 		position = fit.position;
 		places = drill.events.map((event) => {

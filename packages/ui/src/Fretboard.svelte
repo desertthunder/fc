@@ -52,6 +52,8 @@
 		harmonics?: readonly FretHarmonic[];
 		/** How each pitch class is spelled, in the string names and in what a screen reader hears. */
 		names?: NoteNames;
+		/** Strings drawn faint, by their index in `strings`, so the ones left stand out. */
+		dim?: readonly number[];
 		/** Mirrors the board for a left-handed player: the nut on the right. The highest string stays on top. */
 		leftHanded?: boolean;
 		/** Writes the fret numbers under the strings. */
@@ -74,6 +76,7 @@
 		dots = [],
 		harmonics = [],
 		names = NOTE_NAMES_SHARP,
+		dim = [],
 		leftHanded = false,
 		numbers = true,
 		fretWidth = 60,
@@ -208,6 +211,7 @@
 		{#each rows as string (string)}
 			<line
 				class="string"
+				class:dim={dim.includes(string)}
 				x1={flip(from === 0 ? NAMES + 4 : start)}
 				y1={y(string)}
 				x2={flip(width - end)}
@@ -321,6 +325,10 @@
 		text-anchor: middle;
 		dominant-baseline: central;
 		pointer-events: none;
+	}
+
+	.string.dim {
+		opacity: 0.3;
 	}
 
 	.name,

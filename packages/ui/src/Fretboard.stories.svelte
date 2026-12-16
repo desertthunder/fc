@@ -159,6 +159,18 @@
 	{/snippet}
 </Story>
 
+<Story name="One string">
+	{#snippet template()}
+		<Fretboard
+			label="String 6 only. G is at fret 3"
+			dim={[1, 2, 3, 4, 5]}
+			dots={[
+				{ string: 0, fret: 1, role: 'quiet', label: 'F' },
+				{ string: 0, fret: 3, role: 'next', label: 'G' }
+			]} />
+	{/snippet}
+</Story>
+
 <Story name="Left-handed">
 	{#snippet template()}
 		<Fretboard label="A minor pentatonic, left-handed" leftHanded to={9} dots={pentatonicNext} />

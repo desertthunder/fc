@@ -30,6 +30,8 @@ import type {
 	ChordChangesDrillSettings,
 	ChordDrillSettings,
 	Drill,
+	FindDrillSettings,
+	FindInterval,
 	DrillEvent,
 	DrillSettings,
 	FootName,
@@ -236,6 +238,98 @@ const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
 	return events;
 };
 
+/** Pitch classes with no sharp or flat. */
+const NATURALS = new Set([0, 2, 4, 5, 7, 9, 11]);
+
+/** The name of each interval up to an octave, by its semitones. */
+export const INTERVAL_NAMES: readonly string[] = [
+	'Unison',
+	'Minor second',
+	'Major second',
+	'Minor third',
+	'Major third',
+	'Fourth',
+	'Tritone',
+	'Fifth',
+	'Minor sixth',
+	'Major sixth',
+	'Minor seventh',
+	'Major seventh',
+	'Octave'
+];
+
+/** Frets a find drill looks for a note in: the open string to the octave. */
+const FIND_FRETS = 12;
+
+const isInterval = (question: FindDrillSettings['find'][number]): question is FindInterval => 'interval' in question;
+
+const findNames = (settings: FindDrillSettings) =>
+	settings.find.some((question) => !isInterval(question) && writtenWithFlat(question.note))
+		? NOTE_NAMES_FLAT
+		: NOTE_NAMES_SHARP;
+
+/** Throw unless a string number is on the guitar. */
+const checkString = (at: string, string: number, strings: number) => {
+	if (!Number.isInteger(string) || string < 1 || string > strings) {
+		throw new RangeError(`${at} is on string ${string}, and the guitar has strings 1 to ${strings}`);
+	}
+};
+
+/** One question a bar, played on beat 3, after two beats to find it. Sharp and flat answers need `accidentals`. */
+const findEvents = (settings: FindDrillSettings): DrillEvent[] => {
+	const tuning = TUNINGS.guitar;
+	const strings = tuning.strings.length;
+	const names = findNames(settings);
+	const events: DrillEvent[] = [];
+	for (const [i, question] of settings.find.entries()) {
+		const at = `Question ${i + 1} of the find the note drill`;
+		checkString(at, question.string, strings);
+		const open = noteAt(tuning, strings - question.string, 0);
+		let midi: number;
+		let frets: number[];
+		let detail: string;
+		if (isInterval(question)) {
+			const { from, interval } = question;
+			checkString(at, from.string, strings);
+			if (!Number.isInteger(interval) || interval < 1 || interval > 12) {
+				throw new RangeError(`${at} asks for ${interval} semitones, and an interval is 1 to 12`);
+			}
+			if (!Number.isInteger(from.fret) || from.fret < 0 || from.fret > NECK_FRETS.guitar) {
+				throw new RangeError(`${at} starts at fret ${from.fret}, off a neck of frets 0 to ${NECK_FRETS.guitar}`);
+			}
+			const start = noteAt(tuning, strings - from.string, from.fret);
+			midi = start + interval;
+			const fret = midi - open;
+			if (fret < 0 || fret > NECK_FRETS.guitar) {
+				throw new RangeError(`${at} lands at fret ${fret} of string ${question.string}, off the neck`);
+			}
+			frets = [fret];
+			detail = `${INTERVAL_NAMES[interval]} up from ${names[pitchClass(start)]}`;
+		} else {
+			const { root } = parseChordSymbol(question.note);
+			const lowest = pitchClass(root - open);
+			frets = lowest + 12 <= FIND_FRETS ? [lowest, lowest + 12] : [lowest];
+			midi = open + lowest;
+			detail = `On string ${question.string}`;
+		}
+		if (!settings.accidentals && !NATURALS.has(pitchClass(midi))) continue;
+		events.push({
+			beat: events.length * BEATS_PER_BAR + 2,
+			duration: 2,
+			midi: [midi],
+			pitchClasses: [pitchClass(midi)],
+			label: names[pitchClass(midi)],
+			detail,
+			find: {
+				string: question.string,
+				frets,
+				...(isInterval(question) ? { from: { ...question.from }, interval: question.interval } : {})
+			}
+		});
+	}
+	return events;
+};
+
 const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 	const rhythm = RHYTHMS[settings.rhythm];
 	const stepsPerBar = rhythm.stepsPerBar ?? 16;
@@ -273,7 +367,7 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  * drills play guitar chord shapes, each for as many bars as it is written with. A strum pattern adds the strokes to
  * each chord's event and changes nothing else; a swung pattern puts each off-beat two thirds of the way through its beat. Tab drills play their notes once, as written. A bent note is labeled
  * and graded by the pitch the bend reaches, and a hammer-on, pull-off or slide with no note after it on the same
- * string throws.
+ * string throws. Find the note drills ask one note a bar and leave out sharps and flats unless asked for them.
  *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
  */
@@ -287,7 +381,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 					? changesEvents(settings)
 					: settings.type === 'tab'
 						? tabEvents(settings)
-						: chordEvents(settings);
+						: settings.type === 'find'
+							? findEvents(settings)
+							: chordEvents(settings);
 	if (events.length === 0) throw new Error('A drill needs at least one event');
 
 	const last = events[events.length - 1];
@@ -301,7 +397,9 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 					? changesNames(settings)
 					: settings.type === 'tab'
 						? tabNames(settings)
-						: noteNames(settings.key, parentIntervals(settings.scale)),
+						: settings.type === 'find'
+							? findNames(settings)
+							: noteNames(settings.key, parentIntervals(settings.scale)),
 		events,
 		totalBeats: Math.ceil((last.beat + last.duration) / BEATS_PER_BAR) * BEATS_PER_BAR,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
