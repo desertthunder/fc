@@ -1,5 +1,5 @@
 import { type TabBar, tabView } from '@fc/ui';
-import type { Block, Figure, Paragraph, Section } from './lessons/types';
+import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './lessons/types';
 
 /** Guitar strings a figure draws. */
 const STRINGS = 6;
@@ -26,12 +26,44 @@ export const tabLines = (width: number, bars: readonly TabBar[], slots: number):
 	return lines;
 };
 
+/** What a keyboard figure says in place of its picture: its description, then each marked note from low to high. */
+export const describeKeyboard = (figure: KeyboardFigure): string => {
+	const notes = [...figure.notes].sort((a, b) => a.midi - b.midi);
+	const named = notes.map((note) => (note.root ? `${note.name}, the root` : note.name));
+	return `${figure.description}. Marked: ${named.join('; ')}.`;
+};
+
+/** How a figure is named in a list of problems. */
+export const figureName = (figure: Figure): string => (figure.kind === 'example' ? figure.title : figure.caption);
+
 /** What is wrong with a figure's data, one line each. Nothing for a figure that draws as written. */
 export const figureProblems = (figure: Figure): string[] => {
 	const problems: string[] = [];
+	if (figure.kind === 'example') {
+		if (!figure.title.trim()) problems.push('no title');
+		if (!figure.detail.trim()) problems.push('no detail');
+		if (figure.steps.length === 0) problems.push('no steps');
+		if (!figure.steps.some((step) => step.hit || step.notes?.length)) problems.push('nothing to hear');
+		if (figure.bpm !== undefined && !(figure.bpm > 0)) problems.push(`${figure.bpm} bpm`);
+		figure.steps.forEach((step, s) => {
+			if (!(step.beats > 0)) problems.push(`step ${s + 1}: ${step.beats} beats`);
+			if (step.notes?.some((midi) => !Number.isInteger(midi) || midi < 21 || midi > 108))
+				problems.push(`step ${s + 1}: a note off the piano`);
+		});
+		return problems;
+	}
 	if (!figure.caption.trim()) problems.push('no caption');
 	if (figure.kind !== 'table' && !figure.description.trim()) problems.push('no description');
 	switch (figure.kind) {
+		case 'keyboard': {
+			if (figure.to <= figure.from) problems.push(`keys ${figure.from} to ${figure.to}`);
+			if (figure.notes.length === 0) problems.push('no marked notes');
+			for (const note of figure.notes) {
+				if (!note.name.trim()) problems.push(`key ${note.midi} with no name`);
+				if (note.midi < figure.from || note.midi > figure.to) problems.push(`${note.name}: key ${note.midi} not drawn`);
+			}
+			break;
+		}
 		case 'chords': {
 			if (figure.chords.length === 0) problems.push('no chords');
 			for (const chord of figure.chords) {

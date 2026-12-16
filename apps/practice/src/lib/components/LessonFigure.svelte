@@ -1,70 +1,97 @@
 <script lang="ts">
-	import { ChordDiagram, describeTab, Fretboard, TabStrip } from '@fc/ui';
-	import { tabLines } from '#lib/figures.js';
+	import { ChordDiagram, describeTab, Fretboard, type KeyMark, PianoKeys, TabStrip } from '@fc/ui';
+	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
+	import { describeKeyboard, tabLines } from '#lib/figures.js';
 	import type { Figure } from '#lib/lessons/types.js';
+	import type { Instrument } from '#lib/progress.js';
 
-	let { figure }: { figure: Figure } = $props();
+	type Props = {
+		figure: Figure;
+		/** The instrument the page shows. An example plays in its voice. */
+		instrument: Instrument;
+	};
+
+	let { figure, instrument }: Props = $props();
 
 	/** Before the figure is measured, as in the prerendered page, tab draws one bar a line so nothing overflows a phone. */
 	let width = $state(0);
 	const lines = $derived(figure.kind === 'tab' ? tabLines(width, figure.bars, figure.slots ?? 8) : []);
 	const tabText = $derived(figure.kind === 'tab' ? `${figure.description}. ${describeTab(figure.bars)}` : '');
+	const keyMarks = $derived(
+		figure.kind === 'keyboard'
+			? Object.fromEntries(figure.notes.map((note): [number, KeyMark] => [note.midi, note.root ? 'root' : 'tone']))
+			: {}
+	);
+	const keyLabels = $derived(
+		figure.kind === 'keyboard' ? Object.fromEntries(figure.notes.map((note) => [note.midi, note.name])) : {}
+	);
 </script>
 
-<figure bind:clientWidth={width}>
-	{#if figure.kind === 'chords'}
-		<div class="chords" role="group" aria-label={figure.description}>
-			{#each figure.chords as chord, i (i)}
-				<div class="chord">
-					<span class="name" aria-hidden="true">{chord.name}</span>
-					<ChordDiagram
-						label={chord.name}
-						frets={chord.frets}
-						fingers={chord.fingers}
-						barre={chord.barre}
-						base={chord.base} />
+{#if figure.kind === 'example'}
+	<ExampleBlock example={figure} {instrument} />
+{:else}
+	<figure bind:clientWidth={width}>
+		{#if figure.kind === 'chords'}
+			<div class="chords" role="group" aria-label={figure.description}>
+				{#each figure.chords as chord, i (i)}
+					<div class="chord">
+						<span class="name" aria-hidden="true">{chord.name}</span>
+						<ChordDiagram
+							label={chord.name}
+							frets={chord.frets}
+							fingers={chord.fingers}
+							barre={chord.barre}
+							base={chord.base} />
+					</div>
+				{/each}
+				{#if figure.note}<p class="note">{figure.note}</p>{/if}
+			</div>
+		{:else if figure.kind === 'fretboard'}
+			<div class="neck">
+				<Fretboard
+					label={figure.description}
+					from={figure.from}
+					to={figure.to}
+					dots={figure.dots}
+					harmonics={figure.harmonics}
+					spans={figure.spans} />
+			</div>
+		{:else if figure.kind === 'keyboard'}
+			<!-- A picture, not an instrument: its keys are out of the tab order and it reads out as one description. -->
+			<div class="keyboard" role="img" aria-label={describeKeyboard(figure)}>
+				<div inert>
+					<PianoKeys from={figure.from} to={figure.to} marks={keyMarks} labels={keyLabels} />
 				</div>
-			{/each}
-			{#if figure.note}<p class="note">{figure.note}</p>{/if}
-		</div>
-	{:else if figure.kind === 'fretboard'}
-		<div class="neck">
-			<Fretboard
-				label={figure.description}
-				from={figure.from}
-				to={figure.to}
-				dots={figure.dots}
-				harmonics={figure.harmonics}
-				spans={figure.spans} />
-		</div>
-	{:else if figure.kind === 'table'}
-		<div class="table">
-			<table>
-				<thead>
-					<tr>
-						{#each figure.head as heading, i (i)}<th scope="col">{heading}</th>{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each figure.rows as row, r (r)}
+			</div>
+		{:else if figure.kind === 'table'}
+			<div class="table">
+				<table>
+					<thead>
 						<tr>
-							{#each row as cell, i (i)}
-								{#if i === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
-							{/each}
+							{#each figure.head as heading, i (i)}<th scope="col">{heading}</th>{/each}
 						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	{:else}
-		<div class="tab" role="img" aria-label={tabText}>
-			{#each lines as bars, i (i)}
-				<TabStrip label={figure.description} {bars} slots={figure.slots} noteNames={figure.noteNames} />
-			{/each}
-		</div>
-	{/if}
-	<figcaption>{figure.caption}</figcaption>
-</figure>
+					</thead>
+					<tbody>
+						{#each figure.rows as row, r (r)}
+							<tr>
+								{#each row as cell, i (i)}
+									{#if i === 0}<th scope="row">{cell}</th>{:else}<td>{cell}</td>{/if}
+								{/each}
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		{:else}
+			<div class="tab" role="img" aria-label={tabText}>
+				{#each lines as bars, i (i)}
+					<TabStrip label={figure.description} {bars} slots={figure.slots} noteNames={figure.noteNames} />
+				{/each}
+			</div>
+		{/if}
+		<figcaption>{figure.caption}</figcaption>
+	</figure>
+{/if}
 
 <style>
 	figure {
@@ -124,6 +151,20 @@
 
 	.table {
 		overflow-x: auto;
+	}
+
+	.keyboard {
+		contain: inline-size;
+		--fc-key-height: 7rem;
+	}
+
+	/* The keys shrink to fit rather than scroll, since an inert keyboard cannot be scrolled by hand. */
+	.keyboard :global(.keys) {
+		min-width: 0;
+	}
+
+	.keyboard :global(.key) {
+		cursor: default;
 	}
 
 	table {

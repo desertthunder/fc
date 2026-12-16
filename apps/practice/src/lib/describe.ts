@@ -1,6 +1,6 @@
 import { buildDrill } from '@fc/drills';
 import { KEY_NAMES, SCALES } from '@fc/theory';
-import type { Lesson, LessonDrill } from './lessons';
+import type { Lesson, LessonDrill, TrackId } from './lessons';
 import type { Instrument } from './progress';
 
 /** Times through a drill that one sitting is assumed to take, for estimating minutes. */
@@ -38,6 +38,12 @@ export const formatScore = (score: number): string => `${Math.round(score * 100)
 export const lessonInstruments = (lesson: Lesson): Instrument[] => [
 	...new Set(lesson.drills.map((drill) => drill.instrument))
 ];
+
+/** The instrument a track's pages show: guitar for both guitar tracks, the pad for drums and keys for keys. */
+export const trackInstrument = (track: TrackId): Instrument => {
+	if (track === 'drums') return 'pad';
+	return track === 'keys' ? 'keys' : 'guitar';
+};
 
 /** `about 1 minute` or `about 12 minutes`. */
 export const aboutMinutes = (drills: readonly LessonDrill[]): string => {

@@ -24,6 +24,18 @@
 	);
 	const scaleLabels = Object.fromEntries(aMinor.map((midi, i) => [midi, degrees[i]]));
 
+	/* C major pentatonic with B flat, to show a round badge on a black key. */
+	const figureMarks: Record<number, KeyMark> = {
+		60: 'root',
+		62: 'tone',
+		64: 'tone',
+		67: 'tone',
+		69: 'tone',
+		70: 'tone',
+		72: 'root'
+	};
+	const figureLabels = { 60: 'C', 62: 'D', 64: 'E', 67: 'G', 69: 'A', 70: 'B♭', 72: 'C' };
+
 	let last = $state('nothing yet');
 	let down = $state<number[]>([]);
 
@@ -59,6 +71,15 @@
 	{#snippet template()}
 		<div class="box">
 			<PianoKeys label="A minor on the keyboard" from={55} to={72} marks={scaleMarks} labels={scaleLabels} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Root and tones">
+	{#snippet template()}
+		<div class="box">
+			<PianoKeys label="C, D, E, G, A and B flat" from={60} to={72} marks={figureMarks} labels={figureLabels} />
+			<p>A figure's marks: the root in a square, every other note in a circle.</p>
 		</div>
 	{/snippet}
 </Story>

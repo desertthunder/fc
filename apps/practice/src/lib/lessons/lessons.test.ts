@@ -18,7 +18,7 @@ import {
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { tabMidi } from '@fc/ui';
-import { figureProblems, figuresOf, paragraphsOf } from '../figures';
+import { figureName, figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
 import { linkedLessons } from '../lesson-text';
 import {
@@ -123,7 +123,7 @@ describe('the lessons', () => {
 	it('draws every figure as written, with a caption and a description', () => {
 		for (const lesson of lessons)
 			for (const figure of lesson.sections.flatMap(figuresOf))
-				expect(figureProblems(figure), `${lesson.id}: ${figure.caption}`).toEqual([]);
+				expect(figureProblems(figure), `${lesson.id}: ${figureName(figure)}`).toEqual([]);
 	});
 
 	it('plays rhythm drills on the pad, every drill of a guitar track on guitar and everything else on keys', () => {
@@ -902,7 +902,7 @@ describe('guitar concepts lessons', () => {
 		const figures = building.sections.flatMap(figuresOf);
 		expect(figures.length).toBeGreaterThan(0);
 		for (const figure of figures) {
-			if (figure.kind !== 'fretboard') throw new Error(`${figure.caption} is not a fretboard`);
+			if (figure.kind !== 'fretboard') throw new Error(`${figureName(figure)} is not a fretboard`);
 			const name = figure.description.split(' ')[0];
 			const { root, quality } = parseChordSymbol(name);
 			const third = quality === 'm' ? 3 : 4;

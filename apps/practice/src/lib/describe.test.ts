@@ -7,9 +7,10 @@ import {
 	formatScore,
 	lessonInstruments,
 	practiceMinutes,
-	takeSeconds
+	takeSeconds,
+	trackInstrument
 } from './describe';
-import { findDrill, findLesson, LESSONS, type LessonDrill } from './lessons';
+import { findDrill, findLesson, LESSONS, type LessonDrill, type TrackId } from './lessons';
 
 const drill = (id: string) => findDrill(id)!;
 
@@ -95,5 +96,12 @@ describe('countTracks', () => {
 		expect(countTracks(2)).toBe('two tracks');
 		expect(countTracks(4)).toBe('four tracks');
 		expect(countTracks(12)).toBe('12 tracks');
+	});
+});
+
+describe('trackInstrument', () => {
+	it('shows guitar on both guitar tracks, the pad on drums and keys on keys', () => {
+		const tracks: TrackId[] = ['keys', 'drums', 'guitar-playing', 'guitar-concepts'];
+		expect(tracks.map(trackInstrument)).toEqual(['keys', 'pad', 'guitar', 'guitar']);
 	});
 });
