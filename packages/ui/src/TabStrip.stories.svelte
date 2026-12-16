@@ -96,6 +96,20 @@
 		]
 	];
 
+	/** C with the thumb alternating between two bass strings and the fingers between, then a pinch. */
+	const fingerpicked: TabBar[] = [
+		[
+			{ string: 5, fret: 3, at: 0, pluck: 'p' },
+			{ string: 3, fret: 0, at: 1, pluck: 'i' },
+			{ string: 4, fret: 2, at: 2, pluck: 'p' },
+			{ string: 2, fret: 1, at: 3, pluck: 'm' },
+			{ string: 5, fret: 3, at: 4, pluck: 'p' },
+			{ string: 1, fret: 0, at: 5, pluck: 'a' },
+			{ string: 4, fret: 2, at: 6, pluck: 'p' },
+			{ string: 1, fret: 0, at: 6, pluck: 'a' }
+		]
+	];
+
 	let withStaff = $state(true);
 	let narrowStaff = $state(false);
 	let narrow: TabPosition = $state({ bar: 0, note: 5 });
@@ -181,6 +195,16 @@
 <Story name="Bends, vibrato and palm mute">
 	{#snippet template()}
 		<TabStrip label="Bends with vibrato, then palm-muted eighths on string 6" bars={bendsAndMutes} noteNames />
+	{/snippet}
+</Story>
+
+<Story name="Fingerpicking">
+	{#snippet template()}
+		<TabStrip
+			label="C with an alternating thumb, then a pinch"
+			bars={fingerpicked}
+			noteNames
+			current={{ bar: 0, note: 2 }} />
 	{/snippet}
 </Story>
 

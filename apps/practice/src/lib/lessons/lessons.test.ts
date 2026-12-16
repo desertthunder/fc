@@ -217,7 +217,7 @@ describe('tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 11],
+			['guitar-playing', 'Guitar: playing', 13],
 			['guitar-concepts', 'Guitar: concepts', 7]
 		]);
 	});
@@ -242,7 +242,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(31);
+		expect(LESSONS).toHaveLength(33);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -561,6 +561,75 @@ describe('guitar lessons', () => {
 				expect(event.duration, drill.id).toBe(0.25);
 				expect(event.tab?.stroke, drill.id).toBe(i % 2 === 0 ? 'down' : 'up');
 			});
+		}
+	});
+
+	it('plays the same notes in the first two drills of picking across strings, picked alternate then economy', () => {
+		const [alternate, economy] = findLesson('picking-across-strings')!.drills.map(
+			(drill) => buildDrill(drill.settings).events
+		);
+		const places = (events: typeof alternate) => events.map((event) => [event.tab?.string, event.tab?.fret]);
+		expect(places(economy)).toEqual(places(alternate));
+		const strokes = (events: typeof alternate) => events.map((event) => event.tab?.stroke);
+		expect(strokes(alternate)).not.toEqual(strokes(economy));
+		alternate.forEach((event, i) => expect(event.tab?.stroke).toBe(i % 2 === 0 ? 'down' : 'up'));
+		// Economy picking alternates on a string and keeps the stroke it ends a string with when the line moves on.
+		economy.forEach((event, i) => {
+			const before = economy[i - 1]?.tab;
+			if (!before || !event.tab) return;
+			const crossed = before.string !== event.tab.string;
+			const towardFloor = event.tab.string < before.string;
+			if (crossed) expect(event.tab.stroke, `note ${i + 1}`).toBe(towardFloor ? 'down' : 'up');
+			else expect(event.tab.stroke, `note ${i + 1}`).not.toBe(before.stroke);
+		});
+	});
+
+	it('plays the string skipping drill in fours on two strings with one between', () => {
+		const drill = findLesson('picking-across-strings')!.drills.find((one) => one.id.endsWith('/string-skipping'))!;
+		const strings = buildDrill(drill.settings).events.map((event) => event.tab!.string);
+		for (let i = 0; i < strings.length; i += 4) {
+			const [a, b, c, d] = strings.slice(i, i + 4);
+			expect([Math.abs(a - b), c, d], `notes ${i + 1} to ${i + 4}`).toEqual([2, a, b]);
+		}
+	});
+
+	it('picks every note of the arpeggio drill from the chord held in its bar', () => {
+		const drill = findLesson('picking-across-strings')!.drills.find((one) => one.id.endsWith('/arpeggios'))!;
+		const held = [OPEN_CHORDS.Em, OPEN_CHORDS.C];
+		for (const event of buildDrill(drill.settings).events) {
+			const shape = held[Math.floor(event.beat / 4) % 2];
+			expect(shape.frets[6 - event.tab!.string], `beat ${event.beat}`).toBe(event.tab!.fret);
+		}
+	});
+
+	it('fingerpicks with the thumb on strings 6 to 4 and i, m and a on strings 3, 2 and 1, with no pick strokes', () => {
+		const lesson = findLesson('fingerpicking-patterns')!;
+		const strings = { p: [4, 5, 6], i: [3], m: [2], a: [1] };
+		for (const drill of lesson.drills) {
+			for (const event of buildDrill(drill.settings).events) {
+				expect(event.tab?.stroke, drill.id).toBeUndefined();
+				expect(strings[event.tab!.pluck!], drill.id).toContain(event.tab!.string);
+			}
+		}
+	});
+
+	it('plays the thumb on beats 1 and 3 of every fingerpicking drill, and on every beat with an alternating thumb', () => {
+		for (const drill of findLesson('fingerpicking-patterns')!.drills) {
+			const every = drill.id.endsWith('/alternating-thumb');
+			for (const event of buildDrill(drill.settings).events) {
+				const thumb = every ? Number.isInteger(event.beat) : event.beat % 2 === 0;
+				if (thumb) expect(event.tab?.pluck, `${drill.id} beat ${event.beat}`).toBe('p');
+			}
+		}
+	});
+
+	it('changes chord every bar in the fingerpicking pattern drills, and keeps the pattern', () => {
+		const lesson = findLesson('fingerpicking-patterns')!;
+		for (const drill of lesson.drills.slice(1, 3)) {
+			const events = buildDrill(drill.settings).events;
+			const bars = [0, 1].map((bar) => events.filter((event) => Math.floor(event.beat / 4) === bar));
+			expect(bars[0].map((event) => event.tab?.pluck)).toEqual(bars[1].map((event) => event.tab?.pluck));
+			expect(bars[0].map((event) => event.tab?.fret)).not.toEqual(bars[1].map((event) => event.tab?.fret));
 		}
 	});
 

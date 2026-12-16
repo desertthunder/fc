@@ -39,6 +39,14 @@
 
 	let { drill, part, tuning = TUNINGS.guitar, current, beat, title, children }: Props = $props();
 
+	/** The picking-hand fingers, by the letters tab writes over fingerpicked notes. */
+	const FINGERS = [
+		['p', 'Thumb'],
+		['i', 'Index'],
+		['m', 'Middle'],
+		['a', 'Ring']
+	] as const;
+
 	/** Below this width the fretboard shows only the frets around the hand. */
 	const NARROW = 560;
 	const retune = $derived(retuneText(tuning, drill.names));
@@ -47,6 +55,7 @@
 	const single = $derived(drill.settings.type === 'tab' || drill.settings.type === 'scale');
 	const tab = $derived(guitarTab(drill, part, { strokes: settings.strokes }));
 	const strokes = $derived(settings.strokes && part.places.flat().some((place) => place.stroke));
+	const fingers = $derived(part.places.flat().some((place) => place.pluck));
 	let shown = $state<TabView>();
 	let width = $state(0);
 
@@ -112,6 +121,13 @@
 						<svg aria-hidden="true" viewBox="0 0 14 14"><path d="M2 2 L7 12 L12 2" /></svg>
 						Upstroke
 					</li>
+				</ul>
+			{/if}
+			{#if fingers}
+				<ul class="legend">
+					{#each FINGERS as [letter, name] (letter)}
+						<li><span class="letter" aria-hidden="true">{letter}</span> {name}</li>
+					{/each}
 				</ul>
 			{/if}
 		</section>
@@ -227,6 +243,11 @@
 		fill: none;
 		stroke: var(--fc-fg);
 		stroke-width: 1.6;
+	}
+
+	.legend .letter {
+		font-style: italic;
+		font-weight: 600;
 	}
 
 	.legend .ring {

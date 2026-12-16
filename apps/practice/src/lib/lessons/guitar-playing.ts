@@ -1,4 +1,11 @@
-import { BEND_SEMITONES, type StrumPatternName, type TabNote, type TabRest, type TabStroke } from '@fc/drills';
+import {
+	BEND_SEMITONES,
+	type StrumPatternName,
+	type TabFinger,
+	type TabNote,
+	type TabRest,
+	type TabStroke
+} from '@fc/drills';
 import type { CagedForm } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
 import { SOURCES } from './sources';
@@ -1826,6 +1833,400 @@ export const octavesAndTremoloPicking: Lesson = {
 			'The first drill again. The muted strings stay silent at speed.',
 			FASTER_BPM,
 			OCTAVES_ALONG
+		)
+	]
+};
+
+/** A minor, one octave up from fret 5 on string 6 and back down, three notes on strings 6 and 5. */
+const MINOR_SCALE_LINE = line(
+	[
+		[6, 5],
+		[6, 7],
+		[6, 8],
+		[5, 5],
+		[5, 7],
+		[5, 8],
+		[4, 5],
+		[4, 7],
+		[4, 7],
+		[4, 5],
+		[5, 8],
+		[5, 7],
+		[5, 5],
+		[6, 8],
+		[6, 7],
+		[6, 5]
+	],
+	0.5
+);
+
+/**
+ * The scale line picked economy style: down and up in turn on each string, and on to the next string in the
+ * direction the pick already moves.
+ */
+const ECONOMY_STROKES: readonly TabStroke[] = [
+	'down',
+	'up',
+	'down',
+	'down',
+	'up',
+	'down',
+	'down',
+	'up',
+	'down',
+	'up',
+	'up',
+	'down',
+	'up',
+	'up',
+	'down',
+	'up'
+];
+
+/** The scale line twice, picked down and up in turn. */
+const ALTERNATE_LINE = alternate([...MINOR_SCALE_LINE, ...MINOR_SCALE_LINE]);
+
+/** The same notes as `ALTERNATE_LINE`, picked economy style. */
+const ECONOMY_LINE = [...MINOR_SCALE_LINE, ...MINOR_SCALE_LINE].map((note, i) => ({
+	...note,
+	stroke: ECONOMY_STROKES[i % ECONOMY_STROKES.length]
+}));
+
+/** The pentatonic position of lesson 7 as pairs of strings with one between: up strings 6 to 1, then back down. */
+const SKIPPING_UP: readonly (readonly [number, number])[] = [
+	[6, 5],
+	[4, 5],
+	[6, 8],
+	[4, 7],
+	[5, 5],
+	[3, 5],
+	[5, 7],
+	[3, 7],
+	[4, 5],
+	[2, 5],
+	[4, 7],
+	[2, 8],
+	[3, 5],
+	[1, 5],
+	[3, 7],
+	[1, 8]
+];
+const STRING_SKIPPING = alternate(line([...SKIPPING_UP, ...[...SKIPPING_UP].reverse()], 0.5));
+
+/** One bar of Em picked from string 6 up to string 1 and back to string 3. */
+const EM_ARPEGGIO: readonly (readonly [number, number])[] = [
+	[6, 0],
+	[5, 2],
+	[4, 2],
+	[3, 0],
+	[2, 0],
+	[1, 0],
+	[2, 0],
+	[3, 0]
+];
+
+/** One bar of C picked from string 5 up to string 1 and back to string 4. */
+const C_ARPEGGIO: readonly (readonly [number, number])[] = [
+	[5, 3],
+	[4, 2],
+	[3, 0],
+	[2, 1],
+	[1, 0],
+	[2, 1],
+	[3, 0],
+	[4, 2]
+];
+const ARPEGGIOS = alternate(line([...EM_ARPEGGIO, ...C_ARPEGGIO, ...EM_ARPEGGIO, ...C_ARPEGGIO], 0.5));
+
+export const pickingAcrossStrings: Lesson = {
+	id: 'picking-across-strings',
+	title: 'Picking across strings',
+	summary: 'Two ways to pick a line that crosses strings, jumps over a string, and picks through a held chord.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Lesson 2 picked down and up on one string. Most lines cross strings, and the pick has to get from one string to the next without losing time. There are two common ways to do it: alternate picking and economy picking.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'Alternate and economy picking',
+			blocks: [
+				{
+					text: 'Alternate picking never breaks the down, up, down, up. When the line moves to another string, the next stroke is still the opposite of the last one, even if the pick has to come back over the string it just left.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Economy picking alternates on each string too, but when the line moves to the next string, the pick keeps going the way it is already moving. A downstroke that ends on string 6 goes on through to string 5 as another downstroke. An upstroke carries on from string 4 to string 5 the same way.',
+					cites: [3]
+				},
+				{
+					text: 'With three notes on each string going up, alternate picking reads down up down, up down up. Economy picking reads down up down, down up down. Coming back down the strings it starts each string with an upstroke instead.',
+					cites: [3]
+				},
+				{
+					kind: 'tab',
+					bars: [
+						MINOR_SCALE_LINE.slice(0, 8).map((note, at) => ({
+							string: note.string,
+							fret: note.fret,
+							at,
+							stroke: at % 2 === 0 ? ('down' as const) : ('up' as const)
+						})),
+						MINOR_SCALE_LINE.slice(0, 8).map((note, at) => ({
+							string: note.string,
+							fret: note.fret,
+							at,
+							stroke: ECONOMY_STROKES[at]
+						}))
+					],
+					noteNames: true,
+					caption: 'A minor up from fret 5, picked alternate, then picked economy.',
+					description:
+						'Two bars of tab with the same eight notes, A B C on string 6 at frets 5, 7 and 8, D E F on string 5 at frets 5, 7 and 8, and G A on string 4 at frets 5 and 7. Bar 1 is picked down and up in turn. Bar 2 is picked down up down, down up down, down up'
+				},
+				{
+					text: 'Neither way is wrong. Alternate picking keeps an even pulse in the arm that is easy to lock to the beat. Economy picking makes fewer, smaller moves. Learn both on the same line, then use the one that feels even.'
+				}
+			]
+		},
+		{
+			heading: 'String skipping',
+			blocks: [
+				{
+					text: 'String skipping is picking notes on two strings that are not next to each other, so the pick jumps the string between. It is harder with a pick than with the fingers, so it needs practice on its own.',
+					cites: [2, 4]
+				},
+				{
+					text: 'Practice it one pair of strings at a time, such as 6 and 4, then 5 and 3. Play each pair until the jump feels easy, with strict alternate picking.',
+					cites: [4]
+				},
+				{
+					text: 'The drill uses the A minor pentatonic position of lesson 7. Keep the pick close to the strings as it jumps, and let the fretting fingers lie lightly against the string being skipped so it stays quiet.'
+				}
+			]
+		},
+		{
+			heading: 'Arpeggios through a held chord',
+			blocks: [
+				{ text: 'An arpeggio plays the notes of a chord one at a time, going up or down.', cites: [5] },
+				{
+					text: 'On the guitar, hold the whole chord as for a strum, then pick its strings one by one and let each note ring on under the next.'
+				},
+				{
+					text: 'The drill picks Em from string 6 and C from string 5, its root, up to string 1 and back. Pick them down and up in turn, as in the first drill.'
+				}
+			]
+		}
+	],
+	sources: [
+		SOURCES.alternatePicking,
+		SOURCES.guitarPicking,
+		SOURCES.economyPicking,
+		SOURCES.stringSkipping,
+		SOURCES.arpeggio
+	],
+	drills: [
+		tab(
+			'picking-across-strings/alternate',
+			'A minor, alternate picking',
+			'Up from A at fret 5 and back down, picked down and up in turn, even across strings.',
+			START_BPM,
+			ALTERNATE_LINE
+		),
+		tab(
+			'picking-across-strings/economy',
+			'A minor, economy picking',
+			'The same notes. Going up, a downstroke carries on to the next string. Coming down, an upstroke does.',
+			START_BPM,
+			ECONOMY_LINE
+		),
+		tab(
+			'picking-across-strings/string-skipping',
+			'String skipping',
+			'The pentatonic position in pairs of strings with one between, up and back down, picked down and up in turn.',
+			START_BPM,
+			STRING_SKIPPING
+		),
+		tab(
+			'picking-across-strings/arpeggios',
+			'Arpeggios on Em and C',
+			'Hold each chord the whole bar and let every note ring. Start C on string 5.',
+			START_BPM,
+			ARPEGGIOS
+		),
+		tab(
+			'picking-across-strings/alternate-faster',
+			'A minor, alternate picking, faster',
+			'The first drill again. The strokes stay even where the line crosses strings.',
+			FASTER_BPM,
+			ALTERNATE_LINE
+		)
+	]
+};
+
+/** A fingerpicked note: `[string, fret, finger]`, an eighth note long. */
+type Plucked = readonly [number, number, TabFinger];
+
+const plucked = (notes: readonly Plucked[]): TabNote[] =>
+	notes.map(([string, fret, pluck]) => ({ string, fret, length: 0.5, pluck }));
+
+/** Em with the thumb on string 6, then each finger on its own string: p i m a twice. */
+const PIMA_EM: readonly Plucked[] = [
+	[6, 0, 'p'],
+	[3, 0, 'i'],
+	[2, 0, 'm'],
+	[1, 0, 'a'],
+	[6, 0, 'p'],
+	[3, 0, 'i'],
+	[2, 0, 'm'],
+	[1, 0, 'a']
+];
+const PIMA = plucked([...PIMA_EM, ...PIMA_EM, ...PIMA_EM, ...PIMA_EM]);
+
+/** Up the fingers and back: p i m a, then p a m i, with the thumb on the root on beats 1 and 3. */
+const upAndBack = (bass: number, fret: number, top: readonly [number, number, number]): Plucked[] => {
+	const [g, b, e] = top;
+	return [
+		[bass, fret, 'p'],
+		[3, g, 'i'],
+		[2, b, 'm'],
+		[1, e, 'a'],
+		[bass, fret, 'p'],
+		[1, e, 'a'],
+		[2, b, 'm'],
+		[3, g, 'i']
+	];
+};
+const EM_UP_AND_BACK = upAndBack(6, 0, [0, 0, 0]);
+const G_UP_AND_BACK = upAndBack(6, 3, [0, 0, 3]);
+const UP_AND_BACK = plucked([...EM_UP_AND_BACK, ...G_UP_AND_BACK, ...EM_UP_AND_BACK, ...G_UP_AND_BACK]);
+
+/** The thumb on every beat, between the root and a string above it, with i and m in between. */
+const alternatingThumb = (
+	[root, rootFret]: readonly [number, number],
+	[other, otherFret]: readonly [number, number],
+	[g, b]: readonly [number, number]
+): Plucked[] => [
+	[root, rootFret, 'p'],
+	[3, g, 'i'],
+	[other, otherFret, 'p'],
+	[2, b, 'm'],
+	[root, rootFret, 'p'],
+	[3, g, 'i'],
+	[other, otherFret, 'p'],
+	[2, b, 'm']
+];
+const C_THUMB = alternatingThumb([5, 3], [4, 2], [0, 1]);
+const AM_THUMB = alternatingThumb([5, 0], [4, 2], [2, 1]);
+const STEADY_THUMB = plucked([...C_THUMB, ...AM_THUMB, ...C_THUMB, ...AM_THUMB]);
+
+export const fingerpickingPatterns: Lesson = {
+	id: 'fingerpicking-patterns',
+	title: 'Fingerpicking patterns',
+	summary: 'The thumb on the low strings, one finger for each high string, and a thumb that keeps time.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Fingerpicking plucks the strings with the thumb and fingers instead of a pick. Each finger waits over its own string, so notes on strings far apart are as easy as notes next to each other, and several can sound at once.',
+					cites: [1, 2]
+				},
+				{
+					text: 'It is less common on a solid-body electric guitar than on an acoustic, but nothing about it is harder there. Set the pick down for this lesson.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'p, i, m and a',
+			blocks: [
+				{
+					text: 'Fingerpicking writes the picking-hand fingers as letters, from their Spanish names: p for the thumb (pulgar), i for the index finger (índice), m for the middle finger (medio) and a for the ring finger (anular). The little finger has no letter, because it is rarely used.',
+					cites: [1, 3]
+				},
+				{
+					text: 'A letter over a note says which finger plucks it, in the place a picking drill shows a stroke mark.',
+					cites: [3]
+				},
+				{
+					text: 'The thumb covers the bass strings: 6, 5 and usually 4. The index, middle and ring fingers line up over strings 3, 2 and 1, one finger to a string.',
+					cites: [4]
+				},
+				{
+					kind: 'tab',
+					bars: [PIMA_EM.map(([string, fret, pluck], at) => ({ string, fret, at, pluck }))],
+					caption: 'Em plucked p i m a, twice.',
+					description:
+						'One bar of tab on the open strings of Em, eight eighth notes: the low E string with the thumb, then the G, B and high E strings with the index, middle and ring fingers, twice'
+				},
+				{ text: 'The thumb plucks down, toward the floor, and the fingers pluck up, toward the palm.', cites: [5] }
+			]
+		},
+		{
+			heading: 'A steady thumb',
+			blocks: [
+				{
+					text: 'The thumb keeps time. Most patterns start on a thumb note on the beat, and the fingers fit in between. Pluck the thumb a little harder than the fingers so the bass carries the pulse.',
+					cites: [4, 5]
+				},
+				{
+					text: 'In Travis picking, named after Merle Travis, the thumb plays on every beat and moves between two bass strings, such as strings 5 and 4 under C. The index and middle fingers play strings 3 and 2 between the thumb notes.',
+					cites: [1, 6]
+				},
+				{
+					kind: 'chords',
+					chords: [OPEN_CHORDS.Em, OPEN_CHORDS.G, OPEN_CHORDS.C, OPEN_CHORDS.Am],
+					note: 'The thumb starts each pattern on the root: string 6 for Em and G, string 5 for C and Am.',
+					caption: 'The chords of the pattern drills, from lesson 3.',
+					description:
+						'Four chord diagrams. Em: fingers 1 and 2 on the A and D strings at fret 2. G: finger 2 on the low E string at fret 3, finger 1 on the A string at fret 2, finger 3 on the high E string at fret 3. C: low E silent, finger 3 on the A string at fret 3, finger 2 on the D string at fret 2, finger 1 on the B string at fret 1. Am: low E silent, fingers 2 and 3 on the D and G strings at fret 2, finger 1 on the B string at fret 1'
+				},
+				{
+					text: 'Learn a pattern on one chord first. Once it runs without thinking, keep the same pattern going as the fretting hand changes chords, slowly, and raise the tempo only when it stays clean.',
+					cites: [4, 5, 6]
+				}
+			]
+		}
+	],
+	sources: [
+		SOURCES.fingerstyle,
+		SOURCES.guitarPicking,
+		SOURCES.pima,
+		SOURCES.howToFingerpick,
+		SOURCES.fingerstyleTutorial,
+		SOURCES.travisPicking
+	],
+	drills: [
+		tab(
+			'fingerpicking-patterns/pima',
+			'p i m a on Em',
+			'The thumb on string 6, then index, middle and ring on strings 3, 2 and 1, in order. Every note as loud as the last.',
+			START_BPM,
+			PIMA
+		),
+		tab(
+			'fingerpicking-patterns/up-and-back',
+			'Up and back, Em to G',
+			'p i m a, then p a m i, the thumb on the root on beats 1 and 3. The pattern stays the same when the chord changes.',
+			START_BPM,
+			UP_AND_BACK
+		),
+		tab(
+			'fingerpicking-patterns/alternating-thumb',
+			'Alternating thumb, C to Am',
+			'The thumb on every beat, between strings 5 and 4, with index and middle on strings 3 and 2 between.',
+			START_BPM,
+			STEADY_THUMB
+		),
+		tab(
+			'fingerpicking-patterns/pima-faster',
+			'p i m a on Em, faster',
+			'The first drill again. The thumb still lands on the beat.',
+			FASTER_BPM,
+			PIMA
 		)
 	]
 };
