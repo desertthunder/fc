@@ -6,8 +6,8 @@ import {
 	type TabRest,
 	type TabStroke
 } from '@fc/drills';
-import type { CagedForm } from '@fc/theory';
-import type { FretDot } from '@fc/ui';
+import { type CagedForm, harmonicNote, NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
+import type { FretDot, FretHarmonic, TabBar } from '@fc/ui';
 import { SOURCES } from './sources';
 import type { ChordShape, Lesson, LessonDrill } from './types';
 
@@ -2227,6 +2227,353 @@ export const fingerpickingPatterns: Lesson = {
 			'The first drill again. The thumb still lands on the beat.',
 			FASTER_BPM,
 			PIMA
+		)
+	]
+};
+
+/** A natural harmonic touched over `fret` of `string`, picked down. */
+const natural = (string: number, fret: number, length = 1): TabNote => ({
+	string,
+	fret,
+	length,
+	stroke: 'down',
+	harmonic: 'natural'
+});
+
+/** The nodes of lesson 14, from the easiest. */
+const EASY_NODES = [12, 7, 5] as const;
+
+/** Frets 12, 7 and 5 on each string from 6 to 1, a beat each, with a beat's rest before the next string. */
+const EACH_NODE: (TabNote | TabRest)[] = [6, 5, 4, 3, 2, 1].flatMap((string) => [
+	...EASY_NODES.map((fret) => natural(string, fret)),
+	{ rest: 1 }
+]);
+
+/** Four bars in E minor from the harmonics at frets 12 and 7 on strings 4 to 1: G A B D, E D B, F♯ E D B, A B E. */
+const HARMONIC_MELODY: TabNote[] = [
+	natural(3, 12),
+	natural(4, 7),
+	natural(2, 12),
+	natural(3, 7),
+	natural(1, 12, 2),
+	natural(3, 7),
+	natural(2, 12),
+	natural(2, 7),
+	natural(1, 12),
+	natural(3, 7),
+	natural(2, 12),
+	natural(4, 7),
+	natural(2, 12),
+	natural(1, 12, 2)
+];
+
+/** The harmonics at frets 5, 7 and 12 on every string, each labeled with the note it sounds. */
+const NODE_DIAMONDS: FretHarmonic[] = TUNINGS.guitar.strings.flatMap((_, string) =>
+	EASY_NODES.map((touch) => ({
+		string,
+		touch,
+		label: NOTE_NAMES_SHARP[pitchClass(harmonicNote(TUNINGS.guitar, string, touch))]
+	}))
+);
+
+/** The harmonics at fret 12 on strings 3, 2 and 1, struck together. */
+export const E_MINOR_HARMONICS: TabBar = [3, 2, 1].map((string) => ({ string, fret: 12, at: 0, harmonic: 'natural' }));
+
+export const naturalHarmonics: Lesson = {
+	id: 'natural-harmonics',
+	title: 'Natural harmonics',
+	summary: 'Touch a string over a fret wire without pressing it, and it rings high and clear.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A string vibrates as a whole and, at the same time, in halves, thirds, quarters and smaller equal parts. The points where two parts meet stay still. They are called nodes.',
+					cites: [1]
+				},
+				{
+					text: 'Touch a string lightly at a node and pick it. The touch stops every way of vibrating that moves at that point. What is left rings high and clear, like a bell: a harmonic.',
+					cites: [1, 3]
+				},
+				{
+					text: 'A natural harmonic is played on an open string. The fretting hand only touches the string, it never presses it to the fret.',
+					cites: [2, 4]
+				}
+			]
+		},
+		{
+			heading: 'Where the nodes are',
+			blocks: [
+				{
+					text: 'Halfway along the string is fret 12. A third of the way is fret 7, and two thirds is fret 19. A quarter is fret 5, and three quarters is fret 24. A fifth is just behind fret 4, two fifths just behind fret 9 and three fifths just behind fret 16.',
+					cites: [1, 2]
+				},
+				{
+					kind: 'table',
+					head: ['Fret', 'The string rings in', 'Above the open string'],
+					rows: [
+						['12', '2 parts', 'An octave'],
+						['7 and 19', '3 parts', 'An octave and a fifth'],
+						['5 and 24', '4 parts', 'Two octaves'],
+						['4, 9 and 16', '5 parts', 'Two octaves and a major third']
+					],
+					caption: 'The natural harmonics of every string. The nodes for 5 parts sit just behind their fret wires.'
+				},
+				{
+					text: 'The more parts, the higher and quieter the harmonic. Fret 12 is the easiest, then 7 and 5.',
+					cites: [2, 3]
+				},
+				{
+					kind: 'fretboard',
+					from: 0,
+					to: 12,
+					dots: [],
+					harmonics: NODE_DIAMONDS,
+					caption: 'The harmonics at frets 5, 7 and 12, each named by the note it sounds.',
+					description:
+						'Frets 0 to 12, with a diamond on the wire of frets 5, 7 and 12 on every string. At fret 12 and at fret 5 each string sounds its own name: E, A, D, G, B and E from the low E string up, an octave higher at fret 12 and two octaves higher at fret 5. At fret 7 they sound B, E, A, D, F sharp and B'
+				}
+			]
+		},
+		{
+			heading: 'The same harmonics as a violin',
+			blocks: [
+				{
+					text: 'These are the same harmonics a violinist plays, at the same fractions of the string. On a violin, a light touch at the middle of the string sounds an octave up and a touch a third of the way along sounds an octave and a fifth up, just as at frets 12 and 7. The frets only mark where the fractions fall on a guitar.',
+					cites: [5, 1]
+				},
+				{
+					text: 'Violin music writes a touched note as a diamond. Tab does too: a natural harmonic is its fret number in a diamond, and the number is the fret to touch over, on the open string.',
+					cites: [5]
+				}
+			]
+		},
+		{
+			heading: 'An E minor chord at fret 12',
+			blocks: [
+				{
+					text: 'Lay one finger across strings 3, 2 and 1 over fret 12, and strike all three. They sound G, B and E, an octave above the open strings. Together that is an E minor chord. Over fret 5 the same three strings sound E minor again, an octave higher.',
+					cites: [2]
+				},
+				{
+					kind: 'tab',
+					bars: [E_MINOR_HARMONICS],
+					caption: 'E minor in harmonics: strings 3, 2 and 1 touched over fret 12 and struck together.',
+					description: 'One bar of tab: natural harmonics at fret 12 on the G, B and high E strings, struck together'
+				}
+			]
+		},
+		{
+			heading: 'Playing them',
+			blocks: [
+				{
+					text: 'Put a fretting finger directly over the fret wire, not behind it as for a fretted note. Touch the string lightly, without pressing.',
+					cites: [3]
+				},
+				{
+					text: 'Pick the string, then lift the finger straight away so the harmonic rings on. Left in place, the finger stops it.',
+					cites: [3, 4]
+				},
+				{
+					text: 'Harmonics are quieter than fretted notes, and the ones at frets 4 and 9 are quieter again. More volume and some overdrive or distortion bring them out.',
+					cites: [2, 4]
+				},
+				{
+					text: 'In a melody of harmonics, let each one ring into the next. Only the string being played is touched.',
+					cites: [3]
+				}
+			]
+		}
+	],
+	sources: [
+		SOURCES.stringHarmonic,
+		SOURCES.guitarHarmonics,
+		SOURCES.harmonicsGuide,
+		SOURCES.naturalHarmonics,
+		SOURCES.violinTechnique
+	],
+	drills: [
+		tab(
+			'natural-harmonics/each-node',
+			'Each node on each string',
+			'Frets 12, 7 and 5 on each string from 6 to 1. Touch over the wire, pick, and lift.',
+			START_BPM,
+			EACH_NODE
+		),
+		tab(
+			'natural-harmonics/melody',
+			'A melody in harmonics',
+			'Four bars in E minor from frets 12 and 7 on strings 4 to 1. Let each harmonic ring into the next.',
+			START_BPM,
+			HARMONIC_MELODY
+		),
+		tab(
+			'natural-harmonics/each-node-faster',
+			'Each node on each string, faster',
+			'The first drill again. Every harmonic still rings clear.',
+			FASTER_BPM,
+			EACH_NODE
+		)
+	]
+};
+
+/** The barre shapes lesson 15 plays as touch harmonics: G in the E form and C in the A form, both at fret 3. */
+export const TOUCH_CHORDS = {
+	G: { name: 'G', frets: [3, 5, 5, 4, 3, 3], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 3, from: 0, to: 5 }, base: 3 },
+	C: {
+		name: 'C',
+		frets: [null, 3, 5, 5, 5, 3],
+		fingers: [0, 1, 2, 3, 4, 1],
+		barre: { fret: 3, from: 1, to: 5 },
+		base: 3
+	}
+} as const satisfies Record<string, ChordShape>;
+
+/** A fretted note played as a touch harmonic: touched twelve frets higher and plucked with the thumb. */
+const touched = (string: number, fret: number): TabNote => ({ string, fret, pluck: 'p', harmonic: 'artificial' });
+
+/** Four notes of G, then four of C, out of the held shapes, twice. */
+const TOUCH_G_TO_C: TabNote[] = Array.from({ length: 2 }, () => [
+	touched(6, 3),
+	touched(4, 5),
+	touched(3, 4),
+	touched(2, 3),
+	touched(5, 3),
+	touched(4, 5),
+	touched(3, 5),
+	touched(2, 5)
+]).flat();
+
+/** The first two bars of the touch drill as tab, a quarter note each. */
+const TOUCH_BARS: TabBar[] = [0, 4].map((first) =>
+	TOUCH_G_TO_C.slice(first, first + 4).map(({ string, fret, pluck, harmonic }, i) => ({
+		string,
+		fret,
+		at: i * 2,
+		pluck,
+		harmonic
+	}))
+);
+
+/** D on string 3 as a pinch harmonic held for two beats with vibrato, then two beats' rest, four times. */
+const PINCH_ONE_NOTE: (TabNote | TabRest)[] = Array.from({ length: 4 }, (): (TabNote | TabRest)[] => [
+	{ string: 3, fret: 7, length: 2, stroke: 'down', harmonic: 'pinch', vibrato: true },
+	{ rest: 2 }
+]).flat();
+
+export const artificialHarmonics: Lesson = {
+	id: 'artificial-harmonics',
+	title: 'Artificial harmonics',
+	summary: 'Harmonics on fretted notes: touched twelve frets higher, pinched with the pick, or tapped.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A fretted note shortens the string, so every node moves up the neck by as many frets as the note is fretted. Twelve frets above the fretted note is the new halfway point, and the harmonic there sounds the note an octave up.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Harmonics on fretted notes are called artificial harmonics. The fretting hand holds the note, so the picking hand finds the node.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'Touch harmonics',
+			blocks: [
+				{
+					text: "Hold a note or a chord shape. Rest the tip of the picking hand's index finger lightly on the string, directly over the fret wire twelve frets higher, and pluck the string behind it with the thumb.",
+					cites: [2, 3]
+				},
+				{
+					text: 'Lift the index finger as soon as the string is plucked, so the harmonic rings. Plucking farther from the index finger gives a louder, clearer harmonic.',
+					cites: [2]
+				},
+				{
+					text: 'With a barre chord held, every note has its node twelve frets above it, so one shape gives a harmonic on every string. Set the pick down for the touch drills.',
+					cites: [2]
+				},
+				{
+					kind: 'chords',
+					chords: [TOUCH_CHORDS.G, TOUCH_CHORDS.C],
+					note: 'Hold the shape and touch each string twelve frets above its fretted note: frets 15 to 17.',
+					caption: 'G and C as barre chords at fret 3, the shapes of the touch drill.',
+					description:
+						'Two diagrams starting at fret 3. G in the E form: finger 1 barres all six strings at fret 3, finger 3 on the A string at fret 5, finger 4 on the D string at fret 5, finger 2 on the G string at fret 4. C in the A form: low E silent, finger 1 barres the A string to the high E string at fret 3, fingers 2, 3 and 4 on the D, G and B strings at fret 5'
+				},
+				{ text: 'Tab writes a touch harmonic as the fretted note in a diamond, with the fret to touch over above it.' },
+				{
+					kind: 'tab',
+					bars: TOUCH_BARS,
+					caption: 'Four notes of G, then four of C, each touched twelve frets above the fretted note.',
+					description:
+						'Two bars of tab in quarter notes, each a touch harmonic plucked with the thumb. Bar 1, from G: the low E string at fret 3, the D string at fret 5, the G string at fret 4 and the B string at fret 3. Bar 2, from C: the A string at fret 3, then the D, G and B strings at fret 5'
+				}
+			]
+		},
+		{
+			heading: 'Pinch harmonics',
+			blocks: [
+				{
+					text: 'A pinch harmonic is played with the pick. Hold the pick so only a little of its tip shows. As the pick strikes the string, the side of the thumb brushes it an instant later. Then the hand moves away, so the thumb does not mute the note.',
+					cites: [4, 5]
+				},
+				{
+					text: 'The brush stops the fretted note and leaves a high harmonic of it: the squeal heard all through rock and metal guitar. Billy Gibbons and Zakk Wylde are known for it.',
+					cites: [1, 5]
+				},
+				{
+					text: 'Where the pick strikes sets which harmonic sounds, and the spots are over the pickups. Move the pick a little at a time until the harmonic comes out. Pick firmly, on the bridge pickup with a distorted sound. Humbuckers make it easier than single coils.',
+					cites: [4, 5]
+				},
+				{ text: 'Expect misses at first. Find the spot on one note before playing it in time.', cites: [4] },
+				{
+					text: 'Tab writes P.H. over a pinch harmonic, and its fret number in a diamond. Unlike a natural harmonic, an artificial one can take vibrato, as in lesson 9. The pinch drill plays the harmonic two octaves above the fretted note.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'Tapped harmonics',
+			blocks: [
+				{
+					text: 'A tapped harmonic needs no pluck. Fret a note, then tap the string with a picking-hand finger directly over the fret wire twelve frets higher, and bounce straight off it. With fret 3 held, tap over fret 15.',
+					cites: [1, 3, 5]
+				},
+				{
+					text: 'It sounds less clean and less loud than a touch harmonic. Eddie Van Halen made it famous.',
+					cites: [2, 1]
+				}
+			]
+		}
+	],
+	sources: [
+		SOURCES.stringHarmonic,
+		SOURCES.artificialHarmonics,
+		SOURCES.harmonicsGuide,
+		SOURCES.pinchHarmonics,
+		SOURCES.guitarHarmonics
+	],
+	drills: [
+		tab(
+			'artificial-harmonics/touch-g-to-c',
+			'Touch harmonics, G to C',
+			'Hold G, then C, at fret 3. Touch each note twelve frets higher with the index finger and pluck with the thumb.',
+			START_BPM,
+			TOUCH_G_TO_C
+		),
+		tab(
+			'artificial-harmonics/pinch',
+			'A pinch on one note',
+			'D on string 3, a pinch harmonic held with vibrato every bar. Move the pick until it squeals every time.',
+			START_BPM,
+			PINCH_ONE_NOTE
+		),
+		tab(
+			'artificial-harmonics/touch-g-to-c-faster',
+			'Touch harmonics, G to C, faster',
+			'The first drill again. Lift the index finger as soon as the thumb plucks.',
+			FASTER_BPM,
+			TOUCH_G_TO_C
 		)
 	]
 };

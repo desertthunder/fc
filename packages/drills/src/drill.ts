@@ -91,6 +91,13 @@ export type TabSlur = 'hammer' | 'pull' | 'slide';
 /** How far a bend raises a note: a half step or a whole step. */
 export type TabBend = 'half' | 'full';
 
+/**
+ * How a note is played as a harmonic. A natural harmonic touches the open string over the wire of its fret. An
+ * artificial one frets the note and the picking hand touches the string higher up, at `touch`. A pinch harmonic frets
+ * the note and the side of the picking thumb catches the string just after the pick.
+ */
+export type TabHarmonic = 'natural' | 'artificial' | 'pinch';
+
 /** The technique marks a tab note can carry. */
 export type TabMarks = {
 	/**
@@ -103,6 +110,14 @@ export type TabMarks = {
 	vibrato?: boolean;
 	/** Rest the picking hand on the strings by the bridge, so the note stops short. */
 	palmMute?: boolean;
+	/** Play it as a harmonic. A harmonic has no slur, bend or other strings with it. */
+	harmonic?: TabHarmonic;
+	/**
+	 * Where an artificial or pinch harmonic touches the string, as a fret number. An artificial one defaults to 12 frets
+	 * above the fretted note, an octave up. A pinch defaults to 24 frets above, two octaves up: the thumb catches the
+	 * string over the pickups, and where it does sets which harmonic sounds.
+	 */
+	touch?: number;
 };
 
 /** One written note of a tab drill. */

@@ -189,6 +189,24 @@ describe('planPlayback', () => {
 		expect(strings[2]).toMatchObject({ time: 5, midi: 40, muted: true, pitches: [] });
 	});
 
+	it('plucks a harmonic as a harmonic, at the pitch it rings', () => {
+		const tab = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 1, fret: 7, harmonic: 'natural' },
+				{ string: 5, fret: 3, harmonic: 'artificial' },
+				{ string: 1, fret: 7 }
+			]
+		});
+		const strings = of(planPlayback(tab, { bpm: 60, metronome: false, guide: true }), 'string');
+		expect(strings.map((sound) => [sound.midi, sound.harmonic])).toEqual([
+			[83, true],
+			[60, true],
+			[71, undefined]
+		]);
+	});
+
 	it('returns sounds in time order', () => {
 		const times = planPlayback(progression, { bpm: 90, metronome: true, guide: true }).map((sound) => sound.time);
 		expect([...times].sort((a, b) => a - b)).toEqual(times);

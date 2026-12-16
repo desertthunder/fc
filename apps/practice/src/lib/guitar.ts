@@ -8,6 +8,7 @@ import {
 	type StrumStep,
 	strumStepBeat,
 	type TabFinger,
+	type TabHarmonic,
 	type TabMarks,
 	type TabStroke
 } from '@fc/drills';
@@ -25,7 +26,16 @@ import {
 	type Tuning,
 	TUNINGS
 } from '@fc/theory';
-import { type FretDot, type FretRange, PLUCK_WORDS, type TabBar, type TabNote, type TabPosition } from '@fc/ui';
+import {
+	type FretDot,
+	type FretHarmonic,
+	type FretRange,
+	PLUCK_WORDS,
+	type TabBar,
+	tabMidi,
+	type TabNote,
+	type TabPosition
+} from '@fc/ui';
 
 /** Where one note is played. `string` is counted as in tab: 1 is the highest string. */
 export type GuitarPlace = {
@@ -36,6 +46,10 @@ export type GuitarPlace = {
 	stroke?: TabStroke;
 	/** The picking-hand finger that plucks it, for a fingerpicked note. */
 	pluck?: TabFinger;
+	/** Played as a harmonic. A natural one touches `fret` over the open string. */
+	harmonic?: TabHarmonic;
+	/** Where an artificial or pinch harmonic touches the string, above the fretted `fret`. */
+	touch?: number;
 };
 
 /** How a drill is played on the guitar. */
@@ -182,17 +196,19 @@ export const guitarPart = (
 
 	const fretted = places.flat().filter((place) => place.fret > 0);
 	const lowest = position?.lowest ?? (fretted.length ? Math.min(...fretted.map((place) => place.fret)) : 0);
-	const highest = Math.max(0, ...places.flat().map((place) => place.fret));
+	const highest = Math.max(
+		0,
+		...places.flat().map((place) => (place.harmonic === 'artificial' ? place.touch! : place.fret))
+	);
 	if (drill.settings.type === 'tab') {
 		for (const place of places.flat()) {
+			if (place.harmonic === 'natural') continue;
 			const finger = fingerFor(place.fret, lowest);
 			if (finger) place.finger = finger;
 		}
 	}
 
-	const midi = places.map((notes) =>
-		notes.map((place) => noteAt(tuning, toTuningIndex(tuning, place.string), place.fret)).sort((a, b) => a - b)
-	);
+	const midi = places.map((notes) => notes.map((place) => tabMidi(place, tuning)).sort((a, b) => a - b));
 	const strokes = drill.events.map((event, index) => (shapes[index] ? (event.strum ?? onTheBeat(event)) : []));
 	return { places, midi, shapes, strokes, position, lowest, highest };
 };
@@ -217,12 +233,14 @@ export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {
 		const notes = part.places[index];
 		if (!bars[bar] || notes.length === 0) return undefined;
 		const first = bars[bar].length;
-		const { slur, bend, vibrato, palmMute } = event.tab ?? {};
+		const { slur, bend, vibrato, palmMute, harmonic, touch } = event.tab ?? {};
 		const marks: TabMarks = {
 			...(slur ? { slur } : {}),
 			...(bend ? { bend } : {}),
 			...(vibrato ? { vibrato } : {}),
-			...(palmMute ? { palmMute } : {})
+			...(palmMute ? { palmMute } : {}),
+			...(harmonic ? { harmonic } : {}),
+			...(touch !== undefined ? { touch } : {})
 		};
 		for (const place of notes) {
 			bars[bar].push({
@@ -264,6 +282,7 @@ export const boardDots = (
 ): FretDot[] => {
 	const dots = new Map<string, FretDot>();
 	const add = (place: GuitarPlace, role: FretDot['role']) => {
+		if (place.harmonic === 'natural') return;
 		const string = toTuningIndex(tuning, place.string);
 		const text = label(noteAt(tuning, string, place.fret));
 		dots.set(`${string}-${place.fret}`, { string, fret: place.fret, role, ...(text ? { label: text } : {}) });
@@ -282,6 +301,37 @@ export const boardDots = (
 	}
 	for (const place of part.places[current] ?? []) add(place, 'next');
 	return [...dots.values()];
+};
+
+/**
+ * The harmonics to draw for the bar being played, as diamonds on the wires they are touched over: every natural
+ * harmonic, and the touch of every artificial one, whose fretted note is a dot. The current one is `next`. A pinch
+ * harmonic is caught over the pickups, off the board, so it shows only as its dot.
+ *
+ * @param label The text for a diamond, given the note it sounds, or nothing to leave diamonds empty.
+ */
+export const boardHarmonics = (
+	drill: Drill,
+	part: GuitarPart,
+	current: number,
+	{ label, tuning = TUNINGS.guitar }: { label: (midi: number) => string | undefined; tuning?: Tuning }
+): FretHarmonic[] => {
+	const bar = Math.floor((drill.events[current]?.beat ?? 0) / BEATS_PER_BAR);
+	return drill.events.flatMap((event, index) => {
+		if (Math.floor(event.beat / BEATS_PER_BAR) !== bar) return [];
+		return part.places[index].flatMap((place) => {
+			if (place.harmonic !== 'natural' && place.harmonic !== 'artificial') return [];
+			const text = label(tabMidi(place, tuning));
+			return [
+				{
+					string: toTuningIndex(tuning, place.string),
+					...(place.harmonic === 'natural' ? { touch: place.fret } : { touch: place.touch!, fretted: place.fret }),
+					...(text ? { label: text } : {}),
+					...(index === current ? { next: true } : {})
+				}
+			];
+		});
+	});
 };
 
 const ORDINALS = [
@@ -338,12 +388,17 @@ export const openStrings = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP)
 export const positionName = (part: GuitarPart): string =>
 	part.lowest < ORDINALS.length ? `${ORDINALS[part.lowest]} position` : `Position at fret ${part.lowest}`;
 
-/** What to do for the event being played, such as "Finger 2, upstroke" or "Open string, thumb, p". */
+/**
+ * What to do for the event being played, such as "Finger 2, upstroke", "Open string, thumb, p" or "Touch over fret 12".
+ */
 export const handText = (part: GuitarPart, current: number): string => {
 	const places = part.places[current] ?? [];
 	if (places.length !== 1) return '';
 	const [place] = places;
+	if (place.harmonic === 'natural') return `Touch over fret ${place.fret}`;
 	const parts = [place.fret === 0 ? 'Open string' : place.finger ? `Finger ${place.finger}` : `Fret ${place.fret}`];
+	if (place.harmonic === 'artificial') parts.push(`touch over fret ${place.touch}`);
+	if (place.harmonic === 'pinch') parts.push('pinch');
 	if (place.stroke) parts.push(`${place.stroke}stroke`);
 	if (place.pluck) parts.push(PLUCK_WORDS[place.pluck]);
 	return parts.join(', ');

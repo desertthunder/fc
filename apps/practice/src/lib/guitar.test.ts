@@ -3,6 +3,7 @@ import { pitchClass, TUNINGS } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import {
 	boardDots,
+	boardHarmonics,
 	boardRange,
 	chordPass,
 	guitarChordShape,
@@ -28,6 +29,16 @@ const spider = buildDrill({
 const pentatonic = buildDrill({ type: 'scale', key: 9, scale: 'minorPentatonic', pattern: 'upDown1' });
 const changes = buildDrill({ type: 'changes', chords: [{ chord: 'Em' }, { chord: 'C' }] });
 const noLabel = { label: () => undefined };
+/** A natural harmonic, an artificial one fretted at 3 and touched at 15, and a pinch, in one bar. */
+const harmonics = buildDrill({
+	type: 'tab',
+	instrument: 'guitar',
+	notes: [
+		{ string: 1, fret: 12, harmonic: 'natural' },
+		{ string: 5, fret: 3, harmonic: 'artificial', pluck: 'p' },
+		{ string: 3, fret: 7, harmonic: 'pinch', stroke: 'down' }
+	]
+});
 
 describe('guitarPart', () => {
 	it('plays a tab drill where it is written, one finger to a fret', () => {
@@ -152,6 +163,25 @@ describe('guitarTab', () => {
 		]);
 	});
 
+	it('writes harmonics in tab, with where an artificial one is touched', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 1, fret: 12, harmonic: 'natural' },
+				{ string: 5, fret: 3, harmonic: 'artificial', pluck: 'p' },
+				{ string: 3, fret: 7, harmonic: 'pinch', stroke: 'down' }
+			]
+		});
+		const part = guitarPart(drill);
+		expect(part.midi).toEqual([[76], [60], [86]]);
+		expect(guitarTab(drill, part).bars[0]).toEqual([
+			{ string: 1, fret: 12, at: 0, harmonic: 'natural' },
+			{ string: 5, fret: 3, at: 2, pluck: 'p', harmonic: 'artificial', touch: 15 },
+			{ string: 3, fret: 7, at: 4, stroke: 'down', harmonic: 'pinch', touch: 31 }
+		]);
+	});
+
 	it('leaves the strokes out when they are switched off', () => {
 		const tab = guitarTab(spider, guitarPart(spider), { strokes: false });
 		expect(tab.bars[0].some((note) => note.stroke)).toBe(false);
@@ -199,6 +229,21 @@ describe('boardDots', () => {
 	});
 });
 
+describe('boardHarmonics', () => {
+	it('draws a natural harmonic and the touch of an artificial one as diamonds, and a fretted note as a dot', () => {
+		const part = guitarPart(harmonics);
+		expect(boardHarmonics(harmonics, part, 0, { label: (midi) => String(midi) })).toEqual([
+			{ string: 5, touch: 12, label: '76', next: true },
+			{ string: 1, touch: 15, fretted: 3, label: '60' }
+		]);
+		expect(boardDots(harmonics, part, 2, noLabel)).toEqual([
+			{ string: 1, fret: 3, role: 'quiet' },
+			{ string: 3, fret: 7, role: 'next' }
+		]);
+		expect(boardRange(part, false)).toEqual({ from: 0, to: 16 });
+	});
+});
+
 describe('words', () => {
 	it('names the position and what the hand does', () => {
 		const part = guitarPart(spider);
@@ -223,6 +268,13 @@ describe('words', () => {
 		]);
 		expect(handText(part, 0)).toBe('Open string, thumb, p');
 		expect(handText(part, 1)).toBe('Open string, index finger, i');
+	});
+
+	it('says where a harmonic is touched', () => {
+		const part = guitarPart(harmonics);
+		expect(handText(part, 0)).toBe('Touch over fret 12');
+		expect(handText(part, 1)).toBe('Finger 1, touch over fret 15, thumb, p');
+		expect(handText(part, 2)).toBe('Fret 7, pinch, downstroke');
 	});
 });
 

@@ -7,6 +7,7 @@ import {
 	slurTarget,
 	stringNames,
 	type TabBar,
+	tabMidi,
 	tabNoteName,
 	tabView
 } from './tab';
@@ -152,6 +153,8 @@ describe('harmonics in tab', () => {
 		expect(tabNoteName({ string: 6, fret: 4, harmonic: 'natural' })).toBe('G♯');
 		expect(tabNoteName({ string: 5, fret: 3, harmonic: 'artificial' })).toBe('C');
 		expect(tabNoteName({ string: 5, fret: 3, harmonic: 'artificial', touch: 10 })).toBe('G');
+		expect(tabNoteName({ string: 3, fret: 7, harmonic: 'pinch' })).toBe('D');
+		expect(tabNoteName({ string: 3, fret: 7, harmonic: 'pinch', touch: 26 })).toBe('A');
 	});
 
 	it('says where a natural harmonic is touched and what it sounds, even without note names', () => {
@@ -171,5 +174,11 @@ describe('harmonics in tab', () => {
 		expect(describeTab(bars, { names: false })).toBe(
 			'Bar 1: String 4, artificial harmonic, fret 5, G, touch fret 17, sounds G.'
 		);
+	});
+
+	it('names the fretted note of a pinch harmonic and what it sounds, two octaves up unless it says where', () => {
+		const bars: TabBar[] = [[{ string: 3, fret: 7, at: 0, harmonic: 'pinch' }]];
+		expect(describeTab(bars, { names: false })).toBe('Bar 1: String 3, pinch harmonic, fret 7, D, sounds D.');
+		expect(tabMidi(bars[0][0])).toBe(86);
 	});
 });
