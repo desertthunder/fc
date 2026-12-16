@@ -14,7 +14,10 @@ import {
 	chordShape,
 	type ChordShape,
 	chordShapes,
+	NOTE_NAMES_SHARP,
+	type NoteNames,
 	noteAt,
+	pitchClass,
 	scalePositions,
 	type ScalePosition,
 	type Tuning,
@@ -95,9 +98,14 @@ const nearestPlace = (tuning: Tuning, midi: number, previous: GuitarPlace | unde
 	return options.sort((a, b) => Math.abs(a.fret - from) - Math.abs(b.fret - from) || b.string - a.string)[0];
 };
 
-/** A chord's shape on the guitar: the open shape when it has one, otherwise the lowest movable shape. */
-export const guitarChordShape = (root: number, quality: ChordQuality): ChordShape =>
-	chordShapes('guitar', root, quality)[0] ?? chordShape('guitar', root, quality);
+/**
+ * A chord's shape on the guitar: the open shape when it has one, otherwise the lowest movable shape. In another
+ * tuning it is `chordShape`'s shape for that tuning, such as a one-finger power chord in drop D.
+ */
+export const guitarChordShape = (root: number, quality: ChordQuality, tuning: Tuning = TUNINGS.guitar): ChordShape =>
+	tuning === TUNINGS.guitar
+		? (chordShapes('guitar', root, quality)[0] ?? chordShape('guitar', root, quality))
+		: chordShape('guitar', root, quality, tuning);
 
 /** The strokes of a chord without a strum pattern: one down strum on each beat. */
 const onTheBeat = (event: DrillEvent): StrumStep[] =>
@@ -117,7 +125,9 @@ export const guitarPart = (
 	drill: Drill,
 	tuning: Tuning = TUNINGS.guitar,
 	shapes: (ChordShape | undefined)[] = drill.events.map((event) =>
-		event.chord && drill.settings.type !== 'tab' ? guitarChordShape(event.chord.root, event.chord.quality) : undefined
+		event.chord && drill.settings.type !== 'tab'
+			? guitarChordShape(event.chord.root, event.chord.quality, tuning)
+			: undefined
 	)
 ): GuitarPart => {
 	let places: GuitarPlace[][];
@@ -282,6 +292,32 @@ const ORDINALS = [
 	'Nineteenth',
 	'Twentieth'
 ];
+
+/**
+ * What to do before a drill in another tuning, such as "Tune string 6 down a whole step, from E to D".
+ * Empty in standard tuning.
+ */
+export const retuneText = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string => {
+	const changes = tuning.strings.flatMap((midi, index) => {
+		const from = TUNINGS.guitar.strings[index];
+		if (midi === from) return [];
+		const steps =
+			Math.abs(midi - from) === 2
+				? 'a whole step'
+				: Math.abs(midi - from) === 1
+					? 'a half step'
+					: `${Math.abs(midi - from)} half steps`;
+		return [
+			`tune string ${tabString(tuning, index)} ${midi < from ? 'down' : 'up'} ${steps}, from ${names[pitchClass(from)]} to ${names[pitchClass(midi)]}`
+		];
+	});
+	const text = changes.join(', and ');
+	return text && text[0].toUpperCase() + text.slice(1);
+};
+
+/** The open strings of a tuning, lowest first, such as "D A D G B E". */
+export const openStrings = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string =>
+	tuning.strings.map((midi) => names[pitchClass(midi)]).join(' ');
 
 /** The name of the position the hand sits in, such as "Fifth position", from the lowest fret it frets. */
 export const positionName = (part: GuitarPart): string =>

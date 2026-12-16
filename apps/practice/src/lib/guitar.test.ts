@@ -1,5 +1,5 @@
-import { buildDrill, type TabNote } from '@fc/drills';
-import { pitchClass } from '@fc/theory';
+import { buildDrill, drillTuning, type TabNote } from '@fc/drills';
+import { pitchClass, TUNINGS } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import {
 	boardDots,
@@ -9,7 +9,9 @@ import {
 	guitarPart,
 	guitarTab,
 	handText,
+	openStrings,
 	positionName,
+	retuneText,
 	strumBar,
 	strumName
 } from './guitar';
@@ -51,6 +53,47 @@ describe('guitarPart', () => {
 		expect(part.places[0].map((place) => place.fret)).toEqual([0, 2, 2, 0, 0, 0]);
 		expect(part.midi[0]).toEqual([40, 47, 52, 55, 59, 64]);
 		expect(part.places[1]).toHaveLength(5);
+	});
+});
+
+describe('drop D', () => {
+	const riff = buildDrill({
+		type: 'tab',
+		instrument: 'guitar',
+		tuning: 'dropD',
+		notes: [
+			{ string: 6, fret: 0 },
+			{ string: 6, fret: 5 }
+		]
+	});
+	const power = buildDrill({ type: 'changes', tuning: 'dropD', chords: [{ chord: 'E5' }] });
+
+	it('sounds string 6 a whole step lower than the same tab in standard tuning', () => {
+		const part = guitarPart(riff, drillTuning(riff.settings));
+		expect(part.midi.map(([midi]) => midi)).toEqual([38, 43]);
+		expect(boardDots(riff, part, 0, { label: () => 'x', tuning: TUNINGS.dropD })).toContainEqual({
+			string: 0,
+			fret: 0,
+			role: 'next',
+			label: 'x'
+		});
+	});
+
+	it('plays a power chord with one finger across strings 6, 5 and 4', () => {
+		const part = guitarPart(power, drillTuning(power.settings));
+		expect(part.places[0]).toEqual([
+			{ string: 6, fret: 2, finger: 1 },
+			{ string: 5, fret: 2, finger: 1 },
+			{ string: 4, fret: 2, finger: 1 }
+		]);
+		expect(part.midi[0]).toEqual([40, 47, 52]);
+	});
+
+	it('says how to retune, and nothing in standard tuning', () => {
+		expect(retuneText(TUNINGS.dropD)).toBe('Tune string 6 down a whole step, from E to D');
+		expect(retuneText(TUNINGS.guitar)).toBe('');
+		expect(openStrings(TUNINGS.dropD)).toBe('D A D G B E');
+		expect(openStrings(TUNINGS.guitar)).toBe('E A D G B E');
 	});
 });
 

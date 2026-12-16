@@ -4,9 +4,10 @@
 	find the note switches. Every switch is saved.
 -->
 <script lang="ts">
-	import { NOTE_NAMES_SHARP, type NoteNames, pitchClass, TUNINGS } from '@fc/theory';
+	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
 	import { Toggle } from '@fc/ui';
 	import { practice } from '../practice.svelte';
+	import { openStrings } from '../guitar';
 	import { type GuitarSettings, setGuitar } from '../progress';
 	import StaffSwitch from './StaffSwitch.svelte';
 
@@ -16,17 +17,25 @@
 		/** The drill marks pick strokes. */
 		strokes: boolean;
 		names?: NoteNames;
+		/** The drill's tuning. Defaults to standard. */
+		tuning?: Tuning;
 		/** The drill is a find the note drill, so its switches apply. */
 		find?: boolean;
 		/** The find switches wait while a take plays, since sharps and flats change the notes asked. */
 		playing?: boolean;
 	};
 
-	let { tab, strokes, names = NOTE_NAMES_SHARP, find = false, playing = false }: Props = $props();
+	let {
+		tab,
+		strokes,
+		names = NOTE_NAMES_SHARP,
+		tuning = TUNINGS.guitar,
+		find = false,
+		playing = false
+	}: Props = $props();
 
-	const tuning = TUNINGS.guitar;
 	const settings = $derived(practice.data.settings.guitar);
-	const open = $derived(tuning.strings.map((midi) => names[pitchClass(midi)]).join(' '));
+	const open = $derived(openStrings(tuning, names));
 
 	const set = (name: keyof GuitarSettings) => (event: Event & { currentTarget: HTMLInputElement }) => {
 		const on = event.currentTarget.checked;

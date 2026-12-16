@@ -1,6 +1,6 @@
 import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, RHYTHMS, type RhythmName } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
-import { buildDrill, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
+import { buildDrill, drillTuning, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
 import type { FindDrillSettings, TabDrillSettings } from './drill';
 
 const labels = (drill: ReturnType<typeof buildDrill>) => drill.events.map((event) => event.label);
@@ -522,6 +522,40 @@ describe('buildDrill: tab marks', () => {
 		]
 	])('refuses %s', (_, notes, message) => {
 		expect(() => tab(notes)).toThrow(message);
+	});
+});
+
+describe('buildDrill: drop D', () => {
+	it('sounds string 6 a whole step lower in a drop D tab', () => {
+		const notes = [
+			{ string: 6, fret: 0 },
+			{ string: 5, fret: 0 }
+		];
+		const standard = buildDrill({ type: 'tab', instrument: 'guitar', notes });
+		const dropped = buildDrill({ type: 'tab', instrument: 'guitar', tuning: 'dropD', notes });
+		expect(standard.events.map((event) => event.midi[0])).toEqual([40, 45]);
+		expect(dropped.events.map((event) => event.midi[0])).toEqual([38, 45]);
+		expect(labels(dropped)).toEqual(['D', 'A']);
+	});
+
+	it('plays power chords with the dropped string as the root', () => {
+		const drill = buildDrill({ type: 'changes', tuning: 'dropD', chords: [{ chord: 'D5' }, { chord: 'F5' }] });
+		expect(drill.events[0].midi).toEqual([38, 45, 50]);
+		expect(drill.events[1].midi).toEqual([41, 48, 53]);
+	});
+
+	it('refuses a ukulele tab in drop D', () => {
+		expect(() =>
+			buildDrill({ type: 'tab', instrument: 'ukulele', tuning: 'dropD', notes: [{ string: 1, fret: 0 }] })
+		).toThrow(RangeError);
+	});
+});
+
+describe('drillTuning', () => {
+	it('is standard unless the drill names a tuning', () => {
+		expect(drillTuning({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' }).name).toBe('Standard');
+		expect(drillTuning({ type: 'rhythm', rhythm: Object.keys(RHYTHMS)[0] as RhythmName }).name).toBe('Standard');
+		expect(drillTuning({ type: 'tab', instrument: 'guitar', tuning: 'dropD', notes: [] }).strings[0]).toBe(38);
 	});
 });
 

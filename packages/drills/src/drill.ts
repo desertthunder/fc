@@ -1,6 +1,7 @@
 import type {
 	Chord,
 	ChordOrderName,
+	GuitarTuningName,
 	NoteNames,
 	PatternName,
 	ProgressionName,
@@ -14,10 +15,13 @@ import type { Stroke, StrumPatternName } from './strum';
 /** Which beats the foot taps in a rhythm drill. */
 export type FootName = 'all' | 'oneAndThree' | 'twoAndFour' | 'none';
 
+/** How the guitar is tuned for a drill. Without it the guitar is in standard tuning. */
+export type Tuned = { tuning?: GuitarTuningName };
+
 /** One note per beat or per eighth note. */
 export type NoteLength = 1 | 0.5;
 
-export type ScaleDrillSettings = {
+export type ScaleDrillSettings = Tuned & {
 	type: 'scale';
 	/** Pitch class of the key's root, 0 (C) to 11 (B). */
 	key: number;
@@ -27,7 +31,7 @@ export type ScaleDrillSettings = {
 	noteLength?: NoteLength;
 };
 
-export type ChordDrillSettings = {
+export type ChordDrillSettings = Tuned & {
 	type: 'chords';
 	key: number;
 	scale: ScaleName;
@@ -39,7 +43,7 @@ export type ChordDrillSettings = {
 	voicing?: VoicingMode;
 };
 
-export type ProgressionDrillSettings = {
+export type ProgressionDrillSettings = Tuned & {
 	type: 'progression';
 	key: number;
 	scale: ScaleName;
@@ -59,7 +63,11 @@ export type ChordChange = {
 };
 
 /** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
-export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly ChordChange[]; strum?: StrumPatternName };
+export type ChordChangesDrillSettings = Tuned & {
+	type: 'changes';
+	chords: readonly ChordChange[];
+	strum?: StrumPatternName;
+};
 
 /** A pick stroke written over a tab note. */
 export type TabStroke = Extract<Stroke, 'down' | 'up'>;
@@ -99,8 +107,8 @@ export type TabNote = TabMarks & {
 /** A silence in a tab drill, as many beats long as `rest`. */
 export type TabRest = { rest: number };
 
-/** Notes written string by string and fret by fret, played one after another. */
-export type TabDrillSettings = {
+/** Notes written string by string and fret by fret, played one after another. Only a guitar tab can be retuned. */
+export type TabDrillSettings = Tuned & {
 	type: 'tab';
 	instrument: StringedInstrument;
 	notes: readonly (TabNote | TabRest)[];

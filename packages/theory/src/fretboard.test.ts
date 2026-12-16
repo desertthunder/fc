@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { noteAt, placesOf, scalePositions } from './fretboard';
 import { pitchClass } from './notes';
 import { SCALES, type ScaleName } from './scales';
-import { type Tuning, TUNINGS } from './shapes';
+import { TUNINGS } from './shapes';
 
-const DROP_D: Tuning = { name: 'Drop D', strings: [38, ...TUNINGS.guitar.strings.slice(1)] };
+const DROP_D = TUNINGS.dropD;
 const GUITARS = [TUNINGS.guitar, DROP_D];
 const ROOTS = Array.from({ length: 12 }, (_, root) => root);
 const NAMES = Object.keys(SCALES) as ScaleName[];
@@ -57,7 +57,7 @@ describe('placesOf', () => {
 	});
 
 	it('gives every place that sounds the note and nothing else, on every tuning', () => {
-		for (const tuning of [...Object.values(TUNINGS), DROP_D]) {
+		for (const tuning of Object.values(TUNINGS)) {
 			for (const note of ROOTS) {
 				const places = placesOf(tuning, note, { from: 2, to: 15 });
 				const expected = tuning.strings.flatMap((_, string) =>
