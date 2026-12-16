@@ -21,14 +21,35 @@
 		value = next;
 		onpick?.(next);
 	};
+
+	/** The item that takes Tab: the chosen one, or the first when none is. */
+	const tabStop = $derived(items.some((item) => item.value === value) ? value : items[0]?.value);
+
+	/** Arrow keys move to the next or previous item and pick it, as in any radio group. */
+	const onkeydown = (event: KeyboardEvent) => {
+		const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+		if (!step || items.length === 0) return;
+		event.preventDefault();
+		const at = items.findIndex((item) => item.value === value);
+		const next = items[(Math.max(at, 0) + step + items.length) % items.length];
+		pick(next.value);
+		const group = event.currentTarget as HTMLElement;
+		group.querySelectorAll<HTMLButtonElement>('[role="radio"]')[items.indexOf(next)]?.focus();
+	};
 </script>
 
-<!-- Joined buttons for one choice of a few. Pressing the chosen one again picks it again, as Start from does. -->
+<!-- Joined buttons for one choice of a few, as a radio group. Pressing the chosen one again picks it again, as Start from does. -->
 <div class="seg" class:touch>
 	<span class="label" class:hidden={hideLabel} id="{id}-label">{label}</span>
-	<div class="items" role="group" aria-labelledby="{id}-label">
+	<div class="items" role="radiogroup" aria-labelledby="{id}-label" tabindex="-1" {onkeydown}>
 		{#each items as item (item.value)}
-			<button type="button" class="item" aria-pressed={item.value === value} onclick={() => pick(item.value)}>
+			<button
+				type="button"
+				role="radio"
+				class="item"
+				aria-checked={item.value === value}
+				tabindex={item.value === tabStop ? 0 : -1}
+				onclick={() => pick(item.value)}>
 				{item.label}
 			</button>
 		{/each}
@@ -84,7 +105,7 @@
 	}
 
 	/* Chosen: a lighter fill, bold text and a bar under it, so it shows without colour. */
-	.item[aria-pressed='true'] {
+	.item[aria-checked='true'] {
 		position: relative;
 		z-index: 1;
 		border-color: var(--fc-fg);

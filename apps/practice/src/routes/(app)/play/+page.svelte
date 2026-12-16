@@ -3,32 +3,33 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Player from '#lib/components/Player.svelte';
-	import { findDrill, findLesson } from '#lib/lessons/index.js';
+	import { conceptOfDrill } from '#lib/concepts/index.js';
+	import { findDrill } from '#lib/lessons/index.js';
 
 	/**
-	 * The drill comes from the address, as `?drill=lesson-id/drill-id`. It is read in the browser because this page is
+	 * The drill comes from the address, as `?drill=<whole drill id>`. It is read in the browser because this page is
 	 * built ahead of time, when there is no address to read.
 	 */
 	let looked = $state(false);
 	onMount(() => (looked = true));
 
 	const drill = $derived(looked ? findDrill(page.url.searchParams.get('drill') ?? '') : undefined);
-	const lesson = $derived(drill ? findLesson(drill.id.split('/')[0]) : undefined);
+	const concept = $derived(drill ? conceptOfDrill(drill.id) : undefined);
 </script>
 
 <svelte:head>
 	<title>{drill ? `${drill.title}: practice` : 'Play: practice'}</title>
 </svelte:head>
 
-{#if drill && lesson}
+{#if drill && concept}
 	<!-- A new drill gets a new player, so a take, its tempo and its listeners never carry over. -->
 	{#key drill.id}
-		<Player {drill} {lesson} />
+		<Player {drill} {concept} />
 	{/key}
 {:else if looked}
 	<main>
 		<h1>No drill here</h1>
-		<p>This address does not name a drill. <a href={resolve('/(app)/lessons')}>Pick one from a lesson.</a></p>
+		<p>This address does not name a drill. <a href={resolve('/(app)/lessons')}>Pick one from Lessons.</a></p>
 	</main>
 {/if}
 

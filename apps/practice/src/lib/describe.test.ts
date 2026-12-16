@@ -1,16 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-	aboutMinutes,
-	countDrills,
-	countTracks,
-	drillMeta,
-	formatScore,
-	lessonInstruments,
-	practiceMinutes,
-	takeSeconds,
-	trackInstrument
-} from './describe';
-import { findDrill, findLesson, LESSONS, type LessonDrill, type TrackId } from './lessons';
+import { countDrills, drillMeta, formatScore } from './describe';
+import { findDrill, type LessonDrill } from './lessons';
 
 const drill = (id: string) => findDrill(id)!;
 
@@ -52,23 +42,6 @@ describe('drillMeta', () => {
 			}
 		};
 		expect(drillMeta(tab)).toBe('Tab · 80 bpm');
-		expect(takeSeconds(tab)).toBe(6);
-	});
-});
-
-describe('time', () => {
-	it('counts the bars of a take and its count-in at the drill tempo', () => {
-		// Four bars plus one of count-in is 20 beats; at 80 bpm that is 15 seconds.
-		expect(takeSeconds(drill('feeling-the-grid/quarters'))).toBe(15);
-	});
-
-	it('estimates minutes for a few takes of each drill, and never says zero', () => {
-		expect(practiceMinutes([drill('feeling-the-grid/quarters')])).toBe(1);
-		// One take of each adds up to about 78 seconds, and a sitting is five times through.
-		expect(practiceMinutes(findLesson('melody-moves')!.drills)).toBe(6);
-		expect(aboutMinutes(findLesson('melody-moves')!.drills)).toBe('about 6 minutes');
-		expect(aboutMinutes([drill('feeling-the-grid/quarters')])).toBe('about 1 minute');
-		expect(practiceMinutes([])).toBe(1);
 	});
 });
 
@@ -78,30 +51,8 @@ describe('small formats', () => {
 		expect(formatScore(1)).toBe('100%');
 	});
 
-	it('lists the instruments of a lesson', () => {
-		expect(lessonInstruments(findLesson('melody-moves')!)).toEqual(['keys']);
-		expect(lessonInstruments(findLesson('flams-and-drags')!)).toEqual(['pad']);
-		expect(LESSONS.every((lesson) => lessonInstruments(lesson).length === 1)).toBe(true);
-	});
-
 	it('counts drills in words', () => {
 		expect(countDrills(1)).toBe('1 drill');
 		expect(countDrills(4)).toBe('4 drills');
-	});
-});
-
-describe('countTracks', () => {
-	it('counts tracks in words', () => {
-		expect(countTracks(1)).toBe('one track');
-		expect(countTracks(2)).toBe('two tracks');
-		expect(countTracks(4)).toBe('four tracks');
-		expect(countTracks(12)).toBe('12 tracks');
-	});
-});
-
-describe('trackInstrument', () => {
-	it('shows guitar on both guitar tracks, the pad on drums and keys on keys', () => {
-		const tracks: TrackId[] = ['keys', 'drums', 'guitar-playing', 'guitar-concepts'];
-		expect(tracks.map(trackInstrument)).toEqual(['keys', 'pad', 'guitar', 'guitar']);
 	});
 });

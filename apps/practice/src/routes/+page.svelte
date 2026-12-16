@@ -5,12 +5,11 @@
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
-	import { countTracks } from '#lib/describe.js';
-	import { findDrill, LESSONS, TRACKS } from '#lib/lessons/index.js';
+	import { conceptOfDrill } from '#lib/concepts/index.js';
+	import { findDrill, LESSONS } from '#lib/lessons/index.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
-	const firstLesson = resolve('/(app)/lessons/[id]', { id: TRACKS[0].lessons[0].id });
-	const hasGuitar = TRACKS.some((track) => track.id.startsWith('guitar'));
+	const firstLesson = resolve('/(app)/concepts/[id]', { id: conceptOfDrill(drill.id)!.id });
 
 	/** Links from before this page was the home for everyone end in `?about`. The page is the same, so drop it. */
 	onMount(() => {
@@ -117,11 +116,7 @@
 	<section class="split" aria-labelledby="basics">
 		<div class="intro">
 			<h2 id="basics">The basics I mean</h2>
-			<p>
-				Four things I want under my hands without thinking. They come in {countTracks(TRACKS.length)}, for
-				{hasGuitar ? 'keys, drums and guitar' : 'keys and drums'}, so you can follow one or more.
-				{hasGuitar ? 'Ukulele comes next.' : 'Guitar and ukulele come next.'}
-			</p>
+			<p>Four things I want under my hands without thinking, for keys, drums and guitar. Ukulele comes next.</p>
 		</div>
 		<div class="list">
 			{#each basics as basic (basic.title)}
