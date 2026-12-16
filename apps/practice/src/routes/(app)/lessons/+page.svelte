@@ -1,43 +1,38 @@
 <script lang="ts">
-	import LessonCard from '#lib/components/LessonCard.svelte';
-	import { countTracks } from '#lib/describe.js';
-	import { drillIds, lessonNumber, LESSONS, TRACKS } from '#lib/lessons/index.js';
-	import { practice } from '#lib/practice.svelte.js';
-	import { lessonProgress } from '#lib/progress.js';
+	import { resolve } from '$app/paths';
+	import { CONCEPTS, conceptDrills, mainTag } from '#lib/concepts/index.js';
+	import { TAGS } from '#lib/concepts/types.js';
+	import { countDrills } from '#lib/describe.js';
 
-	const drills = LESSONS.reduce((sum, lesson) => sum + lesson.drills.length, 0);
-	const tracks = countTracks(TRACKS.length);
-	const several = TRACKS.length === 2 ? 'both' : 'several';
+	/** The concepts under each main tag, in the registry's order. Tags with no concept yet are left out. */
+	const topics = TAGS.map((tag) => ({
+		...tag,
+		concepts: CONCEPTS.filter((concept) => mainTag(concept) === tag.id)
+	})).filter((topic) => topic.concepts.length > 0);
 </script>
 
 <svelte:head>
 	<title>Lessons: practice</title>
-	<meta name="description" content="Every lesson, in {tracks}: {TRACKS.map((track) => track.title).join(', ')}." />
+	<meta name="description" content="Every concept, by topic: {topics.map((topic) => topic.name).join(', ')}." />
 </svelte:head>
 
 <main>
 	<div>
 		<h1>Lessons</h1>
-		<p class="lead">
-			{LESSONS.length} lessons and {drills} drills in {tracks}. Follow one track or {several}, in order or not, at your
-			own pace.
-		</p>
+		<p class="lead">{CONCEPTS.length} concepts, by topic. Each one opens on its own page with its drills.</p>
 	</div>
-	{#each TRACKS as track (track.id)}
-		<section aria-labelledby="track-{track.id}">
-			<div class="heading">
-				<h2 id="track-{track.id}">{track.title}</h2>
-				<span class="summary">{track.summary}</span>
-				<span class="count">{track.lessons.length} {track.lessons.length === 1 ? 'lesson' : 'lessons'}</span>
-			</div>
-			<div class="cards">
-				{#each track.lessons as lesson (lesson.id)}
-					<LessonCard
-						{lesson}
-						number={lessonNumber(lesson)}
-						played={practice.ready ? lessonProgress(practice.data, drillIds(lesson)).played : undefined} />
+	{#each topics as topic (topic.id)}
+		<section aria-labelledby="topic-{topic.id}">
+			<h2 id="topic-{topic.id}">{topic.name}</h2>
+			<ul>
+				{#each topic.concepts as concept (concept.id)}
+					<li>
+						<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
+						<span class="summary">{concept.summary}</span>
+						<span class="count">{countDrills(conceptDrills(concept).length)}</span>
+					</li>
 				{/each}
-			</div>
+			</ul>
 		</section>
 	{/each}
 </main>
@@ -66,14 +61,7 @@
 	section {
 		display: flex;
 		flex-direction: column;
-		gap: var(--fc-space-4);
-	}
-
-	.heading {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: var(--fc-space-2) var(--fc-space-4);
+		gap: var(--fc-space-3);
 	}
 
 	h2 {
@@ -81,19 +69,35 @@
 		font: 500 1.75rem / 1.1 var(--fc-font-title);
 	}
 
-	.heading span {
-		font-size: var(--fc-text-sm);
-		color: var(--fc-muted);
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: var(--fc-space-1) var(--fc-space-4);
+		padding: var(--fc-space-3) 0;
+		border-bottom: 1px solid var(--fc-line);
+	}
+
+	a {
+		flex: 0 0 16rem;
+		color: var(--fc-accent);
+		font-weight: 500;
 	}
 
 	.summary {
-		flex: 1 1 auto;
+		flex: 1 1 20rem;
+		color: var(--fc-muted);
 	}
 
-	.cards {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(18.75rem, 1fr));
-		gap: var(--fc-space-3);
+	.count {
+		font-size: var(--fc-text-sm);
+		color: var(--fc-muted);
 	}
 
 	@media (max-width: 40rem) {

@@ -32,8 +32,10 @@ import {
 import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from '../lessons/melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from '../lessons/rhythm';
 import type { Lesson, LessonDrill } from '../lessons/types';
-import { compose, type ConceptEntry } from './compose';
-import { type Concept, PART_INSTRUMENTS, TAGS, type Tag } from './types';
+import { compose, type ConceptEntry, type Piece } from './compose';
+import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
+import { headingSlug } from '../lesson-text';
+import type { Instrument } from '../progress';
 
 export type * from './types';
 
@@ -254,6 +256,13 @@ const ENTRIES: readonly ConceptEntry[] = [
 /** Every concept, in the registry's order. */
 export const CONCEPTS: readonly Concept[] = ENTRIES.map(compose);
 
+/** For each lesson, the concepts its text went into, and whether it became the idea or one instrument's part. */
+const FROM_LESSON: ReadonlyMap<string, { concept: string; text: Piece['text'] }[]> = ENTRIES.reduce((map, entry) => {
+	for (const piece of entry.from)
+		map.set(piece.lesson.id, [...(map.get(piece.lesson.id) ?? []), { concept: entry.id, text: piece.text }]);
+	return map;
+}, new Map<string, { concept: string; text: Piece['text'] }[]>());
+
 export const findConcept = (id: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>
 	concepts.find((concept) => concept.id === id);
 
@@ -319,3 +328,47 @@ export const orderProblems = (concepts: readonly Concept[]): string[] =>
 			.filter(({ at }) => at > index && mainTag(concepts[at]) === mainTag(concept))
 			.map(({ id }) => `${concept.id} sits above ${id}, which it builds on`)
 	);
+
+/** The instruments a concept has a part for, in the order Keys, Guitar, Pad. */
+export const partsOf = (concept: Concept): PartInstrument[] =>
+	PART_INSTRUMENTS.filter((instrument) => concept.parts[instrument]);
+
+/**
+ * The part a concept page shows: the one an address names with `?on=`, then the saved instrument, then the concept's
+ * first part. Undefined when the concept has no part.
+ */
+export const shownPart = (concept: Concept, saved: Instrument, on?: string | null): PartInstrument | undefined => {
+	const parts: string[] = partsOf(concept);
+	const pick = [on, saved].find((instrument) => instrument && parts.includes(instrument));
+	return (pick as PartInstrument | undefined) ?? partsOf(concept)[0];
+};
+
+/** Where a link in a concept's text leads: a concept, the part to show and a heading on that page. */
+export type ConceptLink = { concept: Concept; on?: PartInstrument; heading?: string };
+
+/** Whether a concept has a section with this heading, in its idea or in one instrument's part. */
+const headingPlace = (concept: Concept, heading: string): Piece['text'] | undefined => {
+	const has = (sections: Concept['sections']) =>
+		sections.some((section) => section.heading && headingSlug(section.heading) === heading);
+	if (has(concept.sections)) return 'idea';
+	return partsOf(concept).find((instrument) => has(concept.parts[instrument]?.sections ?? []));
+};
+
+/**
+ * Where a `[[id]]` or `[[id#heading]]` link in the text leads. The text still names lessons, so a lesson's id leads
+ * to the concept its text went into, on the part it became. A heading that is not found leads to the page.
+ *
+ * @example linkTarget('major-scale-positions') // { concept: major-scale, on: 'guitar' }
+ */
+export const linkTarget = (id: string, heading?: string): ConceptLink | undefined => {
+	const pieces = [...(findConcept(id) ? [{ concept: id, text: 'idea' as const }] : []), ...(FROM_LESSON.get(id) ?? [])];
+	for (const piece of pieces) {
+		const concept = findConcept(piece.concept);
+		if (!concept) continue;
+		const place = heading ? headingPlace(concept, heading) : piece.text;
+		if (!place) continue;
+		const on = place === 'idea' || partsOf(concept).length < 2 ? undefined : place;
+		return { concept, ...(on && { on }), ...(heading && { heading }) };
+	}
+	return heading ? linkTarget(id) : undefined;
+};

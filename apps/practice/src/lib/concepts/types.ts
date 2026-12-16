@@ -20,6 +20,9 @@ export const PART_INSTRUMENTS = ['keys', 'guitar', 'pad'] as const;
 
 export type PartInstrument = (typeof PART_INSTRUMENTS)[number];
 
+/** How the instrument switch names each part. */
+export const PART_NAMES: Readonly<Record<PartInstrument, string>> = { keys: 'Keys', guitar: 'Guitar', pad: 'Pad' };
+
 /** How a concept lies on one instrument: its own text and figures, and the drills played on it. */
 export type Part = { sections: Section[]; drills: LessonDrill[] };
 

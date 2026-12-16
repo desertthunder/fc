@@ -99,7 +99,7 @@ export const sticksWarmUps: Lesson = {
 			heading: 'Rudiments',
 			blocks: [
 				{
-					text: 'Rudiments are the short sticking patterns drumming is built from. The Percussive Arts Society lists forty, in four families: rolls, diddles, flams and drags. This lesson starts with three of them.',
+					text: 'Rudiments are the short sticking patterns drumming is built from. The Percussive Arts Society lists forty, in four families: rolls, diddles, flams and drags. These drills start with three of them.',
 					cites: [1]
 				},
 				{

@@ -13,7 +13,8 @@
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
-	import type { Lesson, LessonDrill } from '#lib/lessons/index.js';
+	import type { Concept } from '#lib/concepts/types.js';
+	import type { LessonDrill } from '#lib/lessons/index.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { bestScore, lastTake, recordTake } from '#lib/progress.js';
@@ -28,12 +29,12 @@
 		timingLabel
 	} from '#lib/take.js';
 
-	type Props = { drill: LessonDrill; lesson: Lesson };
+	type Props = { drill: LessonDrill; concept: Concept };
 	// Written out here because the linter cannot follow types exported from a `.svelte` file.
 	type Pad = 'L' | 'R' | 'F';
 	type KeyMark = 'next' | 'chord';
 
-	let { drill, lesson }: Props = $props();
+	let { drill, concept }: Props = $props();
 
 	/** How far one press of the tempo buttons moves, in beats per minute. */
 	const TEMPO_STEP = 4;
@@ -289,10 +290,12 @@
 		return out;
 	};
 
-	const place = $derived(lesson.drills.indexOf(drill));
+	/** The drills of the concept's part on this drill's instrument. */
+	const drills = $derived(concept.parts[drill.instrument as keyof Concept['parts']]?.drills ?? [drill]);
+	const place = $derived(drills.indexOf(drill));
 	const best = $derived(bestScore(practice.data, drill.id));
-	/** The next drill of the lesson, if there is one. */
-	const next = $derived(lesson.drills[place + 1]);
+	/** The next drill of the same part, if there is one. */
+	const next = $derived(drills[place + 1]);
 
 	const midiText = $derived(
 		{
@@ -354,8 +357,9 @@
 	<div class="stage">
 		<div class="intro">
 			<nav aria-label="Breadcrumb">
-				<a href={resolve('/(app)/lessons/[id]', { id: lesson.id })}>{lesson.title}</a>
-				/ drill {place + 1} of {lesson.drills.length}
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved; only the search is added -->
+				<a href={`${resolve('/(app)/concepts/[id]', { id: concept.id })}?on=${drill.instrument}`}>{concept.title}</a>
+				/ drill {place + 1} of {drills.length}
 			</nav>
 			<h1>{drill.title}</h1>
 			<p class="note">{drill.note}</p>
@@ -536,7 +540,7 @@
 
 		{#if next}
 			<div class="next">
-				<span class="label">Next in this lesson</span>
+				<span class="label">Next drill</span>
 				<LinkButton
 					href={resolve(`/(app)/play?drill=${next.id}`)}
 					variant={outcome && !playing ? 'primary' : 'default'}>

@@ -15,7 +15,8 @@ import {
 	TUNINGS
 } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
-import type { Lesson, Track } from './lessons/types';
+import { conceptDrills } from './concepts';
+import type { Concept } from './concepts/types';
 
 /** How each root is written on the page and in its address. */
 export const ROOT_NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'] as const;
@@ -194,28 +195,23 @@ export const keysOf = ({ root, quality }: PickedChord): ChordKey[] => {
 	});
 };
 
-/** The chords each lesson's drills play, worked out once per lesson. */
-const chordsByLesson = new Map<string, Chord[]>();
+/** The chords each concept's drills play, worked out once per concept. */
+const chordsByConcept = new Map<string, Chord[]>();
 
-/** The chords every drill of a lesson plays. */
-const lessonChords = (lesson: Lesson): Chord[] => {
-	let chords = chordsByLesson.get(lesson.id);
+/** The chords every drill of a concept plays. */
+const conceptChords = (concept: Concept): Chord[] => {
+	let chords = chordsByConcept.get(concept.id);
 	if (!chords) {
-		chords = lesson.drills.flatMap((drill) => buildDrill(drill.settings).events.flatMap((event) => event.chord ?? []));
-		chordsByLesson.set(lesson.id, chords);
+		chords = conceptDrills(concept).flatMap((drill) =>
+			buildDrill(drill.settings).events.flatMap((event) => event.chord ?? [])
+		);
+		chordsByConcept.set(concept.id, chords);
 	}
 	return chords;
 };
 
-/** A lesson with a drill that plays this chord, and the track it is in. */
-export type ChordLesson = { lesson: Lesson; track: Track; number: number };
-
-/** The lessons with a drill that plays the chord, track by track. */
-export const lessonsUsing = ({ root, quality }: PickedChord, tracks: readonly Track[]): ChordLesson[] =>
-	tracks.flatMap((track) =>
-		track.lessons.flatMap((lesson, index) =>
-			lessonChords(lesson).some((chord) => chord.root === root && chord.quality === quality)
-				? [{ lesson, track, number: index + 1 }]
-				: []
-		)
+/** The concepts with a drill that plays the chord, in the registry's order. */
+export const conceptsUsing = ({ root, quality }: PickedChord, concepts: readonly Concept[]): Concept[] =>
+	concepts.filter((concept) =>
+		conceptChords(concept).some((chord) => chord.root === root && chord.quality === quality)
 	);

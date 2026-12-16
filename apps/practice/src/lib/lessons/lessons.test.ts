@@ -61,18 +61,7 @@ import {
 	triadPlaces,
 	TONE_LABELS
 } from './guitar-concepts';
-import {
-	drillIds,
-	EVERY_TRACK,
-	findDrill,
-	findLesson,
-	LESSONS,
-	lessonNumber,
-	prerequisite,
-	shownTracks,
-	trackOf,
-	TRACKS
-} from './index';
+import { drillIds, findDrill, findLesson, LESSONS } from './index';
 import {
 	BARRE_CHORDS,
 	DROP_D_POWER_CHORDS,
@@ -83,7 +72,25 @@ import {
 	POWER_CHORDS,
 	TOUCH_CHORDS
 } from './guitar-playing';
-import type { ChordShape, Lesson, Track } from './types';
+import type { ChordShape, Lesson } from './types';
+
+/** The guitar concepts lessons, in the order they were written. */
+const GUITAR_CONCEPTS = [
+	'chords-in-a-key-on-guitar',
+	'intervals-on-the-neck',
+	'notes-on-the-neck',
+	'how-a-chord-is-built',
+	'five-shapes-of-one-chord',
+	'five-positions-of-the-pentatonic',
+	'major-scale-positions',
+	'minor-scale-and-relative-minor',
+	'seven-chords-up-the-neck',
+	'triads-on-the-top-three-strings',
+	'thirds-and-sixths'
+].map((id) => findLesson(id)!);
+
+/** Every guitar lesson: the playing lessons, then the concepts lessons. */
+const GUITAR = LESSONS.slice(LESSONS.findIndex((lesson) => lesson.id === 'neck-and-open-strings'));
 
 const lessons = LESSONS;
 const drills = lessons.flatMap((lesson) => lesson.drills);
@@ -126,10 +133,11 @@ describe('the lessons', () => {
 				expect(figureProblems(figure), `${lesson.id}: ${figureName(figure)}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad, every drill of a guitar track on guitar and everything else on keys', () => {
+	it('plays rhythm drills on the pad, every drill of a guitar lesson on guitar and everything else on keys', () => {
+		const guitar = new Set(GUITAR.flatMap((lesson) => lesson.drills));
 		for (const drill of drills)
 			expect(drill.instrument, drill.id).toBe(
-				drill.settings.type === 'rhythm' ? 'pad' : trackOf(drill.id)?.id.startsWith('guitar') ? 'guitar' : 'keys'
+				drill.settings.type === 'rhythm' ? 'pad' : guitar.has(drill) ? 'guitar' : 'keys'
 			);
 		for (const type of ['tab', 'changes', 'find'])
 			for (const drill of drills.filter((drill) => drill.settings.type === type))
@@ -240,98 +248,17 @@ describe('looking things up', () => {
 	});
 });
 
-describe('tracks', () => {
-	it('has a keys track, a drums and rhythm track and both guitar tracks', () => {
-		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
-			['keys', 'Keys', 9],
-			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 15],
-			['guitar-concepts', 'Guitar: concepts', 11]
-		]);
-	});
-
-	it('lists keys, drums and the two guitar tracks, in that order', () => {
-		expect(EVERY_TRACK.map((track) => track.title)).toEqual([
-			'Keys',
-			'Drums and rhythm',
-			'Guitar: playing',
-			'Guitar: concepts'
-		]);
-	});
-
-	it('shows only tracks that have lessons', () => {
-		expect(TRACKS).toEqual(EVERY_TRACK.filter((track) => track.lessons.length > 0));
-		const tracks = EVERY_TRACK.map((track) => ({
-			...track,
-			lessons: track.id === 'guitar-concepts' ? [] : [lesson()]
-		}));
-		expect(shownTracks(tracks).map((track) => track.id)).toEqual(['keys', 'drums', 'guitar-playing']);
-	});
-
-	it('puts every lesson in exactly one track', () => {
+describe('the list of lessons', () => {
+	it('holds every lesson once, with the guitar lessons last', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
 		expect(LESSONS).toHaveLength(39);
-	});
-
-	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
-		const expected = { keys: 'keys', drums: 'pad', 'guitar-playing': 'guitar', 'guitar-concepts': 'guitar' };
-		for (const track of TRACKS) {
-			const instruments = new Set(track.lessons.flatMap((lesson) => lesson.drills.map((drill) => drill.instrument)));
-			expect([...instruments], track.id).toEqual([expected[track.id]]);
-		}
-	});
-
-	it('finds the track of a lesson or a drill', () => {
-		expect(trackOf('melody-moves')?.id).toBe('keys');
-		expect(trackOf('flams-and-drags/flam')?.id).toBe('drums');
-		expect(trackOf('picking-down-and-up/fifth-position')?.id).toBe('guitar-playing');
-		expect(trackOf('intervals-on-the-neck/thirds')?.id).toBe('guitar-concepts');
-		expect(trackOf('nope')).toBeUndefined();
-	});
-
-	it('numbers lessons within their track', () => {
-		expect(lessonNumber(findLesson('melody-moves')!)).toBe(1);
-		expect(lessonNumber(findLesson('feeling-the-grid')!)).toBe(1);
-		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
-		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
-		expect(lessonNumber(findLesson('picking-down-and-up')!)).toBe(2);
-		expect(lessonNumber(findLesson('intervals-on-the-neck')!)).toBe(2);
-	});
-});
-
-const lesson = (id = 'a-lesson', needs?: string): Lesson => ({
-	id,
-	title: id,
-	summary: '',
-	sections: [],
-	sources: [],
-	drills: [],
-	needs
-});
-
-describe('prerequisite', () => {
-	const playing: Track = {
-		id: 'guitar-playing',
-		title: 'Guitar: playing',
-		short: 'playing',
-		summary: '',
-		lessons: Array.from({ length: 7 }, (_, i) => lesson(`playing-${i + 1}`))
-	};
-	const concept = lesson('chords-in-a-key-on-guitar', 'playing-7');
-	const concepts: Track = { ...playing, id: 'guitar-concepts', short: 'concepts', lessons: [concept] };
-
-	it('names the playing lesson a concepts lesson needs, by its number in its track', () => {
-		expect(prerequisite(concept, [playing, concepts])).toEqual({ id: 'playing-7', label: 'Needs playing lesson 7' });
-	});
-
-	it('has nothing for a lesson that needs none, or needs one that is not shown', () => {
-		expect(prerequisite(playing.lessons[0], [playing, concepts])).toBeUndefined();
-		expect(prerequisite(concept, [concepts])).toBeUndefined();
+		expect(GUITAR).toHaveLength(26);
+		expect(GUITAR.slice(15)).toEqual(GUITAR_CONCEPTS);
 	});
 });
 
 describe('guitar lessons', () => {
-	const guitar = EVERY_TRACK.filter((track) => track.id.startsWith('guitar')).flatMap((track) => track.lessons);
+	const guitar = GUITAR;
 
 	it('starts at 60 bpm and ends on the first drill again, faster', () => {
 		for (const lesson of guitar) {
@@ -747,25 +674,12 @@ describe('guitar concepts lessons', () => {
 		sevenChords,
 		triads,
 		thirdsAndSixths
-	] = EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
+	] = GUITAR_CONCEPTS;
 
-	it('names the playing lesson each one needs', () => {
-		expect(prerequisite(chordsInAKey)).toEqual({ id: 'strumming', label: 'Needs playing lesson 4' });
-		expect(prerequisite(intervals)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
-		expect(prerequisite(notes)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
-		expect(prerequisite(building)).toEqual({ id: 'first-chords', label: 'Needs playing lesson 3' });
-		expect(prerequisite(fiveShapes)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
-		for (const lesson of [pentatonic, major, minor])
-			expect(prerequisite(lesson), lesson.id).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
-		expect(prerequisite(sevenChords)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
-		expect(prerequisite(triads)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
-		expect(prerequisite(thirdsAndSixths)).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
-	});
-
-	it('links chords in a key on guitar to the keys lesson that explains it', () => {
+	it('links chords in a key on guitar to the text that explains it and to barre chords', () => {
 		const links = chordsInAKey.sections.flatMap(paragraphsOf).flatMap((paragraph) => linkedLessons(paragraph.text));
-		expect(links).toEqual(['chords-in-a-key']);
-		expect(trackOf('chords-in-a-key')?.id).toBe('keys');
+		expect(links).toEqual(['chords-in-a-key', 'barre-chords']);
+		expect(findLesson('chords-in-a-key')).toBeDefined();
 	});
 
 	it('plays I IV V I and I V vi IV in G, then in C, and draws every chord they play', () => {
@@ -1177,7 +1091,7 @@ describe('guitar concepts lessons', () => {
 	it('links the seven chords lesson to the keys lesson on chords in a key', () => {
 		const links = sevenChords.sections.flatMap(paragraphsOf).flatMap((paragraph) => linkedLessons(paragraph.text));
 		expect(links).toContain('chords-in-a-key');
-		expect(trackOf('chords-in-a-key')?.id).toBe('keys');
+		expect(findLesson('chords-in-a-key')).toBeDefined();
 	});
 
 	const triadNotes = (shape: (typeof G_TRIADS)[number]) =>
