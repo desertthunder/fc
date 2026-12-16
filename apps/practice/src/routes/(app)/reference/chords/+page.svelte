@@ -24,7 +24,6 @@
 		spellChord,
 		TYPE_LABELS
 	} from '#lib/chord-reference.js';
-	import ReferenceNav from '#lib/components/ReferenceNav.svelte';
 	import { TRACKS } from '#lib/lessons/index.js';
 	import { progressionSearch } from '#lib/progression-reference.js';
 
@@ -109,8 +108,6 @@
 		<h1>Chords</h1>
 		<p class="lead">Every chord type in all twelve roots, in each shape on the neck. Pick a root and a type.</p>
 	</div>
-
-	<ReferenceNav current="chords" />
 
 	<section class="pickers" aria-label="Pick a chord">
 		<div class="field" role="group" aria-labelledby="root-label">
