@@ -1790,7 +1790,7 @@ export const octavesAndTremoloPicking: Lesson = {
 			]
 		}
 	],
-	sources: [SOURCES.octaves, SOURCES.octavesForDummies, SOURCES.alternatePicking, SOURCES.tremoloPicking],
+	sources: [SOURCES.riffhardOctaves, SOURCES.octaves, SOURCES.alternatePicking, SOURCES.tremoloPicking],
 	drills: [
 		tab(
 			'octaves-and-tremolo-picking/octaves-along-strings',

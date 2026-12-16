@@ -200,22 +200,10 @@ export const SOURCES = {
 		publisher: 'MusicRadar',
 		url: 'https://www.musicradar.com/how-to/better-barre-guitar-chords'
 	},
-	fChord: {
-		title: 'How to play the F chord on guitar',
-		author: 'Dan Macy',
-		publisher: 'Fender',
-		url: 'https://www.fender.com/articles/chords/learn-how-to-play-f-chord-on-guitar'
-	},
-	octaves: {
+	riffhardOctaves: {
 		title: 'How to play octaves on the guitar',
 		publisher: 'Riffhard',
 		url: 'https://www.riffhard.com/how-to-play-octaves-on-the-guitar/'
-	},
-	octavesForDummies: {
-		title: 'How to track notes and play songs with octaves on the guitar',
-		author: 'Desi Serna',
-		publisher: 'Dummies',
-		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-track-notes-and-play-songs-with-octaves-on-the-guitar-155166/'
 	},
 	tremoloPicking: {
 		title: 'How to master the art of tremolo picking',
