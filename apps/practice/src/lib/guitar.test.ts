@@ -1,5 +1,5 @@
-import { buildDrill, type TabNote } from '@fc/drills';
-import { pitchClass } from '@fc/theory';
+import { buildDrill, drillTuning, type TabNote } from '@fc/drills';
+import { pitchClass, TUNINGS } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import {
 	boardDots,
@@ -9,7 +9,9 @@ import {
 	guitarPart,
 	guitarTab,
 	handText,
+	openStrings,
 	positionName,
+	retuneText,
 	strumBar,
 	strumName
 } from './guitar';
@@ -54,6 +56,47 @@ describe('guitarPart', () => {
 	});
 });
 
+describe('drop D', () => {
+	const riff = buildDrill({
+		type: 'tab',
+		instrument: 'guitar',
+		tuning: 'dropD',
+		notes: [
+			{ string: 6, fret: 0 },
+			{ string: 6, fret: 5 }
+		]
+	});
+	const power = buildDrill({ type: 'changes', tuning: 'dropD', chords: [{ chord: 'E5' }] });
+
+	it('sounds string 6 a whole step lower than the same tab in standard tuning', () => {
+		const part = guitarPart(riff, drillTuning(riff.settings));
+		expect(part.midi.map(([midi]) => midi)).toEqual([38, 43]);
+		expect(boardDots(riff, part, 0, { label: () => 'x', tuning: TUNINGS.dropD })).toContainEqual({
+			string: 0,
+			fret: 0,
+			role: 'next',
+			label: 'x'
+		});
+	});
+
+	it('plays a power chord with one finger across strings 6, 5 and 4', () => {
+		const part = guitarPart(power, drillTuning(power.settings));
+		expect(part.places[0]).toEqual([
+			{ string: 6, fret: 2, finger: 1 },
+			{ string: 5, fret: 2, finger: 1 },
+			{ string: 4, fret: 2, finger: 1 }
+		]);
+		expect(part.midi[0]).toEqual([40, 47, 52]);
+	});
+
+	it('says how to retune, and nothing in standard tuning', () => {
+		expect(retuneText(TUNINGS.dropD)).toBe('Tune string 6 down a whole step, from E to D');
+		expect(retuneText(TUNINGS.guitar)).toBe('');
+		expect(openStrings(TUNINGS.dropD)).toBe('D A D G B E');
+		expect(openStrings(TUNINGS.guitar)).toBe('E A D G B E');
+	});
+});
+
 describe('guitarTab', () => {
 	it('writes eighth notes eight to a bar, with the strokes marked', () => {
 		const tab = guitarTab(spider, guitarPart(spider));
@@ -62,6 +105,25 @@ describe('guitarTab', () => {
 		expect(tab.bars[0].map((note) => note.at)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
 		expect(tab.bars[0][1]).toEqual({ string: 6, fret: 6, at: 1, stroke: 'up' });
 		expect(tab.positions[3]).toEqual({ bar: 0, note: 3 });
+	});
+
+	it('writes the technique marks of a tab drill', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 3, fret: 5, length: 0.5, stroke: 'down', slur: 'hammer' },
+				{ string: 3, fret: 7, length: 0.5 },
+				{ string: 3, fret: 7, bend: 'full', vibrato: true },
+				{ string: 6, fret: 0, palmMute: true }
+			]
+		});
+		expect(guitarTab(drill, guitarPart(drill)).bars[0]).toEqual([
+			{ string: 3, fret: 5, at: 0, stroke: 'down', slur: 'hammer' },
+			{ string: 3, fret: 7, at: 1 },
+			{ string: 3, fret: 7, at: 2, bend: 'full', vibrato: true },
+			{ string: 6, fret: 0, at: 4, palmMute: true }
+		]);
 	});
 
 	it('leaves the strokes out when they are switched off', () => {
@@ -179,6 +241,14 @@ describe('chord drills on guitar', () => {
 			'miss'
 		]);
 		expect(strumBar(spider, guitarPart(spider), 0, 0).strokes).toEqual([]);
+	});
+
+	it('gives a bar of sixteen steps for a sixteenth-note pattern', () => {
+		const sixteenths = buildDrill({ type: 'changes', chords: [{ chord: 'E' }], strum: 'sixteenthsMuted' });
+		const bar = strumBar(sixteenths, guitarPart(sixteenths), 0, 1.3);
+		expect(bar.strokes).toHaveLength(16);
+		expect(bar.strokes[4]).toBe('muted');
+		expect(bar.step).toBe(5);
 	});
 
 	it('shows the twelve bars of the blues as one pass, and follows a shuffle by its swung steps', () => {

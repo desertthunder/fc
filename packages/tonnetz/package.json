@@ -1,6 +1,6 @@
 {
 	"name": "@fc/tonnetz",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"private": true,
 	"type": "module",
 	"description": "The Tonnetz screen, its chord path, its players and its Strudel export",

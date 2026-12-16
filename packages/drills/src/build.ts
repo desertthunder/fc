@@ -22,6 +22,7 @@ import {
 	shapeNotes,
 	stepToSemitones,
 	type StringedInstrument,
+	type Tuning,
 	TUNINGS,
 	usesSixteenths,
 	voiceChord
@@ -126,7 +127,10 @@ const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: n
 	const { strokes, swing } = STRUM_PATTERNS[pattern];
 	return {
 		strum: Array.from({ length: bars }, (_, bar) =>
-			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing), stroke }))
+			strokes.map((stroke, step) => ({
+				beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing, strokes.length),
+				stroke
+			}))
 		).flat()
 	};
 };
@@ -138,6 +142,7 @@ const changesNames = (settings: ChordChangesDrillSettings) =>
 	settings.chords.some((change) => writtenWithFlat(change.chord)) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
 
 const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
+	const tuning = drillTuning(settings);
 	const changes = Array.from({ length: CHANGES_REPEATS }, () => settings.chords).flat();
 	let beat = 0;
 	return changes.map((change): DrillEvent => {
@@ -150,7 +155,7 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 		const event: DrillEvent = {
 			beat,
 			duration: bars * BEATS_PER_BAR,
-			midi: shapeNotes(TUNINGS.guitar, chordShape('guitar', root, quality)),
+			midi: shapeNotes(tuning, chordShape('guitar', root, quality, tuning)),
 			pitchClasses,
 			label: chordSymbol({ root, quality }, names),
 			chord: { degree: 0, intervals, quality, root, pitchClasses },
@@ -188,7 +193,10 @@ const checkSlur = (at: string, note: TabNote, next: TabNote | TabRest | undefine
 
 /** Notes one after another, each sounding the pitch at its string and fret. A rest moves the next note along. */
 const tabEvents = (settings: TabDrillSettings): DrillEvent[] => {
-	const tuning = TUNINGS[settings.instrument];
+	if (settings.tuning && settings.instrument !== 'guitar') {
+		throw new RangeError(`A ${settings.instrument} tab cannot be in ${TUNINGS[settings.tuning].name}`);
+	}
+	const tuning = settings.instrument === 'guitar' ? drillTuning(settings) : TUNINGS[settings.instrument];
 	const strings = tuning.strings.length;
 	const names = tabNames(settings);
 	const events: DrillEvent[] = [];
@@ -407,6 +415,14 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 		stepsPerBar: settings.type === 'rhythm' ? (RHYTHMS[settings.rhythm].stepsPerBar ?? 16) : 16
 	};
 };
+
+/**
+ * The tuning a drill is played in on the guitar: the one its settings name, or standard.
+ *
+ * @example drillTuning({ type: 'changes', chords: [{ chord: 'D5' }], tuning: 'dropD' }).name // 'Drop D'
+ */
+export const drillTuning = (settings: DrillSettings): Tuning =>
+	'tuning' in settings && settings.tuning ? TUNINGS[settings.tuning] : TUNINGS.guitar;
 
 /** Whether a drill is graded and shown a chord at a time: chord, progression and chord changes drills. */
 export const isChordDrill = (settings: DrillSettings): boolean =>

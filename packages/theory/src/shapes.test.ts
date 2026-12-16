@@ -94,6 +94,45 @@ describe('chordShape on guitar', () => {
 	});
 });
 
+describe('chordShape on guitar in drop D', () => {
+	const dropD = (root: number, quality: Parameters<typeof chordShape>[2]) =>
+		chordShape('guitar', root, quality, TUNINGS.dropD);
+
+	it('plays every power chord with one finger across strings 6, 5 and 4', () => {
+		for (const root of Array.from({ length: 12 }, (_, i) => i)) {
+			const shape = dropD(root, '5');
+			const [fret] = shape.frets;
+			expect(shape.frets).toEqual([fret, fret, fret, X, X, X]);
+			const notes = shapeNotes(TUNINGS.dropD, shape);
+			expect(notes.map(pitchClass)).toEqual([root, (root + 7) % 12, root]);
+			expect(notes[2] - notes[0]).toBe(12);
+			if (fret) expect(shape.barre).toEqual({ fret, from: 0, to: 2 });
+		}
+	});
+
+	it('plays D5 on the open strings and E5 at fret 2', () => {
+		expect(dropD(2, '5')).toEqual({ frets: [0, 0, 0, X, X, X], fingers: [0, 0, 0, 0, 0, 0], base: 1 });
+		expect(dropD(4, '5').fingers).toEqual([1, 1, 1, 0, 0, 0]);
+		expect(dropD(4, '5').frets[0]).toBe(2);
+		expect(dropD(11, '5').base).toBe(9);
+	});
+
+	it('keeps the notes of every other chord, fretting the sixth string two higher', () => {
+		expect(dropD(4, '').frets).toEqual([2, 2, 2, 1, 0, 0]);
+		expect(dropD(9, 'm').frets).toEqual([X, 0, 2, 2, 1, 0]);
+		for (const root of Array.from({ length: 12 }, (_, i) => i)) {
+			const standard = shapeNotes(TUNINGS.guitar, chordShape('guitar', root, 'm7'));
+			const dropped = shapeNotes(TUNINGS.dropD, dropD(root, 'm7'));
+			expect(dropped.every((note) => standard.includes(note))).toBe(true);
+			expect(Math.max(...dropD(root, 'm7').fingers)).toBeLessThanOrEqual(4);
+		}
+	});
+
+	it('leaves standard tuning as it was', () => {
+		expect(chordShape('guitar', 4, '5', TUNINGS.guitar)).toEqual(chordShape('guitar', 4, '5'));
+	});
+});
+
 describe('chordShape on ukulele', () => {
 	const frets = (root: number, quality: Parameters<typeof chordShape>[2]) => chordShape('ukulele', root, quality).frets;
 

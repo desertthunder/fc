@@ -15,9 +15,15 @@ export type Tuning = {
 	strings: readonly number[];
 };
 
-export const TUNINGS: Readonly<Record<StringedInstrument, Tuning>> = {
+/** A guitar tuning other than standard. Each is a key of `TUNINGS`. */
+export type GuitarTuningName = 'dropD';
+
+/** Each instrument's standard tuning, under the instrument's name, and the other guitar tunings. */
+export const TUNINGS: Readonly<Record<StringedInstrument | GuitarTuningName, Tuning>> = {
 	guitar: { name: 'Standard', strings: [40, 45, 50, 55, 59, 64] },
-	ukulele: { name: 'Standard', strings: [67, 60, 64, 69] }
+	ukulele: { name: 'Standard', strings: [67, 60, 64, 69] },
+	/** The sixth string a whole step down, from E to D. */
+	dropD: { name: 'Drop D', strings: [38, 45, 50, 55, 59, 64] }
 };
 
 /** One way to hold a chord. */
@@ -301,16 +307,66 @@ export const solveShape = (tuning: Tuning, pitchClasses: readonly number[]): Cho
 };
 
 /**
- * The shape to play a chord with on a guitar or ukulele in standard tuning.
+ * A standard-tuning guitar shape moved onto another tuning: each string keeps its notes, so a lowered string is
+ * fretted higher by as much as it was lowered. When that takes a fifth finger the lowest string is left out.
+ */
+const retune = (shape: ChordShape, tuning: Tuning): ChordShape => {
+	const frets = shape.frets.map((fret, string) =>
+		fret === null ? null : fret + TUNINGS.guitar.strings[string] - tuning.strings[string]
+	);
+	if (frets.every((fret, string) => fret === shape.frets[string])) return shape;
+	const moved = fingerShape(frets);
+	return fingersUsed(moved) > 4 ? fingerShape([null, ...frets.slice(1)]) : moved;
+};
+
+/**
+ * The power chord on a guitar whose sixth string is tuned to the fifth string's note an octave down, as in drop D:
+ * one finger across strings 6, 5 and 4 at the same fret, root, fifth and octave.
+ */
+const droppedPowerChord = (tuning: Tuning, root: number): ChordShape => {
+	const fret = pitchClass(root - tuning.strings[0]);
+	const frets = [fret, fret, fret, null, null, null];
+	if (fret === 0) return { frets, fingers: [0, 0, 0, 0, 0, 0], base: 1 };
+	return {
+		frets,
+		fingers: [1, 1, 1, 0, 0, 0],
+		barre: { fret, from: 0, to: 2 },
+		base: fret <= DIAGRAM_FRETS ? 1 : fret
+	};
+};
+
+/** Whether a six-string tuning has its sixth string a fifth under the fifth, so one finger plays a power chord. */
+const isDropped = (tuning: Tuning): boolean =>
+	tuning.strings.length === 6 &&
+	tuning.strings[1] - tuning.strings[0] === 7 &&
+	tuning.strings[2] - tuning.strings[1] === 5;
+
+/**
+ * The shape to play a chord with on a guitar or ukulele.
+ *
+ * A guitar in another tuning, such as drop D, plays power chords on the sixth string with one finger, and every
+ * other chord in its standard shape with the lowered string fretted to the same notes.
  *
  * @param root Pitch class of the chord's root, 0 (C) to 11 (B).
+ * @param tuning Defaults to the instrument's standard tuning.
  * @example chordShape('guitar', 9, 'm').frets // [null, 0, 2, 2, 1, 0]
+ * @example chordShape('guitar', 4, '5', TUNINGS.dropD).frets // [2, 2, 2, null, null, null]
  */
-export const chordShape = (instrument: StringedInstrument, root: number, quality: ChordQuality): ChordShape => {
-	if (instrument === 'guitar') return guitarShape(pitchClass(root), quality);
+export const chordShape = (
+	instrument: StringedInstrument,
+	root: number,
+	quality: ChordQuality,
+	tuning: Tuning = TUNINGS[instrument]
+): ChordShape => {
+	if (instrument === 'guitar') {
+		if (tuning.strings.length !== 6)
+			throw new RangeError(`A guitar shape needs six strings, not ${tuning.strings.length}`);
+		if (quality === '5' && isDropped(tuning)) return droppedPowerChord(tuning, root);
+		return retune(guitarShape(pitchClass(root), quality), tuning);
+	}
 	const tones = chordIntervals(quality).map((interval) => root + interval);
 	// Every chord here has at most four notes, so four strings can always sound it.
-	return solveShape(TUNINGS[instrument], tones) ?? fingerShape(TUNINGS[instrument].strings.map(() => 0));
+	return solveShape(tuning, tones) ?? fingerShape(tuning.strings.map(() => 0));
 };
 
 /**

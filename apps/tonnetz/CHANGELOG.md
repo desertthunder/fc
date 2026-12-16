@@ -1,5 +1,21 @@
 # @fc/tonnetz-site
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [4f5d5fb]
+- Updated dependencies [baa6842]
+- Updated dependencies [70d67b5]
+- Updated dependencies [e41e63e]
+- Updated dependencies [bc8f55d]
+- Updated dependencies [09543d6]
+- Updated dependencies [3b7220b]
+- Updated dependencies [95d85ea]
+  - @fc/ui@0.7.0
+  - @fc/audio@0.5.0
+  - @fc/tonnetz@0.1.3
+
 ## 0.1.1
 
 ### Patch Changes

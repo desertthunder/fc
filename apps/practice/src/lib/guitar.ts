@@ -4,10 +4,10 @@ import {
 	isSwung,
 	type Stroke,
 	STRUM_PATTERNS,
-	STRUM_STEPS,
 	type StrumPatternName,
 	type StrumStep,
 	strumStepBeat,
+	type TabMarks,
 	type TabStroke
 } from '@fc/drills';
 import {
@@ -15,7 +15,10 @@ import {
 	chordShape,
 	type ChordShape,
 	chordShapes,
+	NOTE_NAMES_SHARP,
+	type NoteNames,
 	noteAt,
+	pitchClass,
 	scalePositions,
 	type ScalePosition,
 	type Tuning,
@@ -96,9 +99,14 @@ const nearestPlace = (tuning: Tuning, midi: number, previous: GuitarPlace | unde
 	return options.sort((a, b) => Math.abs(a.fret - from) - Math.abs(b.fret - from) || b.string - a.string)[0];
 };
 
-/** A chord's shape on the guitar: the open shape when it has one, otherwise the lowest movable shape. */
-export const guitarChordShape = (root: number, quality: ChordQuality): ChordShape =>
-	chordShapes('guitar', root, quality)[0] ?? chordShape('guitar', root, quality);
+/**
+ * A chord's shape on the guitar: the open shape when it has one, otherwise the lowest movable shape. In another
+ * tuning it is `chordShape`'s shape for that tuning, such as a one-finger power chord in drop D.
+ */
+export const guitarChordShape = (root: number, quality: ChordQuality, tuning: Tuning = TUNINGS.guitar): ChordShape =>
+	tuning === TUNINGS.guitar
+		? (chordShapes('guitar', root, quality)[0] ?? chordShape('guitar', root, quality))
+		: chordShape('guitar', root, quality, tuning);
 
 /** The strokes of a chord without a strum pattern: one down strum on each beat. */
 const onTheBeat = (event: DrillEvent): StrumStep[] =>
@@ -118,7 +126,9 @@ export const guitarPart = (
 	drill: Drill,
 	tuning: Tuning = TUNINGS.guitar,
 	shapes: (ChordShape | undefined)[] = drill.events.map((event) =>
-		event.chord && drill.settings.type !== 'tab' ? guitarChordShape(event.chord.root, event.chord.quality) : undefined
+		event.chord && drill.settings.type !== 'tab'
+			? guitarChordShape(event.chord.root, event.chord.quality, tuning)
+			: undefined
 	)
 ): GuitarPart => {
 	let places: GuitarPlace[][];
@@ -185,14 +195,14 @@ export type GuitarTab = { bars: TabBar[]; slots: 8 | 16; positions: (TabPosition
 const BEATS_PER_BAR = 4;
 
 /**
- * The drill written as tab, one bar per four beats. Bars are split into eighths, or sixteenths when a note starts
- * between two eighths.
+ * The drill written as tab, one bar per four beats, with the technique marks a tab drill writes. Bars are split into
+ * eighths, or sixteenths when a note starts between two eighths.
  *
  * @param strokes Write the pick strokes the drill marks.
  */
 export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {}): GuitarTab => {
 	const slots = drill.events.every((event) => Number.isInteger(event.beat * 2)) ? 8 : 16;
-	const bars: { string: number; fret: number; at: number; stroke?: TabStroke }[][] = Array.from(
+	const bars: ({ string: number; fret: number; at: number; stroke?: TabStroke } & TabMarks)[][] = Array.from(
 		{ length: Math.max(1, Math.ceil(drill.totalBeats / BEATS_PER_BAR)) },
 		() => []
 	);
@@ -202,12 +212,20 @@ export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {
 		const notes = part.places[index];
 		if (!bars[bar] || notes.length === 0) return undefined;
 		const first = bars[bar].length;
+		const { slur, bend, vibrato, palmMute } = event.tab ?? {};
+		const marks: TabMarks = {
+			...(slur ? { slur } : {}),
+			...(bend ? { bend } : {}),
+			...(vibrato ? { vibrato } : {}),
+			...(palmMute ? { palmMute } : {})
+		};
 		for (const place of notes) {
 			bars[bar].push({
 				string: place.string,
 				fret: place.fret,
 				at,
-				...(strokes && place.stroke ? { stroke: place.stroke } : {})
+				...(strokes && place.stroke ? { stroke: place.stroke } : {}),
+				...marks
 			});
 		}
 		return { bar, note: first };
@@ -284,6 +302,32 @@ const ORDINALS = [
 	'Twentieth'
 ];
 
+/**
+ * What to do before a drill in another tuning, such as "Tune string 6 down a whole step, from E to D".
+ * Empty in standard tuning.
+ */
+export const retuneText = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string => {
+	const changes = tuning.strings.flatMap((midi, index) => {
+		const from = TUNINGS.guitar.strings[index];
+		if (midi === from) return [];
+		const steps =
+			Math.abs(midi - from) === 2
+				? 'a whole step'
+				: Math.abs(midi - from) === 1
+					? 'a half step'
+					: `${Math.abs(midi - from)} half steps`;
+		return [
+			`tune string ${tabString(tuning, index)} ${midi < from ? 'down' : 'up'} ${steps}, from ${names[pitchClass(from)]} to ${names[pitchClass(midi)]}`
+		];
+	});
+	const text = changes.join(', and ');
+	return text && text[0].toUpperCase() + text.slice(1);
+};
+
+/** The open strings of a tuning, lowest first, such as "D A D G B E". */
+export const openStrings = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP): string =>
+	tuning.strings.map((midi) => names[pitchClass(midi)]).join(' ');
+
 /** The name of the position the hand sits in, such as "Fifth position", from the lowest fret it frets. */
 export const positionName = (part: GuitarPart): string =>
 	part.lowest < ORDINALS.length ? `${ORDINALS[part.lowest]} position` : `Position at fret ${part.lowest}`;
@@ -320,7 +364,7 @@ export const chordPass = (drill: Drill, current: number): number[] => {
 /** One bar of strumming for the chord being played, and the step reached in it. */
 export type StrumBar = {
 	strokes: Stroke[];
-	/** The step being played, 0 to 7, or `undefined` while stopped or outside the chord. */
+	/** The step being played, from 0, or `undefined` while stopped or outside the chord. */
 	step: number | undefined;
 };
 
@@ -341,13 +385,11 @@ export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: 
 	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
 	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
 	const start = event.beat + bar * BEATS_PER_BAR;
-	const at = Array.from({ length: STRUM_STEPS }, (_, step) => start + strumStepBeat(step, swing));
+	const { strokes: pattern } = STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'];
+	const at = Array.from({ length: pattern.length }, (_, step) => start + strumStepBeat(step, swing, pattern.length));
 	const strokes = at.map<Stroke>((time) => steps.find((each) => Math.abs(each.beat - time) < 1e-9)?.stroke ?? 'miss');
 	return { strokes, step: inside ? at.filter((time) => time <= beat).length - 1 : undefined };
 };
 
 /** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
-export const strumName = (drill: Drill): string => {
-	const pattern = drillStrum(drill).strum;
-	return pattern ? STRUM_PATTERNS[pattern].name : STRUM_PATTERNS.onTheBeat.name;
-};
+export const strumName = (drill: Drill): string => STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'].name;

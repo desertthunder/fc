@@ -62,6 +62,8 @@ const SHORTEST_GUIDE = 0.3;
 const STRING_LEVEL = { single: 0.9, chord: 0.6 };
 /** An upstroke catches only the highest strings. */
 const UP_STRINGS = 4;
+/** Seconds a muted strum sounds before it is damped: a click, not a note. */
+const MUTED_CLICK = 0.04;
 /** How long after "now" the count-in starts, so the first click is not cut off. */
 const LEAD_IN = 0.12;
 /** Seconds a slide takes to reach its fret, at most. */
@@ -80,7 +82,8 @@ const BEND_GLIDE = 0.15;
  *   next note without a new pluck, a bend glides up to its pitch, and a palm-muted note stops short.
  * - Given `strings`, the guide plucks the other drills' notes and chords on the guitar voice instead of the keys.
  *   Given `strums` too, each chord is strummed on its strokes: a downstroke from the lowest string, an upstroke
- *   across the highest four from the top. Each strum rings until the next one.
+ *   across the highest four from the top, and a muted strum as a short click of every string. Each strum rings
+ *   until the next one, which a muted strum stops.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
 	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
@@ -154,13 +157,14 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 				const at = strum.beat * beat;
 				const until = i + 1 < strums.length ? strums[i + 1].beat * beat : end;
 				const hit = strum.stroke === 'up' ? strings.slice(-UP_STRINGS).reverse() : strings;
+				const muted = strum.stroke === 'muted';
 				for (const [string, midi] of hit.entries()) {
 					sounds.push({
 						kind: 'string',
 						time: at + string * STRUM_SPREAD,
 						midi,
-						duration: Math.max(until - at, SHORTEST_GUIDE),
-						muted: false,
+						duration: muted ? MUTED_CLICK : Math.max(until - at, SHORTEST_GUIDE),
+						muted,
 						pitches: [],
 						level
 					});

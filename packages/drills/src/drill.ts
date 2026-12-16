@@ -1,6 +1,7 @@
 import type {
 	Chord,
 	ChordOrderName,
+	GuitarTuningName,
 	NoteNames,
 	PatternName,
 	ProgressionName,
@@ -14,10 +15,13 @@ import type { Stroke, StrumPatternName } from './strum';
 /** Which beats the foot taps in a rhythm drill. */
 export type FootName = 'all' | 'oneAndThree' | 'twoAndFour' | 'none';
 
+/** How the guitar is tuned for a drill. Without it the guitar is in standard tuning. */
+export type Tuned = { tuning?: GuitarTuningName };
+
 /** One note per beat or per eighth note. */
 export type NoteLength = 1 | 0.5;
 
-export type ScaleDrillSettings = {
+export type ScaleDrillSettings = Tuned & {
 	type: 'scale';
 	/** Pitch class of the key's root, 0 (C) to 11 (B). */
 	key: number;
@@ -27,7 +31,7 @@ export type ScaleDrillSettings = {
 	noteLength?: NoteLength;
 };
 
-export type ChordDrillSettings = {
+export type ChordDrillSettings = Tuned & {
 	type: 'chords';
 	key: number;
 	scale: ScaleName;
@@ -39,7 +43,7 @@ export type ChordDrillSettings = {
 	voicing?: VoicingMode;
 };
 
-export type ProgressionDrillSettings = {
+export type ProgressionDrillSettings = Tuned & {
 	type: 'progression';
 	key: number;
 	scale: ScaleName;
@@ -59,10 +63,14 @@ export type ChordChange = {
 };
 
 /** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
-export type ChordChangesDrillSettings = { type: 'changes'; chords: readonly ChordChange[]; strum?: StrumPatternName };
+export type ChordChangesDrillSettings = Tuned & {
+	type: 'changes';
+	chords: readonly ChordChange[];
+	strum?: StrumPatternName;
+};
 
 /** A pick stroke written over a tab note. */
-export type TabStroke = Exclude<Stroke, 'miss'>;
+export type TabStroke = Extract<Stroke, 'down' | 'up'>;
 
 /** A mark joining a note to the next one, which the fretting hand sounds without a new pick stroke. */
 export type TabSlur = 'hammer' | 'pull' | 'slide';
@@ -99,8 +107,8 @@ export type TabNote = TabMarks & {
 /** A silence in a tab drill, as many beats long as `rest`. */
 export type TabRest = { rest: number };
 
-/** Notes written string by string and fret by fret, played one after another. */
-export type TabDrillSettings = {
+/** Notes written string by string and fret by fret, played one after another. Only a guitar tab can be retuned. */
+export type TabDrillSettings = Tuned & {
 	type: 'tab';
 	instrument: StringedInstrument;
 	notes: readonly (TabNote | TabRest)[];
@@ -153,7 +161,7 @@ export type DrillSettings =
 	| FindDrillSettings
 	| RhythmDrillSettings;
 
-/** One eighth-note step of a strummed chord. */
+/** One step of a strummed chord: an eighth or a sixteenth note, as its pattern has. */
 export type StrumStep = {
 	/** When it falls, in beats from the start of the drill. */
 	beat: number;
@@ -176,7 +184,7 @@ export type DrillEvent = {
 	detail?: string;
 	/** The chord, for chord, progression and chord changes drills. A chord changes drill has no key, so its degree is 0. */
 	chord?: Chord;
-	/** Every eighth-note step of the chord's bars, misses included, when the drill has a strum pattern. */
+	/** Every step of the chord's bars, misses included, when the drill has a strum pattern. */
 	strum?: StrumStep[];
 	/**
 	 * Where a tab drill's note is played, with the string counted as in tab, its pick stroke and the marks written on

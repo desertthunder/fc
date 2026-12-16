@@ -2,20 +2,31 @@
 	@component
 	What to play on a guitar: the tab, with the fretboard under it following the current note. A scale drill shows
 	its whole position on the fretboard. A chord drill shows chord diagrams and the strumming in place of the tab,
-	and the chord being played on the fretboard.
+	and the chord being played on the fretboard. A drill in another tuning names it above both.
 -->
 <script lang="ts">
 	import type { Drill } from '@fc/drills';
 	import type { Snippet } from 'svelte';
-	import { TUNINGS } from '@fc/theory';
+	import { type Tuning, TUNINGS } from '@fc/theory';
 	import { Fretboard, TabStrip, type TabView } from '@fc/ui';
-	import { boardDots, boardRange, type GuitarPart, guitarTab, handText, positionName } from '../guitar';
+	import {
+		boardDots,
+		boardRange,
+		type GuitarPart,
+		guitarTab,
+		handText,
+		openStrings,
+		positionName,
+		retuneText
+	} from '../guitar';
 	import { practice } from '../practice.svelte';
 	import GuitarChords from './GuitarChords.svelte';
 
 	type Props = {
 		drill: Drill;
 		part: GuitarPart;
+		/** Defaults to standard tuning. */
+		tuning?: Tuning;
 		/** The index of the event being played, or of the first one while stopped. */
 		current: number;
 		/** Where the take has got to, in beats, or `null` when stopped. */
@@ -26,11 +37,11 @@
 		children?: Snippet;
 	};
 
-	let { drill, part, current, beat, title, children }: Props = $props();
+	let { drill, part, tuning = TUNINGS.guitar, current, beat, title, children }: Props = $props();
 
 	/** Below this width the fretboard shows only the frets around the hand. */
 	const NARROW = 560;
-	const tuning = TUNINGS.guitar;
+	const retune = $derived(retuneText(tuning, drill.names));
 
 	const settings = $derived(practice.data.settings.guitar);
 	const single = $derived(drill.settings.type === 'tab' || drill.settings.type === 'scale');
@@ -64,6 +75,17 @@
 </script>
 
 <div class="guitar" bind:clientWidth={width}>
+	{#if retune}
+		<!-- TODO: offer the tuner here once the practice site has one. -->
+		<section class="tuning" aria-label="Tuning">
+			<div class="head">
+				<span class="title">{tuning.name} tuning</span>
+				<span class="strings">{openStrings(tuning, drill.names)}</span>
+			</div>
+			<p>{retune}.</p>
+		</section>
+	{/if}
+
 	{#if single}
 		<section aria-label="Tab">
 			<div class="head">
@@ -167,6 +189,15 @@
 
 	.title {
 		font-weight: 600;
+	}
+
+	.strings {
+		word-spacing: 0.2em;
+	}
+
+	.tuning p {
+		margin: 0;
+		color: var(--fc-muted);
 	}
 
 	.aside,
