@@ -2,6 +2,7 @@ import type { FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from
 import {
 	type CagedForm,
 	CHORD_ORDERS,
+	type Chord,
 	type ChordQuality,
 	chordShapes,
 	chordSymbol,
@@ -9,19 +10,25 @@ import {
 	intervalShape,
 	noteAt,
 	NOTE_NAMES_SHARP,
+	type IntervalPair,
 	parseChordSymbol,
 	pitchClass,
+	progressionChords,
 	type ProgressionName,
 	romanNumeral,
 	type ScaleName,
+	scaleInPairs,
 	type ScalePosition,
 	scalePositions,
+	type TriadShape,
+	type TriadTop,
+	triadShapes,
 	TUNINGS
 } from '@fc/theory';
 import type { FretDot, FretPlace } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
-import type { ChordShape, FretboardFigure, Lesson, LessonDrill } from './types';
+import type { ChordShape, Figure, FretboardFigure, Lesson, LessonDrill } from './types';
 
 /** Every guitar lesson starts its drills here. */
 const START_BPM = 60;
@@ -1763,6 +1770,461 @@ export const sevenChordsUpTheNeck: Lesson = {
 			FASTER_BPM,
 			G_CHORDS,
 			CHORD_ORDERS.up
+		)
+	]
+};
+
+/** Strings 3, 2 and 1, by fretboard index, lowest first. */
+const TOP_THREE = [3, 4, 5] as const;
+/** The highest fret a triad shape of lesson 10 reaches, so every shape fits on a neck with a cutaway or without. */
+const TRIAD_FRETS = 15;
+
+/** How lesson 10 names each triad shape: by the chord note on string 1. */
+export const TOP_NAMES: Readonly<Record<TriadTop, string>> = {
+	root: 'Root on top',
+	third: 'Third on top',
+	fifth: 'Fifth on top'
+};
+
+const octaveMove = (shape: TriadShape, frets: number): TriadShape => ({
+	...shape,
+	places: shape.places.map((place) => ({ ...place, fret: place.fret + frets, note: place.note + frets })),
+	lowest: shape.lowest + frets,
+	highest: shape.highest + frets
+});
+
+/** Every close shape of a triad on strings 3, 2 and 1, from the nut to fret 15, lowest on the neck first. */
+export const triadPlaces = (root: number, quality: ChordQuality): TriadShape[] =>
+	triadShapes(TUNINGS.guitar, root, quality, TOP_THREE)
+		.flatMap((shape) => [octaveMove(shape, -12), shape, octaveMove(shape, 12)])
+		.filter((shape) => shape.lowest >= 0 && shape.highest <= TRIAD_FRETS)
+		.sort((a, b) => a.lowest - b.lowest || a.highest - b.highest);
+
+/** How many frets the fingers move in all, string by string, from one triad shape to another. */
+export const fretsMoved = (from: TriadShape, to: TriadShape) =>
+	from.places.reduce((sum, place, i) => sum + Math.abs(place.fret - to.places[i].fret), 0);
+
+/** The shape of a chord closest to one held: the fewest frets moved in all, and the lower shape when two tie. */
+export const closestShape = (from: TriadShape, chord: Pick<Chord, 'root' | 'quality'>): TriadShape =>
+	triadPlaces(chord.root, chord.quality).reduce((best, shape) =>
+		fretsMoved(from, shape) < fretsMoved(from, best) ? shape : best
+	);
+
+/** G major's three shapes on the top three strings: root, third and fifth on top, up the neck. */
+export const G_TRIADS = triadPlaces(G, '');
+
+/** One chord of a progression on the top three strings. */
+export type TriadChord = { numeral: string; symbol: string; shape: TriadShape };
+
+/** A progression in G, starting from G with the third on top, each next chord in the shape closest to the last. */
+export const closeMoves = (name: ProgressionName): TriadChord[] => {
+	const start = G_TRIADS.find((shape) => shape.top === 'third');
+	if (!start) throw new RangeError('G has no shape with the third on top');
+	return progressionChords(G, 'major', name).reduce<TriadChord[]>((line, chord) => {
+		const last = line.at(-1);
+		const shape = last ? closestShape(last.shape, chord) : start;
+		return [...line, { numeral: romanNumeral(chord, 'major'), symbol: chordSymbol(chord, NOTE_NAMES_SHARP), shape }];
+	}, []);
+};
+
+export const ONE_FOUR_FIVE = closeMoves('1451');
+export const ONE_FIVE_SIX_FOUR = closeMoves('1564');
+
+/** What each note of a triad shape is to the chord whose root is given. */
+const triadTone = (note: number, root: number): ChordTone => {
+	const tone = TONE_OF_INTERVAL[pitchClass(note - root)];
+	if (!tone) throw new RangeError(`${NOTE_NAMES_SHARP[pitchClass(note)]} is not in the triad`);
+	return tone;
+};
+
+const fretList = (shape: TriadShape) => shape.places.map((place) => place.fret).join(', ');
+
+/** The three shapes of G on one board, each note labeled root, third or fifth and each shape bracketed by its name. */
+const gTriadsFigure = (): FretboardFigure => ({
+	kind: 'fretboard',
+	from: Math.min(...G_TRIADS.map((shape) => shape.lowest)) - 1,
+	to: Math.max(...G_TRIADS.map((shape) => shape.highest)) + 1,
+	dots: G_TRIADS.flatMap((shape) =>
+		shape.places.map(({ string, fret, note }) => {
+			const tone = triadTone(note, G);
+			return { string, fret, role: tone === 'root' ? 'root' : 'tone', label: TONE_LABELS[tone] } satisfies FretDot;
+		})
+	),
+	spans: G_TRIADS.map((shape) => ({ from: shape.lowest, to: shape.highest, label: TOP_NAMES[shape.top] })),
+	caption: 'G on strings 3, 2 and 1, three times up the neck. Each shape is named by its note on string 1.',
+	description: `The three shapes of G major on strings 3, 2 and 1. ${G_TRIADS.map(
+		(shape) =>
+			`${TOP_NAMES[shape.top]}, frets ${fretList(shape)}: ${shape.places
+				.map(
+					({ string, fret, note }) =>
+						`string ${stringNumber(string)} ${nameOf(string, fret)}, the ${triadTone(note, G)}`
+				)
+				.join(', ')}`
+	).join('. ')}`
+});
+
+/** A progression's chords and shapes as a table, with what each shape keeps from the chord before it. */
+const movesTable = (chords: readonly TriadChord[], caption: string): Figure => ({
+	kind: 'table',
+	caption,
+	head: ['Chord', 'Frets on strings 3, 2, 1', 'On top', 'Frets moved'],
+	rows: chords.map(({ numeral, symbol, shape }, i) => [
+		`${numeral}, ${symbol}`,
+		fretList(shape),
+		TOP_NAMES[shape.top].replace(' on top', ''),
+		i === 0 ? 'Start' : String(fretsMoved(chords[i - 1].shape, shape))
+	])
+});
+
+/** The three strings of a triad shape struck together with one down stroke, for `length` beats. */
+const strike = (shape: TriadShape, length: number): TabNote => {
+	const [low, ...rest] = shape.places;
+	return {
+		string: stringNumber(low.string),
+		fret: low.fret,
+		length,
+		stroke: 'down',
+		with: rest.map(({ string, fret }) => ({ string: stringNumber(string), fret }))
+	};
+};
+
+/** One bar for a shape: its three notes picked down from string 3, then all three struck on beat 4. */
+const pickThenStrike = (shape: TriadShape): TabNote[] => [
+	...shape.places.map(({ string, fret }): TabNote => ({ string: stringNumber(string), fret, stroke: 'down' })),
+	strike(shape, 1)
+];
+
+/** G in its three shapes up the neck and back to the middle one, one bar each. */
+const G_IN_THREE_PLACES = [0, 1, 2, 1].flatMap((i) => pickThenStrike(G_TRIADS[i]));
+
+/** A progression twice through, one chord a bar, struck on beats 1 and 3. */
+const struckTwice = (chords: readonly TriadChord[]): TabNote[] =>
+	[...chords, ...chords].flatMap(({ shape }) => [strike(shape, 2), strike(shape, 2)]);
+
+const shapeOf = (top: TriadTop) => {
+	const shape = G_TRIADS.find((one) => one.top === top);
+	if (!shape) throw new RangeError(`G has no shape with the ${top} on top`);
+	return shape;
+};
+
+export const triadsOnTheTopThreeStrings: Lesson = {
+	id: 'triads-on-the-top-three-strings',
+	title: 'Triads on the top three strings',
+	summary: 'Three shapes of each triad on strings 3, 2 and 1, and moving to the closest shape of the next chord.',
+	needs: 'barre-chords',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A triad is three notes: root, third and fifth. [[how-a-chord-is-built]] found them inside open chords, where most notes ring twice. On strings 3, 2 and 1 each note sounds once, so a triad there is a small shape that fits over a band or another guitar.',
+					cites: [1, 4]
+				},
+				{
+					text: 'The three notes can be stacked in three orders. With the root at the bottom the triad is in root position, with the third at the bottom it is in first inversion, and with the fifth at the bottom in second inversion.',
+					cites: [1, 2]
+				},
+				{
+					text: 'This lesson names each shape by the note on top, on string 1: root on top, third on top or fifth on top. The top note is the one a listener hears first, and the one to follow when chords change.'
+				}
+			]
+		},
+		{
+			heading: 'Three shapes of G',
+			blocks: [
+				{
+					text: `Root on top: frets ${fretList(shapeOf('root'))}. B, the third, is on string 3, D on string 2 and G on string 1. It is the top of the E form barre chord at fret 3.`,
+					cites: [4]
+				},
+				{
+					text: `Third on top: frets ${fretList(shapeOf('third'))}. D is on string 3, G on string 2 and B on string 1. It is the open D chord shape moved up, the top of the D form of G.`,
+					cites: [4]
+				},
+				{
+					text: `Fifth on top: frets ${fretList(shapeOf('fifth'))}. G, B and D, in root position, with D on string 1. It is the top of the A form at fret 10.`
+				},
+				gTriadsFigure(),
+				{
+					text: 'The order goes root, third, fifth on top as you climb, then starts again 12 frets higher. Each shape shares its top note with the next shape’s middle string, so you can find one from the other. [[five-shapes-of-one-chord]] showed the same chord in five barre forms; these are their top three strings.'
+				},
+				{
+					text: 'Every major triad has these three shapes in the same order. For a minor triad, find the 3 in each shape and lower it one fret.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'Moving to the closest shape',
+			blocks: [
+				{
+					text: 'To change chords, keep any note the next chord shares and move the other fingers to its nearest notes. Each finger then moves a fret or two at most, and the top note moves by a step instead of a leap.',
+					cites: [3]
+				},
+				{
+					text: 'Count the frets the three fingers move in all and pick the shape with the fewest. When two shapes are just as close, this lesson takes the lower one.'
+				},
+				movesTable(
+					ONE_FOUR_FIVE,
+					'I IV V I in G on strings 3, 2 and 1, each chord in the shape closest to the one before.'
+				),
+				{
+					text: 'G to C keeps G on string 2. C to D shares no note, so each finger steps up or down. D back to G keeps D on string 3, and you are home on the shape you started from.'
+				},
+				movesTable(ONE_FIVE_SIX_FOUR, 'I V vi IV in G, each chord in the shape closest to the one before.'),
+				{
+					text: 'Em to C moves one finger one fret: B to C on string 1. Em is a minor triad, so it is the same three shapes with the third one fret lower.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'The first drill picks each shape of G one string at a time, down from string 3, then strikes all three on beat 4. Say the name of the shape before you play it. Rest the side of your picking hand on strings 6 to 4 so they do not ring.'
+				},
+				{
+					text: 'The progression drills strike each chord on beats 1 and 3 and go through twice. Move during beat 4, and keep a finger down when the next chord keeps its note.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.triads, SOURCES.inversion, SOURCES.voiceLeading, SOURCES.whyTriads],
+	drills: [
+		positionTab(
+			'triads-on-the-top-three-strings/g-in-three-places',
+			'G in three places',
+			'Root on top at fret 3, third on top at fret 7, fifth on top at fret 10, then back to fret 7.',
+			START_BPM,
+			G_IN_THREE_PLACES
+		),
+		positionTab(
+			'triads-on-the-top-three-strings/one-four-five',
+			'I IV V I, close moves',
+			'G, C, D, G. C keeps G on string 2, and D back to G keeps D on string 3.',
+			START_BPM,
+			struckTwice(ONE_FOUR_FIVE)
+		),
+		positionTab(
+			'triads-on-the-top-three-strings/one-five-six-four',
+			'I V vi IV, close moves',
+			'G, D, Em, C. From Em to C only string 1 moves, one fret.',
+			START_BPM,
+			struckTwice(ONE_FIVE_SIX_FOUR)
+		),
+		positionTab(
+			'triads-on-the-top-three-strings/g-in-three-places-faster',
+			'G in three places, faster',
+			'The first drill again. Name each shape by its top note as you reach it.',
+			FASTER_BPM,
+			G_IN_THREE_PLACES
+		)
+	]
+};
+
+/** G major in thirds on strings 2 and 1, from the G at fret 8 of string 2. */
+export const G_THIRDS = scaleInPairs(TUNINGS.guitar, G, 'major', 'thirds', [4, 5]);
+/** G major in sixths on strings 3 and 1, from the open G and E strings. */
+export const G_SIXTHS = scaleInPairs(TUNINGS.guitar, G, 'major', 'sixths', [3, 5]);
+
+/** A scale's pairs with the first one again an octave up, so a run ends on the root. */
+export const toTheOctave = (pairs: readonly IntervalPair[]): IntervalPair[] => {
+	const [first] = pairs;
+	const up = (place: IntervalPair['lower']) => ({ ...place, fret: place.fret + 12, note: place.note + 12 });
+	return [...pairs, { ...first, lower: up(first.lower), upper: up(first.upper) }];
+};
+
+/** Both notes of a pair struck together, down, for `length` beats. */
+const pairNote = ({ lower, upper }: IntervalPair, length: number): TabNote => ({
+	string: stringNumber(lower.string),
+	fret: lower.fret,
+	length,
+	stroke: 'down',
+	with: [{ string: stringNumber(upper.string), fret: upper.fret }]
+});
+
+/** Up a scale's pairs to the octave and back down, one pair a beat, the last one held for two. */
+export const pairsTogether = (pairs: readonly IntervalPair[]): TabNote[] => {
+	const line = upAndDown(toTheOctave(pairs));
+	return line.map((pair, i) => pairNote(pair, i === line.length - 1 ? 2 : 1));
+};
+
+/** The same run one note at a time, the lower note then the upper, in eighth notes. */
+export const pairsBroken = (pairs: readonly IntervalPair[]): TabNote[] =>
+	eighths(
+		upAndDown(toTheOctave(pairs)).flatMap(({ lower, upper }) =>
+			[lower, upper].map(({ string, fret }) => ({ string: stringNumber(string), fret }))
+		)
+	);
+
+const capitalized = (word: string) => word[0].toUpperCase() + word.slice(1);
+const pairNames = ({ lower, upper }: IntervalPair) =>
+	`${nameOf(lower.string, lower.fret)} and ${nameOf(upper.string, upper.fret)}`;
+
+/** The chords of G major, I to vii°, by numeral and symbol. */
+const G_KEY_CHORDS = [0, 1, 2, 3, 4, 5, 6].map((degree) => {
+	const chord = diatonicChord(G, 'major', degree);
+	return `${romanNumeral(chord, 'major')}, ${chordSymbol(chord, NOTE_NAMES_SHARP)}`;
+});
+
+/** Every pair of a scale on the neck: G's as squares, the other notes outlined, each labeled with its name. */
+const pairsFigure = (pairs: readonly IntervalPair[], caption: string, words: string): FretboardFigure => {
+	const places = pairs.flatMap(({ lower, upper }) => [lower, upper]);
+	const frets = places.map((place) => place.fret);
+	return {
+		kind: 'fretboard',
+		from: Math.max(0, Math.min(...frets) - 1),
+		to: Math.max(...frets) + 1,
+		dots: places.map(({ string, fret, note }) => ({
+			string,
+			fret,
+			role: pitchClass(note) === G ? 'root' : 'scale',
+			label: nameOf(string, fret)
+		})),
+		caption,
+		description: `${words} ${pairs
+			.map((pair) => `${pairNames(pair)}: frets ${pair.lower.fret} and ${pair.upper.fret}`)
+			.join('. ')}`
+	};
+};
+
+const SIXTHS_TOGETHER = pairsTogether(G_SIXTHS);
+const THIRDS_TOGETHER = pairsTogether(G_THIRDS);
+
+export const thirdsAndSixths: Lesson = {
+	id: 'thirds-and-sixths',
+	title: 'Thirds and sixths along a string pair',
+	summary: 'The major scale in two-note shapes, and which thirds and sixths are major and which minor.',
+	needs: 'minor-pentatonic',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Two notes of a scale played together are the smallest harmony there is. A third is a note and the scale note two steps above it, such as G and B. A major third is four half steps wide and a minor third three.',
+					cites: [1, 4]
+				},
+				{
+					text: '[[intervals-on-the-neck]] found thirds from any note. This lesson keeps to the notes of one key, G major, and plays the whole scale in thirds along one pair of strings.',
+					cites: [4]
+				}
+			]
+		},
+		{
+			heading: 'G major in thirds on strings 2 and 1',
+			blocks: [
+				{
+					text: 'Put each note of G major on string 2 and the note two scale steps up on string 1. String 1 is a fourth above string 2, so the upper note sits one or two frets lower than the lower note.',
+					cites: [3]
+				},
+				{
+					kind: 'table',
+					caption: 'G major in thirds on strings 2 and 1, and the chord built on each note of the scale.',
+					head: ['Notes', 'Fret on string 2', 'Fret on string 1', 'Third', 'Chord on the lower note'],
+					rows: G_THIRDS.map((pair, i) => [
+						pairNames(pair),
+						String(pair.lower.fret),
+						String(pair.upper.fret),
+						capitalized(pair.quality),
+						G_KEY_CHORDS[i]
+					])
+				},
+				{
+					text: 'A scale in thirds runs major, minor, minor, major, major, minor, minor. That is the same order as the chords of the key, I, ii, iii, IV, V, vi and vii°, because each third is the bottom of the chord built on its lower note. vii° is diminished, but its lower third is minor.',
+					cites: [3]
+				},
+				{
+					text: 'On strings 2 and 1 a major third is the upper note one fret lower, and a minor third two frets lower.',
+					cites: [3]
+				},
+				{
+					text: 'Fret the upper note with finger 1 and the lower with finger 2 for a major third, or finger 3 for a minor one. Keep the same two fingers and slide the pair up the neck.'
+				},
+				pairsFigure(
+					G_THIRDS.slice(0, 5),
+					'The first five thirds of G major on strings 2 and 1, from G and B to D and F♯. The G is a square.',
+					'G major in thirds, string 2 with string 1, low to high, as far as D and F♯.'
+				),
+				{
+					text: 'The same shapes work on strings 4 and 3, 5 and 4 and 6 and 5. On strings 3 and 2 each shape sits one fret higher on string 2, because the G and B strings are a major third apart, not a fourth.',
+					cites: [3, 4]
+				}
+			]
+		},
+		{
+			heading: 'Sixths: thirds turned over',
+			blocks: [
+				{
+					text: 'Move the upper note of a third down an octave and it lands under the lower note. The two notes are now a sixth apart. A major third turns into a minor sixth, and a minor third into a major sixth.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Sixths sit well on strings 3 and 1, with string 2 between them. String 1 is a major sixth above string 3, so a major sixth is two notes at the same fret and a minor sixth has the upper note one fret lower.',
+					cites: [3]
+				},
+				{
+					kind: 'table',
+					caption: 'G major in sixths on strings 3 and 1.',
+					head: ['Notes', 'Fret on string 3', 'Fret on string 1', 'Sixth'],
+					rows: G_SIXTHS.map((pair) => [
+						pairNames(pair),
+						String(pair.lower.fret),
+						String(pair.upper.fret),
+						capitalized(pair.quality)
+					])
+				},
+				pairsFigure(
+					toTheOctave(G_SIXTHS),
+					'G major in sixths on strings 3 and 1, from the open strings to fret 12.',
+					'G major in sixths, string 3 with string 1, low to high.'
+				),
+				{
+					text: 'String 2 must stay silent. Let the finger on string 3 lean over and touch string 2, then strike all three strings with one down stroke: only the two fretted notes sound.',
+					cites: [3]
+				},
+				{
+					text: 'The first pair is the open G and E strings, with no finger on string 3. Lay finger 1 lightly across string 2 to mute it.'
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'Each drill goes up the scale to the octave and back down, one pair a beat. Strike both notes with one down stroke, and say major or minor for each pair as you play it.'
+				},
+				{
+					text: 'The second drill picks the same thirds one note at a time, lower then upper, down and up in turn. Keep both fingers down for the whole pair.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.intervals, SOURCES.inversion, SOURCES.thirdsAndSixths, SOURCES.diatonicThirds],
+	drills: [
+		positionTab(
+			'thirds-and-sixths/thirds-on-strings-2-and-1',
+			'Thirds on strings 2 and 1',
+			'G major from fret 8 to fret 20 and back. Major thirds are one fret apart, minor thirds two.',
+			START_BPM,
+			THIRDS_TOGETHER
+		),
+		positionTab(
+			'thirds-and-sixths/thirds-one-note-at-a-time',
+			'Thirds, one note at a time',
+			'The same pairs as eighth notes, string 2 then string 1, picked down and up.',
+			START_BPM,
+			pairsBroken(G_THIRDS)
+		),
+		positionTab(
+			'thirds-and-sixths/sixths-on-strings-3-and-1',
+			'Sixths on strings 3 and 1',
+			'From the open G and E strings to fret 12 and back. Mute string 2 with the finger on string 3.',
+			START_BPM,
+			SIXTHS_TOGETHER
+		),
+		positionTab(
+			'thirds-and-sixths/thirds-on-strings-2-and-1-faster',
+			'Thirds on strings 2 and 1, faster',
+			'The first drill again. Slide the pair, and keep the same two fingers on it.',
+			FASTER_BPM,
+			THIRDS_TOGETHER
 		)
 	]
 };

@@ -27,12 +27,17 @@ import {
 	C_FORMS,
 	C_LAYOUT,
 	chordTones,
+	closestShape,
+	fretsMoved,
 	crossingStart,
 	formPlaces,
 	formSpan,
 	fromTheRoot,
 	G_CHORDS,
 	G_LAYOUT,
+	G_SIXTHS,
+	G_THIRDS,
+	G_TRIADS,
 	HIGH_OCTAVES,
 	intervalPlace,
 	LOW_OCTAVES,
@@ -41,6 +46,9 @@ import {
 	MINOR_POSITIONS,
 	naturalsOn,
 	NECK_INTERVALS,
+	ONE_FIVE_SIX_FOUR,
+	ONE_FOUR_FIVE,
+	pairsBroken,
 	PENTATONIC_CLIMB,
 	PENTATONIC_POSITIONS,
 	RELATIVE_POSITIONS,
@@ -48,6 +56,9 @@ import {
 	sharedPlaces,
 	SMALL_F,
 	thirds,
+	toTheOctave,
+	TOP_NAMES,
+	triadPlaces,
 	TONE_LABELS
 } from './guitar-concepts';
 import {
@@ -229,7 +240,7 @@ describe('tracks', () => {
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
 			['guitar-playing', 'Guitar: playing', 15],
-			['guitar-concepts', 'Guitar: concepts', 9]
+			['guitar-concepts', 'Guitar: concepts', 11]
 		]);
 	});
 
@@ -253,7 +264,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(37);
+		expect(LESSONS).toHaveLength(39);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -718,8 +729,19 @@ describe('guitar lessons', () => {
 });
 
 describe('guitar concepts lessons', () => {
-	const [chordsInAKey, intervals, notes, building, fiveShapes, pentatonic, major, minor, sevenChords] =
-		EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
+	const [
+		chordsInAKey,
+		intervals,
+		notes,
+		building,
+		fiveShapes,
+		pentatonic,
+		major,
+		minor,
+		sevenChords,
+		triads,
+		thirdsAndSixths
+	] = EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
 
 	it('names the playing lesson each one needs', () => {
 		expect(prerequisite(chordsInAKey)).toEqual({ id: 'strumming', label: 'Needs playing lesson 4' });
@@ -730,6 +752,8 @@ describe('guitar concepts lessons', () => {
 		for (const lesson of [pentatonic, major, minor])
 			expect(prerequisite(lesson), lesson.id).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
 		expect(prerequisite(sevenChords)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
+		expect(prerequisite(triads)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
+		expect(prerequisite(thirdsAndSixths)).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
 	});
 
 	it('links chords in a key on guitar to the keys lesson that explains it', () => {
@@ -1148,6 +1172,150 @@ describe('guitar concepts lessons', () => {
 		const links = sevenChords.sections.flatMap(paragraphsOf).flatMap((paragraph) => linkedLessons(paragraph.text));
 		expect(links).toContain('chords-in-a-key');
 		expect(trackOf('chords-in-a-key')?.id).toBe('keys');
+	});
+
+	const triadNotes = (shape: (typeof G_TRIADS)[number]) =>
+		shape.places.map((place) => noteAt(TUNINGS.guitar, place.string, place.fret));
+	const struck = (drill: Lesson['drills'][number]) =>
+		buildDrill(drill.settings).events.map((event) =>
+			event.midi
+				.map(pitchClass)
+				.sort((a, b) => a - b)
+				.join(' ')
+		);
+
+	it('finds each shape of a triad on strings 3, 2 and 1, named by the chord note on string 1', () => {
+		expect(G_TRIADS.map((shape) => shape.places.map((place) => place.fret))).toEqual([
+			[4, 3, 3],
+			[7, 8, 7],
+			[12, 12, 10]
+		]);
+		expect(G_TRIADS.map((shape) => shape.top)).toEqual(['root', 'third', 'fifth']);
+		for (const symbol of ['G', 'C', 'D', 'Em']) {
+			const { root, quality } = parseChordSymbol(symbol);
+			const tones = [0, quality === 'm' ? 3 : 4, 7].map((interval) => pitchClass(root + interval));
+			const shapes = triadPlaces(root, quality);
+			expect(shapes.length, symbol).toBeGreaterThanOrEqual(3);
+			for (const shape of shapes) {
+				expect(shape.places.map((place) => place.string)).toEqual([3, 4, 5]);
+				const pcs = triadNotes(shape).map(pitchClass);
+				expect(new Set(pcs), symbol).toEqual(new Set(tones));
+				expect(pcs[2], symbol).toBe(tones[{ root: 0, third: 1, fifth: 2 }[shape.top]]);
+				expect(shape.lowest).toBeGreaterThanOrEqual(0);
+				expect(shape.highest).toBeLessThanOrEqual(15);
+			}
+		}
+	});
+
+	it('names the shapes root, third and fifth on top, and brackets each one on the board', () => {
+		const [figure] = fretboards(triads);
+		expect(figure.spans?.map((span) => span.label)).toEqual(['Root on top', 'Third on top', 'Fifth on top']);
+		expect(figure.dots.map(placeKey)).toEqual(G_TRIADS.flatMap((shape) => shape.places.map(placeKey)));
+		for (const dot of figure.dots) {
+			const pc = pitchClass(noteAt(TUNINGS.guitar, dot.string, dot.fret));
+			expect(dot.label).toBe({ 7: 'R', 11: '3', 2: '5' }[pc]);
+			expect(dot.role).toBe(pc === 7 ? 'root' : 'tone');
+		}
+		const text = triads.sections.flatMap(paragraphsOf).map((paragraph) => paragraph.text);
+		for (const name of Object.values(TOP_NAMES))
+			expect(
+				text.some((line) => line.startsWith(name)),
+				name
+			).toBe(true);
+	});
+
+	it('moves each chord to the closest shape of the next, the lower one on a tie', () => {
+		expect(ONE_FOUR_FIVE.map(({ symbol, shape }) => `${symbol} ${shape.places.map((p) => p.fret).join('-')}`)).toEqual([
+			'G 7-8-7',
+			'C 9-8-8',
+			'D 7-7-5',
+			'G 7-8-7'
+		]);
+		expect(
+			ONE_FIVE_SIX_FOUR.map(({ symbol, shape }) => `${symbol} ${shape.places.map((p) => p.fret).join('-')}`)
+		).toEqual(['G 7-8-7', 'D 7-7-5', 'Em 9-8-7', 'C 9-8-8']);
+		for (const line of [ONE_FOUR_FIVE, ONE_FIVE_SIX_FOUR])
+			line.slice(1).forEach(({ symbol, shape }, i) => {
+				const from = line[i].shape;
+				const { root, quality } = parseChordSymbol(symbol);
+				const fewest = Math.min(...triadPlaces(root, quality).map((one) => fretsMoved(from, one)));
+				expect(fretsMoved(from, shape), symbol).toBe(fewest);
+				expect(closestShape(from, { root, quality })).toEqual(shape);
+			});
+	});
+
+	it('plays G in three places, then each progression twice, struck on beats 1 and 3', () => {
+		const [places, oneFour, oneFive, faster] = triads.drills;
+		const g = buildDrill(places.settings).events;
+		expect(g).toHaveLength(16);
+		g.forEach((event, i) => expect(event.midi.length, `note ${i}`).toBe(i % 4 === 3 ? 3 : 1));
+		for (const [drill, chords] of [
+			[oneFour, ONE_FOUR_FIVE],
+			[oneFive, ONE_FIVE_SIX_FOUR]
+		] as const) {
+			const events = buildDrill(drill.settings).events;
+			expect(events.map((event) => event.beat)).toEqual(Array.from({ length: 16 }, (_, i) => i * 2));
+			const expected = [...chords, ...chords].flatMap(({ shape }) => {
+				const pcs = triadNotes(shape)
+					.map(pitchClass)
+					.sort((a, b) => a - b)
+					.join(' ');
+				return [pcs, pcs];
+			});
+			expect(struck(drill)).toEqual(expected);
+		}
+		expect(faster.settings).toEqual(places.settings);
+	});
+
+	it('runs G major in thirds major, minor, minor, major, major, minor, minor, and says so', () => {
+		expect(G_THIRDS.map((pair) => pair.quality)).toEqual([
+			'major',
+			'minor',
+			'minor',
+			'major',
+			'major',
+			'minor',
+			'minor'
+		]);
+		expect(G_THIRDS.map((pair) => [pair.lower.string, pair.upper.string])).toEqual(Array(7).fill([4, 5]));
+		for (const pair of G_THIRDS) expect(pair.lower.fret - pair.upper.fret).toBe(pair.quality === 'major' ? 1 : 2);
+		const text = thirdsAndSixths.sections.flatMap(paragraphsOf).map((paragraph) => paragraph.text);
+		expect(text.some((line) => line.includes('major, minor, minor, major, major, minor, minor'))).toBe(true);
+		const [table] = thirdsAndSixths.sections.flatMap(figuresOf).filter((figure) => figure.kind === 'table');
+		if (table.kind !== 'table') throw new Error('no table');
+		expect(table.rows.map((row) => row[4].split(',')[0])).toEqual(['I', 'ii', 'iii', 'IV', 'V', 'vi', 'vii°']);
+	});
+
+	it('plays G major in sixths on strings 3 and 1 from the open strings, a major sixth at one fret', () => {
+		expect(G_SIXTHS[0].lower).toMatchObject({ string: 3, fret: 0 });
+		expect(G_SIXTHS[0].upper).toMatchObject({ string: 5, fret: 0 });
+		for (const pair of G_SIXTHS) expect(pair.lower.fret - pair.upper.fret).toBe(pair.quality === 'major' ? 0 : 1);
+		expect(toTheOctave(G_SIXTHS).at(-1)?.lower.fret).toBe(12);
+	});
+
+	it('runs each pair drill up to the octave and back to G, both notes struck together or one at a time', () => {
+		const [together, broken, sixths, faster] = thirdsAndSixths.drills;
+		for (const [drill, pairs] of [
+			[together, G_THIRDS],
+			[sixths, G_SIXTHS]
+		] as const) {
+			const events = buildDrill(drill.settings).events;
+			expect(events).toHaveLength(15);
+			expect(events.every((event) => event.midi.length === 2)).toBe(true);
+			expect(events.map((event) => event.midi[0])).toEqual([
+				...toTheOctave(pairs).map((pair) => pair.lower.note),
+				...pairs.toReversed().map((pair) => pair.lower.note)
+			]);
+		}
+		expect(broken.settings).toMatchObject({ notes: pairsBroken(G_THIRDS) });
+		const notes = buildDrill(broken.settings).events.map((event) => event.midi[0]);
+		expect(notes.slice(0, 4)).toEqual([
+			G_THIRDS[0].lower.note,
+			G_THIRDS[0].upper.note,
+			G_THIRDS[1].lower.note,
+			G_THIRDS[1].upper.note
+		]);
+		expect(faster.settings).toEqual(together.settings);
 	});
 
 	it('changes major to minor, then picks each open chord from its root', () => {
