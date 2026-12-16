@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { figureProblems, figuresOf, isFigure, paragraphsOf, tabLines } from './figures';
-import type { ChordsFigure, FretboardFigure, Section, TabFigure, TableFigure } from './lessons/types';
+import { describeKeyboard, figureName, figureProblems, figuresOf, isFigure, paragraphsOf, tabLines } from './figures';
+import type {
+	ChordsFigure,
+	ExampleFigure,
+	FretboardFigure,
+	KeyboardFigure,
+	Section,
+	TabFigure,
+	TableFigure
+} from './lessons/types';
 
 const em: ChordsFigure = {
 	kind: 'chords',
@@ -37,6 +45,25 @@ const nodes: TableFigure = {
 	caption: 'Two nodes.'
 };
 
+const triad: KeyboardFigure = {
+	kind: 'keyboard',
+	from: 60,
+	to: 72,
+	notes: [
+		{ midi: 67, name: 'G' },
+		{ midi: 60, name: 'C', root: true },
+		{ midi: 64, name: 'E' }
+	],
+	caption: 'C major.',
+	description: 'An octave of keys from middle C'
+};
+const scale: ExampleFigure = {
+	kind: 'example',
+	title: 'C major',
+	detail: 'Up one octave',
+	steps: [{ beats: 1, notes: [60] }, { beats: 1 }, { beats: 1, hit: true }]
+};
+
 describe('sections', () => {
 	const section: Section = { blocks: [{ text: 'One.' }, em, { text: 'Two.', cites: [1] }, line] };
 
@@ -49,7 +76,37 @@ describe('sections', () => {
 
 describe('figureProblems', () => {
 	it('passes figures that draw as written', () => {
-		expect([em, roots, line, nodes].flatMap(figureProblems)).toEqual([]);
+		expect([em, roots, line, nodes, triad, scale].flatMap(figureProblems)).toEqual([]);
+	});
+
+	it('catches a keyboard note that is not drawn or has no name', () => {
+		expect(
+			figureProblems({
+				...triad,
+				notes: [
+					{ midi: 73, name: 'C♯' },
+					{ midi: 62, name: ' ' }
+				]
+			})
+		).toEqual(['C♯: key 73 not drawn', 'key 62 with no name']);
+		expect(figureProblems({ ...triad, to: 60, notes: [] })).toEqual(['keys 60 to 60', 'no marked notes']);
+	});
+
+	it('asks an example for a title, a detail and something to hear', () => {
+		expect(figureProblems({ ...scale, title: '', detail: ' ', steps: [{ beats: 0 }] })).toEqual([
+			'no title',
+			'no detail',
+			'nothing to hear',
+			'step 1: 0 beats'
+		]);
+		expect(figureProblems({ ...scale, bpm: 0, steps: [{ beats: 1, notes: [12] }] })).toEqual([
+			'0 bpm',
+			'step 1: a note off the piano'
+		]);
+	});
+
+	it('names an example by its title and any other figure by its caption', () => {
+		expect([scale, triad].map(figureName)).toEqual(['C major', 'C major.']);
 	});
 
 	it('asks for a caption and a description', () => {
@@ -92,6 +149,12 @@ describe('figureProblems', () => {
 			'bar 1: string 7',
 			'bar 1: slot 8 of 8'
 		]);
+	});
+});
+
+describe('describeKeyboard', () => {
+	it('names the marked notes from low to high after the description, and says which is the root', () => {
+		expect(describeKeyboard(triad)).toBe('An octave of keys from middle C. Marked: C, the root; E; G.');
 	});
 });
 

@@ -3,7 +3,14 @@
 	import LessonFigure from '#lib/components/LessonFigure.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
-	import { aboutMinutes, countDrills, drillMeta, formatScore, lessonInstruments } from '#lib/describe.js';
+	import {
+		aboutMinutes,
+		countDrills,
+		drillMeta,
+		formatScore,
+		lessonInstruments,
+		trackInstrument
+	} from '#lib/describe.js';
 	import { isFigure } from '#lib/figures.js';
 	import { textParts } from '#lib/lesson-text.js';
 	import { drillIds, findLesson } from '#lib/lessons/index.js';
@@ -48,7 +55,7 @@
 				{#if section.heading}<h2>{section.heading}</h2>{/if}
 				{#each section.blocks as block, i (i)}
 					{#if isFigure(block)}
-						<LessonFigure figure={block} />
+						<LessonFigure figure={block} instrument={trackInstrument(data.track.id)} />
 					{:else}
 						<p>
 							{#each textParts(block.text) as part, p (p)}{#if 'lesson' in part}<a

@@ -113,6 +113,31 @@ export const majorScale: Lesson = {
 					cites: [1]
 				},
 				{
+					kind: 'keyboard',
+					from: 60,
+					to: 72,
+					notes: [
+						{ midi: 60, name: 'C', root: true },
+						{ midi: 62, name: 'D' },
+						{ midi: 64, name: 'E' },
+						{ midi: 65, name: 'F' },
+						{ midi: 67, name: 'G' },
+						{ midi: 69, name: 'A' },
+						{ midi: 71, name: 'B' },
+						{ midi: 72, name: 'C', root: true }
+					],
+					caption: 'C major: whole, whole, half, whole, whole, whole, half. The squares are the root.',
+					description: 'One octave of keys from middle C, with the seven white keys of C major marked'
+				},
+				{
+					kind: 'example',
+					title: 'C major',
+					detail: 'Up one octave from middle C and back down',
+					steps: [60, 62, 64, 65, 67, 69, 71, 72, 71, 69, 67, 65, 64, 62]
+						.map((midi) => ({ beats: 1, notes: [midi] }))
+						.concat({ beats: 2, notes: [60] })
+				},
+				{
 					text: 'Each note has a number, its scale degree, counted up from the first. The drills print the degree under every note, because the numbers stay the same in every key while the note names change.',
 					cites: [1]
 				}

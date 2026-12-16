@@ -1,0 +1,45 @@
+import type { LessonDrill, Section, Source } from '../lessons/types';
+
+/** The fixed list of tags, in the order the Library lists its topics. Adding a tag is one line here. */
+export const TAGS = [
+	{ id: 'rhythm', name: 'Rhythm' },
+	{ id: 'notes', name: 'Notes and intervals' },
+	{ id: 'scales', name: 'Scales' },
+	{ id: 'chords', name: 'Chords' },
+	{ id: 'harmony', name: 'Harmony' },
+	{ id: 'melody', name: 'Melody' },
+	{ id: 'form', name: 'Form' },
+	{ id: 'reading', name: 'Reading' },
+	{ id: 'technique', name: 'Technique' }
+] as const;
+
+export type Tag = (typeof TAGS)[number]['id'];
+
+/** The instruments a concept can have a part for, in the order a page offers them. */
+export const PART_INSTRUMENTS = ['keys', 'guitar', 'pad'] as const;
+
+export type PartInstrument = (typeof PART_INSTRUMENTS)[number];
+
+/** How a concept lies on one instrument: its own text and figures, and the drills played on it. */
+export type Part = { sections: Section[]; drills: LessonDrill[] };
+
+/** One idea with one page. It relates to other concepts only through the ones it builds on. */
+export type Concept = {
+	/** Used in the concept's address, so never change one that has shipped. */
+	id: string;
+	title: string;
+	/** Other names, searched and shown under the title, such as "Aeolian". */
+	aka: string[];
+	/** One line for lists and search results. */
+	summary: string;
+	/** One to three, with no repeats. The first is the main tag, which the Library groups by. */
+	tags: Tag[];
+	/** The idea itself: text and figures that are true on any instrument. */
+	sections: Section[];
+	/** Only the instruments the concept covers have a part. */
+	parts: Partial<Record<PartInstrument, Part>>;
+	/** Ids of the concepts this one builds on. "Leads to" is the reverse and is never written down. */
+	buildsOn: string[];
+	/** Every source the concept's text relies on. A paragraph's `cites` count from 1 in this list. */
+	sources: Source[];
+};

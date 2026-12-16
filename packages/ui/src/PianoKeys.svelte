@@ -6,8 +6,9 @@
 	 * - `chord`: part of the chord being played
 	 * - `right` and `wrong`: how the last note on this key was graded
 	 * - `scale`: belongs to the scale or drill, shown as a dot
+	 * - `root` and `tone`: a note a figure points out, its label in a badge: square for the root, round for the rest
 	 */
-	export type KeyMark = 'next' | 'chord' | 'right' | 'wrong' | 'scale';
+	export type KeyMark = 'next' | 'chord' | 'right' | 'wrong' | 'scale' | 'root' | 'tone';
 
 	const NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
 	const BLACK = new Set([1, 3, 6, 8, 10]);
@@ -238,6 +239,38 @@
 
 	.label {
 		pointer-events: none;
+	}
+
+	/* A root is a square and any other pointed-out note a circle, so the two differ in shape as well as fill. */
+	.root .label,
+	.tone .label {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		min-width: 1.375rem;
+		height: 1.375rem;
+		padding: 0 0.25rem;
+		border-radius: 50%;
+		background: var(--fc-bg);
+		color: var(--fc-fg);
+		font: 600 var(--fc-text-xs) / 1 var(--fc-font-ui);
+	}
+
+	.black.tone .label {
+		background: var(--fc-fg);
+		color: var(--fc-bg);
+	}
+
+	.root .label {
+		border-radius: 3px;
+		background: #8a3ffc;
+		color: #fff;
+	}
+
+	.black .label {
+		min-width: 1rem;
+		height: 1rem;
+		padding: 0 0.125rem;
 	}
 
 	.key:focus-visible {
