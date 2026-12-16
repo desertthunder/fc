@@ -3,12 +3,13 @@ import {
 	NOTE_NAMES_SHARP,
 	PATTERNS,
 	type PatternName,
+	pitchClass,
 	type ProgressionName,
 	PROGRESSIONS,
 	RHYTHMS,
 	type RhythmName,
-	type ScaleName,
-	SCALES
+	SCALES,
+	type ScaleName
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import { buildDrill, drillHands, drillTuning, isChordDrill, NECK_FRETS, shuffledOrder } from './build';
@@ -63,6 +64,29 @@ describe('buildDrill: scales', () => {
 	it('handles five-note scales', () => {
 		const drill = buildDrill({ type: 'scale', key: 9, scale: 'minorPentatonic', pattern: 'upDown1' });
 		expect(labels(drill)).toEqual(['A', 'C', 'D', 'E', 'G', 'A', 'G', 'E', 'D', 'C', 'A']);
+	});
+
+	it.each(Object.keys(SCALES) as ScaleName[])('plays %s in every key and pattern, naming each note', (scale) => {
+		const { intervals } = SCALES[scale];
+		for (let key = 0; key < 12; key++) {
+			for (const pattern of Object.keys(PATTERNS) as PatternName[]) {
+				const drill = buildDrill({ type: 'scale', key, scale, pattern });
+				expect(drill.events.length, pattern).toBeGreaterThan(0);
+				for (const event of drill.events) {
+					expect(intervals).toContain(pitchClass(event.midi[0] - key));
+					expect(event.label).toBeTruthy();
+					expect(event.detail).toBeTruthy();
+				}
+			}
+			const up = buildDrill({ type: 'scale', key, scale, pattern: 'upDown1' }).events.slice(0, intervals.length + 1);
+			expect(up.map((event) => event.midi[0] - 48 - key)).toEqual([...intervals, 12]);
+			expect(new Set(up.slice(0, -1).map((event) => event.detail)).size).toBe(intervals.length);
+		}
+	});
+
+	it('names the degrees of a scale without seven notes', () => {
+		const drill = buildDrill({ type: 'scale', key: 0, scale: 'wholeTone', pattern: 'upDown1' });
+		expect(drill.events.slice(0, 6).map((event) => event.detail)).toEqual(['1', '2', '3', '♯4', '♯5', '♭7']);
 	});
 });
 

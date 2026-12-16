@@ -538,9 +538,13 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  * octave lower, note for note, or a root or pedal note held under each chord. `left: 'alone'` gives a scale drill to
  * the left hand, an octave lower.
  *
+ * An ear drill asks questions instead of playing timed events: build it with `buildEarDrill`.
+ *
  * @example buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' }).events[0].label // 'A'
+ * @throws For an ear drill.
  */
 export const buildDrill = (settings: DrillSettings): Drill => {
+	if (settings.type === 'ear') throw new TypeError('An ear drill has questions, not events: use buildEarDrill');
 	const right =
 		settings.type === 'scale'
 			? scaleEvents(settings)

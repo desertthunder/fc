@@ -1,6 +1,7 @@
 import type {
 	CagedForm,
 	Chord,
+	ChordQuality,
 	ChordOrderName,
 	ChordShape,
 	GuitarTuningName,
@@ -207,6 +208,50 @@ export type RhythmDrillSettings = {
 	foot?: FootName;
 };
 
+/** How the two notes of an interval question sound: the second above the first, below it, or both at once. */
+export type IntervalDirection = 'up' | 'down' | 'together';
+
+/** The chord qualities a chord question can ask for. */
+export type EarChordQuality = Extract<
+	ChordQuality,
+	'' | 'm' | 'dim' | 'aug' | 'sus2' | 'sus4' | 'maj7' | '7' | 'm7' | 'm7b5' | 'dim7'
+>;
+
+/** The two chords that end a phrase: V I, IV I, IV V or V vi. */
+export type CadenceName = 'authentic' | 'plagal' | 'half' | 'deceptive';
+
+/**
+ * A drill that plays a sound and asks what it was. It has no tempo, no count-in and no instrument of its own. Its
+ * answers are the buttons the player shows, two to seven of them, and every question is one of them.
+ */
+export type EarDrillSettings = { type: 'ear' } & (
+	| {
+			kind: 'interval';
+			direction: IntervalDirection;
+			/** Semitones, 1 (a minor second) to 12 (an octave). */
+			answers: readonly number[];
+	  }
+	| { kind: 'chord'; answers: readonly EarChordQuality[] }
+	| {
+			/** I, IV, V, I in a major key, then one note of it. */
+			kind: 'degree';
+			/** Scale degrees, 1 to 7. */
+			answers: readonly number[];
+	  }
+	| {
+			/** The I chord of a major key, then another of its chords. */
+			kind: 'chordInKey';
+			/** Scale degrees of the chord's root, 1 to 7, answered with its roman numeral. */
+			answers: readonly number[];
+	  }
+	| { kind: 'scale'; answers: readonly ScaleName[] }
+	| {
+			/** The I chord of a major key, then the two chords of the cadence. */
+			kind: 'cadence';
+			answers: readonly CadenceName[];
+	  }
+);
+
 export type DrillSettings =
 	| ScaleDrillSettings
 	| ChordDrillSettings
@@ -214,7 +259,8 @@ export type DrillSettings =
 	| ChordChangesDrillSettings
 	| TabDrillSettings
 	| FindDrillSettings
-	| RhythmDrillSettings;
+	| RhythmDrillSettings
+	| EarDrillSettings;
 
 /** One step of a strummed chord: an eighth or a sixteenth note, as its pattern has. */
 export type StrumStep = {
