@@ -67,9 +67,11 @@ describe('the lessons', () => {
 				expect(figureProblems(figure), `${lesson.id}: ${figure.caption}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad and everything else on keys', () => {
+	it('plays rhythm drills on the pad, tab drills on guitar and everything else on keys', () => {
 		for (const drill of drills)
-			expect(drill.instrument, drill.id).toBe(drill.settings.type === 'rhythm' ? 'pad' : 'keys');
+			expect(drill.instrument, drill.id).toBe(
+				drill.settings.type === 'rhythm' ? 'pad' : drill.settings.type === 'tab' ? 'guitar' : 'keys'
+			);
 	});
 });
 
@@ -160,10 +162,11 @@ describe('looking things up', () => {
 });
 
 describe('tracks', () => {
-	it('has a keys track and a drums and rhythm track', () => {
+	it('has a keys track, a drums and rhythm track and a guitar playing track', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
-			['drums', 'Drums and rhythm', 4]
+			['drums', 'Drums and rhythm', 4],
+			['guitar-playing', 'Guitar: playing', 2]
 		]);
 	});
 
@@ -187,19 +190,21 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(13);
+		expect(LESSONS).toHaveLength(15);
 	});
 
-	it('keeps keys drills in the keys track and pad drills in the drums track', () => {
+	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
+		const expected = { keys: 'keys', drums: 'pad', 'guitar-playing': 'guitar', 'guitar-concepts': 'guitar' };
 		for (const track of TRACKS) {
 			const instruments = new Set(track.lessons.flatMap((lesson) => lesson.drills.map((drill) => drill.instrument)));
-			expect([...instruments], track.id).toEqual([track.id === 'keys' ? 'keys' : 'pad']);
+			expect([...instruments], track.id).toEqual([expected[track.id]]);
 		}
 	});
 
 	it('finds the track of a lesson or a drill', () => {
 		expect(trackOf('melody-moves')?.id).toBe('keys');
 		expect(trackOf('flams-and-drags/flam')?.id).toBe('drums');
+		expect(trackOf('picking-down-and-up/fifth-position')?.id).toBe('guitar-playing');
 		expect(trackOf('nope')).toBeUndefined();
 	});
 
@@ -208,6 +213,7 @@ describe('tracks', () => {
 		expect(lessonNumber(findLesson('feeling-the-grid')!)).toBe(1);
 		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
 		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
+		expect(lessonNumber(findLesson('picking-down-and-up')!)).toBe(2);
 	});
 });
 
@@ -239,6 +245,49 @@ describe('prerequisite', () => {
 	it('has nothing for a lesson that needs none, or needs one that is not shown', () => {
 		expect(prerequisite(playing.lessons[0], [playing, concepts])).toBeUndefined();
 		expect(prerequisite(concept, [concepts])).toBeUndefined();
+	});
+});
+
+describe('guitar lessons', () => {
+	const guitar = EVERY_TRACK.filter((track) => track.id.startsWith('guitar')).flatMap((track) => track.lessons);
+
+	it('starts at 60 bpm and ends on the first drill again, faster', () => {
+		for (const lesson of guitar) {
+			const first = lesson.drills[0];
+			const last = lesson.drills.at(-1)!;
+			expect(first.bpm, lesson.id).toBe(60);
+			expect(Math.min(...lesson.drills.map((drill) => drill.bpm)), lesson.id).toBe(60);
+			expect(last.settings, lesson.id).toEqual(first.settings);
+			expect(last.bpm, lesson.id).toBeGreaterThan(first.bpm);
+		}
+	});
+
+	it('has three to five drills a lesson', () => {
+		for (const lesson of guitar) {
+			expect(lesson.drills.length, lesson.id).toBeGreaterThanOrEqual(3);
+			expect(lesson.drills.length, lesson.id).toBeLessThanOrEqual(5);
+		}
+	});
+
+	it('picks down and up in turn wherever the picking lesson marks eighth notes', () => {
+		for (const drill of findLesson('picking-down-and-up')!.drills) {
+			const events = buildDrill(drill.settings).events;
+			expect(
+				events.every((event) => event.tab?.stroke),
+				drill.id
+			).toBe(true);
+			for (const event of events) {
+				const onBeat = Number.isInteger(event.beat);
+				expect(event.tab?.stroke, `${drill.id} at beat ${event.beat}`).toBe(onBeat ? 'down' : 'up');
+			}
+		}
+	});
+
+	it('says the stroke marks are the down-bow and up-bow signs', () => {
+		const text = findLesson('picking-down-and-up')!
+			.sections.flatMap(paragraphsOf)
+			.map((p) => p.text);
+		expect(text.some((paragraph) => paragraph.includes('down-bow and up-bow'))).toBe(true);
 	});
 });
 

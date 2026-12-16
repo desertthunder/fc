@@ -4,12 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
 	boardDots,
 	boardRange,
+	chordPass,
+	guitarChordShape,
 	guitarPart,
 	guitarTab,
 	handText,
 	openStrings,
 	positionName,
-	retuneText
+	retuneText,
+	strumBar,
+	strumName
 } from './guitar';
 
 /** Frets 5 to 8 on string 6 picked down and up, then on string 5 with no strokes, in eighth notes. */
@@ -156,5 +160,72 @@ describe('words', () => {
 		expect(positionName(part)).toBe('Fifth position');
 		expect(handText(part, 1)).toBe('Finger 2, upstroke');
 		expect(handText(guitarPart(changes), 0)).toBe('');
+	});
+});
+
+describe('guitarChordShape', () => {
+	it('takes the open shape when a chord has one', () => {
+		expect(guitarChordShape(0, '').frets).toEqual([null, 3, 2, 0, 1, 0]);
+		expect(guitarChordShape(7, '').frets).toEqual([3, 2, 0, 0, 0, 3]);
+	});
+
+	it('takes the lowest movable shape when a chord has no open one', () => {
+		const bFlat = guitarChordShape(10, '');
+		expect(bFlat.frets).toEqual([null, 1, 3, 3, 3, 1]);
+		expect(bFlat.barre).toEqual({ fret: 1, from: 1, to: 5 });
+	});
+});
+
+describe('chord drills on guitar', () => {
+	const strummed = buildDrill({
+		type: 'changes',
+		chords: [{ chord: 'Bb', bars: 2 }, { chord: 'G' }],
+		strum: 'downDownUp'
+	});
+	const progression = buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564' });
+
+	it('holds each chord in its diagram shape and sounds that shape', () => {
+		const part = guitarPart(strummed);
+		expect(part.shapes[0]?.frets).toEqual([null, 1, 3, 3, 3, 1]);
+		expect(part.places[0].map((place) => place.fret)).toEqual([1, 3, 3, 3, 1]);
+		expect(part.midi[0]).toEqual([46, 53, 58, 62, 65]);
+	});
+
+	it('strums to the drill’s pattern, or down on each beat without one', () => {
+		expect(guitarPart(strummed).strokes[0]).toHaveLength(16);
+		const plain = guitarPart(changes).strokes[0];
+		expect(plain).toEqual([0, 1, 2, 3].map((beat) => ({ beat, stroke: 'down' })));
+		expect(guitarPart(spider).strokes.every((steps) => steps.length === 0)).toBe(true);
+	});
+
+	it('shows the diagrams of one time through the chords', () => {
+		expect(chordPass(progression, 0)).toEqual([0, 1, 2, 3]);
+		expect(chordPass(progression, 6)).toEqual([4, 5, 6, 7]);
+		expect(chordPass(strummed, 3)).toEqual([2, 3]);
+		const once = buildDrill({ type: 'chords', key: 0, scale: 'major', order: 'up' });
+		expect(chordPass(once, 3)).toHaveLength(once.events.length);
+	});
+
+	it('gives the bar of strokes being played and the step reached', () => {
+		const part = guitarPart(strummed);
+		const stopped = strumBar(strummed, part, 0, null);
+		expect(stopped).toEqual({ strokes: ['down', 'miss', 'down', 'up', 'down', 'miss', 'down', 'up'], step: undefined });
+		expect(strumBar(strummed, part, 0, 5.6).step).toBe(3);
+		expect(strumBar(changes, guitarPart(changes), 0, 0.2).strokes).toEqual([
+			'down',
+			'miss',
+			'down',
+			'miss',
+			'down',
+			'miss',
+			'down',
+			'miss'
+		]);
+		expect(strumBar(spider, guitarPart(spider), 0, 0).strokes).toEqual([]);
+	});
+
+	it('names the strum pattern', () => {
+		expect(strumName(strummed)).toBe('Down, down up');
+		expect(strumName(changes)).toBe('Down on the beat');
 	});
 });
