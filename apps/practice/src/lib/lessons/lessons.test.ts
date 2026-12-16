@@ -1,6 +1,7 @@
 import { buildDrill, drillTuning } from '@fc/drills';
 import {
 	CHORD_ORDERS,
+	HARMONIC_NODES,
 	chordShape,
 	chordShapes,
 	parseChordSymbol,
@@ -16,6 +17,7 @@ import {
 	type Tuning
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
+import { tabMidi } from '@fc/ui';
 import { figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
 import { linkedLessons } from '../lesson-text';
@@ -56,10 +58,12 @@ import {
 import {
 	BARRE_CHORDS,
 	DROP_D_POWER_CHORDS,
+	E_MINOR_HARMONICS,
 	OCTAVE_SHAPES,
 	OPEN_CHORDS,
 	PENTATONIC_POSITION,
-	POWER_CHORDS
+	POWER_CHORDS,
+	TOUCH_CHORDS
 } from './guitar-playing';
 import type { ChordShape, Lesson, Track } from './types';
 
@@ -217,7 +221,7 @@ describe('tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 13],
+			['guitar-playing', 'Guitar: playing', 15],
 			['guitar-concepts', 'Guitar: concepts', 7]
 		]);
 	});
@@ -242,7 +246,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(33);
+		expect(LESSONS).toHaveLength(35);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -631,6 +635,71 @@ describe('guitar lessons', () => {
 			expect(bars[0].map((event) => event.tab?.pluck)).toEqual(bars[1].map((event) => event.tab?.pluck));
 			expect(bars[0].map((event) => event.tab?.fret)).not.toEqual(bars[1].map((event) => event.tab?.fret));
 		}
+	});
+
+	it('tables every natural harmonic node with the parts the string rings in and its interval', () => {
+		const lesson = findLesson('natural-harmonics')!;
+		const table = lesson.sections.flatMap(figuresOf).find((figure) => figure.kind === 'table')!;
+		expect(table.head).toEqual(['Fret', 'The string rings in', 'Above the open string']);
+		const intervals: Record<number, string> = {
+			12: 'An octave',
+			19: 'An octave and a fifth',
+			24: 'Two octaves',
+			28: 'Two octaves and a major third'
+		};
+		for (const node of HARMONIC_NODES) {
+			const row = table.rows.find((cells) => cells[0].split(/,? and |, /).includes(String(node.fret)));
+			expect(row, `fret ${node.fret}`).toEqual([row![0], `${node.parts} parts`, intervals[node.above]]);
+		}
+	});
+
+	it('says natural harmonics are the violinist’s, and calls fret 12 on strings 3, 2 and 1 an E minor chord', () => {
+		const text = findLesson('natural-harmonics')!
+			.sections.flatMap(paragraphsOf)
+			.map((p) => p.text)
+			.join(' ');
+		expect(text).toContain('same harmonics a violinist plays, at the same fractions of the string');
+		expect(text).toContain('strings 3, 2 and 1 over fret 12');
+		expect(text).toContain('an E minor chord');
+		const sounded = E_MINOR_HARMONICS.map((note) => pitchClass(tabMidi(note)));
+		const em = parseChordSymbol('Em');
+		expect(new Set(sounded)).toEqual(new Set([0, 3, 7].map((interval) => (em.root + interval) % 12)));
+	});
+
+	it('plays only natural harmonics at frets 12, 7 and 5 in the natural harmonics drills', () => {
+		for (const drill of findLesson('natural-harmonics')!.drills) {
+			for (const event of buildDrill(drill.settings).events) {
+				expect(event.tab?.harmonic, drill.id).toBe('natural');
+				expect([12, 7, 5], drill.id).toContain(event.tab!.fret);
+			}
+		}
+	});
+
+	it('touches each note of the held G and C shapes twelve frets higher, plucked with the thumb', () => {
+		const lesson = findLesson('artificial-harmonics')!;
+		const drawn = lesson.sections
+			.flatMap(figuresOf)
+			.flatMap((figure) => (figure.kind === 'chords' ? figure.chords : []));
+		expect(drawn).toEqual(Object.values(TOUCH_CHORDS));
+		for (const drill of [lesson.drills[0], lesson.drills[2]]) {
+			for (const event of buildDrill(drill.settings).events) {
+				const { string, fret, harmonic, touch, pluck } = event.tab!;
+				const held = Math.floor(event.beat / 4) % 2 === 0 ? TOUCH_CHORDS.G : TOUCH_CHORDS.C;
+				expect(held.frets[6 - string], `beat ${event.beat}`).toBe(fret);
+				expect([harmonic, touch, pluck]).toEqual(['artificial', fret + 12, 'p']);
+			}
+		}
+	});
+
+	it('pinches one held note with vibrato in the pinch drill', () => {
+		const events = buildDrill(findDrill('artificial-harmonics/pinch')!.settings).events;
+		expect(events).toHaveLength(4);
+		for (const event of events)
+			expect(event.tab).toMatchObject({ string: 3, fret: 7, harmonic: 'pinch', vibrato: true });
+	});
+
+	it('gives each harmonics lesson three drills', () => {
+		for (const id of ['natural-harmonics', 'artificial-harmonics']) expect(findLesson(id)!.drills).toHaveLength(3);
 	});
 
 	it('says the stroke marks are the down-bow and up-bow signs', () => {

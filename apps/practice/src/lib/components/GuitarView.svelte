@@ -11,6 +11,7 @@
 	import { Fretboard, TabStrip, type TabView } from '@fc/ui';
 	import {
 		boardDots,
+		boardHarmonics,
 		boardRange,
 		type GuitarPart,
 		guitarTab,
@@ -66,6 +67,13 @@
 			tuning
 		})
 	);
+	const harmonics = $derived(
+		boardHarmonics(drill, part, current, {
+			label: (midi) => (settings.dotNames ? drill.names[midi % 12] : undefined),
+			tuning
+		})
+	);
+	const ringing = $derived(part.places.flat().some((place) => place.harmonic));
 	const event = $derived(drill.events[current]);
 	const chords = $derived(part.shapes.some(Boolean));
 	const following = $derived(drill.events[current + 1]?.label);
@@ -148,6 +156,7 @@
 			from={range.from}
 			to={range.to}
 			{dots}
+			{harmonics}
 			names={drill.names}
 			leftHanded={settings.leftHanded}
 			fretWidth={width > 0 && width < NARROW ? 48 : 60} />
@@ -158,6 +167,12 @@
 				</svg>
 				Next note
 			</li>
+			{#if ringing}
+				<li>
+					<svg aria-hidden="true" viewBox="0 0 20 20"><path class="harmonic" d="M10 2 L17 10 L10 18 L3 10 Z" /></svg>
+					Harmonic, touched over the wire
+				</li>
+			{/if}
 			{#if part.position}
 				<li>
 					<svg aria-hidden="true" viewBox="0 0 20 20"><rect class="root" x="3" y="3" width="14" height="14" /></svg>
@@ -267,6 +282,11 @@
 
 	.legend .scale {
 		stroke: var(--fc-fg);
+		stroke-width: 1.5;
+	}
+
+	.legend .harmonic {
+		stroke: var(--fc-cyan);
 		stroke-width: 1.5;
 	}
 

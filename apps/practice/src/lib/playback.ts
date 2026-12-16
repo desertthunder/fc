@@ -46,6 +46,8 @@ export type PlannedSound =
 			midi: number;
 			duration: number;
 			muted: boolean;
+			/** Touched at a node, so it rings as a harmonic at `midi`. */
+			harmonic?: boolean;
 			pitches: GuitarPitch[];
 			/** From 0 to 1. Each string of a strummed chord is quieter than a single note. */
 			level: number;
@@ -79,7 +81,8 @@ const BEND_GLIDE = 0.15;
  * - A progression always gets a bass note on each root, for two beats.
  * - With the guide on, notes and chords are played, and rhythm drills play a pad sound for each hand and the foot.
  * - Tab drills are played on a plucked string. A hammer-on, pull-off or slide moves the string it came from to the
- *   next note without a new pluck, a bend glides up to its pitch, and a palm-muted note stops short.
+ *   next note without a new pluck, a bend glides up to its pitch, a palm-muted note stops short, and a harmonic rings
+ *   pure at the pitch it sounds.
  * - Given `strings`, the guide plucks the other drills' notes and chords on the guitar voice instead of the keys.
  *   Given `strums` too, each chord is strummed on its strokes: a downstroke from the lowest string, an upstroke
  *   across the highest four from the top, and a muted strum as a short click of every string. Each strum rings
@@ -109,7 +112,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 		const time = event.beat * beat;
 		if (event.tab) {
 			if (!guide) continue;
-			const { slurredFrom, bendTo, palmMute = false } = event.tab;
+			const { slurredFrom, bendTo, palmMute = false, harmonic } = event.tab;
 			const end = time + Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
 			if (slurredFrom && ringing) {
 				const glide = slurredFrom === 'slide' ? Math.min(SLIDE_GLIDE, (time - previousTime) / 2) : 0;
@@ -122,6 +125,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 					midi: event.midi[0],
 					duration: end - time,
 					muted: palmMute,
+					...(harmonic ? { harmonic: true } : {}),
 					pitches: [],
 					level: 1
 				};
@@ -227,9 +231,9 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, offBeat: sound.offBeat, bus });
 		else if (sound.kind === 'pad') playPad(engine, sound.sound, { time, bus });
 		else if (sound.kind === 'string') {
-			const { midi, duration, muted, level } = sound;
+			const { midi, duration, muted, harmonic, level } = sound;
 			const pitches = sound.pitches.map((pitch) => ({ ...pitch, time: startTime + pitch.time }));
-			playGuitar(bus.node, midi, { time, duration, muted, pitches, level });
+			playGuitar(bus.node, midi, { time, duration, muted, harmonic, pitches, level });
 		} else engine.tone(sound.midi, { time, duration: sound.duration, voice: sound.voice, gain: sound.gain, bus });
 	}
 

@@ -8,12 +8,14 @@ import {
 	notesOnTheNeck
 } from './guitar-concepts';
 import {
+	artificialHarmonics,
 	barreChords,
 	bendsAndVibrato,
 	fingerpickingPatterns,
 	firstChords,
 	hammerOnsPullOffsAndSlides,
 	minorPentatonic,
+	naturalHarmonics,
 	neckAndOpenStrings,
 	octavesAndTremoloPicking,
 	pickingAcrossStrings,
@@ -77,7 +79,9 @@ export const EVERY_TRACK: readonly Track[] = [
 			barreChords,
 			octavesAndTremoloPicking,
 			pickingAcrossStrings,
-			fingerpickingPatterns
+			fingerpickingPatterns,
+			naturalHarmonics,
+			artificialHarmonics
 		]
 	},
 	{
