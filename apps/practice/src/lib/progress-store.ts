@@ -6,6 +6,7 @@ import {
 	type PracticeData,
 	type Take
 } from './progress';
+import { type Tag, TAGS } from './concepts/types';
 
 /** Where the data is kept in the browser. The format version is inside the data, not in the key. */
 export const STORAGE_KEY = 'fc-practice';
@@ -40,6 +41,10 @@ const scheduleToSaved = (schedule: unknown): string[] =>
 /** Saved drill ids, keeping the first of any repeat and dropping anything that is not an id. */
 const savedIds = (saved: unknown): string[] =>
 	Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === 'string'))] : [];
+
+/** Saved closed topics, dropping any that is not a tag and any repeat. */
+const closedTopics = (saved: unknown): Tag[] =>
+	Array.isArray(saved) ? [...new Set(saved.filter((id): id is Tag => TAGS.some((tag) => tag.id === id)))] : [];
 
 /** Saved guitar switches, each one that is missing or not a true or false taking its default. */
 const guitarSettings = (saved: unknown): GuitarSettings => {
@@ -82,7 +87,8 @@ export const migrate = (saved: unknown): PracticeData => {
 				: fresh.settings.instrument,
 			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
 			staffAboveTab: settings.staffAboveTab === true,
-			guitar: guitarSettings(settings.guitar)
+			guitar: guitarSettings(settings.guitar),
+			closedTopics: closedTopics(settings.closedTopics)
 		}
 	};
 };

@@ -10,7 +10,6 @@
 	import { engine } from '#lib/audio.js';
 	import { chordSearch, ROOT_NAMES } from '#lib/chord-reference.js';
 	import GuitarChords from '#lib/components/GuitarChords.svelte';
-	import ReferenceNav from '#lib/components/ReferenceNav.svelte';
 	import { guitarPart } from '#lib/guitar.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import {
@@ -186,8 +185,6 @@
 			or saved.
 		</p>
 	</div>
-
-	<ReferenceNav current="progressions" />
 
 	<section class="pickers" aria-label="Pick a key and how to play it">
 		<div class="field" role="group" aria-labelledby="key-label">

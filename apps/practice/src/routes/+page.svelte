@@ -1,15 +1,18 @@
 <script lang="ts">
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
-	import { RingMark } from '@fc/ui';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import { onMount } from 'svelte';
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
-	import { conceptOfDrill } from '#lib/concepts/index.js';
-	import { findDrill, LESSONS } from '#lib/lessons/index.js';
+	import { CONCEPTS, conceptDrills, conceptOfDrill } from '#lib/concepts/index.js';
+	import { countDrills } from '#lib/describe.js';
+	import { findDrill } from '#lib/lessons/index.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
-	const firstLesson = resolve('/(app)/concepts/[id]', { id: conceptOfDrill(drill.id)!.id });
+	const first = conceptOfDrill(drill.id)!;
+	const firstHref = resolve('/(app)/concepts/[id]', { id: first.id });
+	const library = resolve('/(app)/library');
 
 	/** Links from before this page was the home for everyone end in `?about`. The page is the same, so drop it. */
 	onMount(() => {
@@ -18,20 +21,20 @@
 
 	const steps = [
 		{
-			title: 'Pick one idea',
-			text: 'A lesson is one concept, explained in a few paragraphs with its sources. Take the next one when the last feels easy.'
+			title: 'Find a concept',
+			text: 'Search the library or browse it by topic. Each concept is explained in a few paragraphs with its sources.'
 		},
 		{
 			title: 'Play it a little, daily',
-			text: 'A lesson comes with three to six drills. I play a few of them a day, in short sittings, instead of one long session.'
+			text: 'A concept comes with a few short drills. I play a few of them a day, in short sittings, instead of one long session.'
 		},
 		{
 			title: 'Get an honest score',
 			text: 'On keys, each take is checked for right notes and for timing against the click. Or switch that off and just play along.'
 		},
 		{
-			title: 'Let it come back',
-			text: 'A drill I fumbled returns the next day. One I played cleanly waits longer. Old basics keep turning up before they fade.'
+			title: 'Save what needs work',
+			text: 'Save a drill to find it again on Saved, with its best score. The ones I played last are listed there too.'
 		}
 	];
 
@@ -61,22 +64,17 @@
 
 <svelte:head>
 	<title>practice: how I keep my basics in shape</title>
-	<meta name="description" content="One idea at a time and a few short drills a day. Free, with nothing to install." />
+	<meta
+		name="description"
+		content="A library of music concepts. Each one has short drills to play along with. Free, with nothing to install." />
 	<meta property="og:title" content="practice: how I keep my basics in shape" />
-	<meta property="og:description" content="One idea at a time and a few short drills a day." />
+	<meta
+		property="og:description"
+		content="A library of music concepts. Each one has short drills to play along with." />
 	<meta property="og:url" content="https://practice.functionalcomposer.dev/" />
 </svelte:head>
 
-<header>
-	<a class="brand" href={resolve('/')}>
-		<span class="mark"><RingMark /></span>
-		<span class="name">practice</span>
-	</a>
-	<a class="quiet" href={resolve('/(app)/lessons')}>Lessons</a>
-	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-	<a class="quiet mono" href="https://functionalcomposer.dev">home</a>
-	<a class="action small" href={resolve('/(app)/saved')}>Open saved drills</a>
-</header>
+<SiteHeader />
 
 <main>
 	<section class="hero">
@@ -84,14 +82,14 @@
 			<h1>How I keep my basics in shape</h1>
 			<p class="lead">
 				I'm Owais, and I make music as functional composer. This is how I structure my practice to stay up to date with
-				my basics: one idea at a time and a few short drills a day.
+				my basics. A library of music concepts. Each one has short drills to play along with.
 			</p>
 			<p class="sub">It's the same setup I use, and it's free for anyone. Nothing to install and no account.</p>
 			<div class="actions">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
-				<a class="action" href={firstLesson}>Start with the first lesson</a>
+				<a class="action" href={firstHref}>Start with {first.title}</a>
+				<a class="action plain" href={library}>See all {CONCEPTS.length} concepts</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				<a class="action plain" href={resolve('/(app)/lessons')}>See all {LESSONS.length} lessons</a>
 			</div>
 		</div>
 		<div class="try"><TryADrill {drill} /></div>
@@ -100,7 +98,7 @@
 	<section aria-labelledby="how">
 		<div class="intro">
 			<h2 id="how">How it works</h2>
-			<p>Practice time is short, so it has to go to the right things. Every lesson runs the same four steps.</p>
+			<p>Practice time is short, so it has to go to the right things. Every concept works the same way.</p>
 		</div>
 		<ol class="steps">
 			{#each steps as step, i (step.title)}
@@ -150,16 +148,16 @@
 			<div>
 				<h3>Nothing else</h3>
 				<p>
-					The lessons are public and the code is open source.
+					The concepts are public and the code is open source.
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 					<a href="https://github.com/desertthunder/fc">Read it on GitHub</a>.
 				</p>
 			</div>
 		</div>
 		<div class="closing">
-			<p>The first lesson has four drills in A minor.</p>
+			<p>{first.title} has {countDrills(conceptDrills(first).length)} in A minor.</p>
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
-			<a class="action" href={firstLesson}>Start with the first lesson</a>
+			<a class="action" href={firstHref}>Start with {first.title}</a>
 		</div>
 	</section>
 </main>
@@ -167,41 +165,6 @@
 <SiteFooter />
 
 <style>
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--fc-space-2) var(--fc-space-6);
-		padding: var(--fc-space-3) var(--fc-space-8);
-		border-bottom: 1px solid var(--fc-line);
-	}
-
-	.brand {
-		flex: 1 1 auto;
-		display: flex;
-		align-items: center;
-		gap: var(--fc-space-2);
-		color: var(--fc-fg);
-		text-decoration: none;
-	}
-
-	.mark {
-		width: 1.75rem;
-	}
-
-	.name {
-		font: 500 1.375rem / 1 var(--fc-font-title);
-	}
-
-	.quiet {
-		color: var(--fc-muted);
-		font-size: var(--fc-text-sm);
-	}
-
-	.mono {
-		font-family: var(--fc-font-mono);
-	}
-
 	a {
 		color: var(--fc-accent);
 	}
@@ -233,12 +196,6 @@
 
 	.action.plain:hover {
 		background: var(--fc-raised);
-	}
-
-	.action.small {
-		height: var(--fc-control);
-		padding: 0 var(--fc-space-3);
-		font-size: var(--fc-text-sm);
 	}
 
 	main {
@@ -430,13 +387,8 @@
 	}
 
 	@media (max-width: 40rem) {
-		header,
 		section {
 			padding-inline: var(--fc-space-4);
-		}
-
-		header .mono {
-			display: none;
 		}
 
 		main {

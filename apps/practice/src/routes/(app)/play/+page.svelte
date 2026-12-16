@@ -29,7 +29,7 @@
 {:else if looked}
 	<main>
 		<h1>No drill here</h1>
-		<p>This address does not name a drill. <a href={resolve('/(app)/lessons')}>Pick one from Lessons.</a></p>
+		<p>This address does not name a drill. <a href={resolve('/(app)/library')}>Pick one from the Library.</a></p>
 	</main>
 {/if}
 

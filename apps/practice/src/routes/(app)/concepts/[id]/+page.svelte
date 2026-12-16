@@ -21,6 +21,7 @@
 	import { headingSlug, textParts } from '#lib/lesson-text.js';
 	import type { Section } from '#lib/lessons/types.js';
 	import { practice } from '#lib/practice.svelte.js';
+	import { libraryHref } from '#lib/search/hrefs.js';
 	import { bestScore, setInstrument } from '#lib/progress.js';
 	import type { PageProps } from './$types';
 
@@ -105,7 +106,10 @@
 			<h1>{concept.title}</h1>
 			{#if concept.aka.length > 0}<p class="aka">Also called {concept.aka.join(', ')}</p>{/if}
 			<ul class="tags" aria-label="Tags">
-				{#each concept.tags as tag (tag)}<li>{tagName(tag)}</li>{/each}
+				{#each concept.tags as tag (tag)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in libraryHref -->
+					<li><a href={libraryHref({ q: '', tag })}>{tagName(tag)}</a></li>
+				{/each}
 			</ul>
 		</header>
 
@@ -239,12 +243,27 @@
 		list-style: none;
 	}
 
-	.tags li {
+	.tags a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.5rem;
 		padding: 0.125rem 0.5rem;
-		border: 1px solid var(--fc-line);
+		border: 1px solid var(--fc-edge);
 		border-radius: var(--fc-radius);
 		font-size: var(--fc-text-sm);
 		color: var(--fc-muted);
+		text-decoration: none;
+		transition: color var(--fc-fast) var(--fc-ease);
+	}
+
+	.tags a:hover {
+		color: var(--fc-fg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tags a {
+			transition: none;
+		}
 	}
 
 	a {
