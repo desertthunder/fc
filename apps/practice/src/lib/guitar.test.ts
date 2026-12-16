@@ -48,6 +48,32 @@ describe('guitarPart', () => {
 		for (const [place] of part.places) expect(place.fret).toBeGreaterThanOrEqual(5);
 	});
 
+	it('plays the strings a tab note is written with at the same time, and writes them in one slot', () => {
+		const octaves = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [{ string: 6, fret: 3, stroke: 'down', with: [{ string: 4, fret: 5 }] }]
+		});
+		const part = guitarPart(octaves);
+		expect(part.places[0]).toEqual([
+			{ string: 6, fret: 3, finger: 1, stroke: 'down' },
+			{ string: 4, fret: 5, finger: 3 }
+		]);
+		expect(part.midi[0]).toEqual([43, 55]);
+		expect(guitarTab(octaves, part).bars[0]).toEqual([
+			{ string: 6, fret: 3, at: 0, stroke: 'down' },
+			{ string: 4, fret: 5, at: 0 }
+		]);
+	});
+
+	it('holds a chord in the form its change names', () => {
+		const barres = buildDrill({ type: 'changes', chords: [{ chord: 'A', form: 'E' }, { chord: 'A' }] });
+		const part = guitarPart(barres);
+		expect(part.shapes[0]?.barre).toEqual({ fret: 5, from: 0, to: 5 });
+		expect(part.places[0].map((place) => place.fret)).toEqual([5, 7, 7, 6, 5, 5]);
+		expect(part.places[1].map((place) => place.fret)).toEqual([0, 2, 2, 2, 0]);
+	});
+
 	it('plays each chord of a chord drill in its usual shape', () => {
 		const part = guitarPart(changes);
 		expect(part.places[0].map((place) => place.fret)).toEqual([0, 2, 2, 0, 0, 0]);

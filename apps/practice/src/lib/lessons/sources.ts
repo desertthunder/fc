@@ -156,6 +156,40 @@ export const SOURCES = {
 		url: 'https://www.guitarworld.com/lessons/how-to-bend-guitar-strings'
 	},
 	vibrato: { title: 'Vibrato', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Vibrato' },
+	barChord: { title: 'Bar chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Bar_chord' },
+	barreChords: {
+		title: 'Barre chords: the 8 movable shapes and how to make them ring',
+		publisher: 'MuseScore',
+		url: 'https://musescore.com/articles/materials/guitar/barre-chords'
+	},
+	betterBarreChords: {
+		title: 'Barre chords are a great way to play nearly all the chords you need: here’s how to play them better',
+		publisher: 'MusicRadar',
+		url: 'https://www.musicradar.com/how-to/better-barre-guitar-chords'
+	},
+	fChord: {
+		title: 'How to play the F chord on guitar',
+		author: 'Dan Macy',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/chords/learn-how-to-play-f-chord-on-guitar'
+	},
+	octaves: {
+		title: 'How to play octaves on the guitar',
+		publisher: 'Riffhard',
+		url: 'https://www.riffhard.com/how-to-play-octaves-on-the-guitar/'
+	},
+	octavesForDummies: {
+		title: 'How to track notes and play songs with octaves on the guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-track-notes-and-play-songs-with-octaves-on-the-guitar-155166/'
+	},
+	tremoloPicking: {
+		title: 'How to master the art of tremolo picking',
+		author: 'Dre DiMura',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/techniques/how-to-master-tremolo-picking'
+	},
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',

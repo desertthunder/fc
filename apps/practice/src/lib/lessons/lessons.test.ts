@@ -2,6 +2,7 @@ import { buildDrill, drillTuning } from '@fc/drills';
 import {
 	CHORD_ORDERS,
 	chordShape,
+	chordShapes,
 	parseChordSymbol,
 	PATTERNS,
 	pitchClass,
@@ -27,7 +28,7 @@ import {
 	trackOf,
 	TRACKS
 } from './index';
-import { DROP_D_POWER_CHORDS, PENTATONIC_POSITION, POWER_CHORDS } from './guitar-playing';
+import { BARRE_CHORDS, DROP_D_POWER_CHORDS, OCTAVE_SHAPES, PENTATONIC_POSITION, POWER_CHORDS } from './guitar-playing';
 import type { ChordShape, Lesson, Track } from './types';
 
 const lessons = LESSONS;
@@ -174,7 +175,7 @@ describe('tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 9]
+			['guitar-playing', 'Guitar: playing', 11]
 		]);
 	});
 
@@ -198,7 +199,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(22);
+		expect(LESSONS).toHaveLength(24);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -436,6 +437,86 @@ describe('guitar lessons', () => {
 			buildDrill(drill.settings).events.some((event) => event.tab?.vibrato && !event.tab.bend)
 		);
 		expect(kinds).toEqual([false, false, false, true, false]);
+	});
+
+	it('draws each barre chord as the player holds it, and holds every chord of its drills in the E or A form', () => {
+		const lesson = findLesson('barre-chords')!;
+		const drawn = lesson.sections
+			.flatMap(figuresOf)
+			.flatMap((figure) => (figure.kind === 'chords' ? figure.chords : []));
+		expect(drawn).toEqual(Object.values(BARRE_CHORDS));
+		const formOf = (shape: ChordShape) => {
+			const { root, quality } = parseChordSymbol(shape.name);
+			return chordShapes('guitar', root, quality).find(
+				(one) =>
+					JSON.stringify([one.frets, one.fingers, one.barre]) ===
+					JSON.stringify([shape.frets, shape.fingers, shape.barre])
+			)?.form;
+		};
+		expect(drawn.map(formOf)).toEqual(['E', 'E', 'A', 'A', 'E', 'A', 'A']);
+		for (const drill of lesson.drills) {
+			const events = buildDrill(drill.settings).events;
+			for (const event of events) expect(event.shape?.barre, `${drill.id}: ${event.label}`).toBeDefined();
+			for (const change of drill.settings.type === 'changes' ? drill.settings.chords : [])
+				expect(['E', 'A'], drill.id).toContain(change.form);
+		}
+	});
+
+	it('says where the index finger lies on a barre and which string most often buzzes', () => {
+		const text = findLesson('barre-chords')!
+			.sections.flatMap(paragraphsOf)
+			.map((p) => p.text)
+			.join(' ');
+		expect(text).toContain('just behind the fret wire');
+		expect(text).toContain('most often buzzes or goes dead is the B string');
+	});
+
+	it('plays every octave as a root and the note two strings over and twelve semitones up, struck down', () => {
+		const lesson = findLesson('octaves-and-tremolo-picking')!;
+		const octaves = lesson.drills.filter((drill) => drill.id.split('/')[1].includes('octaves'));
+		expect(octaves.map((drill) => drill.id.split('/')[1])).toEqual([
+			'octaves-along-strings',
+			'melody-in-octaves',
+			'octaves-along-strings-faster'
+		]);
+		for (const drill of octaves) {
+			for (const event of buildDrill(drill.settings).events) {
+				expect(event.tab?.with, drill.id).toEqual([{ string: event.tab!.string - 2, fret: event.tab!.fret + 2 }]);
+				expect(event.midi[1] - event.midi[0], drill.id).toBe(12);
+				expect(event.tab?.stroke, drill.id).toBe('down');
+			}
+		}
+		const strings = new Set(
+			octaves[0].settings.type === 'tab' ? octaves[0].settings.notes.map((n) => 'string' in n && n.string) : []
+		);
+		expect([...strings]).toEqual([6, 5]);
+	});
+
+	it('shows the string between an octave as muted by finger 1', () => {
+		const lesson = findLesson('octaves-and-tremolo-picking')!;
+		for (const shape of Object.values(OCTAVE_SHAPES)) {
+			const root = shape.frets.findIndex((fret) => fret !== null);
+			expect(shape.fingers[root]).toBe(1);
+			expect(shape.frets[root + 1]).toBeNull();
+			expect(shape.frets[root + 2]).toBe(shape.frets[root]! + 2);
+		}
+		const [figure] = lesson.sections.flatMap(figuresOf).filter((one) => one.kind === 'chords');
+		expect(figure?.kind === 'chords' && figure.note).toContain('Finger 1');
+		expect(figure?.description).toContain('muted by the underside of finger 1');
+	});
+
+	it('tremolo picks sixteenths down and up on one string, then faster', () => {
+		const lesson = findLesson('octaves-and-tremolo-picking')!;
+		const tremolo = lesson.drills.filter((drill) => drill.id.split('/')[1].startsWith('tremolo'));
+		expect(tremolo.map((drill) => drill.bpm)).toEqual([60, 70]);
+		for (const drill of tremolo) {
+			const events = buildDrill(drill.settings).events;
+			expect(new Set(events.map((event) => event.tab?.string)).size, drill.id).toBe(1);
+			events.forEach((event, i) => {
+				expect(event.duration, drill.id).toBe(0.25);
+				expect(event.tab?.stroke, drill.id).toBe(i % 2 === 0 ? 'down' : 'up');
+			});
+		}
 	});
 
 	it('says the stroke marks are the down-bow and up-bow signs', () => {
