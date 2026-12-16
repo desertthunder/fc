@@ -13,6 +13,7 @@ export {
 	type FretPlace,
 	type FretRange,
 	type FretRole,
+	type FretSpan,
 	spokenPlace,
 	stringNumber
 } from './fretboard';

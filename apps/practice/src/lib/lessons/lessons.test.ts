@@ -4,11 +4,13 @@ import {
 	chordShape,
 	chordShapes,
 	parseChordSymbol,
+	noteAt,
 	PATTERNS,
 	pitchClass,
 	PROGRESSIONS,
 	RHYTHMS,
 	SCALES,
+	scalePositions,
 	shapeNotes,
 	TUNINGS,
 	type Tuning
@@ -18,16 +20,25 @@ import { figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
 import { linkedLessons } from '../lesson-text';
 import {
+	AM_FORMS,
+	C_FORMS,
 	chordTones,
 	crossingStart,
+	formPlaces,
+	formSpan,
 	fromTheRoot,
 	HIGH_OCTAVES,
 	intervalPlace,
 	LOW_OCTAVES,
 	LOW_START,
+	MAJOR_POSITIONS,
 	naturalsOn,
 	NECK_INTERVALS,
+	PENTATONIC_CLIMB,
+	PENTATONIC_POSITIONS,
+	sharedPlaces,
 	SMALL_F,
+	thirds,
 	TONE_LABELS
 } from './guitar-concepts';
 import {
@@ -207,7 +218,7 @@ describe('tracks', () => {
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
 			['guitar-playing', 'Guitar: playing', 11],
-			['guitar-concepts', 'Guitar: concepts', 4]
+			['guitar-concepts', 'Guitar: concepts', 7]
 		]);
 	});
 
@@ -231,7 +242,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(28);
+		expect(LESSONS).toHaveLength(31);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -562,7 +573,7 @@ describe('guitar lessons', () => {
 });
 
 describe('guitar concepts lessons', () => {
-	const [chordsInAKey, intervals, notes, building] = EVERY_TRACK.find(
+	const [chordsInAKey, intervals, notes, building, fiveShapes, pentatonic, major] = EVERY_TRACK.find(
 		(track) => track.id === 'guitar-concepts'
 	)!.lessons;
 
@@ -571,6 +582,9 @@ describe('guitar concepts lessons', () => {
 		expect(prerequisite(intervals)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
 		expect(prerequisite(notes)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
 		expect(prerequisite(building)).toEqual({ id: 'first-chords', label: 'Needs playing lesson 3' });
+		expect(prerequisite(fiveShapes)).toEqual({ id: 'barre-chords', label: 'Needs playing lesson 10' });
+		for (const lesson of [pentatonic, major])
+			expect(prerequisite(lesson), lesson.id).toEqual({ id: 'minor-pentatonic', label: 'Needs playing lesson 7' });
 	});
 
 	it('links chords in a key on guitar to the keys lesson that explains it', () => {
@@ -747,6 +761,125 @@ describe('guitar concepts lessons', () => {
 			expect(chordTones(major).find((tone) => tone.string === string)?.tone, major.name).toBe('third');
 			expect(chordTones(minor).find((tone) => tone.string === string)?.tone, minor.name).toBe('third');
 		}
+	});
+
+	const placeKey = ({ string, fret }: { string: number; fret: number }) => `${string}:${fret}`;
+	const fretboards = (lesson: Lesson) =>
+		lesson.sections.flatMap(figuresOf).flatMap((figure) => (figure.kind === 'fretboard' ? [figure] : []));
+
+	it('brackets each form of C major in order up the neck, where neighbors meet on the notes they share', () => {
+		const [figure] = fretboards(fiveShapes);
+		expect(figure.spans?.map((span) => span.label)).toEqual(['C form', 'A form', 'G form', 'E form', 'D form']);
+		expect(figure.spans?.map(({ from, to }) => ({ from, to }))).toEqual(C_FORMS.map(({ shape }) => formSpan(shape)));
+		const dots = new Set(figure.dots.map(placeKey));
+		for (const { form, shape } of C_FORMS) {
+			for (const place of formPlaces(shape)) expect(dots.has(placeKey(place)), `${form} form`).toBe(true);
+		}
+		for (const dot of figure.dots) {
+			const isC = pitchClass(noteAt(TUNINGS.guitar, dot.string, dot.fret)) === 0;
+			expect(dot.role, placeKey(dot)).toBe(isC ? 'root' : 'tone');
+		}
+		C_FORMS.slice(1).forEach(({ shape }, i) => {
+			const previous = C_FORMS[i].shape;
+			const shared = sharedPlaces(previous, shape);
+			expect(shared.length, `${C_FORMS[i].form} to ${C_FORMS[i + 1].form}`).toBeGreaterThan(0);
+			for (const place of shared) expect(place.fret).toBe(formSpan(previous).to);
+			expect(formSpan(shape).from).toBe(formSpan(previous).to);
+		});
+		const drawn = fiveShapes.sections.flatMap(figuresOf).flatMap((one) => (one.kind === 'chords' ? one.chords : []));
+		expect(drawn.map((chord) => chord.frets)).toEqual(C_FORMS.map(({ shape }) => shape.frets));
+	});
+
+	it('holds C, then Am, in each form in CAGED order, a bar a form', () => {
+		const [up, down, minor, faster] = fiveShapes.drills;
+		const formsOf = (drill: (typeof fiveShapes.drills)[number]) =>
+			buildDrill(drill.settings)
+				.events.map((event) => `${event.label} ${event.shape?.form}`)
+				.slice(0, 5);
+		expect(formsOf(up)).toEqual(['C C', 'C A', 'C G', 'C E', 'C D']);
+		expect(formsOf(down)).toEqual(['C D', 'C E', 'C G', 'C A', 'C C']);
+		expect(formsOf(minor)).toEqual(['Am A', 'Am G', 'Am E', 'Am D', 'Am C']);
+		expect(AM_FORMS.map(({ form }) => form)).toEqual(['A', 'G', 'E', 'D', 'C']);
+		expect(faster.settings).toEqual(up.settings);
+	});
+
+	it('draws each position on the chord form it sits on, with every root as a square', () => {
+		for (const [lesson, positions, root] of [
+			[pentatonic, PENTATONIC_POSITIONS, 9],
+			[major, MAJOR_POSITIONS, 7]
+		] as const) {
+			const drawn = fretboards(lesson).filter((figure) => figure.caption.startsWith('Position '));
+			expect(drawn, lesson.id).toHaveLength(5);
+			drawn.forEach((figure, i) => {
+				const { position, chord } = positions[i];
+				expect(figure.caption, lesson.id).toContain(`on the ${position.form} form`);
+				expect(figure.dots.map(placeKey).sort()).toEqual(position.places.map(placeKey).sort());
+				const form = new Set(chord.map(placeKey));
+				for (const dot of figure.dots) {
+					const isRoot = pitchClass(noteAt(TUNINGS.guitar, dot.string, dot.fret)) === root;
+					expect(dot.role, `${figure.caption} ${placeKey(dot)}`).toBe(
+						isRoot ? 'root' : form.has(placeKey(dot)) ? 'tone' : 'scale'
+					);
+					if (dot.role === 'tone') expect(form.has(placeKey(dot))).toBe(true);
+				}
+				for (const place of chord) expect(figure.dots.some((dot) => placeKey(dot) === placeKey(place))).toBe(true);
+			});
+		}
+	});
+
+	it('uses the five CAGED positions, never three notes on every string', () => {
+		expect(PENTATONIC_POSITIONS.map(({ position }) => position)).toEqual(
+			scalePositions(TUNINGS.guitar, 9, 'minorPentatonic')
+		);
+		expect(MAJOR_POSITIONS.map(({ position }) => position)).toEqual(scalePositions(TUNINGS.guitar, 7, 'major'));
+		for (const { position } of MAJOR_POSITIONS) {
+			const perString = [0, 1, 2, 3, 4, 5].map((string) => position.places.filter((p) => p.string === string).length);
+			expect(perString.filter((count) => count === 3).length, position.form).toBeLessThan(6);
+		}
+	});
+
+	it('joins each pentatonic position to the next on the top note of every string', () => {
+		PENTATONIC_POSITIONS.slice(1).forEach(({ position }, i) => {
+			const previous = PENTATONIC_POSITIONS[i].position;
+			for (let string = 0; string < 6; string++) {
+				const top = Math.max(...previous.places.filter((p) => p.string === string).map((p) => p.fret));
+				const bottom = Math.min(...position.places.filter((p) => p.string === string).map((p) => p.fret));
+				expect(bottom, `positions ${i + 1} and ${i + 2}, string index ${string}`).toBe(top);
+			}
+		});
+	});
+
+	it('keeps the position drills inside their positions, and climbs one scale note at a time', () => {
+		for (const [lesson, positions] of [
+			[pentatonic, PENTATONIC_POSITIONS],
+			[major, MAJOR_POSITIONS]
+		] as const) {
+			const inside = new Set(positions.flatMap(({ position }) => position.places.map(placeKey)));
+			for (const drill of lesson.drills) {
+				for (const event of buildDrill(drill.settings).events) {
+					if (!event.tab) throw new Error(`${drill.id} is not a tab drill`);
+					expect(inside.has(placeKey({ string: 6 - event.tab.string, fret: event.tab.fret })), drill.id).toBe(true);
+				}
+			}
+		}
+		const notes = PENTATONIC_CLIMB.map(({ string, fret }) => noteAt(TUNINGS.guitar, 6 - string, fret));
+		const scale = [...new Set(PENTATONIC_POSITIONS.flatMap(({ position }) => position.places.map((p) => p.note)))].sort(
+			(a, b) => a - b
+		);
+		const first = scale.indexOf(notes[0]);
+		expect(notes).toEqual(scale.slice(first, first + notes.length));
+		expect(new Set(PENTATONIC_CLIMB.map(({ string }) => string)).size).toBe(6);
+	});
+
+	it('plays thirds a skipped note apart, up one position and down the next', () => {
+		const [position] = MAJOR_POSITIONS.map(({ position }) => position);
+		const up = thirds(position).map(({ string, fret }) => noteAt(TUNINGS.guitar, 6 - string, fret));
+		const steps = position.places.map((p) => p.note);
+		for (let i = 0; i < up.length; i += 2) {
+			expect(steps.indexOf(up[i + 1]) - steps.indexOf(up[i])).toBe(2);
+		}
+		const pairs = Array.from({ length: up.length / 2 }, (_, i) => thirds(position).slice(2 * i, 2 * i + 2));
+		expect(thirds(position, true)).toEqual(pairs.reverse().flatMap(([low, high]) => [high, low]));
 	});
 
 	it('changes major to minor, then picks each open chord from its root', () => {

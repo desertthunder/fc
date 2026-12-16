@@ -44,6 +44,16 @@
 	/** Every C, E and G up to fret 12. */
 	const cMajor = marks(guitar, [0, 4, 7], 0, 12, (pc) => (pc === 0 ? 'root' : 'tone'));
 
+	/** C major's five CAGED forms up the neck, each bracketed. Neighbors meet on the frets they share. */
+	const cagedSpans = [
+		{ from: 0, to: 3, label: 'C form' },
+		{ from: 3, to: 5, label: 'A form' },
+		{ from: 5, to: 8, label: 'G form' },
+		{ from: 8, to: 10, label: 'E form' },
+		{ from: 10, to: 13, label: 'D form' }
+	];
+	const cMajorTo13 = marks(guitar, [0, 4, 7], 0, 13, (pc) => (pc === 0 ? 'root' : 'tone'));
+
 	/** Fingers for a G major chord, with the rest of the neck faded. */
 	const gChord: FretDot[] = [
 		{ string: 0, fret: 3, role: 'root', label: '2' },
@@ -118,6 +128,18 @@
 <Story name="Whole neck">
 	{#snippet template()}
 		<Fretboard label="Every C, E and G up to fret 12" dots={cMajor} />
+	{/snippet}
+</Story>
+
+<Story name="Brackets">
+	{#snippet template()}
+		<Fretboard label="C major in five forms, bracketed" to={13} dots={cMajorTo13} spans={cagedSpans} />
+	{/snippet}
+</Story>
+
+<Story name="Brackets, left-handed">
+	{#snippet template()}
+		<Fretboard label="C major in five forms, mirrored" to={13} dots={cMajorTo13} spans={cagedSpans} leftHanded />
 	{/snippet}
 </Story>
 

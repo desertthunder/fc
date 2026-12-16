@@ -200,6 +200,36 @@ export const SOURCES = {
 		publisher: 'MusicRadar',
 		url: 'https://www.musicradar.com/how-to/better-barre-guitar-chords'
 	},
+	cagedGuide: {
+		title: "The Guitarist's Guide to the CAGED System",
+		author: 'Mike Cramer',
+		publisher: 'Premier Guitar',
+		url: 'https://www.premierguitar.com/lessons/guitarists-guide-to-caged'
+	},
+	cagedScales: {
+		title: 'Using the CAGED System to Expand Your Guitar Vocabulary',
+		author: 'Robbie Calvo',
+		publisher: 'Yamaha',
+		url: 'https://hub.yamaha.com/guitars/g-how-to/using-the-caged-system-to-expand-your-guitar-vocabulary/'
+	},
+	cagedPentatonic: {
+		title: 'How to get better at guitar using the CAGED system (Part 2)',
+		author: 'David Henriksson',
+		publisher: 'Guitar.com',
+		url: 'https://guitar.com/lessons/beginner/get-better-guitar-caged-system-part-2'
+	},
+	connectPentatonic: {
+		title: 'How to Connect the Pentatonic Patterns on the Guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-connect-the-pentatonic-patterns-on-the-guitar-155542'
+	},
+	majorScalePatterns: {
+		title: 'How to Play the Major Scale as Five Smaller Patterns on the Guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/how-to-play-the-major-scale-as-five-smaller-patterns-on-the-guitar-154768/'
+	},
 	riffhardOctaves: {
 		title: 'How to play octaves on the guitar',
 		publisher: 'Riffhard',
