@@ -98,6 +98,27 @@ export const SOURCES = {
 		publisher: 'Guitar World',
 		url: 'https://www.guitarworld.com/lessons/beginner-lessons/pendulum-strumming'
 	},
+	sixteenthStrums: {
+		title: 'Where to start with funk guitar',
+		author: 'Luke Bowman',
+		publisher: 'Premier Guitar',
+		url: 'https://www.premierguitar.com/lessons/rhythm/how-to-play-funk-guitar'
+	},
+	powerChord: { title: 'Power chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Power_chord' },
+	powerChords: {
+		title: 'How to play power chords',
+		author: 'Chris Bird',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/power-chords'
+	},
+	palmMute: { title: 'Palm mute', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Palm_mute' },
+	dropD: { title: 'Drop D tuning', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Drop_D_tuning' },
+	tuneToDropD: {
+		title: 'Drop D tuning on guitar',
+		author: 'Ben Nemeroff',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/how-to/drop-d-tuning-on-guitar'
+	},
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',

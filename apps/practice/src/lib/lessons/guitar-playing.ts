@@ -653,3 +653,318 @@ export const strumming: Lesson = {
 		)
 	]
 };
+
+export const sixteenthStrums: Lesson = {
+	id: 'sixteenth-strums',
+	title: 'Sixteenth strums and muted strums',
+	summary: 'The same swing at twice the speed, and a strum that clicks instead of ringing.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Sixteenth notes split each beat into four. Count them 1 e & a, 2 e & a, and so on through the bar. In funk and in a lot of rock the strumming hand keeps a steady motion in sixteenths.',
+					cites: [1, 2]
+				},
+				{
+					text: 'The hand swings down on 1, up on e, down on & and up on a. That is the swing of lesson 4 at twice the speed: a full down and up every half beat. A down still always falls on a number or an &, and an up on an e or an a.',
+					cites: [2]
+				}
+			]
+		},
+		{
+			heading: 'A smaller swing',
+			blocks: [
+				{
+					text: 'Twice the speed needs half the size. Strum from the wrist, keep the pick close to the strings, and let the upstroke catch only the top three or four. Start slowly with the metronome and speed up only when every stroke lands in time.',
+					cites: [2]
+				},
+				{
+					text: 'The strum row now has sixteen cells a bar, grouped by beat under 1 e & a. An arrow is a stroke and a dashed cell is a swing that misses, as before.'
+				}
+			]
+		},
+		{
+			heading: 'Muted strums',
+			blocks: [
+				{
+					text: 'A muted strum is a click with no pitch. Keep the chord shape but let the fretting fingers go slack, so they rest on the strings without pressing them down to the frets. The strings are deadened and the strum sounds like a scratch.',
+					cites: [1, 2]
+				},
+				{
+					text: 'The strumming hand does not change: it swings exactly as before. The fretting hand presses for a ringing strum and lets go for a muted one, in time with the swing. If an open string rings through, rest the fingers flatter across the strings.',
+					cites: [2]
+				},
+				{
+					text: 'On beats 2 and 4 a muted strum takes the place of a snare drum, and a bar of strumming starts to sound like a groove. The strum row marks a muted strum with an X.'
+				}
+			]
+		},
+		{
+			heading: 'Three patterns',
+			blocks: [
+				{ text: 'Sixteenths strums on every step: D U D U four times a beat, sixteen strokes a bar.' },
+				{
+					text: 'Muted on 2 and 4 goes back to eighth notes: D U X U D U X U. The downstroke on 2 and on 4 is muted, and the up after it rings again.'
+				},
+				{
+					text: 'Sixteenths, muted on 2 and 4, puts both together: D . D U, X . D U, D . D U, X . D U. Each beat is down on the number, a miss on the e, then down up on & a. On 2 and 4 the down is muted.'
+				},
+				{
+					text: 'When the chord changes, use the muted strum on 4. The fingers are already loose, so let them travel toward the next shape and land it by the downstroke on 1. The strokes after the mute may catch open strings while they move.'
+				}
+			]
+		}
+	],
+	sources: [SOURCES.strum, SOURCES.sixteenthStrums],
+	drills: [
+		changes(
+			'sixteenth-strums/sixteenths',
+			'Sixteenths on one chord',
+			'Em, sixteen strokes a bar. Keep the strokes small and the ups as loud as the downs.',
+			START_BPM,
+			['Em', 'Em', 'Em', 'Em'],
+			'sixteenths'
+		),
+		changes(
+			'sixteenth-strums/muted-two-and-four',
+			'Muted on 2 and 4',
+			'A, in eighths. Let the fingers go slack for the down on 2 and 4, and press again for the up after it.',
+			START_BPM,
+			['A', 'A', 'A', 'A'],
+			'mutedTwoAndFour'
+		),
+		changes(
+			'sixteenth-strums/sixteenths-muted-changes',
+			'Sixteenths muted on 2 and 4, with changes',
+			'Em, C, G and D. Move to the next chord from the muted strum on 4.',
+			START_BPM,
+			['Em', 'C', 'G', 'D'],
+			'sixteenthsMuted'
+		),
+		changes(
+			'sixteenth-strums/sixteenths-faster',
+			'Sixteenths on one chord, faster',
+			'The first drill again. The swing stays small and even.',
+			FASTER_BPM,
+			['Em', 'Em', 'Em', 'Em'],
+			'sixteenths'
+		)
+	]
+};
+
+/** The power chords of lesson 6 in standard tuning, fingered as the player's chord diagrams finger them. */
+export const POWER_CHORDS = {
+	E5: { name: 'E5', frets: [0, 2, null, null, null, null], fingers: [0, 1, 0, 0, 0, 0] },
+	F5: { name: 'F5', frets: [1, 3, null, null, null, null], fingers: [1, 3, 0, 0, 0, 0] },
+	G5: { name: 'G5', frets: [3, 5, null, null, null, null], fingers: [1, 3, 0, 0, 0, 0], base: 3 },
+	C5: { name: 'C5', frets: [null, 3, 5, null, null, null], fingers: [0, 1, 3, 0, 0, 0], base: 3 },
+	D5: { name: 'D5', frets: [null, null, 0, 2, 3, null], fingers: [0, 0, 0, 1, 2, 0] }
+} as const satisfies Record<string, ChordShape>;
+
+/** The same power chords in drop D: one finger across strings 6, 5 and 4. */
+export const DROP_D_POWER_CHORDS = {
+	E5: {
+		name: 'E5',
+		frets: [2, 2, 2, null, null, null],
+		fingers: [1, 1, 1, 0, 0, 0],
+		barre: { fret: 2, from: 0, to: 2 }
+	},
+	F5: {
+		name: 'F5',
+		frets: [3, 3, 3, null, null, null],
+		fingers: [1, 1, 1, 0, 0, 0],
+		barre: { fret: 3, from: 0, to: 2 }
+	},
+	G5: {
+		name: 'G5',
+		frets: [5, 5, 5, null, null, null],
+		fingers: [1, 1, 1, 0, 0, 0],
+		barre: { fret: 5, from: 0, to: 2 },
+		base: 5
+	}
+} as const satisfies Record<string, ChordShape>;
+
+/** E5, F5, G5 and back to F5: the shape moved along string 6, in either tuning. */
+const MOVING_SHAPE = ['E5', 'F5', 'G5', 'F5'];
+
+/** Palm-muted eighths on the open low string, each bar broken by one note that rings: G, then A. */
+const PALM_MUTED_RIFF: TabNote[] = (
+	[
+		[6, 3],
+		[5, 0]
+	] as const
+).flatMap(([string, fret]) => {
+	const chug = (): TabNote => ({ string: 6, fret: 0, length: 0.5, stroke: 'down', palmMute: true });
+	return [chug(), chug(), chug(), chug(), { string, fret, length: 1, stroke: 'down' }, chug(), chug()];
+});
+
+export const powerChords: Lesson = {
+	id: 'power-chords',
+	title: 'Power chords, palm muting and drop D',
+	summary: 'Root and fifth in one movable shape, the picking hand muting the strings, and string 6 tuned down to D.',
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'A power chord is only the root and the fifth, sometimes with the root again an octave up. It leaves out the third, so it is neither major nor minor. It is named by its root and a 5: E5, G5, C5.',
+					cites: [1, 2]
+				},
+				{
+					text: 'Power chords are made for an electric guitar with distortion or overdrive. With distortion the root and fifth sound fuller and heavier, because their overtones line up. If you play through a guitar-to-USB cable, turn up the drive in your amp software for this lesson.',
+					cites: [1]
+				}
+			]
+		},
+		{
+			heading: 'One shape',
+			blocks: [
+				{
+					text: 'Put finger 1 on string 6 at fret 3. That is G, the root. Finger 3 goes two frets higher on string 5, at fret 5, for D, the fifth. Pick only those two strings. That is G5.'
+				},
+				{
+					text: 'The shape does not change when it moves. Slide it down two frets and it is F5, with the root at fret 1. The note under finger 1 names the chord. E5 is the open version: the open low E string is the root, and finger 1 plays B at fret 2 on string 5.'
+				},
+				{
+					text: 'Move the shape across to strings 5 and 4 and the root is on string 5. C5 has finger 1 on string 5 at fret 3 and finger 3 on string 4 at fret 5. Touch the tip of finger 1 against string 6 so it stays quiet if the pick catches it.',
+					cites: [2]
+				},
+				{
+					kind: 'chords',
+					chords: [POWER_CHORDS.E5, POWER_CHORDS.F5, POWER_CHORDS.G5, POWER_CHORDS.C5],
+					note: 'F5 and G5 are one shape, two frets apart. C5 is the same shape a string higher.',
+					caption: 'E5, F5, G5 and C5.',
+					description:
+						'Four chord diagrams, two strings each. E5: low E open, finger 1 on the A string at fret 2. F5: finger 1 on the low E string at fret 1, finger 3 on the A string at fret 3. G5: finger 1 on the low E string at fret 3, finger 3 on the A string at fret 5. C5: finger 1 on the A string at fret 3, finger 3 on the D string at fret 5'
+				}
+			]
+		},
+		{
+			heading: 'i VI VII in E minor',
+			blocks: [
+				{
+					text: 'In E minor the chords on degrees 1, 6 and 7 are Em, C and D. Played as power chords they lose their thirds and become E5, C5 and D5, a move heard in a great many rock riffs.'
+				},
+				{
+					text: 'D5 here starts on the open D string, string 4. Finger 1 plays A on string 3 at fret 2 and finger 2 plays D on string 2 at fret 3: root, fifth and root again. Start the strum on string 4.'
+				},
+				{
+					kind: 'chords',
+					chords: [POWER_CHORDS.E5, POWER_CHORDS.C5, POWER_CHORDS.D5],
+					note: 'E5 to C5: finger 1 moves to string 5 at fret 3. C5 to D5: the shape lifts off and D5 takes the open D string.',
+					caption: 'E5, C5 and D5.',
+					description:
+						'Three chord diagrams. E5: low E open, finger 1 on the A string at fret 2. C5: finger 1 on the A string at fret 3, finger 3 on the D string at fret 5. D5: the D string open, finger 1 on the G string at fret 2, finger 2 on the B string at fret 3'
+				}
+			]
+		},
+		{
+			heading: 'Palm muting',
+			blocks: [
+				{
+					text: 'Rest the side of the picking hand, the edge below the little finger, on the strings just where they leave the bridge saddles, and pick through it. The notes stop short with a thump. This is the chug of rock and metal.',
+					cites: [3, 2]
+				},
+				{
+					text: 'Where the hand sits sets how much it mutes. Nearer the bridge the notes keep more of their pitch. Nearer the neck they turn dull and percussive, and too far from the bridge leaves only a clunk.',
+					cites: [3, 2]
+				},
+				{
+					text: 'Tab marks palm-muted notes P.M., with a dashed line for as long as the muting lasts. Lift the hand off the strings for the notes outside it and let them ring.',
+					cites: [3]
+				},
+				{
+					text: 'Pick palm-muted eighths with downstrokes only. The hand stays in one place on the strings and every chug sounds the same.'
+				},
+				{
+					kind: 'tab',
+					bars: [
+						[
+							...[0, 1, 2, 3].map((at) => ({ string: 6, fret: 0, at, stroke: 'down' as const, palmMute: true })),
+							{ string: 6, fret: 3, at: 4, stroke: 'down' as const },
+							...[6, 7].map((at) => ({ string: 6, fret: 0, at, stroke: 'down' as const, palmMute: true }))
+						],
+						[
+							...[0, 1, 2, 3].map((at) => ({ string: 6, fret: 0, at, stroke: 'down' as const, palmMute: true })),
+							{ string: 5, fret: 0, at: 4, stroke: 'down' as const },
+							...[6, 7].map((at) => ({ string: 6, fret: 0, at, stroke: 'down' as const, palmMute: true }))
+						]
+					],
+					slots: 8,
+					caption: 'Palm-muted eighths on the low E string, with one note in each bar left to ring.',
+					description:
+						'Two bars of tab, every note a downstroke. Bar 1: four palm-muted eighths on the open low E string, G at fret 3 on the low E string for a beat, unmuted, then two more palm-muted eighths. Bar 2: the same, with the open A string in place of the G'
+				}
+			]
+		},
+		{
+			heading: 'Drop D',
+			blocks: [
+				{
+					text: 'Drop D tunes string 6 down a whole step, from E to D. The other five strings stay where they are, so the guitar reads D A D G B E from low to high.',
+					cites: [4]
+				},
+				{
+					text: 'To retune, pick string 6 and turn its tuning peg to lower the note until the tuner reads D. Without a tuner, play it against the open D string, string 4: string 6 should sound the same note an octave lower.',
+					cites: [5]
+				},
+				{
+					text: 'To get back to standard, tune string 6 up until the tuner reads E. By ear, fret string 6 at fret 5 and tune it until it matches the open A string, as in lesson 1.'
+				},
+				{
+					text: 'Now the three lowest strings are D, A and D: a root, its fifth and the root again. Played open they are D5. Lay finger 1 flat across all three at one fret and the power chord moves with it: fret 2 is E5, fret 3 is F5 and fret 5 is G5. One finger moves as fast as the hand does.',
+					cites: [1, 4, 5]
+				},
+				{
+					kind: 'chords',
+					chords: [DROP_D_POWER_CHORDS.E5, DROP_D_POWER_CHORDS.F5, DROP_D_POWER_CHORDS.G5],
+					note: 'In drop D, the moving shape of the first drill is one finger across strings 6, 5 and 4.',
+					caption: 'E5, F5 and G5 in drop D.',
+					description:
+						'Three chord diagrams in drop D. E5: finger 1 across the three lowest strings at fret 2. F5: the same at fret 3. G5: the same at fret 5'
+				},
+				{ text: 'A drill in drop D says so in its title, and the player shows the tuning above the chords.' }
+			]
+		}
+	],
+	sources: [SOURCES.powerChord, SOURCES.powerChords, SOURCES.palmMute, SOURCES.dropD, SOURCES.tuneToDropD],
+	drills: [
+		changes(
+			'power-chords/moving-shape',
+			'One shape along string 6',
+			'E5, F5, G5 and F5. Fingers 1 and 3 keep their shape and only the fret changes.',
+			START_BPM,
+			MOVING_SHAPE
+		),
+		changes(
+			'power-chords/i-vi-vii',
+			'i VI VII in E minor',
+			'E5, C5, D5 and E5. For C5 the shape crosses to string 5, and D5 starts on the open D string.',
+			START_BPM,
+			['E5', 'C5', 'D5', 'E5']
+		),
+		tab(
+			'power-chords/palm-muted-eighths',
+			'Palm-muted eighths against open notes',
+			'Downstrokes all the way. Mute the eighths marked P.M. and lift the hand for G and for A, so they ring.',
+			START_BPM,
+			[...PALM_MUTED_RIFF, ...PALM_MUTED_RIFF]
+		),
+		{
+			...changes(
+				'power-chords/drop-d',
+				'Drop D: the shape on one finger',
+				'Tune string 6 down to D first. E5, F5, G5 and F5 again, now one finger across strings 6, 5 and 4.',
+				START_BPM,
+				MOVING_SHAPE
+			),
+			settings: { type: 'changes', tuning: 'dropD', chords: MOVING_SHAPE.map((chord) => ({ chord })) }
+		},
+		changes(
+			'power-chords/moving-shape-faster',
+			'One shape along string 6, faster',
+			'The first drill again. Each chord lands on the beat, with no gap before it.',
+			FASTER_BPM,
+			MOVING_SHAPE
+		)
+	]
+};

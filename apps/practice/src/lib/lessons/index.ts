@@ -1,4 +1,11 @@
-import { firstChords, neckAndOpenStrings, pickingDownAndUp, strumming } from './guitar-playing';
+import {
+	firstChords,
+	neckAndOpenStrings,
+	pickingDownAndUp,
+	powerChords,
+	sixteenthStrums,
+	strumming
+} from './guitar-playing';
 import { chordsInAKey, fourChords, seventhChords, smoothChanges } from './chords';
 import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from './melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from './rhythm';
@@ -41,7 +48,7 @@ export const EVERY_TRACK: readonly Track[] = [
 		title: 'Guitar: playing',
 		short: 'playing',
 		summary: 'Technique for both hands, from the open strings to harmonics.',
-		lessons: [neckAndOpenStrings, pickingDownAndUp, firstChords, strumming]
+		lessons: [neckAndOpenStrings, pickingDownAndUp, firstChords, strumming, sixteenthStrums, powerChords]
 	},
 	{
 		id: 'guitar-concepts',
