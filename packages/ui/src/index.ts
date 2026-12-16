@@ -55,6 +55,8 @@ export {
 	harmonicTouch,
 	MIN_SLOT_WIDTH,
 	playingOrder,
+	PLUCK_WORDS,
+	type PluckFinger,
 	slurTarget,
 	type Stroke,
 	stringNames,

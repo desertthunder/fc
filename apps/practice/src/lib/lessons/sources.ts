@@ -211,6 +211,51 @@ export const SOURCES = {
 		publisher: 'Guitar World',
 		url: 'https://www.guitarworld.com/lessons/techniques/how-to-master-tremolo-picking'
 	},
+	guitarPicking: {
+		title: 'Guitar picking',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Guitar_picking'
+	},
+	economyPicking: {
+		title: 'Economy picking',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Economy_picking'
+	},
+	stringSkipping: {
+		title: 'String skipping on the guitar',
+		author: 'Desi Serna',
+		publisher: 'Dummies',
+		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/string-skipping-on-the-guitar-143485'
+	},
+	arpeggio: { title: 'Arpeggio', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Arpeggio' },
+	fingerstyle: {
+		title: 'Fingerstyle guitar',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Fingerstyle_guitar'
+	},
+	pima: {
+		title: 'What is PIMA?',
+		author: 'Dan Macy',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/play/what-is-pima'
+	},
+	howToFingerpick: {
+		title: 'How to fingerpick: our tips for improving fingerstyle guitar',
+		publisher: 'Gear4music',
+		url: 'https://www.gear4music.com/blog/how-to-fingerpick/'
+	},
+	fingerstyleTutorial: {
+		title: 'Fingerstyle guitar tutorial: a beginner lesson in fingerpicking',
+		author: 'Chris Bird',
+		publisher: 'Guitar World',
+		url: 'https://www.guitarworld.com/lessons/how-to-fingerpick-on-guitar'
+	},
+	travisPicking: {
+		title: 'Learn the Travis picking guitar technique',
+		author: 'Ben Nemeroff',
+		publisher: 'Fender',
+		url: 'https://www.fender.com/articles/techniques/travis-picking-on-guitar'
+	},
 	readingTab: {
 		title: 'How to read guitar tab',
 		publisher: 'MusicRadar',

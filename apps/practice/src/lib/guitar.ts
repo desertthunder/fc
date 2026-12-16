@@ -7,6 +7,7 @@ import {
 	type StrumPatternName,
 	type StrumStep,
 	strumStepBeat,
+	type TabFinger,
 	type TabMarks,
 	type TabStroke
 } from '@fc/drills';
@@ -24,7 +25,7 @@ import {
 	type Tuning,
 	TUNINGS
 } from '@fc/theory';
-import type { FretDot, FretRange, TabBar, TabPosition } from '@fc/ui';
+import { type FretDot, type FretRange, PLUCK_WORDS, type TabBar, type TabNote, type TabPosition } from '@fc/ui';
 
 /** Where one note is played. `string` is counted as in tab: 1 is the highest string. */
 export type GuitarPlace = {
@@ -33,6 +34,8 @@ export type GuitarPlace = {
 	/** The finger that frets it, 1 to 4, when the drill's position says. */
 	finger?: number;
 	stroke?: TabStroke;
+	/** The picking-hand finger that plucks it, for a fingerpicked note. */
+	pluck?: TabFinger;
 };
 
 /** How a drill is played on the guitar. */
@@ -200,17 +203,14 @@ export type GuitarTab = { bars: TabBar[]; slots: 8 | 16; positions: (TabPosition
 const BEATS_PER_BAR = 4;
 
 /**
- * The drill written as tab, one bar per four beats, with the technique marks a tab drill writes. Bars are split into
- * eighths, or sixteenths when a note starts between two eighths.
+ * The drill written as tab, one bar per four beats, with the technique marks and picking-hand fingers a tab drill
+ * writes. Bars are split into eighths, or sixteenths when a note starts between two eighths.
  *
  * @param strokes Write the pick strokes the drill marks.
  */
 export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {}): GuitarTab => {
 	const slots = drill.events.every((event) => Number.isInteger(event.beat * 2)) ? 8 : 16;
-	const bars: ({ string: number; fret: number; at: number; stroke?: TabStroke } & TabMarks)[][] = Array.from(
-		{ length: Math.max(1, Math.ceil(drill.totalBeats / BEATS_PER_BAR)) },
-		() => []
-	);
+	const bars: TabNote[][] = Array.from({ length: Math.max(1, Math.ceil(drill.totalBeats / BEATS_PER_BAR)) }, () => []);
 	const positions = drill.events.map((event, index) => {
 		const bar = Math.floor(event.beat / BEATS_PER_BAR);
 		const at = Math.round(((event.beat - bar * BEATS_PER_BAR) * slots) / BEATS_PER_BAR);
@@ -230,6 +230,7 @@ export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {
 				fret: place.fret,
 				at,
 				...(strokes && place.stroke ? { stroke: place.stroke } : {}),
+				...(place.pluck ? { pluck: place.pluck } : {}),
 				...marks
 			});
 		}
@@ -337,13 +338,14 @@ export const openStrings = (tuning: Tuning, names: NoteNames = NOTE_NAMES_SHARP)
 export const positionName = (part: GuitarPart): string =>
 	part.lowest < ORDINALS.length ? `${ORDINALS[part.lowest]} position` : `Position at fret ${part.lowest}`;
 
-/** What to do for the event being played, such as "Finger 2, upstroke". */
+/** What to do for the event being played, such as "Finger 2, upstroke" or "Open string, thumb, p". */
 export const handText = (part: GuitarPart, current: number): string => {
 	const places = part.places[current] ?? [];
 	if (places.length !== 1) return '';
 	const [place] = places;
 	const parts = [place.fret === 0 ? 'Open string' : place.finger ? `Finger ${place.finger}` : `Fret ${place.fret}`];
 	if (place.stroke) parts.push(`${place.stroke}stroke`);
+	if (place.pluck) parts.push(PLUCK_WORDS[place.pluck]);
 	return parts.join(', ');
 };
 

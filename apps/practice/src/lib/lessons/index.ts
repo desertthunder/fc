@@ -2,11 +2,13 @@ import { chordsInAKeyOnGuitar, howAChordIsBuilt, intervalsOnTheNeck, notesOnTheN
 import {
 	barreChords,
 	bendsAndVibrato,
+	fingerpickingPatterns,
 	firstChords,
 	hammerOnsPullOffsAndSlides,
 	minorPentatonic,
 	neckAndOpenStrings,
 	octavesAndTremoloPicking,
+	pickingAcrossStrings,
 	pickingDownAndUp,
 	powerChords,
 	sixteenthStrums,
@@ -65,7 +67,9 @@ export const EVERY_TRACK: readonly Track[] = [
 			hammerOnsPullOffsAndSlides,
 			bendsAndVibrato,
 			barreChords,
-			octavesAndTremoloPicking
+			octavesAndTremoloPicking,
+			pickingAcrossStrings,
+			fingerpickingPatterns
 		]
 	},
 	{
