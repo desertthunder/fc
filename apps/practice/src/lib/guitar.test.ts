@@ -181,6 +181,14 @@ describe('chord drills on guitar', () => {
 		expect(strumBar(spider, guitarPart(spider), 0, 0).strokes).toEqual([]);
 	});
 
+	it('gives a bar of sixteen steps for a sixteenth-note pattern', () => {
+		const sixteenths = buildDrill({ type: 'changes', chords: [{ chord: 'E' }], strum: 'sixteenthsMuted' });
+		const bar = strumBar(sixteenths, guitarPart(sixteenths), 0, 1.3);
+		expect(bar.strokes).toHaveLength(16);
+		expect(bar.strokes[4]).toBe('muted');
+		expect(bar.step).toBe(5);
+	});
+
 	it('shows the twelve bars of the blues as one pass, and follows a shuffle by its swung steps', () => {
 		const blues = buildDrill({ type: 'progression', key: 4, scale: 'major', progression: 'blues', strum: 'shuffle' });
 		expect(chordPass(blues, 9)).toEqual([...Array(12).keys()]);

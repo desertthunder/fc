@@ -4,7 +4,6 @@ import {
 	isSwung,
 	type Stroke,
 	STRUM_PATTERNS,
-	STRUM_STEPS,
 	type StrumPatternName,
 	type StrumStep,
 	strumStepBeat,
@@ -320,7 +319,7 @@ export const chordPass = (drill: Drill, current: number): number[] => {
 /** One bar of strumming for the chord being played, and the step reached in it. */
 export type StrumBar = {
 	strokes: Stroke[];
-	/** The step being played, 0 to 7, or `undefined` while stopped or outside the chord. */
+	/** The step being played, from 0, or `undefined` while stopped or outside the chord. */
 	step: number | undefined;
 };
 
@@ -341,13 +340,11 @@ export const strumBar = (drill: Drill, part: GuitarPart, current: number, beat: 
 	const inside = beat !== null && beat >= event.beat && beat < event.beat + event.duration;
 	const bar = inside ? Math.floor((beat - event.beat) / BEATS_PER_BAR) : 0;
 	const start = event.beat + bar * BEATS_PER_BAR;
-	const at = Array.from({ length: STRUM_STEPS }, (_, step) => start + strumStepBeat(step, swing));
+	const { strokes: pattern } = STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'];
+	const at = Array.from({ length: pattern.length }, (_, step) => start + strumStepBeat(step, swing, pattern.length));
 	const strokes = at.map<Stroke>((time) => steps.find((each) => Math.abs(each.beat - time) < 1e-9)?.stroke ?? 'miss');
 	return { strokes, step: inside ? at.filter((time) => time <= beat).length - 1 : undefined };
 };
 
 /** The name of a drill's strum pattern, or of one down strum on each beat when it has none. */
-export const strumName = (drill: Drill): string => {
-	const pattern = drillStrum(drill).strum;
-	return pattern ? STRUM_PATTERNS[pattern].name : STRUM_PATTERNS.onTheBeat.name;
-};
+export const strumName = (drill: Drill): string => STRUM_PATTERNS[drillStrum(drill).strum ?? 'onTheBeat'].name;

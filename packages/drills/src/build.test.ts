@@ -292,6 +292,14 @@ describe('buildDrill: strum patterns', () => {
 		expect(drill.events[0].strum?.[15].beat).toBe(7.5);
 	});
 
+	it('strums sixteenths a quarter of a beat apart', () => {
+		const drill = buildDrill({ type: 'changes', chords: [{ chord: 'E', bars: 2 }], strum: 'sixteenthsMuted' });
+		const strum = drill.events[0].strum ?? [];
+		expect(strum).toHaveLength(32);
+		expect(strum[4]).toEqual({ beat: 1, stroke: 'muted' });
+		expect(strum[31]).toEqual({ beat: 7.75, stroke: 'up' });
+	});
+
 	it('strums each bar of a progression from the bar line', () => {
 		const drill = buildDrill({ type: 'progression', key: 0, scale: 'major', progression: '1564', strum: 'downDownUp' });
 		expect(drill.events[2].strum?.map((step) => step.stroke)).toEqual([

@@ -126,7 +126,10 @@ const strumSteps = (pattern: StrumPatternName | undefined, beat: number, bars: n
 	const { strokes, swing } = STRUM_PATTERNS[pattern];
 	return {
 		strum: Array.from({ length: bars }, (_, bar) =>
-			strokes.map((stroke, step) => ({ beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing), stroke }))
+			strokes.map((stroke, step) => ({
+				beat: beat + bar * BEATS_PER_BAR + strumStepBeat(step, swing, strokes.length),
+				stroke
+			}))
 		).flat()
 	};
 };

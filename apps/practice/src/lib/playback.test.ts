@@ -134,6 +134,27 @@ describe('planPlayback', () => {
 		expect(first[6].time).toBe(1.5);
 	});
 
+	it('plays a muted strum as a short click of every string, which stops the strum before it', () => {
+		const sounds = planPlayback(progression, {
+			bpm: 60,
+			metronome: false,
+			guide: true,
+			strings: progression.events.map(() => [40, 47, 52, 55, 59, 64]),
+			strums: progression.events.map((event) => [
+				{ beat: event.beat, stroke: 'down' as const },
+				{ beat: event.beat + 1, stroke: 'muted' as const },
+				{ beat: event.beat + 1.25, stroke: 'up' as const }
+			])
+		});
+		const first = of(sounds, 'string').filter((sound) => sound.time < 4);
+		expect(first[0]).toMatchObject({ duration: 1, muted: false });
+		const clicks = first.filter((sound) => sound.muted);
+		expect(clicks.map((sound) => sound.midi)).toEqual([40, 47, 52, 55, 59, 64]);
+		expect(clicks[0].time).toBe(1);
+		expect(clicks.every((sound) => sound.duration < 0.1)).toBe(true);
+		expect(first.at(-1)).toMatchObject({ time: 1.25 + 3 * 0.012, midi: 52, muted: false });
+	});
+
 	it('plays tab on a plucked string, carrying slurs and bends without a new pluck', () => {
 		const tab = buildDrill({
 			type: 'tab',
