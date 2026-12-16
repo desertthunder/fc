@@ -1,3 +1,4 @@
+import { chordsInAKeyOnGuitar, intervalsOnTheNeck } from './guitar-concepts';
 import { firstChords, neckAndOpenStrings, pickingDownAndUp, strumming } from './guitar-playing';
 import { chordsInAKey, fourChords, seventhChords, smoothChanges } from './chords';
 import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from './melody-and-scales';
@@ -48,7 +49,7 @@ export const EVERY_TRACK: readonly Track[] = [
 		title: 'Guitar: concepts',
 		short: 'concepts',
 		summary: 'How intervals, chords, scales and keys lie on the neck.',
-		lessons: []
+		lessons: [chordsInAKeyOnGuitar, intervalsOnTheNeck]
 	}
 ];
 

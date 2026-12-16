@@ -14,6 +14,8 @@ import {
 import { describe, expect, it } from 'vitest';
 import { figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
+import { linkedLessons } from '../lesson-text';
+import { crossingStart, intervalPlace, LOW_START, NECK_INTERVALS, SMALL_F } from './guitar-concepts';
 import {
 	drillIds,
 	EVERY_TRACK,
@@ -69,15 +71,25 @@ describe('the lessons', () => {
 				expect(figureProblems(figure), `${lesson.id}: ${figure.caption}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad, tab and chord changes drills on guitar and everything else on keys', () => {
+	it('plays rhythm drills on the pad, every drill of a guitar track on guitar and everything else on keys', () => {
 		for (const drill of drills)
 			expect(drill.instrument, drill.id).toBe(
-				drill.settings.type === 'rhythm'
-					? 'pad'
-					: drill.settings.type === 'tab' || drill.settings.type === 'changes'
-						? 'guitar'
-						: 'keys'
+				drill.settings.type === 'rhythm' ? 'pad' : trackOf(drill.id)?.id.startsWith('guitar') ? 'guitar' : 'keys'
 			);
+		for (const type of ['tab', 'changes', 'find'])
+			for (const drill of drills.filter((drill) => drill.settings.type === type))
+				expect(drill.instrument, drill.id).toBe('guitar');
+	});
+
+	it('links only to lessons that are shown', () => {
+		let links = 0;
+		for (const lesson of lessons)
+			for (const paragraph of lesson.sections.flatMap(paragraphsOf))
+				for (const id of linkedLessons(paragraph.text)) {
+					links++;
+					expect(findLesson(id), `${lesson.id} links to ${id}`).toBeDefined();
+				}
+		expect(links).toBeGreaterThan(0);
 	});
 });
 
@@ -168,11 +180,12 @@ describe('looking things up', () => {
 });
 
 describe('tracks', () => {
-	it('has a keys track, a drums and rhythm track and a guitar playing track', () => {
+	it('has a keys track, a drums and rhythm track and both guitar tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 4]
+			['guitar-playing', 'Guitar: playing', 4],
+			['guitar-concepts', 'Guitar: concepts', 2]
 		]);
 	});
 
@@ -196,7 +209,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(17);
+		expect(LESSONS).toHaveLength(19);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -211,6 +224,7 @@ describe('tracks', () => {
 		expect(trackOf('melody-moves')?.id).toBe('keys');
 		expect(trackOf('flams-and-drags/flam')?.id).toBe('drums');
 		expect(trackOf('picking-down-and-up/fifth-position')?.id).toBe('guitar-playing');
+		expect(trackOf('intervals-on-the-neck/thirds')?.id).toBe('guitar-concepts');
 		expect(trackOf('nope')).toBeUndefined();
 	});
 
@@ -220,6 +234,7 @@ describe('tracks', () => {
 		expect(lessonNumber(findLesson('pentatonic-blues')!)).toBe(9);
 		expect(lessonNumber(findLesson('flams-and-drags')!)).toBe(4);
 		expect(lessonNumber(findLesson('picking-down-and-up')!)).toBe(2);
+		expect(lessonNumber(findLesson('intervals-on-the-neck')!)).toBe(2);
 	});
 });
 
@@ -332,6 +347,85 @@ describe('guitar lessons', () => {
 			.sections.flatMap(paragraphsOf)
 			.map((p) => p.text);
 		expect(text.some((paragraph) => paragraph.includes('down-bow and up-bow'))).toBe(true);
+	});
+});
+
+describe('guitar concepts lessons', () => {
+	const [chordsInAKey, intervals] = EVERY_TRACK.find((track) => track.id === 'guitar-concepts')!.lessons;
+
+	it('names the playing lesson each one needs', () => {
+		expect(prerequisite(chordsInAKey)).toEqual({ id: 'strumming', label: 'Needs playing lesson 4' });
+		expect(prerequisite(intervals)).toEqual({ id: 'picking-down-and-up', label: 'Needs playing lesson 2' });
+	});
+
+	it('links chords in a key on guitar to the keys lesson that explains it', () => {
+		const links = chordsInAKey.sections.flatMap(paragraphsOf).flatMap((paragraph) => linkedLessons(paragraph.text));
+		expect(links).toEqual(['chords-in-a-key']);
+		expect(trackOf('chords-in-a-key')?.id).toBe('keys');
+	});
+
+	it('plays I IV V I and I V vi IV in G, then in C, and draws every chord they play', () => {
+		const played = chordsInAKey.drills.map((drill) =>
+			buildDrill(drill.settings)
+				.events.slice(0, 4)
+				.map((event) => `${event.label} ${event.detail}`)
+				.join(', ')
+		);
+		expect(played.slice(0, 4)).toEqual([
+			'G I, C IV, D V, G I',
+			'G I, D V, Em vi, C IV',
+			'C I, F IV, G V, C I',
+			'C I, G V, Am vi, F IV'
+		]);
+		const drawn = new Set(
+			chordsInAKey.sections.flatMap(figuresOf).flatMap((figure) => (figure.kind === 'chords' ? figure.chords : []))
+		);
+		for (const shape of drawn) {
+			if (shape === SMALL_F) continue;
+			const { root, quality } = parseChordSymbol(shape.name);
+			expect(shape, shape.name).toMatchObject({ frets: guitarChordShape(root, quality).frets });
+		}
+		expect([...drawn].map((shape) => shape.name).sort()).toEqual(['Am', 'C', 'D', 'Em', 'F', 'G']);
+	});
+
+	it('draws F as the top four strings of the barre F the player shows', () => {
+		const barre = guitarChordShape(5, '');
+		expect(barre.barre).toBeDefined();
+		expect(SMALL_F.frets.slice(2)).toEqual(barre.frets.slice(2));
+		expect(SMALL_F.frets.slice(0, 2)).toEqual([null, null]);
+	});
+
+	it('draws each interval with its shape across the B string one fret higher, beside it', () => {
+		const figures = intervals.sections.flatMap(figuresOf);
+		expect(figures).toHaveLength(NECK_INTERVALS.length);
+		for (const [i, { semitones }] of NECK_INTERVALS.entries()) {
+			const figure = figures[i];
+			const low = intervalPlace(LOW_START, semitones);
+			const cross = crossingStart(semitones);
+			const crossed = intervalPlace(cross, semitones);
+			expect(crossed.fret - cross.fret, `${semitones}`).toBe(low.fret - LOW_START.fret + 1);
+			expect(figure.kind === 'fretboard' && figure.dots.length, `${semitones}`).toBe(4);
+			for (const [start, end] of [
+				[LOW_START, low],
+				[cross, crossed]
+			]) {
+				const pitch = (place: { string: number; fret: number }) => TUNINGS.guitar.strings[place.string] + place.fret;
+				expect(pitch(end) - pitch(start), `${semitones}`).toBe(semitones);
+			}
+		}
+	});
+
+	it('asks every interval question it writes, on the strings it names', () => {
+		for (const drill of intervals.drills) {
+			if (drill.settings.type !== 'find') throw new Error(`${drill.id} is not a find drill`);
+			expect(buildDrill(drill.settings).events, drill.id).toHaveLength(drill.settings.find.length);
+		}
+		const across = intervals.drills.find((drill) => drill.id.endsWith('across-the-b-string'))!;
+		if (across.settings.type !== 'find') throw new Error('not a find drill');
+		for (const question of across.settings.find) {
+			expect('from' in question && question.from.string, across.id).toBeGreaterThanOrEqual(3);
+			expect(question.string, across.id).toBe(2);
+		}
 	});
 });
 
