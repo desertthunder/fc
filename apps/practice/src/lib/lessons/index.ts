@@ -1,5 +1,8 @@
 import {
+	bendsAndVibrato,
 	firstChords,
+	hammerOnsPullOffsAndSlides,
+	minorPentatonic,
 	neckAndOpenStrings,
 	pickingDownAndUp,
 	powerChords,
@@ -48,7 +51,17 @@ export const EVERY_TRACK: readonly Track[] = [
 		title: 'Guitar: playing',
 		short: 'playing',
 		summary: 'Technique for both hands, from the open strings to harmonics.',
-		lessons: [neckAndOpenStrings, pickingDownAndUp, firstChords, strumming, sixteenthStrums, powerChords]
+		lessons: [
+			neckAndOpenStrings,
+			pickingDownAndUp,
+			firstChords,
+			strumming,
+			sixteenthStrums,
+			powerChords,
+			minorPentatonic,
+			hammerOnsPullOffsAndSlides,
+			bendsAndVibrato
+		]
 	},
 	{
 		id: 'guitar-concepts',

@@ -27,7 +27,7 @@ import {
 	trackOf,
 	TRACKS
 } from './index';
-import { DROP_D_POWER_CHORDS, POWER_CHORDS } from './guitar-playing';
+import { DROP_D_POWER_CHORDS, PENTATONIC_POSITION, POWER_CHORDS } from './guitar-playing';
 import type { ChordShape, Lesson, Track } from './types';
 
 const lessons = LESSONS;
@@ -174,7 +174,7 @@ describe('tracks', () => {
 		expect(TRACKS.map((track) => [track.id, track.title, track.lessons.length])).toEqual([
 			['keys', 'Keys', 9],
 			['drums', 'Drums and rhythm', 4],
-			['guitar-playing', 'Guitar: playing', 6]
+			['guitar-playing', 'Guitar: playing', 9]
 		]);
 	});
 
@@ -198,7 +198,7 @@ describe('tracks', () => {
 
 	it('puts every lesson in exactly one track', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(19);
+		expect(LESSONS).toHaveLength(22);
 	});
 
 	it('keeps keys drills in the keys track, pad drills in the drums track and guitar drills in the guitar tracks', () => {
@@ -386,6 +386,56 @@ describe('guitar lessons', () => {
 		expect(muted.every((event) => event.tab?.string === 6 && event.tab.fret === 0)).toBe(true);
 		expect(events.some((event) => !event.tab?.palmMute)).toBe(true);
 		expect(events.every((event) => event.tab?.stroke === 'down')).toBe(true);
+	});
+
+	it('marks every A of the pentatonic position as a root, and keeps its drills inside the position', () => {
+		const lesson = findLesson('minor-pentatonic')!;
+		const [board] = lesson.sections.flatMap(figuresOf).filter((figure) => figure.kind === 'fretboard');
+		expect(board?.kind).toBe('fretboard');
+		if (board?.kind !== 'fretboard') return;
+		const guitar = TUNINGS.guitar.strings;
+		expect(board.dots).toHaveLength(PENTATONIC_POSITION.length);
+		for (const dot of board.dots) {
+			const pc = (guitar[dot.string] + dot.fret) % 12;
+			expect({ 0: 'C', 2: 'D', 4: 'E', 7: 'G', 9: 'A' }[pc], `${dot.string} ${dot.fret}`).toBe(dot.label);
+			expect(dot.role, `${dot.string} ${dot.fret}`).toBe(pc === 9 ? 'root' : 'scale');
+		}
+		const places = new Set(PENTATONIC_POSITION.map(([string, fret]) => `${string}:${fret}`));
+		for (const drill of lesson.drills)
+			for (const event of buildDrill(drill.settings).events)
+				expect(places.has(`${event.tab?.string}:${event.tab?.fret}`), drill.id).toBe(true);
+	});
+
+	it('practices each slur on one string, then all of them inside the position', () => {
+		const slurs = findLesson('hammer-ons-pull-offs-and-slides')!.drills.map(
+			(drill) => new Set(buildDrill(drill.settings).events.flatMap((event) => event.tab?.slur ?? []))
+		);
+		expect(slurs.map((set) => [...set])).toEqual([['hammer'], ['pull'], ['slide'], ['pull', 'hammer'], ['hammer']]);
+		for (const drill of findLesson('hammer-ons-pull-offs-and-slides')!.drills) {
+			const events = buildDrill(drill.settings).events;
+			for (const event of events) expect(Boolean(event.tab?.stroke), drill.id).toBe(!event.tab?.slurredFrom);
+		}
+	});
+
+	it('plays the target of every bend fretted just before the bend', () => {
+		const lesson = findLesson('bends-and-vibrato')!;
+		let bends = 0;
+		for (const drill of lesson.drills) {
+			const events = buildDrill(drill.settings).events;
+			events.forEach((event, i) => {
+				if (!event.tab?.bend) return;
+				bends++;
+				const before = events[i - 1];
+				expect(before?.tab?.bend, `${drill.id} at beat ${event.beat}`).toBeUndefined();
+				expect(before?.tab?.string, `${drill.id} at beat ${event.beat}`).toBe(event.tab.string);
+				expect(before?.midi[0], `${drill.id} at beat ${event.beat}`).toBe(event.tab.bendTo);
+			});
+		}
+		expect(bends).toBeGreaterThan(0);
+		const kinds = lesson.drills.map((drill) =>
+			buildDrill(drill.settings).events.some((event) => event.tab?.vibrato && !event.tab.bend)
+		);
+		expect(kinds).toEqual([false, false, false, true, false]);
 	});
 
 	it('says the stroke marks are the down-bow and up-bow signs', () => {

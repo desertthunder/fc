@@ -7,6 +7,7 @@ import {
 	type StrumPatternName,
 	type StrumStep,
 	strumStepBeat,
+	type TabMarks,
 	type TabStroke
 } from '@fc/drills';
 import {
@@ -194,14 +195,14 @@ export type GuitarTab = { bars: TabBar[]; slots: 8 | 16; positions: (TabPosition
 const BEATS_PER_BAR = 4;
 
 /**
- * The drill written as tab, one bar per four beats. Bars are split into eighths, or sixteenths when a note starts
- * between two eighths.
+ * The drill written as tab, one bar per four beats, with the technique marks a tab drill writes. Bars are split into
+ * eighths, or sixteenths when a note starts between two eighths.
  *
  * @param strokes Write the pick strokes the drill marks.
  */
 export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {}): GuitarTab => {
 	const slots = drill.events.every((event) => Number.isInteger(event.beat * 2)) ? 8 : 16;
-	const bars: { string: number; fret: number; at: number; stroke?: TabStroke }[][] = Array.from(
+	const bars: ({ string: number; fret: number; at: number; stroke?: TabStroke } & TabMarks)[][] = Array.from(
 		{ length: Math.max(1, Math.ceil(drill.totalBeats / BEATS_PER_BAR)) },
 		() => []
 	);
@@ -211,12 +212,20 @@ export const guitarTab = (drill: Drill, part: GuitarPart, { strokes = true } = {
 		const notes = part.places[index];
 		if (!bars[bar] || notes.length === 0) return undefined;
 		const first = bars[bar].length;
+		const { slur, bend, vibrato, palmMute } = event.tab ?? {};
+		const marks: TabMarks = {
+			...(slur ? { slur } : {}),
+			...(bend ? { bend } : {}),
+			...(vibrato ? { vibrato } : {}),
+			...(palmMute ? { palmMute } : {})
+		};
 		for (const place of notes) {
 			bars[bar].push({
 				string: place.string,
 				fret: place.fret,
 				at,
-				...(strokes && place.stroke ? { stroke: place.stroke } : {})
+				...(strokes && place.stroke ? { stroke: place.stroke } : {}),
+				...marks
 			});
 		}
 		return { bar, note: first };

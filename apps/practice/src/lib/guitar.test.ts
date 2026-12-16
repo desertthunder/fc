@@ -107,6 +107,25 @@ describe('guitarTab', () => {
 		expect(tab.positions[3]).toEqual({ bar: 0, note: 3 });
 	});
 
+	it('writes the technique marks of a tab drill', () => {
+		const drill = buildDrill({
+			type: 'tab',
+			instrument: 'guitar',
+			notes: [
+				{ string: 3, fret: 5, length: 0.5, stroke: 'down', slur: 'hammer' },
+				{ string: 3, fret: 7, length: 0.5 },
+				{ string: 3, fret: 7, bend: 'full', vibrato: true },
+				{ string: 6, fret: 0, palmMute: true }
+			]
+		});
+		expect(guitarTab(drill, guitarPart(drill)).bars[0]).toEqual([
+			{ string: 3, fret: 5, at: 0, stroke: 'down', slur: 'hammer' },
+			{ string: 3, fret: 7, at: 1 },
+			{ string: 3, fret: 7, at: 2, bend: 'full', vibrato: true },
+			{ string: 6, fret: 0, at: 4, palmMute: true }
+		]);
+	});
+
 	it('leaves the strokes out when they are switched off', () => {
 		const tab = guitarTab(spider, guitarPart(spider), { strokes: false });
 		expect(tab.bars[0].some((note) => note.stroke)).toBe(false);
