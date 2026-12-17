@@ -1,6 +1,6 @@
 {
 	"name": "@fc/theory",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"private": true,
 	"type": "module",
 	"description": "Scales, chords, progressions and riff seeds",
