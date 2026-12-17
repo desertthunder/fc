@@ -1,7 +1,7 @@
 import type { ExampleStep } from './content';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 /** C up to G, then both together. */
 export const FIFTH_UP_THEN_TOGETHER: readonly ExampleStep[] = [
@@ -81,6 +81,28 @@ export const trainingYourEar: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'relative-pitch',
+			'What kind of pitch do the ear drills train?',
+			'Relative pitch: hearing a note against another one. It is common, and it gets better with practice.'
+		),
+		textCard(
+			'perfect-pitch',
+			'What is perfect pitch?',
+			'Naming a note with nothing to compare it to. It is rare. It is also called absolute pitch.'
+		),
+		textCard(
+			'sing',
+			'What do you do before you answer an ear question?',
+			'Sing or hum the sound. Then walk your voice to the home note and count the steps.'
+		),
+		textCard(
+			'move-on',
+			'When do you move on from an ear drill?',
+			'Once you get nine of ten right. Start with the drills that have the fewest answers.'
+		)
 	],
 	sources: [SOURCES.earTraining, SOURCES.relativePitch],
 	drills: []

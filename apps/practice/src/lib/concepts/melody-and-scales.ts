@@ -65,6 +65,23 @@ export const stepsSkipsAndLeaps: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'sequence',
+			'What is a sequence in a melody?',
+			'A phrase played again starting on a different note of the scale. It can climb or fall.'
+		),
+		textCard(
+			'gentlest',
+			'Which move of a sequence is the gentlest?',
+			'Starting the phrase one step lower each bar. Starting it a third higher each bar covers more ground.'
+		),
+		textCard(
+			'third-repeat',
+			'When should a sequence change?',
+			'Usually by the fourth time. After three repeats a listener can predict the next one.'
+		)
+	],
 	sources: [SOURCES.sequences, SOURCES.embellishingTones],
 	drills: [
 		scale(
