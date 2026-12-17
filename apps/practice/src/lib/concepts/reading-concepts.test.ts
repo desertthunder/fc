@@ -73,6 +73,6 @@ describe('the Reading concepts', () => {
 				expect(clefFor(buildDrill(drill.settings)), drill.id).toBe(clef);
 			}
 		}
-		expect(conceptDrills(grandStaff)).toEqual([]);
+		expect(conceptDrills(grandStaff).map((drill) => drill.staff)).toEqual(['grand']);
 	});
 });

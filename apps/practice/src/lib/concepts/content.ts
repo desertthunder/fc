@@ -94,6 +94,11 @@ export type KeyboardNote = {
 	root?: boolean;
 	/** What a screen reader hears after the name, such as "a chord tone". A square says "the root" without it. */
 	says?: string;
+	/**
+	 * The hand that plays it, in a figure of both hands. The key is then marked as the player marks it, L in a
+	 * purple square or R in a blue circle, and the name is read out but not drawn.
+	 */
+	hand?: 'L' | 'R';
 };
 
 /** A stretch of piano keys with some notes marked and named. */
@@ -215,6 +220,9 @@ export type LessonDrill = {
 	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
-	/** The staff a keys drill opens with switched on, to be read from. Left out, the staff starts switched off. */
-	staff?: 'treble' | 'bass';
+	/**
+	 * The staff a keys drill opens with switched on, to be read from. Left out, the staff starts switched off. A drill
+	 * for both hands is always drawn on the grand staff.
+	 */
+	staff?: 'treble' | 'bass' | 'grand';
 };

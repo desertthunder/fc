@@ -9,6 +9,7 @@ import {
 	type ScaleName
 } from '@fc/theory';
 import { SOURCES } from './sources';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 import type { ExampleFigure, KeyboardFigure, LessonDrill } from './content';
 import type { Concept } from './types';
@@ -452,6 +453,28 @@ export const iiVI: Concept = written({
 			]
 		}
 	],
+	keys: [
+		{
+			blocks: [
+				{
+					text: 'In the last drill the left hand plays each root, D, G and C, while the right hand keeps the chords close together. The roots fall a fifth each time, which is the sound of ii V I.'
+				},
+				handsFigure(
+					36,
+					60,
+					[
+						[38, 'D', 'L'],
+						[50, 'D', 'R'],
+						[53, 'F', 'R'],
+						[57, 'A', 'R'],
+						[60, 'C', 'R']
+					],
+					'Dm7 over its root: D in the left hand, D, F, A and C in the right.',
+					'Two octaves of keys from the C two octaves below middle C. The left hand has the low D, and the right hand D, F, A and C an octave above'
+				)
+			]
+		}
+	],
 	sources: [SOURCES.iiVIOpen, SOURCES.iiVI],
 	drills: [
 		progression(
@@ -476,6 +499,12 @@ export const iiVI: Concept = written({
 				chords: ['Bm7b5', 'E7', 'Am7', 'Am7'].map((chord) => ({ chord }))
 			}
 		},
+		bothHands(progression('', '', '', 60, C, 'major', '251', true), {
+			id: 'ii-v-i/c-major-over-roots',
+			title: 'ii V I in C, over roots',
+			note: 'D, G and C in the left hand, Dm7, G7 and Cmaj7 in the right. Keep the common notes held.',
+			left: 'roots'
+		}),
 		guitarProgression('ii-v-i/c-major-guitar', 'ii V I in C', 'Dm7, G7, Cmaj7. One strum on each beat.', 72, C, '251'),
 		guitarProgression(
 			'ii-v-i/d-major-guitar',

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { isTwoHand } from './two-hands';
 import { buildDrill } from '@fc/drills';
 import { pitchClass, RHYTHMS, type ScaleName, SCALES } from '@fc/theory';
 import type { LessonDrill, Paragraph, Section } from './content';
@@ -588,7 +589,7 @@ describe('the harmony concepts', () => {
 
 	it('gives each three or four drills, main tag Harmony, after Chords in a key', () => {
 		for (const concept of harmony) {
-			const played = conceptDrills(concept).filter((drill) => drill.settings.type !== 'ear');
+			const played = conceptDrills(concept).filter((drill) => drill.settings.type !== 'ear' && !isTwoHand(drill));
 			expect(played.length, concept.id).toBeGreaterThanOrEqual(3);
 			expect(played.length, concept.id).toBeLessThanOrEqual(4);
 			expect(mainTag(concept), concept.id).toBe('harmony');
@@ -669,8 +670,9 @@ describe('the harmony moves', () => {
 
 	it('gives each two or three drills, main tag Harmony, after Voice leading', () => {
 		for (const concept of moves) {
-			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(2);
-			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(3);
+			const oneHand = conceptDrills(concept).filter((drill) => !isTwoHand(drill));
+			expect(oneHand.length, concept.id).toBeGreaterThanOrEqual(2);
+			expect(oneHand.length, concept.id).toBeLessThanOrEqual(3);
 			expect(mainTag(concept), concept.id).toBe('harmony');
 		}
 		const ids = CONCEPTS.map((concept) => concept.id);

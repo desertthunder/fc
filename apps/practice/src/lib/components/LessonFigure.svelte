@@ -23,17 +23,26 @@
 
 	let { figure, instrument }: Props = $props();
 
+	const HAND_MARKS: Record<'L' | 'R', KeyMark> = { L: 'leftHand', R: 'rightHand' };
+
 	/** Before the figure is measured, as in the prerendered page, tab draws one bar a line so nothing overflows a phone. */
 	let width = $state(0);
 	const lines = $derived(figure.kind === 'tab' ? tabLines(width, figure.bars, figure.slots ?? 8) : []);
 	const tabText = $derived(figure.kind === 'tab' ? `${figure.description}. ${describeTab(figure.bars)}` : '');
 	const keyMarks = $derived(
 		figure.kind === 'keyboard'
-			? Object.fromEntries(figure.notes.map((note): [number, KeyMark] => [note.midi, note.root ? 'root' : 'tone']))
+			? Object.fromEntries(
+					figure.notes.map((note): [number, KeyMark] => [
+						note.midi,
+						note.hand ? HAND_MARKS[note.hand] : note.root ? 'root' : 'tone'
+					])
+				)
 			: {}
 	);
 	const keyLabels = $derived(
-		figure.kind === 'keyboard' ? Object.fromEntries(figure.notes.map((note) => [note.midi, note.name])) : {}
+		figure.kind === 'keyboard'
+			? Object.fromEntries(figure.notes.map((note) => [note.midi, note.hand ?? note.name]))
+			: {}
 	);
 </script>
 

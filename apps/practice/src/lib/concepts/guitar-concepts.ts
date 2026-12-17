@@ -30,6 +30,7 @@ import {
 import type { FretDot, FretPlace } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
+import { handsFigure } from './two-hands';
 import { written } from './written';
 import type { ChordShape, Figure, FretboardFigure, LessonDrill } from './content';
 import { INTERVALS_KEYS, INVERSIONS_KEYS, NOTE_NAMES_KEYS, TRIADS_KEYS } from './keys-parts';
@@ -1607,7 +1608,29 @@ export const inversions: Concept = written({
 			]
 		}
 	],
-	keys: INVERSIONS_KEYS.sections,
+	keys: [
+		...INVERSIONS_KEYS.sections,
+		{
+			heading: 'Both hands',
+			blocks: [
+				{
+					text: 'The drill plays C, F, G and C with the right hand moving as little as it can: C in root position, F in second inversion and G in first. The left hand plays each root, so the chord keeps its name whichever note is on top.'
+				},
+				handsFigure(
+					48,
+					72,
+					[
+						[53, 'F', 'L'],
+						[60, 'C', 'R'],
+						[65, 'F', 'R'],
+						[69, 'A', 'R']
+					],
+					'F over its root: F in the left hand, C, F and A in the right. C at the bottom puts the right hand in second inversion.',
+					'Two octaves of keys from the C below middle C. The left hand has the F below middle C, and the right hand middle C, F and A'
+				)
+			]
+		}
+	],
 	guitar: [
 		{
 			blocks: [
@@ -1709,7 +1732,20 @@ export const inversions: Concept = written({
 			FASTER_BPM,
 			G_IN_THREE_PLACES
 		),
-		...INVERSIONS_KEYS.drills
+		...INVERSIONS_KEYS.drills,
+		{
+			id: 'inversions-on-keys/c-f-g-over-roots',
+			title: 'C, F and G inversions, over roots',
+			note: 'The right hand keeps C and moves the least it can to each chord. The left hand plays C, F, G and C.',
+			instrument: 'keys',
+			bpm: 60,
+			settings: {
+				type: 'changes',
+				instrument: 'keys',
+				chords: ['C', 'F', 'G', 'C'].map((chord) => ({ chord })),
+				left: 'roots'
+			}
+		}
 	]
 });
 

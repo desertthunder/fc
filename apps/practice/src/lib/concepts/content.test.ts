@@ -17,6 +17,7 @@ import {
 	type Tuning
 } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
+import { isTwoHand } from './two-hands';
 import { tabMidi } from '@fc/ui';
 import { figureName, figureProblems, figuresOf, paragraphsOf } from '../figures';
 import { guitarChordShape } from '../guitar';
@@ -157,9 +158,9 @@ describe('the drills', () => {
 		}
 	});
 
-	it('gives every drill set at most six drills', () => {
+	it('gives every drill set at most six one-hand drills', () => {
 		for (const [set, list] of SETS) {
-			expect(list.length, set).toBeLessThanOrEqual(6);
+			expect(list.filter((drill) => !isTwoHand(drill)).length, set).toBeLessThanOrEqual(6);
 		}
 	});
 

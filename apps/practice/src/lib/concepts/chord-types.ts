@@ -3,6 +3,7 @@ import type { ChordShape, ExampleStep, LessonDrill } from './content';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 
 /** A chord changes drill, one bar a chord. */
@@ -556,7 +557,22 @@ export const slashChords: Concept = written({
 			blocks: [
 				{
 					text: 'The drills put each bass note below the chord. Play it with the lowest finger, or with the left hand, and keep the chord above it as still as you can.'
-				}
+				},
+				{
+					text: 'The last two drills give the bass note to the left hand: the note after the slash, or the root when there is none. The right hand plays only the chord.'
+				},
+				handsFigure(
+					47,
+					72,
+					[
+						[47, 'B', 'L'],
+						[59, 'B', 'R'],
+						[62, 'D', 'R'],
+						[67, 'G', 'R']
+					],
+					'G/B: B in the left hand, G in the right with B at the bottom.',
+					'Keys from the B below the C below middle C up to the C above middle C. The left hand has the low B, and the right hand B, D and G from the B below middle C'
+				)
 			]
 		}
 	],
@@ -595,6 +611,18 @@ export const slashChords: Concept = written({
 			['C', 'B♭/C', 'F/C', 'C'],
 			'keys'
 		),
+		bothHands(changes('', '', '', 60, ['C', 'G/B', 'Am', 'C/G'], 'keys'), {
+			id: 'slash-chords/walk-down-c-over-roots',
+			title: 'C, G/B, Am, C/G, over roots',
+			note: 'The left hand walks C, B, A, G down from the C below middle C. The right hand plays only the chords.',
+			left: 'roots'
+		}),
+		bothHands(changes('', '', '', 60, ['C', 'B♭/C', 'F/C', 'C'], 'keys'), {
+			id: 'slash-chords/pedal-c-over-roots',
+			title: 'C, B♭/C, F/C, C, over roots',
+			note: 'The left hand holds C under every chord. Only the right hand moves.',
+			left: 'roots'
+		}),
 		changes(
 			'slash-chords/walk-down-g',
 			'G, D/F♯, Em, C',
