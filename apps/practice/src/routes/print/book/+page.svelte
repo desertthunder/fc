@@ -17,6 +17,16 @@
 	/** Every source the book cites, listed once at its end. */
 	const sources = bookSources(topics.flatMap((topic) => topic.concepts));
 
+	/** The id of a source's entry in the end list. */
+	const sourceId = (number: number) => `book-source-${number}`;
+
+	/** Each source's entry in the end list by its address, for the citation numbers in the concepts' text. */
+	const byUrl = new Map(
+		sources.flatMap((group) =>
+			group.sources.map(({ source, number }) => [source.url, { id: sourceId(number), number }] as const)
+		)
+	);
+
 	/** Each concept's title by its id, to name the page a source's link goes to. */
 	const titles = new Map(CONCEPTS.map((concept) => [concept.id, concept.title]));
 
@@ -98,7 +108,11 @@
 
 		{#each topic.concepts as concept (concept.id)}
 			<div class="concept">
-				<PrintedConcept {concept} idPrefix="{concept.id}-" mark={conceptMark(concept.id)} />
+				<PrintedConcept
+					{concept}
+					idPrefix="{concept.id}-"
+					mark={conceptMark(concept.id)}
+					sharedSource={(url: string) => byUrl.get(url)} />
 			</div>
 		{/each}
 	{/each}
@@ -107,9 +121,9 @@
 		<h1 id="sources" data-mark={SOURCES_MARK}>Sources</h1>
 		{#each sources as group (group.publisher)}
 			<h2>{group.publisher}</h2>
-			<ol>
-				{#each group.sources as { source, concepts } (source.url)}
-					<li>
+			<ol start={group.sources[0].number}>
+				{#each group.sources as { source, concepts, number } (source.url)}
+					<li id={sourceId(number)}>
 						<span class="title">{source.title}</span>{source.author ? `, ${source.author}` : ''}.
 						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
 						<a href={source.url} rel="external">{shownAddress(source.url)}</a>
@@ -329,12 +343,21 @@
 		break-after: avoid;
 	}
 
+	/* Numbered through the book: a concept's text cites a source by its number here. */
 	.sources ol {
-		display: flex;
-		flex-direction: column;
-		gap: 4pt;
+		padding-left: 22pt;
+		list-style: decimal;
 		font-size: 9.5pt;
 		line-height: 1.4;
+	}
+
+	.sources li + li {
+		margin-top: 4pt;
+	}
+
+	.sources li::marker {
+		color: var(--fc-muted);
+		font-variant-numeric: tabular-nums;
 	}
 
 	.sources li {

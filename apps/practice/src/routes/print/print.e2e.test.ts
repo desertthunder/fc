@@ -70,6 +70,12 @@ it('prints the book in the Library order, each tag before its concepts, then the
 			links.map((link) => link.getAttribute('href')!.slice(1)).filter((id) => !document.getElementById(id))
 		);
 	expect(unlinked).toEqual([]);
+	expect(await page.locator('.concept h2', { hasText: /^Sources$/ }).count()).toBe(0);
+	const citations = await page
+		.locator('.concept sup a')
+		.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+	expect(citations.length).toBeGreaterThan(0);
+	expect(citations.filter((href) => !href?.startsWith('#book-source-'))).toEqual([]);
 	expect(await page.locator('button:not([inert] button)').count()).toBe(0);
 });
 

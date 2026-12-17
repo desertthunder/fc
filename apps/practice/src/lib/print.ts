@@ -17,8 +17,11 @@ export const BOOK_AUTHOR = 'Owais Jamil';
 /** The functional composer home page, which the book's cover and the foot of each page name. */
 export const HOME = 'https://functionalcomposer.dev';
 
-/** A source the book cites, with the concepts that cite it, in the order the book prints them. */
-export type CitedSource = { source: Source; concepts: string[] };
+/**
+ * A source the book cites, with the concepts that cite it, in the order the book prints them. `number` counts from 1
+ * through the whole list, and is the number a concept's text cites it by.
+ */
+export type CitedSource = { source: Source; concepts: string[]; number: number };
 
 /** The sources one publisher holds, by title. */
 export type SourceGroup = { publisher: string; sources: CitedSource[] };
@@ -28,7 +31,7 @@ export type SourceGroup = { publisher: string; sources: CitedSource[] };
  * in alphabetical order. A source is the same source wherever its address is the same.
  */
 export const bookSources = (concepts: readonly Concept[]): SourceGroup[] => {
-	const byUrl = new Map<string, CitedSource>();
+	const byUrl = new Map<string, Omit<CitedSource, 'number'>>();
 	for (const concept of concepts) {
 		for (const source of concept.sources) {
 			const cited = byUrl.get(source.url) ?? { source, concepts: [] };
@@ -36,16 +39,19 @@ export const bookSources = (concepts: readonly Concept[]): SourceGroup[] => {
 			byUrl.set(source.url, cited);
 		}
 	}
-	const groups = new Map<string, CitedSource[]>();
+	const groups = new Map<string, Omit<CitedSource, 'number'>[]>();
 	for (const cited of byUrl.values()) {
 		groups.set(cited.source.publisher, [...(groups.get(cited.source.publisher) ?? []), cited]);
 	}
 	const byName = (a: string, b: string) => a.localeCompare(b, 'en');
+	let number = 0;
 	return [...groups]
 		.sort(([a], [b]) => byName(a, b))
 		.map(([publisher, sources]) => ({
 			publisher,
-			sources: sources.sort((a, b) => byName(a.source.title, b.source.title))
+			sources: sources
+				.sort((a, b) => byName(a.source.title, b.source.title))
+				.map((cited) => ({ ...cited, number: ++number }))
 		}));
 };
 
