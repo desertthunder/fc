@@ -1,5 +1,16 @@
 # @fc/practice
 
+## 0.13.0
+
+### Minor Changes
+
+- 397642c: The Functional Music Theory book ends with a Sources section that lists each cited source once, by publisher, with links to the pages that cite it. The cover shows the functional composer mark, "by Owais Jamil" and functionalcomposer.dev, and the foot of every page names the author and the site. Page numbers in the contents link to their pages.
+- f356414: Group the header into Reference (Chords, Progressions, Scales) and Cards (Flash cards, Oblique), each with a menu and a tab row on its pages.
+
+### Patch Changes
+
+- b6dc57e: Plainer copy on the About page and in Chords in a key, and "License" on Credits.
+
 ## 0.12.1
 
 ### Patch Changes
