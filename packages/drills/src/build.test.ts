@@ -36,6 +36,14 @@ describe('buildDrill: scales', () => {
 		expect(drill.events[7].midi).toEqual([60]);
 	});
 
+	it('starts on middle C an octave up, and refuses any other move', () => {
+		const drill = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', octave: 1 });
+		expect(drill.events.map((event) => event.midi[0]).slice(0, 8)).toEqual([60, 62, 64, 65, 67, 69, 71, 72]);
+		expect(() => buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', octave: 2 as 1 })).toThrow(
+			RangeError
+		);
+	});
+
 	it('rounds the length up to a whole bar and reports the smallest gap', () => {
 		const drill = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1' });
 		expect(drill.totalBeats).toBe(16);

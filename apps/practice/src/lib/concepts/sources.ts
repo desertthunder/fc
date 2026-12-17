@@ -35,6 +35,12 @@ export const SOURCES = {
 	intervals: omt('Intervals', 'Chelsey Hamm and Bryn Hughes', 'chapter/intervals'),
 	romanNumerals: omt('Roman Numerals', undefined, 'chapter/roman-numerals'),
 	seventhChords: omt('Seventh Chords', undefined, 'chapter/seventh-chords'),
+	readingClefs: omt('Reading Clefs', 'Chelsey Hamm', 'chapter/clefs'),
+	keyboardAndGrandStaff: omt(
+		'The Keyboard and the Grand Staff',
+		'Chelsey Hamm',
+		'chapter/the-keyboard-and-grand-staff'
+	),
 	halfAndWholeSteps: omt('Half Steps, Whole Steps, and Accidentals', 'Chelsey Hamm', 'chapter/half-and-whole-steps'),
 	triads: omt('Triads', 'Chelsey Hamm', 'chapter/triads'),
 	chordSymbols: omt('Chord Symbols', 'Megan Lavengood', 'chapter/chord-symbols'),
@@ -461,6 +467,7 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
 	},
+	staff: { title: 'Staff (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Staff_(music)' },
 	circleOfFifths: {
 		title: 'Circle of fifths',
 		publisher: 'Wikipedia',

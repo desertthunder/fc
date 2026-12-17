@@ -227,7 +227,7 @@ export const keySignatures: Concept = written({
 	summary:
 		'The sharps or flats written at the start of each line, their fixed order, and how to tell the key from them.',
 	tags: ['notes', 'reading'],
-	buildsOn: ['half-steps-and-whole-steps', 'major-scale'],
+	buildsOn: ['half-steps-and-whole-steps', 'major-scale', 'staff-and-treble-clef'],
 	sections: [
 		{
 			blocks: [
