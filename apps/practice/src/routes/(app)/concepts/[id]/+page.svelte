@@ -20,6 +20,7 @@
 	import { isFigure } from '#lib/figures.js';
 	import { headingSlug, textParts } from '#lib/lesson-text.js';
 	import type { LessonDrill, Section } from '#lib/lessons/types.js';
+	import { type LookupLink, lookupLink, type LookupPage } from '#lib/lookup-concepts.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { libraryHref } from '#lib/search/hrefs.js';
 	import { bestScore, setInstrument } from '#lib/progress.js';
@@ -62,6 +63,12 @@
 	};
 
 	const conceptHref = (target: Concept) => resolve('/(app)/concepts/[id]', { id: target.id });
+	const LOOKUP_PATHS: Readonly<Record<LookupPage, string>> = {
+		chords: resolve('/(app)/reference/chords'),
+		progressions: resolve('/(app)/reference/progressions'),
+		scales: resolve('/(app)/reference/scales')
+	};
+	const lookupHref = (link: LookupLink) => `${LOOKUP_PATHS[link.page]}${link.search}`;
 	const linkHref = (link: ConceptLink) =>
 		`${conceptHref(link.concept)}${link.on ? `?on=${link.on}` : ''}${link.heading ? `#${link.heading}` : ''}`;
 </script>
@@ -79,7 +86,11 @@
 				<LessonFigure figure={block} instrument={voice} />
 			{:else}
 				<p>
-					{#each textParts(block.text) as text, p (p)}{#if 'lesson' in text}{@const link = linkTarget(
+					{#each textParts(block.text) as text, p (p)}{#if 'lookup' in text}{@const lookup = lookupLink(
+								text.lookup,
+								text.query
+							)}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in lookupHref -->
+							<a href={lookupHref(lookup)}>{lookup.label}</a>{:else if 'lesson' in text}{@const link = linkTarget(
 								text.lesson,
 								text.heading
 							)}{#if link}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in linkHref -->
