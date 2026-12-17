@@ -200,5 +200,6 @@ export const arpeggios: Concept = {
 		}
 	},
 	ear: [],
+	cards: [],
 	sources: [SOURCES.arpeggio, SOURCES.nonchordTone]
 };

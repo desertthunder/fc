@@ -1,16 +1,27 @@
 import type { LessonDrill, Section } from './content';
-import { type Concept, PART_INSTRUMENTS, type Part, type PartInstrument } from './types';
+import { type Card, type Concept, PART_INSTRUMENTS, type Part, type PartInstrument } from './types';
 
 const isPartInstrument = (instrument: string): instrument is PartInstrument =>
 	(PART_INSTRUMENTS as readonly string[]).includes(instrument);
 
+/** A card as a concept writes it: a slug in place of the id, and no concept, which the concept fills in. */
+export type WrittenCard = Omit<Card, 'id' | 'concept'> & {
+	/** The end of the card's id, such as `tritone` in `intervals:tritone`. Never change one that has shipped. */
+	slug: string;
+};
+
+/** A concept's written cards, each with its whole id and the concept's id. */
+export const writtenCards = (concept: string, cards: readonly WrittenCard[]): Card[] =>
+	cards.map(({ slug, ...card }) => ({ id: `${concept}:${slug}`, concept, ...card }));
+
 /** A concept written whole: the idea, the text of each part it has, and every drill in one list. */
-export type WrittenConcept = Omit<Concept, 'aka' | 'sections' | 'parts' | 'ear'> &
+export type WrittenConcept = Omit<Concept, 'aka' | 'sections' | 'parts' | 'ear' | 'cards'> &
 	Partial<Record<PartInstrument, Section[]>> & {
 		aka?: string[];
 		/** The idea: text and figures that are true on any instrument. */
 		sections?: Section[];
 		drills: LessonDrill[];
+		cards?: WrittenCard[];
 	};
 
 /**
@@ -21,6 +32,7 @@ export const written = ({
 	aka = [],
 	sections = [],
 	drills,
+	cards = [],
 	keys,
 	guitar,
 	pad,
@@ -36,5 +48,5 @@ export const written = ({
 		else if (isPartInstrument(drill.instrument)) part(drill.instrument).drills.push(drill);
 		else throw new Error(`${drill.id} is played on ${drill.instrument}`);
 	}
-	return { ...concept, aka, sections, parts, ear };
+	return { ...concept, aka, sections, parts, ear, cards: writtenCards(concept.id, cards) };
 };

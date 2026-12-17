@@ -1,4 +1,4 @@
-import type { LessonDrill, Section, Source } from './content';
+import type { Figure, LessonDrill, Paragraph, Section, Source, TableFigure, TabFigure } from './content';
 
 /** The fixed list of tags, in the order the Library lists its topics. Adding a tag is one line here. */
 export const TAGS = [
@@ -43,8 +43,31 @@ export type Concept = {
 	parts: Partial<Record<PartInstrument, Part>>;
 	/** Drills answered by ear. They sound on whichever instrument is picked, so every part shows them. */
 	ear: LessonDrill[];
+	/** Flash cards written for this concept. Generated cards are not here: they come from the decks. */
+	cards: Card[];
 	/** Ids of the concepts this one builds on. "Leads to" is the reverse and is never written down. */
 	buildsOn: string[];
 	/** Every source the concept's text relies on. A paragraph's `cites` count from 1 in this list. */
 	sources: Source[];
+};
+
+/** A block on a card: a line of text, or one of the figures a concept page draws other than tab and tables. */
+export type CardBlock = Omit<Paragraph, 'cites'> | Exclude<Figure, TabFigure | TableFigure>;
+
+/** One side of a card, read top to bottom. */
+export type CardSide = CardBlock[];
+
+/** A flash card. It belongs to one concept, so it takes that concept's tags, page and parts. */
+export type Card = {
+	/**
+	 * `<concept id>:<slug>` for a written card and `gen:<deck>:<inputs>` for a generated one. Reviews refer to it, so
+	 * never change one that has shipped.
+	 */
+	id: string;
+	/** The id of the concept it belongs to. */
+	concept: string;
+	/** Set when the card belongs to one of the concept's parts, and shows only when the site is on that instrument. */
+	instrument?: PartInstrument;
+	front: CardSide;
+	back: CardSide;
 };

@@ -210,6 +210,7 @@ const concept = (id: string, buildsOn: string[] = [], tags: Tag[] = ['scales']):
 	sections: [],
 	parts: {},
 	ear: [],
+	cards: [],
 	buildsOn,
 	sources: []
 });

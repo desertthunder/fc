@@ -276,6 +276,7 @@ export const majorScale: Concept = {
 		}
 	},
 	ear: [],
+	cards: [],
 	sources: [SOURCES.majorScales, SOURCES.cagedScales, SOURCES.majorScalePatterns, SOURCES.pentatonicScale]
 };
 
@@ -477,6 +478,7 @@ export const naturalMinor: Concept = {
 		}
 	},
 	ear: MINOR_EAR_DRILLS,
+	cards: [],
 	sources: [SOURCES.minorScales, SOURCES.relativeKey, SOURCES.minorScalesOnGuitar]
 };
 
@@ -527,6 +529,7 @@ export const harmonicAndMelodicMinor: Concept = {
 		}
 	},
 	ear: [],
+	cards: [],
 	sources: [SOURCES.minorScales]
 };
 
@@ -786,6 +789,7 @@ export const pentatonicScales: Concept = {
 		}
 	},
 	ear: [],
+	cards: [],
 	sources: [
 		SOURCES.pentatonic,
 		SOURCES.modes,
@@ -908,5 +912,6 @@ export const bluesScale: Concept = {
 		}
 	},
 	ear: [],
+	cards: [],
 	sources: [SOURCES.pentatonic, SOURCES.bluesScale]
 };
