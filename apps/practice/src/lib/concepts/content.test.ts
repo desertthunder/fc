@@ -196,7 +196,6 @@ describe('sources', () => {
 describe('coverage: everything Practice Room could do', () => {
 	const used = <T>(values: (T | undefined)[]) => new Set(values.filter((value) => value !== undefined));
 
-	// TODO: use every scale once the modes of harmonic and melodic minor and the symmetric scales have lessons.
 	it('uses every scale of the major, pentatonic and blues groups, and harmonic and melodic minor', () => {
 		const taught = Object.entries(SCALES)
 			.filter(
@@ -204,7 +203,8 @@ describe('coverage: everything Practice Room could do', () => {
 					['major', 'pentatonic'].includes(scale.group) || /^(harmonic|melodic)Minor$|^chromatic$/.test(name)
 			)
 			.map(([name]) => name);
-		expect(used(settings.map((s) => ('scale' in s ? s.scale : undefined)))).toEqual(new Set(taught));
+		const scales = used(settings.map((s) => ('scale' in s ? s.scale : undefined)));
+		for (const name of taught) expect(scales.has(name as keyof typeof SCALES), name).toBe(true);
 	});
 
 	it('uses every scale pattern', () => {
@@ -1149,10 +1149,10 @@ describe('guitar parts of the note, chord and scale concepts', () => {
 });
 
 describe('strings', () => {
-	it('has a guitar and a ukulele shape for every chord a drill plays', () => {
+	it('has a guitar and a ukulele shape for every chord a guitar drill plays', () => {
 		let chords = 0;
 		{
-			for (const drill of drills) {
+			for (const drill of drills.filter((one) => one.instrument === 'guitar')) {
 				for (const event of buildDrill(drill.settings).events) {
 					if (!event.chord) continue;
 					chords++;

@@ -43,6 +43,7 @@ export const SOURCES = {
 	),
 	halfAndWholeSteps: omt('Half Steps, Whole Steps, and Accidentals', 'Chelsey Hamm', 'chapter/half-and-whole-steps'),
 	triads: omt('Triads', 'Chelsey Hamm', 'chapter/triads'),
+	chordSymbols: omt('Chord Symbols', 'Megan Lavengood', 'chapter/chord-symbols'),
 	fourChordSchemas: omt('Four-Chord Schemas', 'Bryn Hughes and Megan Lavengood', 'chapter/4-chord-schemas'),
 	glossary: omt('Glossary', undefined, 'back-matter/glossary'),
 	popRhythm: omt(
@@ -84,6 +85,37 @@ export const SOURCES = {
 	chordChart: { title: 'Chord chart', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chord_chart' },
 	repeatSign: { title: 'Repeat sign', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Repeat_sign' },
 	tablature: { title: 'Tablature', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tablature' },
+	collections: omt(
+		'Collections',
+		'Mark Gotham, Megan Lavengood, Brian Moseley and Kris Shaffer',
+		'chapter/collections'
+	),
+	jazzScale: { title: 'Jazz scale', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Jazz_scale' },
+	octatonicScale: {
+		title: 'Octatonic scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Octatonic_scale'
+	},
+	harmonicMinorScale: {
+		title: 'Harmonic minor scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Harmonic_minor_scale'
+	},
+	harmonicMajorScale: {
+		title: 'Harmonic major scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Harmonic_major_scale'
+	},
+	doubleHarmonicScale: {
+		title: 'Double harmonic scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Double_harmonic_scale'
+	},
+	hungarianMinorScale: {
+		title: 'Hungarian minor scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Hungarian_minor_scale'
+	},
 	tuplet: { title: 'Tuplet', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tuplet' },
 	polyrhythm: { title: 'Polyrhythm', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polyrhythm' },
 	timeSignature: {
@@ -361,6 +393,38 @@ export const SOURCES = {
 		url: 'https://en.wikipedia.org/wiki/Call_and_response_(music)'
 	},
 	harmonization: { title: 'Harmonization', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Harmonization' },
+	diminishedTriad: {
+		title: 'Diminished triad',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Diminished_triad'
+	},
+	augmentedTriad: {
+		title: 'Augmented triad',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Augmented_triad'
+	},
+	suspendedChord: {
+		title: 'Suspended chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Suspended_chord'
+	},
+	addedToneChord: {
+		title: 'Added tone chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Added_tone_chord'
+	},
+	extendedChord: {
+		title: 'Extended chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Extended_chord'
+	},
+	slashChord: { title: 'Slash chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Slash_chord' },
+	earTraining: { title: 'Ear training', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ear_training' },
+	relativePitch: {
+		title: 'Relative pitch',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Relative_pitch'
+	},
 	nonchordTone: { title: 'Nonchord tone', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonchord_tone' },
 	fingerstyle: {
 		title: 'Fingerstyle guitar',
@@ -495,6 +559,18 @@ export const SOURCES = {
 		title: 'Modulation (music)',
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Modulation_(music)'
+	},
+	tritoneSubstitution: {
+		title: 'Tritone substitution',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Tritone_substitution'
+	},
+	pedalPoint: { title: 'Pedal point', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Pedal_point' },
+	drone: { title: 'Drone (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Drone_(music)' },
+	neoRiemannian: {
+		title: 'Neo-Riemannian theory',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Neo-Riemannian_theory'
 	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',

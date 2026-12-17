@@ -112,6 +112,13 @@ describe('progress', () => {
 		expect(bestScore(data, 'b')).toBeNull();
 		expect(lastTake(data, 'c')).toBeUndefined();
 	});
+
+	it('leaves takes played with one hand out of the best score', () => {
+		const oneHand = recordTake(data, { ...take('a', 0.95), hands: 'right' });
+		expect(lastTake(oneHand, 'a')?.hands).toBe('right');
+		expect(bestScore(oneHand, 'a')).toBe(0.8);
+		expect(bestScore(recordTake(emptyPractice(), { ...take('c', 0.9), hands: 'left' }), 'c')).toBeNull();
+	});
 });
 
 describe('setStaffAboveTab', () => {

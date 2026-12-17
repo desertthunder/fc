@@ -1,3 +1,4 @@
+import { CADENCE_EAR_DRILLS } from './ear-drills';
 import {
 	chordSymbol,
 	diatonicChord,
@@ -359,6 +360,7 @@ export const cadences: Concept = written({
 	],
 	sources: [SOURCES.introToHarmony, SOURCES.cadence],
 	drills: [
+		...CADENCE_EAR_DRILLS,
 		degrees(
 			'cadences/authentic',
 			'Authentic cadence in C',

@@ -1,3 +1,4 @@
+import { MODE_EAR_DRILLS } from './ear-drills';
 import type { PatternName, ScaleName } from '@fc/theory';
 import { MODES_ON_GUITAR } from './guitar-concepts';
 import { SOURCES } from './sources';
@@ -145,6 +146,7 @@ export const modes: Concept = written({
 	guitar: MODES_ON_GUITAR.sections,
 	sources: [SOURCES.modes, SOURCES.diatonicModes, SOURCES.dorianMode, SOURCES.mixolydianMode],
 	drills: [
+		...MODE_EAR_DRILLS,
 		scale(
 			'modes/f-lydian',
 			'F lydian',

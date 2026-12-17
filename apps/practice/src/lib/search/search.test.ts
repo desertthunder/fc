@@ -18,6 +18,7 @@ describe('the index file', () => {
 				sum +
 				1 +
 				concept.sections.length +
+				concept.ear.length +
 				PART_INSTRUMENTS.reduce(
 					(count, instrument) =>
 						count + (concept.parts[instrument]?.sections.length ?? 0) + (concept.parts[instrument]?.drills.length ?? 0),
@@ -32,7 +33,7 @@ describe('the index file', () => {
 	it('holds the text of every instrument part', () => {
 		expect(searchConcepts(index, 'palm muting')[0]).toMatchObject({ instrument: 'guitar', kind: 'heading' });
 		expect(searchConcepts(index, 'flam tap')[0]).toMatchObject({ instrument: 'pad', kind: 'drill' });
-		expect(searchConcepts(index, 'phrygian')[0]).toMatchObject({ instrument: 'keys', kind: 'drill' });
+		expect(searchConcepts(index, 'E phrygian')[0]).toMatchObject({ instrument: 'keys', kind: 'drill' });
 	});
 
 	it('weighs names 10, headings 6, summaries 4, drill titles 3 and body text 1', () => {

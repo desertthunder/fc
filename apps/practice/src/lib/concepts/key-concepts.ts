@@ -1,3 +1,4 @@
+import { SCALE_DEGREE_EAR_DRILLS } from './ear-drills';
 import type { ScaleName, PatternName } from '@fc/theory';
 import { START_BPM } from './guitar-playing';
 import { SOURCES } from './sources';
@@ -460,6 +461,7 @@ export const scaleDegrees: Concept = written({
 	],
 	sources: [SOURCES.majorScales, SOURCES.scaleDegree, SOURCES.tendencyTones],
 	drills: [
+		...SCALE_DEGREE_EAR_DRILLS,
 		scaleDrill(
 			'scale-degrees/d-one-octave',
 			'D major by number',

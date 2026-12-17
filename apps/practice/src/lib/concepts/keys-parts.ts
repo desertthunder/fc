@@ -109,7 +109,7 @@ export const NOTE_NAMES_KEYS: Part = {
 	],
 	drills: [
 		scaleDrill(
-			'note-names/c-major-two-octaves',
+			'notes-on-keys/c-major-two-octaves',
 			'White keys from C3',
 			'C major up and down two octaves. Say each name as you play it.',
 			C,
@@ -117,7 +117,7 @@ export const NOTE_NAMES_KEYS: Part = {
 			'upDown2'
 		),
 		scaleDrill(
-			'note-names/white-keys-from-a',
+			'notes-on-keys/white-keys-from-a',
 			'White keys from A',
 			'A minor up and down one octave. Find A as the third white key from F.',
 			A,
@@ -200,7 +200,7 @@ export const INTERVALS_KEYS: Part = {
 	],
 	drills: [
 		scaleDrill(
-			'intervals/thirds-in-c',
+			'intervals-on-keys/thirds-in-c',
 			'Thirds in C major',
 			'C E, D F, E G and on up. Say major or minor for each third.',
 			C,
@@ -208,7 +208,7 @@ export const INTERVALS_KEYS: Part = {
 			'thirds'
 		),
 		scaleDrill(
-			'intervals/one-three-five-in-c',
+			'intervals-on-keys/one-three-five-in-c',
 			'1, 3, 5, 3 in C major',
 			'From C the second note is a third up and the third a fifth up.',
 			C,
@@ -275,7 +275,7 @@ export const TRIADS_KEYS: Part = {
 	],
 	drills: [
 		chordsDrill(
-			'triads/major-in-c',
+			'triads-on-keys/major-in-c',
 			'Major triads in C',
 			'C, F, G and C in root position. Thumb on the root.',
 			C,
@@ -284,7 +284,7 @@ export const TRIADS_KEYS: Part = {
 			'root'
 		),
 		chordsDrill(
-			'triads/minor-in-a',
+			'triads-on-keys/minor-in-a',
 			'Minor triads in A minor',
 			'Am, Dm, Em and Am in root position. Each third is three keys above its root.',
 			A,
@@ -404,7 +404,7 @@ export const INVERSIONS_KEYS: Part = {
 	],
 	drills: [
 		chordsDrill(
-			'inversions/one-four-five-close',
+			'inversions-on-keys/one-four-five-close',
 			'I IV V I in C, close moves',
 			'C, then F in second inversion and G in first. C stays down from C to F.',
 			C,
@@ -413,7 +413,7 @@ export const INVERSIONS_KEYS: Part = {
 			'led'
 		),
 		chordsDrill(
-			'inversions/one-six-four-five-close',
+			'inversions-on-keys/one-six-four-five-close',
 			'I vi IV V in C, close moves',
 			'C to Am moves one note, G up to A. Am to F moves one more, E up to F.',
 			C,

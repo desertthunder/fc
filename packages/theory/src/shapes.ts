@@ -399,3 +399,30 @@ export const chordShapes = (instrument: StringedInstrument, root: number, qualit
 	const shape = solvedShape(TUNINGS[instrument], root, quality);
 	return shape ? [shape] : [];
 };
+
+/**
+ * A chord shape with another bass note under it, for a slash chord such as `D/F♯`.
+ *
+ * The bass goes on the lowest string that can fret it within reach of the shape's other fretted notes, and the strings
+ * below it are left out. That string may be one the shape already plays, as in G/B, where the A string's B becomes
+ * the lowest note. The shape must still sound every note it did and need no more than four fingers.
+ *
+ * @param bass Pitch class of the bass note, 0 (C) to 11 (B).
+ * @returns The new shape, or null when no string can take the bass.
+ * @example slashShape(TUNINGS.guitar, chordShape('guitar', 2, ''), 6)?.frets // [2, null, 0, 2, 3, 2]
+ */
+export const slashShape = (tuning: Tuning, shape: ChordShape, bass: number): ChordShape | null => {
+	const sounded = new Set(shapeNotes(tuning, shape).map(pitchClass));
+	const lowestPlayed = shape.frets.findIndex((fret) => fret !== null);
+	for (let string = 0; string <= Math.min(lowestPlayed + 1, tuning.strings.length - 1); string++) {
+		const fret = pitchClass(bass - tuning.strings[string]);
+		const frets = shape.frets.map((old, i) => (i < string ? null : i === string ? fret : old));
+		const fretted = frets.filter((one): one is number => one !== null && one > 0);
+		if (fretted.length > 0 && Math.max(...fretted) - Math.min(...fretted) >= REACH) continue;
+		const next = fingerShape(frets);
+		const notes = new Set(shapeNotes(tuning, next).map(pitchClass));
+		if (fingersUsed(next) > 4 || [...sounded].some((note) => !notes.has(note))) continue;
+		return shape.form ? { ...next, form: shape.form } : next;
+	}
+	return null;
+};

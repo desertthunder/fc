@@ -1,4 +1,5 @@
-import type { Drill, DrillEvent, EventResult, Hand, TakeResult } from '@fc/drills';
+import { type Drill, type DrillEvent, drillHands, type EventResult, type Hand, type TakeResult } from '@fc/drills';
+import { spellPitch } from './keys-staff';
 import { CLEAN_FROM, ROUGH_BELOW } from './progress';
 /** The next note lights up this many beats early, so the eye gets there before the click does. */
 const LOOK_AHEAD = 0.12;
@@ -83,6 +84,18 @@ export const eventAtBeat = (drill: Drill, beat: number): number | null => {
 	return found;
 };
 
+/**
+ * The event each hand plays at this beat, as `eventAtBeat` finds it for one hand. A hand that has not started yet
+ * is left out. A rhythm drill's events count as the right hand's.
+ */
+export const handEventsAtBeat = (drill: Drill, beat: number): Partial<Record<Hand, number>> => {
+	const found: Partial<Record<Hand, number>> = {};
+	drill.events.forEach((event, index) => {
+		if (event.beat <= beat + LOOK_AHEAD) found[event.hand ?? 'R'] = index;
+	});
+	return found;
+};
+
 /** The step of the grid the beat is on, and its bar. `null` outside the drill. */
 export const stepAtBeat = (drill: Drill, beat: number): { bar: number; step: number } | null => {
 	if (beat < 0 || beat >= drill.totalBeats) return null;
@@ -97,6 +110,7 @@ export const stepAtBeat = (drill: Drill, beat: number): { bar: number; step: num
  * @example timingLabel({ status: 'right', timing: -9.4 }) // '−9'
  */
 export const timingLabel = (result: EventResult): string => {
+	if (result.status === 'skipped') return '';
 	if (result.status === 'missed') return 'miss';
 	if (result.status === 'wrong') return 'wrong';
 	const ms = Math.round(result.timing ?? 0);
@@ -114,7 +128,7 @@ export const biasLabel = (bias: number | null): string => {
 const worstBar = (drill: Drill, result: TakeResult): number | null => {
 	const slips = Array.from({ length: barCount(drill) }, () => 0);
 	result.events.forEach((event, i) => {
-		if (event.status !== 'right') slips[barOf(drill, drill.events[i])]++;
+		if (event.status !== 'right' && event.status !== 'skipped') slips[barOf(drill, drill.events[i])]++;
 	});
 	const most = Math.max(...slips);
 	return most > 0 ? slips.indexOf(most) : null;
@@ -125,7 +139,7 @@ const worstBar = (drill: Drill, result: TakeResult): number | null => {
  * "Clean" and "rough" are `CLEAN_FROM` and `ROUGH_BELOW`.
  */
 export const takeAdvice = (drill: Drill, result: TakeResult): string => {
-	const total = result.events.length;
+	const total = result.events.filter((event) => event.status !== 'skipped').length;
 	const missed = result.events.filter((event) => event.status === 'missed').length;
 	const wrong = total - missed - result.right;
 	if (missed === total) return 'Nothing landed near a beat. Check the count-in and start on the first click after it.';
@@ -147,4 +161,33 @@ export const takeAdvice = (drill: Drill, result: TakeResult): string => {
 		said.push(said.length ? 'Still a clean take.' : 'Clean. Try it a little faster.');
 	else if (!said.length) said.push('Close. One more take at this tempo.');
 	return said.join(' ');
+};
+
+/** Whole percent, as the result shows a score. */
+const percent = (score: number): string => `${Math.round(score * 100)}%`;
+
+/**
+ * Each graded hand's score, right hand first, for a take of a two-hand drill. Empty when the drill has one hand.
+ *
+ * @example handScores(drill, result) // 'Right 92%, left 81%'
+ */
+export const handScores = (drill: Drill, result: TakeResult): string => {
+	const { L, R } = result.hands;
+	if (drillHands(drill).length < 2 || (!L && !R)) return '';
+	if (L && R) return `Right ${percent(R.score)}, left ${percent(L.score)}`;
+	return L ? `Left ${percent(L.score)}` : `Right ${percent(R!.score)}`;
+};
+
+/** One bar of a two-hand drill for the grand staff: the notes of both hands that start together, low to high. */
+export const staffChords = (drill: Drill, bar: number): { pitches: string[] }[] => {
+	const starts = new Map<number, number[]>();
+	for (const event of drill.events) {
+		if (barOf(drill, event) !== bar) continue;
+		starts.set(event.beat, [...(starts.get(event.beat) ?? []), ...event.midi]);
+	}
+	return [...starts.entries()]
+		.sort(([a], [b]) => a - b)
+		.map(([, midis]) => ({
+			pitches: [...new Set(midis)].sort((a, b) => a - b).map((m) => spellPitch(m, drill.names[m % 12]))
+		}));
 };

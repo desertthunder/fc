@@ -1,6 +1,7 @@
 import { capoAndMovableShapes } from './capo';
 import { borrowedChords, modulation, secondaryDominants, twelveBarBlues } from './outside-the-key';
 import { cadences, harmonicFunction, iiVI, romanNumerals } from './harmony';
+import { pedalPointsAndDrones, tonnetzMoves, tritoneSubstitution } from './harmony-moves';
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
 import {
@@ -23,6 +24,9 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { trainingYourEar } from './ear-training';
+import { modesOfHarmonicAndMelodicMinor, symmetricScales } from './more-scales';
+import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
 import { bassClef, grandStaff, staffAndTrebleClef } from './reading-concepts';
 import { songSections, tensionAndRelease } from './form';
 import { chordCharts, readingTab } from './reading';
@@ -65,13 +69,19 @@ const ENTRIES: readonly Concept[] = [
 	bluesScale,
 	harmonicAndMelodicMinor,
 	modes,
+	symmetricScales,
+	modesOfHarmonicAndMelodicMinor,
 
 	openChords,
 	triads,
 	powerChords,
 	barreChords,
+	diminishedAndAugmentedChords,
+	susAndAddChords,
 	seventhChords,
+	extendedChords,
 	inversions,
+	slashChords,
 	cagedShapes,
 
 	chordsInAKey,
@@ -85,6 +95,9 @@ const ENTRIES: readonly Concept[] = [
 	borrowedChords,
 	modulation,
 	voiceLeading,
+	pedalPointsAndDrones,
+	tonnetzMoves,
+	tritoneSubstitution,
 
 	stepsSkipsAndLeaps,
 	arpeggios,
@@ -92,6 +105,7 @@ const ENTRIES: readonly Concept[] = [
 	callAndResponse,
 	chordTonesAndPassingTones,
 	harmonizingAMelody,
+	trainingYourEar,
 
 	songSections,
 	tensionAndRelease,

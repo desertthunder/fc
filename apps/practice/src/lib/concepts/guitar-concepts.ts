@@ -1,3 +1,4 @@
+import { INTERVAL_EAR_DRILLS, TRIAD_EAR_DRILLS } from './ear-drills';
 import type { ChordChange, FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
 import {
 	type CagedForm,
@@ -358,6 +359,7 @@ export const intervals: Concept = written({
 	],
 	sources: [SOURCES.intervals, SOURCES.fretboardIntervals, SOURCES.standardTuning],
 	drills: [
+		...INTERVAL_EAR_DRILLS,
 		find(
 			'intervals-on-the-neck/fifths-and-fourths',
 			'Fifths and fourths, strings 6 to 5',
@@ -800,6 +802,7 @@ export const triads: Concept = written({
 	],
 	sources: [SOURCES.triads, SOURCES.triad, SOURCES.eMinorChord],
 	drills: [
+		...TRIAD_EAR_DRILLS,
 		changes(
 			'how-a-chord-is-built/e-to-em',
 			'E to Em',
@@ -2153,7 +2156,7 @@ export const SEVENTH_CHORD_SHAPES: Part = {
 	],
 	drills: [
 		{
-			id: 'seventh-chords/two-five-one-on-guitar',
+			id: 'seventh-chords-on-guitar/two-five-one-open',
 			title: 'Two, five, one on guitar',
 			note: 'Dm7, G7 and Cmaj7 as open shapes, then a bar to rest on Cmaj7.',
 			instrument: 'guitar',
@@ -2161,7 +2164,7 @@ export const SEVENTH_CHORD_SHAPES: Part = {
 			settings: { type: 'progression', key: C, scale: 'major', progression: '251', sevenths: true, strum: STRUM }
 		},
 		{
-			id: 'seventh-chords/two-five-one-movable',
+			id: 'seventh-chords-on-guitar/two-five-one-movable',
 			title: 'Two, five, one in movable shapes',
 			note: 'Dm7 at fret 5 with the root on string 5, then G7 and Cmaj7 at fret 3.',
 			instrument: 'guitar',

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { buildDrill } from '@fc/drills';
-import { RHYTHMS } from '@fc/theory';
+import { pitchClass, RHYTHMS, type ScaleName, SCALES } from '@fc/theory';
 import type { LessonDrill, Paragraph, Section } from './content';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
 import { figuresOf as sectionFigures } from '../figures';
+import { SCALE_CONCEPTS } from '../lookup-concepts';
 import { describeRhythm, groupsOf } from '../rhythm-figure';
 import { written } from './written';
 import {
@@ -587,8 +588,9 @@ describe('the harmony concepts', () => {
 
 	it('gives each three or four drills, main tag Harmony, after Chords in a key', () => {
 		for (const concept of harmony) {
-			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(3);
-			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
+			const played = conceptDrills(concept).filter((drill) => drill.settings.type !== 'ear');
+			expect(played.length, concept.id).toBeGreaterThanOrEqual(3);
+			expect(played.length, concept.id).toBeLessThanOrEqual(4);
 			expect(mainTag(concept), concept.id).toBe('harmony');
 		}
 		const ids = CONCEPTS.map((concept) => concept.id);
@@ -614,7 +616,7 @@ describe('the harmony concepts', () => {
 		expect(new Set(starts).size).toBe(1);
 		const ends = examples.map((example) => JSON.stringify(example.steps.slice(-2)));
 		expect(new Set(ends).size).toBe(4);
-		const drills = conceptDrills(findConcept('cadences')!).map((drill) =>
+		const drills = findConcept('cadences')!.parts.keys!.drills.map((drill) =>
 			drill.settings.type === 'chords' ? drill.settings.order : []
 		);
 		expect(new Set(drills.map((order) => JSON.stringify([...order].slice(0, -2)))).size).toBe(1);
@@ -638,6 +640,78 @@ describe('the harmony concepts', () => {
 
 	it('shows how far apart the keys of Modulation are on the circle', () => {
 		expect(figuresOf(findConcept('modulation')!).some((figure) => figure.kind === 'circle')).toBe(true);
+	});
+});
+
+describe('the harmony moves', () => {
+	const moves = ['pedal-points-and-drones', 'tonnetz-moves', 'tritone-substitution'].map((id) => findConcept(id)!);
+	const figuresOf = (concept: Concept) =>
+		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
+	const text = (concept: Concept) => paragraphs(concept.sections).map((paragraph) => paragraph.text);
+
+	it('keeps each idea to 400 words, with no instrument named, a keyboard figure and examples that play', () => {
+		for (const concept of moves) {
+			const words = text(concept).join(' ').split(/\s+/).filter(Boolean);
+			expect(words.length, concept.id).toBeLessThanOrEqual(400);
+			expect(words.join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+			expect(
+				figuresOf(concept).some((figure) => figure.kind === 'keyboard'),
+				concept.id
+			).toBe(true);
+			const examples = figuresOf(concept).filter((figure) => figure.kind === 'example');
+			expect(examples.length, concept.id).toBeGreaterThan(0);
+			expect(
+				examples.every((example) => example.steps.every((step) => step.notes?.length)),
+				concept.id
+			).toBe(true);
+		}
+	});
+
+	it('gives each two or three drills, main tag Harmony, after Voice leading', () => {
+		for (const concept of moves) {
+			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(2);
+			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(3);
+			expect(mainTag(concept), concept.id).toBe('harmony');
+		}
+		const ids = CONCEPTS.map((concept) => concept.id);
+		expect(ids.slice(ids.indexOf('voice-leading'), ids.indexOf('voice-leading') + 4)).toEqual([
+			'voice-leading',
+			'pedal-points-and-drones',
+			'tonnetz-moves',
+			'tritone-substitution'
+		]);
+	});
+
+	it('shows that the two dominants share their third and seventh, on the same keys', () => {
+		const [g7, dFlat7] = figuresOf(findConcept('tritone-substitution')!).filter((figure) => figure.kind === 'keyboard');
+		const midis = (figure: typeof g7) => (figure.kind === 'keyboard' ? figure.notes.map((note) => note.midi) : []);
+		const shared = midis(g7).filter((midi) => midis(dFlat7).includes(midi));
+		const root = (figure: typeof g7) => (figure.kind === 'keyboard' ? figure.notes.find((note) => note.root)!.midi : 0);
+		expect(shared.map((midi) => (midi - root(g7)) % 12)).toEqual([4, 10]);
+		expect(shared.map((midi) => (((midi - root(dFlat7)) % 12) + 12) % 12)).toEqual([10, 4]);
+	});
+
+	it('plays the pedal as the lowest note of every chord but the last', () => {
+		const examples = figuresOf(findConcept('pedal-points-and-drones')!).filter((figure) => figure.kind === 'example');
+		for (const example of examples) {
+			const lowest = example.steps.slice(0, -1).map((step) => Math.min(...step.notes!));
+			expect(new Set(lowest).size, example.title).toBe(1);
+		}
+	});
+
+	it('moves one note of each chord in the Tonnetz examples, and links to the Tonnetz app', () => {
+		const tonnetz = findConcept('tonnetz-moves')!;
+		for (const figure of figuresOf(tonnetz)) {
+			if (figure.kind !== 'example') continue;
+			for (const [i, step] of figure.steps.slice(1).entries()) {
+				const before = figure.steps[i].notes!;
+				expect(step.notes!.filter((note) => !before.includes(note)).length, figure.title).toBe(1);
+			}
+		}
+		const sites = text(tonnetz)
+			.flatMap((paragraph) => textParts(paragraph))
+			.flatMap((part) => ('href' in part ? [part.href] : []));
+		expect(sites).toEqual(['https://tntz.functionalcomposer.dev']);
 	});
 });
 
@@ -738,5 +812,101 @@ describe('the form and reading concepts', () => {
 				'artificial-harmonics'
 			])
 		);
+	});
+});
+
+describe('the symmetric scales and the modes of harmonic and melodic minor', () => {
+	const symmetric = findConcept('symmetric-scales')!;
+	const modes = findConcept('modes-of-harmonic-and-melodic-minor')!;
+	const both = [symmetric, modes];
+	const ideaWords = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+	const linkedScales = (concept: Concept) =>
+		new Set(
+			paragraphs(concept.sections)
+				.flatMap((paragraph) => textParts(paragraph.text))
+				.flatMap((part) =>
+					'lookup' in part && part.lookup === 'scales' ? [new URLSearchParams(part.query).get('scale')] : []
+				)
+		);
+
+	it('keeps each idea to 400 words, with no instrument named and a keyboard figure', () => {
+		for (const concept of both) {
+			expect(ideaWords(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(ideaWords(concept).join(' '), concept.id).not.toMatch(
+				/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i
+			);
+			expect(concept.sections.flatMap(sectionFigures).some((figure) => figure.kind === 'keyboard')).toBe(true);
+		}
+	});
+
+	it('sits both under Scales after Modes, and gives them four and six drills on keys and guitar', () => {
+		const ids = CONCEPTS.map((concept) => concept.id);
+		expect(ids.slice(ids.indexOf('modes'), ids.indexOf('modes') + 3)).toEqual([
+			'modes',
+			'symmetric-scales',
+			'modes-of-harmonic-and-melodic-minor'
+		]);
+		for (const concept of both) {
+			expect(mainTag(concept)).toBe('scales');
+			expect(partsOf(concept)).toEqual(['keys', 'guitar']);
+		}
+		expect(conceptDrills(symmetric)).toHaveLength(4);
+		expect(conceptDrills(modes)).toHaveLength(6);
+	});
+
+	it('links every scale it names to the Scales page, and the Scales page links each new scale here', () => {
+		const groups = (...names: string[]) =>
+			(Object.keys(SCALES) as ScaleName[]).filter((scale) => names.includes(SCALES[scale].group));
+		const symmetricScales = ['wholeTone', 'halfWholeDiminished', 'wholeHalfDiminished', 'chromatic'];
+		expect([...linkedScales(symmetric)].toSorted()).toEqual(symmetricScales.toSorted());
+		const minorModes = [
+			...groups('harmonicMinor', 'melodicMinor'),
+			...groups('symmetric').filter((scale) => !symmetricScales.includes(scale))
+		];
+		expect([...linkedScales(modes)].toSorted()).toEqual(minorModes.toSorted());
+		for (const scale of groups('harmonicMinor', 'melodicMinor', 'symmetric'))
+			if (scale !== 'harmonicMinor' && scale !== 'melodicMinor')
+				expect([symmetric.id, modes.id], scale).toContain(SCALE_CONCEPTS[scale]);
+	});
+
+	it('writes each mode as the notes of its parent scale from another note, with the chord it is played over', () => {
+		const tables = modes.sections.flatMap(sectionFigures).filter((figure) => figure.kind === 'table');
+		expect(tables).toHaveLength(2);
+		for (const table of tables) {
+			const parent = new Set(table.rows[0][2].split(' '));
+			expect(table.rows).toHaveLength(7);
+			for (const [mode, starts, notes, chord] of table.rows) {
+				expect(new Set(notes.split(' ')), mode).toEqual(parent);
+				expect(notes.split(' ')[0], mode).toBe(starts);
+				expect(chord, mode).toMatch(new RegExp(`^${starts}`));
+			}
+		}
+	});
+
+	it('plays each guitar drill in one position, with no position figures', () => {
+		for (const concept of both) {
+			const guitar = concept.parts.guitar!;
+			expect(guitar.sections.flatMap(sectionFigures).filter((figure) => figure.kind === 'fretboard')).toEqual([]);
+			for (const drill of guitar.drills) {
+				const frets = buildDrill(drill.settings).events.flatMap((event) => (event.tab ? [event.tab.fret] : []));
+				expect(Math.max(...frets) - Math.min(...frets), drill.id).toBeLessThanOrEqual(5);
+				expect(Math.min(...frets), drill.id).toBeGreaterThan(0);
+			}
+		}
+	});
+
+	it('names notes that belong to the scale in each drill', () => {
+		for (const drill of conceptDrills(modes).concat(conceptDrills(symmetric))) {
+			if (drill.settings.type !== 'scale') continue;
+			const { key, scale } = drill.settings;
+			const allowed = new Set(SCALES[scale].intervals.map((interval) => pitchClass(key + interval)));
+			for (const event of buildDrill(drill.settings).events)
+				for (const midi of event.midi) expect(allowed.has(pitchClass(midi)), drill.id).toBe(true);
+		}
 	});
 });
