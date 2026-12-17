@@ -1,5 +1,27 @@
 # @fc/ui
 
+## 0.9.0
+
+### Minor Changes
+
+- e88ba9e: Add a circle of fifths figure to concept text. `@fc/ui` gains `CircleOfFifths`, which draws the twelve major keys on the outside, their relative minors inside and the number of sharps or flats in the middle. One key can be picked out: it is filled, outlined and pointed at, its two neighbors get a dot as the closest keys, and a panel beside the circle names the key, its sharps or flats, its relative minor and its closest keys. As a figure it is a still picture that reads out the same facts. With `interactive` a key can be picked by a tap, or with the arrow keys and Enter, and each key reads out its name and its sharps or flats.
+- 48a8a2c: Add a page for each concept at `/concepts/<id>`, with its other names, tags, the idea, an instrument switch over its keys, guitar or pad part, its drills, "Builds on", "Leads to" and sources. The switch remembers the instrument for every concept page, and a link can pick one with `?on=guitar`. The lesson pages are gone, the Lessons page lists concepts by topic, and drills, saved drills and chord lookups link to concepts. `Segmented` in `@fc/ui` is now a radio group that arrow keys move through.
+- 9fe5038: Add a keyboard figure and an example block to lesson text. The keyboard figure draws a stretch of keys with notes marked and named, the root in a square and every other note in a circle, and reads out its description and the marked notes. The example block has a Play button that plays its notes, chords or rhythm on the piano on keys and pad pages and on a plucked guitar on guitar pages, and turns into Stop while it plays. The major scale lesson gets one of each. `PianoKeys` gains the `root` and `tone` marks.
+- a135e7a: Add a rhythm figure to lesson text. It draws bars as a grid of steps with the count under each, such as "1 e and a" for sixteenths and "1 trip let" for triplets, in 4/4, 3/4, 5/4, 6/8 or 7/8, with the beats grouped to match, such as 3+2 in 5/4. Hits are marked, and an accented hit is a filled square under an accent mark. It can also show the note values from a whole note to a sixteenth, with rests, dots and ties, each with its name and length in beats, and it reads out each bar's hits as counts. A bar too wide for the screen splits over two rows on a beat. The feeling the grid lesson gets a tresillo figure. `BeatGrid` gains a `counts` prop and marks accented hits.
+- 79445af: Rhythm drills can be in 3/4, 6/8, 5/4 and 7/8 as well as 4/4, in eighth-note or quarter-note triplets, and as polyrhythms. A rhythm in `@fc/theory` takes a `meter`, a `split` (steps in each counted beat, replacing `stepsPerBar`) and `groups`, such as 3+2 in 5/4, and a polyrhythm writes the left hand's pattern in `left`. `rhythmMeter` and `METERS` give a rhythm's beats, steps and groups. Thirteen rhythms are added: waltz and eighths in 3/4, two in 6/8, 5/4 in 3+2 and 2+3, 7/8 in 2+2+3 and 3+2+2, eighth and quarter triplets, a shuffle, 3 against 2 and 4 against 3. A drill now has `meter`, `beatsPerBar` and `groups`, and `groupStarts` finds where each group begins; its beats are the counted beats, eighth notes in x/8, and `foot` lists beats rather than sixteenths, two in a bar of 6/8. Grading needs two hits where both hands play together. The click accents the first beat of each later group with the new `accent` click option, the count-in is one bar of the drill's meter, `BeatGrid` takes `groups` and sets each group apart with a line, and the pad view shows a polyrhythm's hands on rows marked L and R.
+- a014849: Add a staff figure to lesson and concept text. `@fc/ui` gains `Staff`, which draws whole notes and chords on a treble clef, a bass clef or a grand staff joined by a brace, with a key signature of up to seven sharps or flats, ledger lines, accidentals against the key and optional names under the notes. On a grand staff middle C sits on its ledger line below the treble staff. It reads out the clef, the key signature and each note. The treble staff above guitar tab is unchanged.
+
+### Patch Changes
+
+- 491b5d8: Draw the treble and bass clefs with the G clef and F clef from the Game Icons set, on the staff figure and on the treble staff above guitar tab.
+- Updated dependencies [e59fab8]
+- Updated dependencies [42aaa1d]
+- Updated dependencies [5472b70]
+- Updated dependencies [3c3648f]
+- Updated dependencies [79445af]
+- Updated dependencies [eb82c2e]
+  - @fc/theory@0.5.0
+
 ## 0.8.0
 
 ### Minor Changes

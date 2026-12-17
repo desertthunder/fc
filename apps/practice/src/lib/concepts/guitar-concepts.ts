@@ -286,7 +286,7 @@ export const intervals: Concept = written({
 	title: 'Intervals',
 	summary: 'The distance between two notes in half steps, and five interval shapes on two strings of the neck.',
 	tags: ['notes'],
-	buildsOn: ['note-names', 'picking-down-and-up'],
+	buildsOn: ['note-names', 'half-steps-and-whole-steps', 'picking-down-and-up'],
 	sections: [
 		{
 			blocks: [

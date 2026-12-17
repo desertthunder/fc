@@ -347,6 +347,14 @@ export const SOURCES = {
 		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/string-skipping-on-the-guitar-143485'
 	},
 	arpeggio: { title: 'Arpeggio', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Arpeggio' },
+	motif: { title: 'Motif (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Motif_(music)' },
+	phrase: { title: 'Phrase (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Phrase_(music)' },
+	callAndResponse: {
+		title: 'Call and response (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Call_and_response_(music)'
+	},
+	harmonization: { title: 'Harmonization', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Harmonization' },
 	nonchordTone: { title: 'Nonchord tone', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonchord_tone' },
 	fingerstyle: {
 		title: 'Fingerstyle guitar',
@@ -426,11 +434,39 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
 	},
+	circleOfFifths: {
+		title: 'Circle of fifths',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Circle_of_fifths'
+	},
+	scaleDegree: { title: 'Degree (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Degree_(music)' },
+	tendencyTones: {
+		title: 'Strict Four-Voice Composition: Tendency Tones and Functional Harmonic Dissonances',
+		publisher: 'Open Music Theory (Wharton and Shaffer), LibreTexts',
+		url: 'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_1e_(Wharton_and_Shaffer_Eds)/02%3A_Voice-Leading_and_Model_Composition/2.12%3A_Strict_Four-Voice_Composition_-_Tendency_Tones_and_Functional_Harmonic_Dissonances'
+	},
 	capo: { title: 'Capo', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Capo' },
 	usingACapo: {
 		title: 'Using a capo',
 		publisher: 'JustinGuitar',
 		url: 'https://justinguitar.com/guitar-lessons/using-a-capo-bc-163'
+	},
+	introToHarmony: omt(
+		'Introduction to Harmony, Cadences, and Phrase Endings',
+		'John Peterson',
+		'chapter/intro-to-harmony'
+	),
+	iiVIOpen: omt('ii–V–I', 'Megan Lavengood', 'chapter/ii-v-i'),
+	harmonicFunction: {
+		title: 'Function (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Function_(music)'
+	},
+	cadence: { title: 'Cadence', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Cadence' },
+	iiVI: {
+		title: 'ii–V–I progression',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression'
 	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
