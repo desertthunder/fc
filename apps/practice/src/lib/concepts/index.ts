@@ -22,6 +22,7 @@ import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, six
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
 import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
+import { callAndResponse, chordTonesAndPassingTones, harmonizingAMelody, motifsAndPhrases } from './melody-concepts';
 import { oddMeters, polyrhythm, triplets } from './triplets-and-meters';
 import type { LessonDrill } from './content';
 import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
@@ -74,6 +75,10 @@ const ENTRIES: readonly Concept[] = [
 
 	stepsSkipsAndLeaps,
 	arpeggios,
+	motifsAndPhrases,
+	callAndResponse,
+	chordTonesAndPassingTones,
+	harmonizingAMelody,
 
 	neckAndOpenStrings,
 	pickingDownAndUp,

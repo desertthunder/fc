@@ -32,7 +32,10 @@ export const tabLines = (width: number, bars: readonly TabBar[], slots: number):
 /** What a keyboard figure says in place of its picture: its description, then each marked note from low to high. */
 export const describeKeyboard = (figure: KeyboardFigure): string => {
 	const notes = [...figure.notes].sort((a, b) => a.midi - b.midi);
-	const named = notes.map((note) => (note.root ? `${note.name}, the root` : note.name));
+	const named = notes.map((note) => {
+		const says = note.says ?? (note.root ? 'the root' : undefined);
+		return says ? `${note.name}, ${says}` : note.name;
+	});
 	return `${figure.description}. Marked: ${named.join('; ')}.`;
 };
 

@@ -92,6 +92,8 @@ export type KeyboardNote = {
 	name: string;
 	/** Drawn in a square rather than a circle. */
 	root?: boolean;
+	/** What a screen reader hears after the name, such as "a chord tone". A square says "the root" without it. */
+	says?: string;
 };
 
 /** A stretch of piano keys with some notes marked and named. */
