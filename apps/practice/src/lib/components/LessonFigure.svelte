@@ -29,6 +29,9 @@
 
 	let { figure, instrument, printed = false }: Props = $props();
 
+	/** No name for any pitch class, for a fretboard that asks for the note. */
+	const UNNAMED: readonly string[] = Array.from({ length: 12 }, () => '');
+
 	const HAND_MARKS: Record<'L' | 'R', KeyMark> = { L: 'leftHand', R: 'rightHand' };
 
 	/** Before the figure is measured, as in the prerendered page, tab draws one bar a line so nothing overflows a phone. */
@@ -87,7 +90,8 @@
 					to={figure.to}
 					dots={figure.dots}
 					harmonics={figure.harmonics}
-					spans={figure.spans} />
+					spans={figure.spans}
+					names={figure.quiz ? UNNAMED : undefined} />
 			</div>
 		{:else if figure.kind === 'keyboard'}
 			<!-- A picture, not an instrument: its keys are out of the tab order and it reads out as one description. -->

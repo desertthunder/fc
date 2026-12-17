@@ -136,7 +136,7 @@ export const spokenPlace = (
 	dot?: Pick<FretDot, 'role' | 'label'>
 ): string => {
 	const note = names[placePitchClass(strings, place)];
-	const parts = [`String ${stringNumber(strings, place.string)}`, fretWords(place.fret), note];
+	const parts = [`String ${stringNumber(strings, place.string)}`, fretWords(place.fret), note].filter(Boolean);
 	if (dot) parts.push(ROLE_NAMES[dot.role].toLowerCase());
 	if (dot?.label && dot.label !== note) parts.push(`marked ${dot.label}`);
 	return parts.join(', ');
@@ -206,7 +206,7 @@ export const describeBoard = (
 			const frets = onString.map((dot) => {
 				const note = names[placePitchClass(strings, dot)];
 				const label = dot.label && dot.label !== note ? ` marked ${dot.label}` : '';
-				return `${fretWords(dot.fret)} ${note}${label}`;
+				return [fretWords(dot.fret), note].filter(Boolean).join(' ') + label;
 			});
 			return `string ${stringNumber(strings, string)}, ${listWords(frets)}`;
 		});

@@ -83,11 +83,18 @@ describe('moveCursor', () => {
 	});
 });
 
+/** No name for any pitch class, as a board that asks for the note passes. */
+const UNNAMED: readonly string[] = Array.from({ length: 12 }, () => '');
+
 describe('spokenPlace', () => {
 	it('says the string number, the fret and the note', () => {
 		expect(spokenPlace(guitar, { string: 3, fret: 5 }, NOTE_NAMES_SHARP)).toBe('String 3, fret 5, C');
 		expect(spokenPlace(guitar, { string: 0, fret: 0 }, NOTE_NAMES_SHARP)).toBe('String 6, open, E');
 		expect(spokenPlace(guitar, { string: 1, fret: 1 }, NOTE_NAMES_FLAT)).toBe('String 5, fret 1, B♭');
+	});
+
+	it('leaves the note out when its name is blank, as on a board that asks for it', () => {
+		expect(spokenPlace(guitar, { string: 3, fret: 5 }, UNNAMED, { role: 'next' })).toBe('String 3, fret 5, next note');
 	});
 
 	it('adds the role, and a label that is not the note name', () => {
@@ -104,6 +111,12 @@ describe('spokenPlace', () => {
 describe('describeBoard', () => {
 	it('says when nothing is marked', () => {
 		expect(describeBoard(guitar, neck, [], NOTE_NAMES_SHARP)).toBe('Frets 0 to 12. No notes marked.');
+	});
+
+	it('leaves the notes out when their names are blank', () => {
+		expect(describeBoard(guitar, neck, [{ string: 3, fret: 5, role: 'next' }], UNNAMED)).toBe(
+			'Frets 0 to 12. Next note: string 3, fret 5.'
+		);
 	});
 
 	it('lists each role in turn, from string 1 down, and leaves out dots off the board', () => {
