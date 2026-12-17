@@ -1,4 +1,5 @@
 import { capoAndMovableShapes } from './capo';
+import { borrowedChords, modulation, secondaryDominants, twelveBarBlues } from './outside-the-key';
 import { cadences, harmonicFunction, iiVI, romanNumerals } from './harmony';
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
@@ -78,6 +79,10 @@ const ENTRIES: readonly Concept[] = [
 	fourChordProgressions,
 	cadences,
 	iiVI,
+	twelveBarBlues,
+	secondaryDominants,
+	borrowedChords,
+	modulation,
 	voiceLeading,
 
 	stepsSkipsAndLeaps,

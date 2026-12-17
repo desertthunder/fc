@@ -468,6 +468,27 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression'
 	},
+	modalMixture: omt('Modal Mixture', 'Brian Jarvis', 'chapter/modal-mixture'),
+	twelveBarBlues: {
+		title: 'Twelve-bar blues',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Twelve-bar_blues'
+	},
+	turnaround: {
+		title: 'Turnaround (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Turnaround_(music)'
+	},
+	secondaryChord: {
+		title: 'Secondary chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Secondary_chord'
+	},
+	modulation: {
+		title: 'Modulation (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Modulation_(music)'
+	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
 		publisher: 'Drumeo',

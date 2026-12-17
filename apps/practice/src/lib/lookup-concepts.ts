@@ -11,7 +11,6 @@ export const UNWRITTEN: Readonly<Record<string, string>> = {
 	'diminished-and-augmented-chords': 'Diminished and augmented chords',
 	'sus-and-add-chords': 'Sus and add chords',
 	'extended-chords': 'Extended chords',
-	'twelve-bar-blues': 'Twelve-bar blues',
 	'modes-of-harmonic-and-melodic-minor': 'Modes of harmonic and melodic minor',
 	'symmetric-scales': 'Symmetric scales'
 };

@@ -554,7 +554,16 @@ describe('the written rhythm concepts', () => {
 });
 
 describe('the harmony concepts', () => {
-	const harmony = ['roman-numerals', 'harmonic-function', 'cadences', 'ii-v-i'].map((id) => findConcept(id)!);
+	const harmony = [
+		'roman-numerals',
+		'harmonic-function',
+		'cadences',
+		'ii-v-i',
+		'twelve-bar-blues',
+		'secondary-dominants',
+		'borrowed-chords',
+		'modulation'
+	].map((id) => findConcept(id)!);
 	const figuresOf = (concept: Concept) =>
 		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
 	const words = (concept: Concept) =>
@@ -564,12 +573,13 @@ describe('the harmony concepts', () => {
 			.split(/\s+/)
 			.filter(Boolean);
 
-	it('keeps each idea to 400 words, with no instrument named and a keyboard figure', () => {
+	it('keeps each idea to 400 words, with no instrument named and a figure', () => {
 		for (const concept of harmony) {
 			expect(words(concept).length, concept.id).toBeLessThanOrEqual(400);
 			expect(words(concept).join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+			expect(figuresOf(concept).length, concept.id).toBeGreaterThan(0);
 			expect(
-				figuresOf(concept).some((figure) => figure.kind === 'keyboard'),
+				figuresOf(concept).every((figure) => figure.kind !== 'example' || figure.steps.some((step) => step.notes)),
 				concept.id
 			).toBe(true);
 		}
@@ -589,6 +599,10 @@ describe('the harmony concepts', () => {
 			'four-chord-progressions',
 			'cadences',
 			'ii-v-i',
+			'twelve-bar-blues',
+			'secondary-dominants',
+			'borrowed-chords',
+			'modulation',
 			'voice-leading'
 		]);
 	});
@@ -608,6 +622,22 @@ describe('the harmony concepts', () => {
 
 	it('links ii V I to the Progressions page with it picked', () => {
 		expect(words(findConcept('ii-v-i')!).join(' ')).toContain('[[progressions?key=C&scale=major&progression=251]]');
+	});
+
+	it('draws the twelve bars as a grid of chords, and links to the Progressions page', () => {
+		const blues = findConcept('twelve-bar-blues')!;
+		const grids = figuresOf(blues).filter((figure) => figure.kind === 'table');
+		expect(grids[0]).toMatchObject({ head: ['Line', 'Bar 1', 'Bar 2', 'Bar 3', 'Bar 4'] });
+		expect(grids[0].kind === 'table' && grids[0].rows.map((row) => row.slice(1))).toEqual([
+			['I7', 'I7', 'I7', 'I7'],
+			['IV7', 'IV7', 'I7', 'I7'],
+			['V7', 'IV7', 'I7', 'I7']
+		]);
+		expect(words(blues).join(' ')).toContain('[[progressions?');
+	});
+
+	it('shows how far apart the keys of Modulation are on the circle', () => {
+		expect(figuresOf(findConcept('modulation')!).some((figure) => figure.kind === 'circle')).toBe(true);
 	});
 });
 
