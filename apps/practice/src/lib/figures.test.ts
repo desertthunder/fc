@@ -10,7 +10,7 @@ import type {
 	StaffFigure,
 	TabFigure,
 	TableFigure
-} from './lessons/types';
+} from './concepts/content';
 
 const em: ChordsFigure = {
 	kind: 'chords',

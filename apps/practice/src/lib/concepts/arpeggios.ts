@@ -8,10 +8,10 @@ import {
 	type PositionPlace
 } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
-import { eighths, MAJOR_POSITIONS, placeList, upAndDown } from '../lessons/guitar-concepts';
-import { FASTER_BPM, START_BPM, tab } from '../lessons/guitar-playing';
-import { SOURCES } from '../lessons/sources';
-import type { ExampleStep, FretboardFigure } from '../lessons/types';
+import { eighths, MAJOR_POSITIONS, placeList, upAndDown } from './guitar-concepts';
+import { FASTER_BPM, START_BPM, tab } from './guitar-playing';
+import { SOURCES } from './sources';
+import type { ExampleStep, FretboardFigure } from './content';
 import type { Concept } from './types';
 
 const G = 7;

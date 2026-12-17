@@ -12,7 +12,7 @@
 	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
 	import RhythmFigure from '#lib/components/RhythmFigure.svelte';
 	import { describeKeyboard, tabLines } from '#lib/figures.js';
-	import type { Figure } from '#lib/lessons/types.js';
+	import type { Figure } from '#lib/concepts/content.js';
 	import type { Instrument } from '#lib/progress.js';
 
 	type Props = {

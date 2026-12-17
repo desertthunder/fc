@@ -1,4 +1,4 @@
-import type { Source } from './types';
+import type { Source } from './content';
 
 const OMT = 'Open Music Theory, version 2';
 const omt = (title: string, author: string | undefined, slug: string): Source => ({
@@ -44,6 +44,24 @@ export const SOURCES = {
 		'Bryn Hughes, Kris Shaffer and Megan Lavengood',
 		'chapter/rhythm-and-meter-in-pop-music'
 	),
+	notatingRhythm: omt('Notating Rhythm', 'Mark Gotham, Chelsey Hamm and Bryn Hughes', 'chapter/notating-rhythm'),
+	simpleMeter: omt(
+		'Simple Meter and Time Signatures',
+		'Mark Gotham, Chelsey Hamm and Kris Shaffer',
+		'chapter/simple-meter-and-time-signatures'
+	),
+	compoundMeter: omt(
+		'Compound Meter and Time Signatures',
+		'Mark Gotham and Chelsey Hamm',
+		'chapter/compound-meters-and-time-signatures'
+	),
+	otherRhythm: omt(
+		'Other Rhythmic Essentials',
+		'Mark Gotham, Chelsey Hamm and Bryn Hughes',
+		'chapter/other-rhythmic-essentials'
+	),
+	swingRhythms: omt('Swing Rhythms', 'Megan Lavengood', 'chapter/swing-rhythms'),
+	swungNote: { title: 'Swung note', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Swung_note' },
 	rudiments: {
 		title: 'PAS International Drum Rudiments',
 		publisher: 'Percussive Arts Society',

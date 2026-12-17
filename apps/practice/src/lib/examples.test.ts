@@ -1,7 +1,7 @@
 import { type AudioEngine, GUITAR_LOWEST, STRUM_SPREAD } from '@fc/audio';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { EXAMPLE_BPM, exampleRange, planEar, planExample, startExample } from './examples';
-import type { ExampleFigure } from './lessons/types';
+import type { ExampleFigure } from './concepts/content';
 
 const melody: ExampleFigure = {
 	kind: 'example',

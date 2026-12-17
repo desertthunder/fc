@@ -18,7 +18,7 @@ import {
 	tabPlaces,
 	thirds,
 	upAndDown
-} from '../lessons/guitar-concepts';
+} from './guitar-concepts';
 import {
 	FASTER_BPM,
 	PENTATONIC_DOTS,
@@ -27,9 +27,9 @@ import {
 	PENTATONIC_UP_AND_DOWN,
 	START_BPM,
 	tab
-} from '../lessons/guitar-playing';
-import { scale } from '../lessons/melody-and-scales';
-import { SOURCES } from '../lessons/sources';
+} from './guitar-playing';
+import { scale } from './melody-and-scales';
+import { SOURCES } from './sources';
 import type { Concept } from './types';
 
 const C = 0;

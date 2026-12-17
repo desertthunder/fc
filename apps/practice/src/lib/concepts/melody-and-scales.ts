@@ -1,6 +1,8 @@
 import type { PatternName, ScaleName } from '@fc/theory';
 import { SOURCES } from './sources';
-import type { Lesson, LessonDrill } from './types';
+import { written } from './written';
+import type { LessonDrill } from './content';
+import type { Concept } from './types';
 
 const D = 2;
 const E = 4;
@@ -27,10 +29,12 @@ export const scale = (
 	settings: { type: 'scale', key, scale: name, pattern, noteLength }
 });
 
-export const melodyMoves: Lesson = {
-	id: 'melody-moves',
-	title: 'How a melody moves',
+export const stepsSkipsAndLeaps: Concept = written({
+	id: 'steps-skips-and-leaps',
+	title: 'Steps, skips and leaps',
 	summary: 'Sequences and chord tones in A minor.',
+	tags: ['melody'],
+	buildsOn: ['natural-minor'],
 	sections: [
 		{
 			blocks: [
@@ -98,12 +102,14 @@ export const melodyMoves: Lesson = {
 			0.5
 		)
 	]
-};
+});
 
-export const modes: Lesson = {
+export const modes: Concept = written({
 	id: 'modes',
-	title: 'Modes: same notes, new home',
+	title: 'Modes',
 	summary: 'Five white-key modes, from brightest to darkest.',
+	tags: ['scales'],
+	buildsOn: ['major-scale'],
 	sections: [
 		{
 			blocks: [
@@ -174,4 +180,4 @@ export const modes: Lesson = {
 			'upDown1'
 		)
 	]
-};
+});

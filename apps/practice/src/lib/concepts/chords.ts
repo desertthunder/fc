@@ -1,6 +1,9 @@
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
-import type { Lesson, LessonDrill } from './types';
+import { written } from './written';
+import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS } from './guitar-concepts';
+import type { LessonDrill } from './content';
+import type { Concept } from './types';
 
 const C = 0;
 const F = 5;
@@ -45,10 +48,13 @@ const progression = (
 	settings: { type: 'progression', key, scale, progression: name, voicing, sevenths }
 });
 
-export const chordsInAKey: Lesson = {
+export const chordsInAKey: Concept = written({
 	id: 'chords-in-a-key',
 	title: 'Chords in a key',
-	summary: 'The seven triads of a key and their roman numerals.',
+	aka: ['Diatonic chords'],
+	summary: 'The seven triads of a key and their roman numerals, at the keyboard and up the neck.',
+	tags: ['harmony', 'chords'],
+	buildsOn: ['major-scale', 'triads', 'strumming', 'barre-chords'],
 	sections: [
 		{
 			blocks: [
@@ -58,6 +64,10 @@ export const chordsInAKey: Lesson = {
 				{
 					text: 'Roman numerals name a chord by the scale degree of its root, so the same numeral means the same job in any key. Capitals are chords with a major third above the root and lower case are chords with a minor third. In C major, C is I, D minor is ii and G is V.',
 					cites: [1]
+				},
+				{
+					text: 'In every major key, I, IV and V are major, ii, iii and vi are minor, and vii° is diminished.',
+					cites: [4, 5]
 				}
 			]
 		},
@@ -70,7 +80,16 @@ export const chordsInAKey: Lesson = {
 			]
 		}
 	],
-	sources: [SOURCES.romanNumerals],
+	guitar: [...OPEN_KEY_CHORDS.sections, ...KEY_CHORDS_UP_THE_NECK.sections],
+	sources: [
+		SOURCES.romanNumerals,
+		SOURCES.fourChordSchemas,
+		SOURCES.fChord,
+		SOURCES.romanNumeralAnalysis,
+		SOURCES.majorScaleChords,
+		SOURCES.fretboardProgressions,
+		SOURCES.barChord
+	],
 	drills: [
 		chords(
 			'chords-in-a-key/c-up',
@@ -111,14 +130,18 @@ export const chordsInAKey: Lesson = {
 			'major',
 			'circle',
 			'led'
-		)
+		),
+		...OPEN_KEY_CHORDS.drills,
+		...KEY_CHORDS_UP_THE_NECK.drills
 	]
-};
+});
 
-export const seventhChords: Lesson = {
+export const seventhChords: Concept = written({
 	id: 'seventh-chords',
 	title: 'Seventh chords',
 	summary: 'Add one more third to every chord in the key.',
+	tags: ['chords', 'harmony'],
+	buildsOn: ['triads'],
 	sections: [
 		{
 			blocks: [
@@ -191,12 +214,14 @@ export const seventhChords: Lesson = {
 			true
 		)
 	]
-};
+});
 
-export const fourChords: Lesson = {
-	id: 'four-chords',
-	title: 'Four chords, many songs',
+export const fourChordProgressions: Concept = written({
+	id: 'four-chord-progressions',
+	title: 'Four-chord progressions',
 	summary: 'The loops built from I, IV, V and vi.',
+	tags: ['harmony', 'form'],
+	buildsOn: ['chords-in-a-key'],
 	sections: [
 		{
 			blocks: [
@@ -214,7 +239,7 @@ export const fourChords: Lesson = {
 					cites: [1]
 				},
 				{
-					text: 'Start that second loop on vi and hear vi as home, and it becomes a minor-key loop: i, VI, III, VII. It is the chord loop from [[melody-moves]].',
+					text: 'Start that second loop on vi and hear vi as home, and it becomes a minor-key loop: i, VI, III, VII. It is the chord loop from [[steps-skips-and-leaps]].',
 					cites: [1]
 				}
 			]
@@ -263,12 +288,14 @@ export const fourChords: Lesson = {
 			'led'
 		)
 	]
-};
+});
 
-export const smoothChanges: Lesson = {
-	id: 'smooth-changes',
-	title: 'Smooth chord changes',
+export const voiceLeading: Concept = written({
+	id: 'voice-leading',
+	title: 'Voice leading',
 	summary: 'Move each note as little as possible from one chord to the next.',
+	tags: ['harmony'],
+	buildsOn: ['chords-in-a-key'],
 	sections: [
 		{
 			blocks: [
@@ -334,4 +361,4 @@ export const smoothChanges: Lesson = {
 			true
 		)
 	]
-};
+});

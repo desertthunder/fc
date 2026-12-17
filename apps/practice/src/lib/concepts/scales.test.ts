@@ -8,9 +8,9 @@ import {
 	PENTATONIC_CLIMB,
 	PENTATONIC_POSITIONS,
 	rootToRoot
-} from '../lessons/guitar-concepts';
-import { PENTATONIC_POSITION } from '../lessons/guitar-playing';
-import type { LessonDrill } from '../lessons/types';
+} from './guitar-concepts';
+import { PENTATONIC_POSITION } from './guitar-playing';
+import type { LessonDrill } from './content';
 import { majorScale, naturalMinor, pentatonicScales } from './scales';
 import type { Part } from './types';
 

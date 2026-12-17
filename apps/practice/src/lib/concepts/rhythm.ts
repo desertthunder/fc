@@ -1,7 +1,9 @@
 import type { RhythmName } from '@fc/theory';
 import type { FootName } from '@fc/drills';
 import { SOURCES } from './sources';
-import type { Lesson, LessonDrill } from './types';
+import { written } from './written';
+import type { LessonDrill } from './content';
+import type { Concept } from './types';
 
 const rhythm = (
 	id: string,
@@ -12,10 +14,12 @@ const rhythm = (
 	foot: FootName = 'all'
 ): LessonDrill => ({ id, title, note, instrument: 'pad', bpm, settings: { type: 'rhythm', rhythm: name, foot } });
 
-export const feelingTheGrid: Lesson = {
-	id: 'feeling-the-grid',
-	title: 'Feeling the sixteenth grid',
+export const sixteenthNoteGrid: Concept = written({
+	id: 'sixteenth-note-grid',
+	title: 'Sixteenth-note grid',
 	summary: 'Six patterns over a steady foot.',
+	tags: ['rhythm'],
+	buildsOn: [],
 	sections: [
 		{
 			blocks: [
@@ -83,13 +87,15 @@ export const feelingTheGrid: Lesson = {
 			'twoAndFour'
 		)
 	]
-};
+});
 
-export const sticksWarmUps: Lesson = {
-	id: 'sticks-warm-ups',
-	title: 'Sticks: warm-ups and the first three rudiments',
+export const singleStrokesDoublesAndParadiddles: Concept = written({
+	id: 'single-strokes-doubles-and-paradiddles',
+	title: 'Single strokes, doubles and paradiddles',
 	summary: 'Even strokes on one hand, then singles, doubles and the paradiddle.',
-	sections: [
+	tags: ['technique', 'rhythm'],
+	buildsOn: [],
+	pad: [
 		{
 			blocks: [
 				{
@@ -154,13 +160,15 @@ export const sticksWarmUps: Lesson = {
 			'paradiddle'
 		)
 	]
-};
+});
 
-export const diddlesAndRolls: Lesson = {
+export const diddlesAndRolls: Concept = written({
 	id: 'diddles-and-rolls',
 	title: 'More diddles and a roll',
 	summary: 'The five stroke roll and two longer paradiddles.',
-	sections: [
+	tags: ['technique', 'rhythm'],
+	buildsOn: ['single-strokes-doubles-and-paradiddles'],
+	pad: [
 		{
 			blocks: [
 				{
@@ -208,13 +216,15 @@ export const diddlesAndRolls: Lesson = {
 			'oneAndThree'
 		)
 	]
-};
+});
 
-export const flamsAndDrags: Lesson = {
+export const flamsAndDrags: Concept = written({
 	id: 'flams-and-drags',
 	title: 'Flams and drags',
 	summary: 'Grace notes: one before the stroke, or two.',
-	sections: [
+	tags: ['technique', 'rhythm'],
+	buildsOn: ['single-strokes-doubles-and-paradiddles'],
+	pad: [
 		{
 			blocks: [
 				{
@@ -262,4 +272,4 @@ export const flamsAndDrags: Lesson = {
 			'singleDragTap'
 		)
 	]
-};
+});

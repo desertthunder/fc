@@ -2,7 +2,7 @@ import type { DrillSettings } from '@fc/drills';
 import type { Clef, FretDot, FretHarmonic, FretSpan, StaffChord, TabBar } from '@fc/ui';
 import type { Instrument } from '../progress';
 
-/** Something a lesson's text relies on. Every source has been opened and read. */
+/** Something a concept's text relies on. Every source has been opened and read. */
 export type Source = {
 	title: string;
 	/** Who wrote it, when the page says. */
@@ -13,9 +13,9 @@ export type Source = {
 };
 
 export type Paragraph = {
-	/** A lesson's id in double brackets, such as `[[chords-in-a-key]]`, is shown as a link to it, titled. */
+	/** A concept's id in double brackets, such as `[[chords-in-a-key]]`, is shown as a link to it, titled. */
 	text: string;
-	/** The sources this paragraph draws on, as numbers counting from 1 in the lesson's `sources`. */
+	/** The sources this paragraph draws on, as numbers counting from 1 in the concept's `sources`. */
 	cites?: number[];
 };
 
@@ -36,7 +36,7 @@ type FigureText = {
 	/** Shown under the figure. */
 	caption: string;
 	/**
-	 * What the figure shows, in words, read out in its place so the lesson reads the same without the picture. The
+	 * What the figure shows, in words, read out in its place so the text reads the same without the picture. The
 	 * diagrams then read out their own shapes, dots or notes.
 	 */
 	description: string;
@@ -197,9 +197,9 @@ export type Section = {
 	blocks: Block[];
 };
 
-/** One drill of a lesson. */
+/** One drill of a concept. */
 export type LessonDrill = {
-	/** Stable id, `lesson-id/drill-id`. Saved drills and takes refer to it, so never change one that has shipped. */
+	/** Stable id, such as `chords-in-a-key/c-up`. Saved drills and takes refer to it, so never change one that has shipped. */
 	id: string;
 	title: string;
 	/** One or two sentences on what to listen or watch for. */
@@ -208,16 +208,4 @@ export type LessonDrill = {
 	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
-};
-
-/** One idea, explained briefly with sources, and the drills that work on it. Concepts are put together from lessons. */
-export type Lesson = {
-	/** Stable id. Text links to a lesson by it until the text moves into concepts. */
-	id: string;
-	title: string;
-	/** One line for lists. */
-	summary: string;
-	sections: Section[];
-	sources: Source[];
-	drills: LessonDrill[];
 };

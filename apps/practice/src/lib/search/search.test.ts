@@ -126,13 +126,14 @@ describe('searchConcepts', () => {
 			if (before.score === result.score)
 				expect(before.concept.title.localeCompare(result.concept.title)).toBeLessThan(0);
 		}
-		const twin = { ...file.concepts[0], id: 'twin', title: 'A twin' };
+		const grid = file.concepts.find((concept) => concept.id === 'sixteenth-note-grid')!;
+		const twin = { ...grid, id: 'twin', title: 'A twin' };
 		const tied = readSearchFile({ ...file, concepts: [...file.concepts, twin] });
-		tied.search.add({ id: -1, concept: 'twin', names: file.concepts[0].title });
-		tied.search.add({ id: -2, concept: file.concepts[0].id, names: file.concepts[0].title });
-		const [first, second] = searchConcepts(tied, file.concepts[0].title);
+		tied.search.add({ id: -1, concept: 'twin', names: grid.title });
+		tied.search.add({ id: -2, concept: grid.id, names: grid.title });
+		const [first, second] = searchConcepts(tied, grid.title);
 		expect(first.score).toBe(second.score);
-		expect([first.concept.title, second.concept.title]).toEqual(['A twin', file.concepts[0].title]);
+		expect([first.concept.title, second.concept.title]).toEqual(['A twin', grid.title]);
 	});
 
 	it('narrows to a tag', () => {

@@ -6,7 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { engine, loadPiano } from '#lib/audio.js';
 	import { drillMeta } from '#lib/describe.js';
-	import type { LessonDrill } from '#lib/lessons/index.js';
+	import type { LessonDrill } from '#lib/concepts/content.js';
 
 	type Props = {
 		drill: LessonDrill;
