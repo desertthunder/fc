@@ -1,5 +1,12 @@
 # @fc/drills
 
+## 0.5.1
+
+### Patch Changes
+
+- Updated dependencies [221bce0]
+  - @fc/theory@0.7.0
+
 ## 0.5.0
 
 ### Minor Changes

@@ -1,5 +1,38 @@
 # @fc/practice
 
+## 0.12.0
+
+### Minor Changes
+
+- 5e917a3: Write 85 flash cards for the 23 Rhythm, Notes and intervals, and Scales concepts, and add `textCard` for a card with one line of text on each side.
+- 301068e: Add the flash card model: a `cards` field on concepts, generated decks, `allCards`, `conceptCards`, card checks and `CardFace`, which draws one side of a card.
+- e3d7577: Record card reviews in practice data version 4 and track each card's memory with FSRS: Known, Learning and New counts, and weakest-first sessions with at most 10 new cards. Export and Import carry the reviews.
+- acf924e: Add the card session at `/cards/session`: each card's front, Show answer, then Missed it or Got it, with missed cards coming back once, and an end view with the score, missed cards and Another 20.
+- b3dfaad: Add the Cards page: pick topics and a session size, see Known, Learning and New for each topic, and start a session. The header links to it and search finds it.
+- fdb1f84: Generate four card decks: triad and seventh chord spellings with a keyboard and Play, the chord on each degree of the major keys, and the note at a dot on the guitar neck. A fretboard that asks for the note leaves out its string names and the notes a screen reader hears.
+- 30837f0: Write 79 flash cards for the 22 Chords and Harmony concepts.
+- 4134809: Show a Cards row on concept pages that have cards: how many are known, such as "3 of 4 known", a progress bar and Study these cards, which starts a session on that concept's cards.
+- 737e988: Add `pnpm --filter practice export:concepts <out file>`, which writes every concept to one JSON file for the book
+- 2ac784c: Build a PDF of each concept at `/pdf/<id>.pdf` from its print page, and add a PDF button to the concept page that downloads it. The build fails when a figure does not fit the printed column or a page, or a PDF embeds a font the site does not ship.
+- f0ba3cc: Write 50 flash cards for the 13 Melody, Form and Reading concepts.
+- 221bce0: Add five generated card decks: intervals, key signatures, major keys by sharps and flats, major and natural minor scales, and notes on the treble and bass staves. `@fc/theory` gains letter-based spelling: `noteAbove`, `spellScale`, `majorKeyOf`, `relativeMinor`, `readNote`, `namePitchClass` and `nameOnLetter`.
+- f4c6593: Add an Oblique page that deals Brian Eno and Peter Schmidt's Oblique Strategies cards, one at a time, with every card coming up before any repeats.
+- b0d955a: Add the `.fc-paper` colors for printing on white, piano key color tokens, and Noto Music for ♯ ♭ ♮. Concept pages print on paper without the header, footer, instrument switch or drills.
+- 404c0a9: Print every concept as one book, Functional Music Theory, at `/pdf/functional-music-theory.pdf`: a cover, a contents page with the page each tag and concept starts on, and bookmarks for each. The Library has a button that downloads it.
+- d1a59b8: The print page draws one figure alone with `?figure=<n>`, at a `width` in CSS pixels, on a `dark` or `paper` `theme`, with an optional `keyHeight` for keyboards
+- 8bd98ac: Add a print page for each concept at `/print/<id>`: every instrument part on US Letter paper, figures kept whole, examples written out as notes, and drills, links and sources as plain lists. Examples on a concept page now print their notes instead of an empty box.
+
+### Patch Changes
+
+- ea1e14f: Library rows read title first: the concept name in bold over a quieter summary, the whole row opens the concept, instruments sit in filled badges, and concepts with no drills say so in a muted color. Topics slide open and closed, and a row's underline fades in on hover.
+- 2a51cba: Fix the Oblique page's browser test failing on a clean checkout.
+- Updated dependencies [fdb1f84]
+- Updated dependencies [221bce0]
+- Updated dependencies [b0d955a]
+  - @fc/ui@0.11.0
+  - @fc/theory@0.7.0
+  - @fc/drills@0.5.1
+
 ## 0.11.0
 
 ### Minor Changes
