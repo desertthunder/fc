@@ -330,6 +330,14 @@ export const SOURCES = {
 		url: 'https://www.dummies.com/article/academics-the-arts/music/instruments/guitar/string-skipping-on-the-guitar-143485'
 	},
 	arpeggio: { title: 'Arpeggio', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Arpeggio' },
+	motif: { title: 'Motif (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Motif_(music)' },
+	phrase: { title: 'Phrase (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Phrase_(music)' },
+	callAndResponse: {
+		title: 'Call and response (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Call_and_response_(music)'
+	},
+	harmonization: { title: 'Harmonization', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Harmonization' },
 	nonchordTone: { title: 'Nonchord tone', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonchord_tone' },
 	fingerstyle: {
 		title: 'Fingerstyle guitar',
