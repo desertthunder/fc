@@ -127,6 +127,9 @@ export const seventhChords: Lesson = {
 					cites: [1]
 				},
 				{
+					text: 'See and hear each one on the Chords page: [[chords?root=C&type=maj7]], [[chords?root=C&type=7]] and [[chords?root=C&type=m7]].'
+				},
+				{
 					text: 'As with triads, each degree of a key always gets the same kind. In a major key I and IV are major sevenths, ii, iii and vi are minor sevenths, and V is the one dominant seventh. In roman numerals a small 7 is added to the numeral.',
 					cites: [1, 2]
 				}

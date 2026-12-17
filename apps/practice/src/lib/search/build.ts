@@ -3,6 +3,7 @@ import { CONCEPTS, findConcept } from '../concepts';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, type Tag } from '../concepts/types';
 import { textParts } from '../lesson-text';
 import { findLesson } from '../lessons';
+import { lookupLink } from '../lookup-concepts';
 import type { Block, Section } from '../lessons/types';
 import { searchWords } from './text';
 
@@ -53,7 +54,11 @@ export const SEARCH_OPTIONS: Options<SearchDoc> = {
 const plainText = (text: string): string =>
 	textParts(text)
 		.map((part) =>
-			'text' in part ? part.text : (findConcept(part.lesson)?.title ?? findLesson(part.lesson)?.title ?? part.lesson)
+			'text' in part
+				? part.text
+				: 'lookup' in part
+					? lookupLink(part.lookup, part.query).label
+					: (findConcept(part.lesson)?.title ?? findLesson(part.lesson)?.title ?? part.lesson)
 		)
 		.join('');
 

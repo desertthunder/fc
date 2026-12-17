@@ -10,7 +10,9 @@
 	import { engine } from '#lib/audio.js';
 	import { chordSearch, ROOT_NAMES } from '#lib/chord-reference.js';
 	import GuitarChords from '#lib/components/GuitarChords.svelte';
+	import ReadAbout from '#lib/components/ReadAbout.svelte';
 	import { guitarPart } from '#lib/guitar.js';
+	import { PROGRESSION_CONCEPTS } from '#lib/lookup-concepts.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import {
 		keyChords,
@@ -224,6 +226,7 @@
 				<h2>{numerals} in {keyText}</h2>
 				<span class="aside">One chord per bar</span>
 			</div>
+			<ReadAbout id={PROGRESSION_CONCEPTS[picked.progression]} />
 
 			<Panel>
 				<GuitarChords {drill} {part} {current} {beat} />

@@ -7,7 +7,9 @@
 	import { page } from '$app/state';
 	import { engine, loadPiano } from '#lib/audio.js';
 	import ChipRadios from '#lib/components/ChipRadios.svelte';
+	import ReadAbout from '#lib/components/ReadAbout.svelte';
 	import { type ExamplePlayback, planExample, startExample } from '#lib/examples.js';
+	import { SCALE_CONCEPTS } from '#lib/lookup-concepts.js';
 	import {
 		describeScale,
 		keyNotes,
@@ -122,6 +124,7 @@
 			<h2>{title}</h2>
 			{#if aka.length > 0}<p class="aka">Also called {aka.join(', ')}</p>{/if}
 			<p class="about">{describeScale(picked)}</p>
+			<ReadAbout id={SCALE_CONCEPTS[picked.scale]} />
 		</div>
 		<ol class="notes" aria-label="Notes: {spoken}">
 			{#each notes as note (note.interval)}
