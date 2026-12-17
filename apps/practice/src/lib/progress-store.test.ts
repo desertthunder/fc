@@ -28,7 +28,8 @@ const sample = (): PracticeData => {
 			instrument: 'guitar',
 			timingOffset: 35,
 			staffAboveTab: true,
-			guitar: { ...DEFAULT_GUITAR, leftHanded: true }
+			guitar: { ...DEFAULT_GUITAR, leftHanded: true },
+			closedTopics: ['rhythm', 'form']
 		}
 	};
 };
@@ -93,8 +94,12 @@ describe('migrate', () => {
 			instrument: 'keys',
 			timingOffset: 0,
 			staffAboveTab: false,
-			guitar: DEFAULT_GUITAR
+			guitar: DEFAULT_GUITAR,
+			closedTopics: []
 		});
+		expect(
+			migrate({ version: 3, settings: { closedTopics: ['form', 'lessons', 7, 'form'] } }).settings.closedTopics
+		).toEqual(['form']);
 		const saved = migrate({ version: 3, saved: ['b', 4, 'a', 'b', null], settings: { instrument: 'kazoo' } });
 		expect(saved.saved).toEqual(['b', 'a']);
 		expect(saved.settings.instrument).toBe('keys');
@@ -113,7 +118,7 @@ describe('migrate', () => {
 			version: 3,
 			saved: ['a'],
 			takes: old.takes,
-			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR }
+			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR, closedTopics: [] }
 		});
 	});
 
@@ -136,7 +141,8 @@ describe('migrate', () => {
 			instrument: 'keys',
 			timingOffset: 12,
 			staffAboveTab: true,
-			guitar: DEFAULT_GUITAR
+			guitar: DEFAULT_GUITAR,
+			closedTopics: []
 		});
 	});
 
