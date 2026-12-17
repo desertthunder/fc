@@ -552,3 +552,61 @@ describe('the written rhythm concepts', () => {
 		expect(new Set(meters)).toEqual(new Set(['5/4', '7/8']));
 	});
 });
+
+describe('the harmony concepts', () => {
+	const harmony = ['roman-numerals', 'harmonic-function', 'cadences', 'ii-v-i'].map((id) => findConcept(id)!);
+	const figuresOf = (concept: Concept) =>
+		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
+	const words = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+
+	it('keeps each idea to 400 words, with no instrument named and a keyboard figure', () => {
+		for (const concept of harmony) {
+			expect(words(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(words(concept).join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+			expect(
+				figuresOf(concept).some((figure) => figure.kind === 'keyboard'),
+				concept.id
+			).toBe(true);
+		}
+	});
+
+	it('gives each three or four drills, main tag Harmony, after Chords in a key', () => {
+		for (const concept of harmony) {
+			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(3);
+			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
+			expect(mainTag(concept), concept.id).toBe('harmony');
+		}
+		const ids = CONCEPTS.map((concept) => concept.id);
+		expect(ids.slice(ids.indexOf('chords-in-a-key'), ids.indexOf('voice-leading') + 1)).toEqual([
+			'chords-in-a-key',
+			'roman-numerals',
+			'harmonic-function',
+			'four-chord-progressions',
+			'cadences',
+			'ii-v-i',
+			'voice-leading'
+		]);
+	});
+
+	it('plays all four cadences from the same start, so only the last two chords differ', () => {
+		const examples = figuresOf(findConcept('cadences')!).filter((figure) => figure.kind === 'example');
+		expect(examples.map((example) => example.title)).toEqual(['Authentic', 'Plagal', 'Half', 'Deceptive']);
+		const starts = examples.map((example) => JSON.stringify(example.steps.slice(0, -2)));
+		expect(new Set(starts).size).toBe(1);
+		const ends = examples.map((example) => JSON.stringify(example.steps.slice(-2)));
+		expect(new Set(ends).size).toBe(4);
+		const drills = conceptDrills(findConcept('cadences')!).map((drill) =>
+			drill.settings.type === 'chords' ? drill.settings.order : []
+		);
+		expect(new Set(drills.map((order) => JSON.stringify([...order].slice(0, -2)))).size).toBe(1);
+	});
+
+	it('links ii V I to the Progressions page with it picked', () => {
+		expect(words(findConcept('ii-v-i')!).join(' ')).toContain('[[progressions?key=C&scale=major&progression=251]]');
+	});
+});
