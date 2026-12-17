@@ -107,3 +107,31 @@ body {
 	background: #ffffff;
 	color-scheme: light;
 }
+
+/* A figure alone has no margin and nothing in the margin boxes. */
+@page figure {
+	margin: 0;
+
+	@top-left {
+		content: none;
+	}
+
+	@top-right {
+		content: none;
+	}
+
+	@bottom-left {
+		content: none;
+	}
+
+	@bottom-right {
+		content: none;
+	}
+}
+
+/* A figure alone on the site's dark page: the root takes the dark colors, or Chromium paints white round it. */
+:root:has(main[data-theme='dark']),
+:root:has(main[data-theme='dark']) body {
+	background: var(--fc-bg);
+	color-scheme: dark;
+}
