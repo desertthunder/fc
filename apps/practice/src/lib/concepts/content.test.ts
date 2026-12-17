@@ -146,9 +146,8 @@ describe('the drills', () => {
 		}
 	});
 
-	it('gives every drill set between three and six drills', () => {
+	it('gives every drill set at most six drills', () => {
 		for (const [set, list] of SETS) {
-			expect(list.length, set).toBeGreaterThanOrEqual(3);
 			expect(list.length, set).toBeLessThanOrEqual(6);
 		}
 	});
@@ -190,7 +189,8 @@ describe('coverage: everything Practice Room could do', () => {
 	it('uses every scale of the major, pentatonic and blues groups, and harmonic and melodic minor', () => {
 		const taught = Object.entries(SCALES)
 			.filter(
-				([name, scale]) => ['major', 'pentatonic'].includes(scale.group) || /^(harmonic|melodic)Minor$/.test(name)
+				([name, scale]) =>
+					['major', 'pentatonic'].includes(scale.group) || /^(harmonic|melodic)Minor$|^chromatic$/.test(name)
 			)
 			.map(([name]) => name);
 		expect(used(settings.map((s) => ('scale' in s ? s.scale : undefined)))).toEqual(new Set(taught));

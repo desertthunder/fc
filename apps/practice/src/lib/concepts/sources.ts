@@ -417,6 +417,17 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
 	},
+	circleOfFifths: {
+		title: 'Circle of fifths',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Circle_of_fifths'
+	},
+	scaleDegree: { title: 'Degree (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Degree_(music)' },
+	tendencyTones: {
+		title: 'Strict Four-Voice Composition: Tendency Tones and Functional Harmonic Dissonances',
+		publisher: 'Open Music Theory (Wharton and Shaffer), LibreTexts',
+		url: 'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_1e_(Wharton_and_Shaffer_Eds)/02%3A_Voice-Leading_and_Model_Composition/2.12%3A_Strict_Four-Voice_Composition_-_Tendency_Tones_and_Functional_Harmonic_Dissonances'
+	},
 	capo: { title: 'Capo', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Capo' },
 	usingACapo: {
 		title: 'Using a capo',
