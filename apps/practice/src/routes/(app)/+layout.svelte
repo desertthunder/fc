@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import PageTabs from '#lib/components/PageTabs.svelte';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
 	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import { practice } from '#lib/practice.svelte.js';
@@ -18,6 +19,7 @@
 
 <div class="app">
 	<SiteHeader search={page.route.id !== '/(app)/library'} />
+	<PageTabs />
 
 	{#if practice.ready && !practice.saved}
 		<p class="warning" role="status">
@@ -55,6 +57,7 @@
 	/* A printed page carries its content alone. */
 	@media print {
 		.app > :global(header),
+		.app > :global(nav),
 		.app > :global(footer),
 		.warning {
 			display: none;
