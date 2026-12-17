@@ -85,6 +85,37 @@ export const SOURCES = {
 	chordChart: { title: 'Chord chart', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chord_chart' },
 	repeatSign: { title: 'Repeat sign', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Repeat_sign' },
 	tablature: { title: 'Tablature', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tablature' },
+	collections: omt(
+		'Collections',
+		'Mark Gotham, Megan Lavengood, Brian Moseley and Kris Shaffer',
+		'chapter/collections'
+	),
+	jazzScale: { title: 'Jazz scale', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Jazz_scale' },
+	octatonicScale: {
+		title: 'Octatonic scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Octatonic_scale'
+	},
+	harmonicMinorScale: {
+		title: 'Harmonic minor scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Harmonic_minor_scale'
+	},
+	harmonicMajorScale: {
+		title: 'Harmonic major scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Harmonic_major_scale'
+	},
+	doubleHarmonicScale: {
+		title: 'Double harmonic scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Double_harmonic_scale'
+	},
+	hungarianMinorScale: {
+		title: 'Hungarian minor scale',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Hungarian_minor_scale'
+	},
 	tuplet: { title: 'Tuplet', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tuplet' },
 	polyrhythm: { title: 'Polyrhythm', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polyrhythm' },
 	timeSignature: {

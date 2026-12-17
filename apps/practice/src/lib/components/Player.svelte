@@ -1,8 +1,18 @@
 <script lang="ts">
 	import { clampTempo, TEMPO_MAX, TEMPO_MIN } from '@fc/audio';
-	import { buildDrill, drillTuning, gradeTake, isChordDrill, type PlayedNote, type TakeResult } from '@fc/drills';
+	import {
+		buildDrill,
+		drillHands,
+		drillTuning,
+		gradeTake,
+		type DrillEvent,
+		type Hand,
+		isChordDrill,
+		type PlayedNote,
+		type TakeResult
+	} from '@fc/drills';
 	import { createNoteInput, type MidiStatus, type NoteEvent, type NoteInput } from '@fc/input';
-	import { BeatGrid, Button, DrumPads, PianoKeys, Staff, Toggle } from '@fc/ui';
+	import { BeatGrid, Button, DrumPads, PianoKeys, Segmented, Staff, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
@@ -26,6 +36,9 @@
 		footSteps,
 		gridBars,
 		type GridRow,
+		handEventsAtBeat,
+		handScores,
+		staffChords,
 		stepAtBeat,
 		takeAdvice,
 		timingLabel
@@ -34,7 +47,7 @@
 	type Props = { drill: LessonDrill; concept: Concept };
 	// Written out here because the linter cannot follow types exported from a `.svelte` file.
 	type Pad = 'L' | 'R' | 'F';
-	type KeyMark = 'next' | 'chord';
+	type KeyMark = 'next' | 'chord' | 'leftHand' | 'rightHand';
 
 	let { drill, concept }: Props = $props();
 
@@ -81,10 +94,26 @@
 	const clef = $derived(drill.staff ?? clefFor(built));
 	const staves = $derived(showStaff ? staffBars(built, bars) : []);
 
-	/** The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches. */
+	/** A keys drill with a part for each hand. Its notes are marked L and R, and either hand can be practiced alone. */
+	const twoHands = $derived(!isRhythm && !guitar && !isFind && drillHands(built).length > 1);
+	/**
+	 * The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches.
+	 * Two hands get four octaves, which scroll sideways on a narrow screen.
+	 */
 	const pitches = $derived(built.events.flatMap((event) => event.midi));
 	const from = $derived(pitches.length ? Math.floor(Math.min(...pitches) / 12) * 12 : 48);
-	const to = $derived(Math.max(...pitches, from + 16) + 1);
+	const to = $derived(twoHands ? Math.max(...pitches, from + 48) : Math.max(...pitches, from + 16) + 1);
+
+	type Practiced = 'both' | Hand;
+	const HAND_ITEMS = [
+		{ value: 'both', label: 'Both' },
+		{ value: 'R', label: 'Right' },
+		{ value: 'L', label: 'Left' }
+	] as const;
+	/** The hand played in a two-hand drill, or both. Starts on both each time the drill opens. */
+	let practiced = $state<Practiced>('both');
+	/** The hand graded in the take under way or just finished, when only one was. */
+	let takeHand = $state<Hand>();
 
 	let chosenBpm = $state<number>();
 	/** Carry on at the tempo of the last take, since tempo is the thing being worked on. */
@@ -150,10 +179,13 @@
 		await within(SAMPLE_WAIT, recordings);
 		starting = false;
 		takeBpm = bpm;
+		takeHand = twoHands && practiced !== 'both' ? practiced : undefined;
 		playback = startPlayback(engine, built, {
 			bpm,
 			metronome,
-			guide,
+			// With one hand practiced, the app plays the other.
+			guide: guide || takeHand !== undefined,
+			...(takeHand && !guide ? { guideHands: [takeHand === 'L' ? 'R' : 'L'] as const } : {}),
 			countIn: countIn ? built.beatsPerBar : 0,
 			...(part ? { strings: part.midi, strums: part.strokes } : {})
 		});
@@ -190,7 +222,7 @@
 			outcome = 'silent';
 			return;
 		}
-		const graded = gradeTake(built, notes, { bpm: takeBpm, offset: offset() });
+		const graded = gradeTake(built, notes, { bpm: takeBpm, offset: offset(), hand: takeHand });
 		result = grade ? graded : null;
 		outcome = grade ? 'graded' : 'ungraded';
 		practice.update((data) =>
@@ -199,7 +231,8 @@
 				instrument: drill.instrument,
 				bpm: takeBpm,
 				time: Date.now(),
-				score: grade ? graded.score : null
+				score: grade ? graded.score : null,
+				...(takeHand ? { hands: takeHand === 'L' ? ('left' as const) : ('right' as const) } : {})
 			})
 		);
 	};
@@ -234,7 +267,7 @@
 		// Anything from early in the count-in is warming up, not part of the take.
 		if (time < -30_000 / takeBpm) return;
 		notes.push({ midi: note.midi, time });
-		if (grade) result = gradeTake(built, notes, { bpm: takeBpm, offset: offset() });
+		if (grade) result = gradeTake(built, notes, { bpm: takeBpm, offset: offset(), hand: takeHand });
 	};
 
 	const hitPad = (pad: Pad) => {
@@ -277,19 +310,48 @@
 	/** An event's grade is shown once it has been played, or once its beat has gone by without it. */
 	const shown = (index: number) => {
 		const graded = result?.events[index];
-		if (!graded) return undefined;
+		if (!graded || graded.status === 'skipped') return undefined;
 		if (!playing || graded.status !== 'missed') return graded;
 		return beat !== null && built.events[index].beat < beat - built.minGap / 2 ? graded : undefined;
 	};
 
+	/** Each hand's first event, shown before a take starts and during the count-in. */
+	const firstByHand = $derived(
+		Object.fromEntries(
+			drillHands(built).map((hand) => [hand, built.events.findIndex((event) => (event.hand ?? 'R') === hand)])
+		) as Partial<Record<Hand, number>>
+	);
+	/** The event each hand is on, in a two-hand drill. */
+	const byHand = $derived<Partial<Record<Hand, number>>>(
+		twoHands ? { ...firstByHand, ...(beat === null ? {} : handEventsAtBeat(built, beat)) } : {}
+	);
+	const nowIndexes = $derived(twoHands ? Object.values(byHand) : [current]);
+
 	const marks = $derived.by(() => {
 		const out: Record<number, KeyMark> = {};
+		if (twoHands) {
+			for (const [hand, index] of Object.entries(byHand))
+				for (const note of built.events[index].midi) out[note] = hand === 'L' ? 'leftHand' : 'rightHand';
+			return out;
+		}
 		for (const note of built.events[current]?.midi ?? []) out[note] = isChords ? 'chord' : 'next';
 		return out;
 	});
-	const labels = $derived(
-		isChords || !built.events[current] ? {} : { [built.events[current].midi[0]]: built.events[current].label }
-	);
+	const labels = $derived.by((): Record<number, string> => {
+		if (twoHands) {
+			const out: Record<number, string> = {};
+			for (const [hand, index] of Object.entries(byHand)) for (const note of built.events[index].midi) out[note] = hand;
+			return out;
+		}
+		return isChords || !built.events[current] ? {} : { [built.events[current].midi[0]]: built.events[current].label };
+	});
+	/** The notes the keys keep in view when they scroll. */
+	const follow = $derived(twoHands ? nowIndexes.flatMap((index) => built.events[index].midi) : []);
+	/** The events of a bar played by one hand. */
+	const ofHand = (bar: { index: number; event: DrillEvent }[], hand: Hand) =>
+		bar.filter(({ event }) => (event.hand ?? 'R') === hand);
+	/** How many events the last take graded: all of them, or one hand's. */
+	const counted = $derived(result ? result.events.filter((event) => event.status !== 'skipped').length : 0);
 	const gridNotes = (row: GridRow) => {
 		const out: Record<number, string> = {};
 		for (const [step, index] of Object.entries(row.eventAt)) {
@@ -317,6 +379,19 @@
 		}[midi.state]
 	);
 </script>
+
+{#snippet noteBox(index: number, event: DrillEvent)}
+	{@const graded = shown(index)}
+	<li
+		class:now={beat !== null && nowIndexes.includes(index) && beat < built.totalBeats}
+		class:left={twoHands && event.hand === 'L'}
+		class:right={graded?.status === 'right'}
+		class:off={graded && graded.status !== 'right'}>
+		<span class="name">{event.label}</span>
+		{#if event.detail}<span class="detail">{event.detail}</span>{/if}
+		<span class="timing">{graded ? timingLabel(graded) : '·'}</span>
+	</li>
+{/snippet}
 
 {#snippet transport()}
 	<div class="transport">
@@ -357,6 +432,15 @@
 			{#if !part}<Toggle bind:checked={grade} disabled={playing}>Grade</Toggle>{/if}
 			{#if staffable}<Toggle bind:checked={showStaff}>Staff</Toggle>{/if}
 		</div>
+		{#if twoHands}
+			<Segmented
+				label="Hands"
+				items={HAND_ITEMS}
+				value={practiced}
+				onpick={(value) => {
+					if (!playing) practiced = value as Practiced;
+				}} />
+		{/if}
 	</div>
 	{#if noAudio}
 		<p class="warning" role="alert">This browser cannot play sound, so the drill has no click to play against.</p>
@@ -402,6 +486,25 @@
 					</div>
 				{/each}
 			</div>
+		{:else if twoHands}
+			<div class="strip two">
+				{#each bars as bar, b (b)}
+					<div class="bar">
+						<span class="bar-name">Bar {b + 1}</span>
+						{#if showStaff}<Staff label="Bar {b + 1}, both hands" clef="grand" chords={staffChords(built, b)} />{/if}
+						{#each ['R', 'L'] as const as hand (hand)}
+							<div class="hand-row">
+								<span class="hand {hand === 'L' ? 'left' : 'right'}" aria-hidden="true">{hand}</span>
+								<ol aria-label="Bar {b + 1}, {HAND_NAMES[hand]}">
+									{#each ofHand(bar, hand) as { index, event } (index)}
+										{@render noteBox(index, event)}
+									{/each}
+								</ol>
+							</div>
+						{/each}
+					</div>
+				{/each}
+			</div>
 		{:else}
 			<div class="strip">
 				{#each bars as bar, b (b)}
@@ -410,15 +513,7 @@
 						{#if showStaff}<Staff label={`Bar ${b + 1}`} {clef} chords={staves[b]} />{/if}
 						<ol>
 							{#each bar as { index, event } (index)}
-								{@const graded = shown(index)}
-								<li
-									class:now={beat !== null && index === current && beat < built.totalBeats}
-									class:right={graded?.status === 'right'}
-									class:off={graded && graded.status !== 'right'}>
-									<span class="name">{event.label}</span>
-									{#if event.detail}<span class="detail">{event.detail}</span>{/if}
-									<span class="timing">{graded ? timingLabel(graded) : '·'}</span>
-								</li>
+								{@render noteBox(index, event)}
 							{/each}
 						</ol>
 					</div>
@@ -457,11 +552,16 @@
 						{to}
 						{marks}
 						{labels}
+						{follow}
 						pressed={held}
 						onpress={(note: number) => input?.press(note)}
 						onrelease={(note: number) => input?.release(note)} />
 					<p>
-						{isChords ? 'The marked keys are the chord for this bar.' : 'The blue key is next.'}
+						{twoHands
+							? `L marks the left hand's next ${isChords ? 'chord' : 'note'}, on purple keys, and R the right hand's, on blue.${practiced === 'both' ? '' : ` The app plays the ${practiced === 'L' ? 'right' : 'left'} hand.`}`
+							: isChords
+								? 'The marked keys are the chord for this bar.'
+								: 'The blue key is next.'}
 						Play it on a MIDI keyboard, click or tap it here, or use the home row of a computer keyboard, where A is the lowest
 						C. Any octave counts.
 					</p>
@@ -487,7 +587,7 @@
 							<span class="label">score at {takeBpm} bpm</span>
 						</div>
 						<div>
-							<span class="value">{result.right} / {result.events.length}</span>
+							<span class="value">{result.right} / {counted}</span>
 							<span class="label">{isChords ? 'chords' : isRhythm ? 'hits' : 'notes'} right</span>
 						</div>
 						<div>
@@ -495,6 +595,10 @@
 							<span class="label">average timing</span>
 						</div>
 					</div>
+					{#if handScores(built, result)}<p class="hands">{handScores(built, result)}</p>{/if}
+					{#if takeHand}<p class="quiet">
+							Played with the {HAND_NAMES[takeHand]} only, so it does not count toward your best.
+						</p>{/if}
 					<SaveButton drillId={drill.id} size="sm" />
 					<p>{takeAdvice(built, result)}</p>
 					{#if result.extra}<p class="quiet">{result.extra} extra {result.extra === 1 ? 'note' : 'notes'}.</p>{/if}
@@ -576,6 +680,8 @@
 		flex-wrap: wrap;
 		align-items: flex-start;
 		gap: var(--fc-space-8) var(--fc-space-8);
+		/* Fills the page rather than fitting its content, so a wide keyboard scrolls instead of widening the page. */
+		width: 100%;
 		max-width: 73.75rem;
 		margin: 0 auto;
 		padding: var(--fc-space-6) var(--fc-space-8) var(--fc-space-12);
@@ -690,6 +796,23 @@
 			color 120ms;
 	}
 
+	.hand-row {
+		display: flex;
+		align-items: center;
+		gap: var(--fc-space-1);
+	}
+
+	.hand-row ol {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	/* The left hand's notes differ in edge as well as color, so the hands are told apart without color. */
+	.bar li.left {
+		border-style: dashed;
+		border-color: var(--fc-purple);
+	}
+
 	.bar li.now {
 		border-color: var(--fc-accent);
 		background: var(--fc-raised);
@@ -776,6 +899,10 @@
 
 	.hand.right {
 		color: var(--fc-cyan);
+	}
+
+	.hands {
+		font-weight: 500;
 	}
 
 	.grid-bar,

@@ -9,7 +9,7 @@ import {
 	type TransportPosition,
 	type Voice
 } from '@fc/audio';
-import { type Drill, groupStarts, isSwung, type StrumStep, SWING } from '@fc/drills';
+import { type Drill, groupStarts, type Hand, isSwung, type StrumStep, SWING } from '@fc/drills';
 import type { PadSound } from './samples';
 
 export type PlaybackOptions = {
@@ -18,6 +18,11 @@ export type PlaybackOptions = {
 	metronome: boolean;
 	/** Play the notes, chords or hits of the drill as a guide. */
 	guide: boolean;
+	/**
+	 * The hands the guide plays, in a drill with two hands. Defaults to both. With one hand practiced alone, the
+	 * guide plays the other hand only.
+	 */
+	guideHands?: readonly Hand[];
 	/** Beats counted before the drill starts. Defaults to one bar of the drill's meter. */
 	countIn?: number;
 	/**
@@ -150,7 +155,7 @@ export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSou
 				gain: 0.3
 			});
 		}
-		if (!guide) continue;
+		if (!guide || (options.guideHands && !options.guideHands.includes(event.hand ?? 'R'))) continue;
 		if (event.hit) sounds.push({ kind: 'pad', time, sound: event.hit.hand === 'L' ? 'hit-left' : 'hit-right' });
 		const duration = Math.max(event.duration * beat * 0.95, SHORTEST_GUIDE);
 		const strings = options.strings?.[index];

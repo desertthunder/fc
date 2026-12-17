@@ -15,7 +15,7 @@ const ear = (id: string, title: string, note: string, settings: EarKind): Lesson
 	note,
 	instrument: 'keys',
 	bpm: 0,
-	settings: { type: 'ear', ...settings } as EarDrillSettings
+	settings: { type: 'ear', ...settings }
 });
 
 /** The seven intervals from a major second to a major sixth, with the tritone: as many answers as a drill can hold. */

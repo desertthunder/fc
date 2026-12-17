@@ -1,11 +1,24 @@
 import { buildDrill, gradeTake } from '@fc/drills';
 import { describe, expect, it } from 'vitest';
-import { barsOf, biasLabel, eventAtBeat, footSteps, gridBars, stepAtBeat, takeAdvice, timingLabel } from './take';
+import {
+	barsOf,
+	biasLabel,
+	eventAtBeat,
+	footSteps,
+	gridBars,
+	handEventsAtBeat,
+	handScores,
+	staffChords,
+	stepAtBeat,
+	takeAdvice,
+	timingLabel
+} from './take';
 
 const scale = buildDrill({ type: 'scale', key: 9, scale: 'minor', pattern: 'sequenceDown' });
 const paradiddle = buildDrill({ type: 'rhythm', rhythm: 'paradiddle', foot: 'all' });
 const triplets = buildDrill({ type: 'rhythm', rhythm: 'flamAccent', foot: 'all' });
 const twoBars = buildDrill({ type: 'rhythm', rhythm: 'doubleBeat' });
+const together = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', left: 'together' });
 
 /** Play every event of a drill, each `late` milliseconds after its beat, leaving out the ones listed. */
 const play = (drill: typeof scale, bpm: number, late = 0, skip: number[] = []) =>
@@ -143,5 +156,37 @@ describe('takeAdvice', () => {
 
 	it('handles a take where nothing landed', () => {
 		expect(takeAdvice(scale, gradeTake(scale, [], { bpm: 72 }))).toContain('Nothing landed');
+	});
+});
+
+describe('two hands', () => {
+	it("finds each hand's event at a beat, and leaves out a hand that has not started", () => {
+		expect(handEventsAtBeat(together, -2)).toEqual({});
+		const now = handEventsAtBeat(together, 1);
+		expect(together.events[now.L!]).toMatchObject({ hand: 'L', beat: 1 });
+		expect(together.events[now.R!].beat).toBe(1);
+		expect(together.events[now.R!].hand ?? 'R').toBe('R');
+	});
+
+	it('scores each graded hand, right first, and nothing for a one-hand drill', () => {
+		const both = gradeTake(together, play(together, 72), { bpm: 72 });
+		expect(handScores(together, both)).toBe('Right 100%, left 100%');
+		const right = gradeTake(together, play(together, 72), { bpm: 72, hand: 'R' });
+		expect(handScores(together, right)).toBe('Right 100%');
+		expect(handScores(scale, gradeTake(scale, play(scale, 72), { bpm: 72 }))).toBe('');
+	});
+
+	it('leaves the skipped hand out of the timing labels and the advice', () => {
+		const left = gradeTake(together, play(together, 72), { bpm: 72, hand: 'L' });
+		const skipped = left.events.findIndex((event) => event.status === 'skipped');
+		expect(timingLabel(left.events[skipped])).toBe('');
+		expect(takeAdvice(together, left)).toBe('Clean. Try it a little faster.');
+	});
+
+	it('stacks both hands that start together into one chord on the grand staff', () => {
+		const chords = staffChords(together, 0);
+		expect(chords).toHaveLength(4);
+		expect(chords[0].pitches).toHaveLength(2);
+		expect(chords[0].pitches[0].slice(0, -1)).toBe(chords[0].pitches[1].slice(0, -1));
 	});
 });
