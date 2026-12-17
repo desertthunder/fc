@@ -24,10 +24,16 @@ it('opens a page from a group menu with the keyboard, and marks it in the tab ro
 	const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 	await page.goto(`${site}library`);
 	const reference = page.getByRole('button', { name: 'Reference' });
-	await reference.focus();
-
-	await page.keyboard.press('ArrowDown');
 	const chords = page.getByRole('navigation', { name: 'Pages' }).getByRole('link', { name: 'Chords' });
+
+	// A key pressed before the page hydrates does nothing, so it is pressed until the menu opens.
+	await expect
+		.poll(async () => {
+			await reference.focus();
+			await page.keyboard.press('ArrowDown');
+			return reference.getAttribute('aria-expanded');
+		})
+		.toBe('true');
 	await expect.poll(() => chords.evaluate((link) => link === document.activeElement)).toBe(true);
 	await page.keyboard.press('End');
 	await page.keyboard.press('Enter');

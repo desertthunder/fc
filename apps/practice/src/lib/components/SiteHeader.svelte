@@ -37,8 +37,12 @@
 		const at = links.indexOf(document.activeElement as HTMLAnchorElement);
 		const go = (index: number) => {
 			event.preventDefault();
-			if (groupOpen !== name) groupOpen = name;
-			// The menu renders after the state change, so focus waits a frame.
+			if (groupOpen === name) {
+				links.at(index)?.focus();
+				return;
+			}
+			groupOpen = name;
+			// A closed menu is hidden until it renders open, so focus waits a frame.
 			requestAnimationFrame(() => items(group).at(index)?.focus());
 		};
 		if (event.key === 'Escape' && groupOpen === name) {
