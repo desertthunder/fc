@@ -1,7 +1,7 @@
 import type { ScaleName } from '@fc/theory';
 import { SOURCES } from './sources';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ExampleStep, LessonDrill, StaffFigure } from './content';
 import type { Concept } from './types';
 
@@ -136,6 +136,20 @@ export const staffAndTrebleClef: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'clef',
+			'Which line does the treble clef mark?',
+			'The second line from the bottom, the G above middle C. The clef’s curl wraps around it.'
+		),
+		textCard(
+			'lines',
+			'What are the lines of the treble staff, from the bottom?',
+			'E, G, B, D and F: Every Good Bird Does Fly.'
+		),
+		textCard('spaces', 'What do the spaces of the treble staff spell, from the bottom?', 'FACE: F, A, C and E.'),
+		textCard('middle-c', 'Where is middle C on the treble staff?', 'On the first ledger line below the staff.')
+	],
 	sources: [SOURCES.readingClefs, SOURCES.staff, SOURCES.keyboardAndGrandStaff],
 	drills: [
 		staffScale(
@@ -250,6 +264,20 @@ export const bassClef: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'clef',
+			'Which line does the bass clef mark?',
+			'The fourth line from the bottom, the F below middle C. The clef’s two dots sit either side of it.'
+		),
+		textCard(
+			'lines',
+			'What are the lines of the bass staff, from the bottom?',
+			'G, B, D, F and A: Good Bikes Don’t Fall Apart.'
+		),
+		textCard('spaces', 'What are the spaces of the bass staff, from the bottom?', 'A, C, E and G: All Cows Eat Grass.'),
+		textCard('middle-c', 'Where is middle C on the bass staff?', 'On the first ledger line above the staff.')
+	],
 	sources: [SOURCES.readingClefs, SOURCES.staff, SOURCES.keyboardAndGrandStaff],
 	drills: [
 		staffScale(
@@ -358,6 +386,23 @@ export const grandStaff: Concept = written({
 				)
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'what',
+			'What is a grand staff?',
+			'A treble staff above a bass staff, joined on the left by a line and a brace, and read as one.'
+		),
+		textCard(
+			'middle-c',
+			'Where is middle C on the grand staff?',
+			'On the one ledger line between the two staves. It is the same note on either staff.'
+		),
+		textCard(
+			'around-middle-c',
+			'Which notes sit either side of middle C on the grand staff?',
+			'Below it, B just above the bass staff, then A on its top line. Above it, D just below the treble staff, then E on its bottom line.'
+		)
 	],
 	sources: [SOURCES.keyboardAndGrandStaff, SOURCES.staff],
 	drills: [

@@ -11,6 +11,7 @@ import type { FretDot } from '@fc/ui';
 import { eighths, MAJOR_POSITIONS, placeList, upAndDown } from './guitar-concepts';
 import { FASTER_BPM, START_BPM, tab } from './guitar-playing';
 import { SOURCES } from './sources';
+import { textCard, writtenCards } from './written';
 import type { ExampleStep, FretboardFigure } from './content';
 import type { Concept } from './types';
 
@@ -200,6 +201,28 @@ export const arpeggios: Concept = {
 		}
 	},
 	ear: [],
-	cards: [],
+	cards: writtenCards('arpeggios', [
+		textCard(
+			'what',
+			'What is an arpeggio?',
+			'The notes of a chord played one after another, rising or falling, instead of all at once.'
+		),
+		textCard(
+			'in-the-scale',
+			'Where do the notes of an arpeggio in a key come from?',
+			'From the key’s scale. Each chord of the key is built from it, so its arpeggio is a few notes of the scale.'
+		),
+		textCard(
+			'landing',
+			'How does a line sound tied to its chords?',
+			'It lands on a chord tone as each new chord starts, and walks there by step. Between landings it can use any note of the scale.'
+		),
+		{
+			slug: 'g-position',
+			instrument: 'guitar',
+			front: [{ text: 'Which chord shape holds the G arpeggio in position 1 of G major?' }],
+			back: [{ text: 'The E form of G at fret 3, the barre shape, plus the B on string 5.' }, arpeggioFigure(CHORDS[0])]
+		}
+	]),
 	sources: [SOURCES.arpeggio, SOURCES.nonchordTone]
 };

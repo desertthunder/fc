@@ -3,7 +3,7 @@ import type { ExampleStep, LessonDrill } from './content';
 import { scale } from './melody-and-scales';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 const C = 0;
 const G = 7;
@@ -92,6 +92,28 @@ export const motifsAndPhrases: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'motif',
+			'What is a motif?',
+			'The smallest idea a piece is known by: a few notes with a shape and a rhythm of their own.'
+		),
+		textCard(
+			'sequence',
+			'The motif C, E, G, E is moved to start on D. What are its notes?',
+			'D, F, A and F. The notes change and the shape stays.'
+		),
+		textCard(
+			'phrase-end',
+			'What ends a phrase?',
+			'A cadence: a point of rest, like the full stop at the end of a sentence.'
+		),
+		textCard(
+			'phrase-length',
+			'How long is a phrase most often?',
+			'Four bars. Two to four statements of a motif fill one.'
+		)
 	],
 	sources: [SOURCES.motif, SOURCES.phrase],
 	drills: [
@@ -185,6 +207,20 @@ export const chordTonesAndPassingTones: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'passing-tone',
+			'What is a passing tone?',
+			'A nonchord tone that leaves a chord tone by step and carries on in the same direction to the next one.'
+		),
+		textCard('e-to-g', 'Over a C chord, which note passes from E to G?', 'F, a step above E and a step below G.'),
+		textCard(
+			'on-the-beat',
+			'Where do chord tones and passing tones go in a line?',
+			'Chord tones on the beats and passing tones between them. The line fits its chord and still moves.'
+		),
+		textCard('chord-change', 'When the chord changes, what does a line aim for?', 'A note of the new chord on beat 1.')
+	],
 	sources: [SOURCES.nonchordTone],
 	drills: [
 		scale(
@@ -264,6 +300,24 @@ export const callAndResponse: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'what',
+			'What is call and response?',
+			'Two phrases that work like a conversation: one player offers a phrase and another answers it.'
+		),
+		textCard('call', 'Where does a call usually stop?', 'Away from home, on a note that leaves the ear waiting.'),
+		textCard(
+			'response',
+			'What makes a response sound like an answer?',
+			'It starts the same way as the call and lands on the home note. Only the ending changes.'
+		),
+		textCard(
+			'roots',
+			'Where does call and response come from?',
+			'Many African musical traditions. It runs through the blues, gospel, jazz and rock.'
+		)
+	],
 	sources: [SOURCES.callAndResponse, SOURCES.phrase],
 	drills: []
 });
@@ -330,6 +384,24 @@ export const harmonizingAMelody: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'strong-beats',
+			'Which melody notes choose the chord?',
+			'The notes on the strong beats. Pick a chord of the key that holds them. Notes off the beat are mostly passing tones.'
+		),
+		textCard(
+			'three-chords',
+			'Which three chords can harmonize any melody in a major key?',
+			'I, IV and V. Between them they hold every note of the scale.'
+		),
+		textCard('two-ways', 'Name two chords that can harmonize E.', 'C, with E as its third, and E, with E as its root.'),
+		textCard(
+			'phrase-end',
+			'Two chords fit. How do you choose near the end of a phrase?',
+			'V near the end, and I on the last note.'
+		)
 	],
 	sources: [SOURCES.harmonization],
 	drills: [

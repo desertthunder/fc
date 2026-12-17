@@ -4,7 +4,7 @@ import { chordSteps } from './form';
 import { FASTER_BPM, START_BPM, tab } from './guitar-playing';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 /** The chord chart the idea reads: one row per line of the page, with bar lines written as a plain-text chart does. */
 export const CHART: readonly (readonly string[])[] = [
@@ -82,6 +82,28 @@ export const chordCharts: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'what',
+			'What does a chord chart leave out?',
+			'The notes. It gives the chords and the bars, and leaves the notes to the player.'
+		),
+		textCard(
+			'slash',
+			'What does a slash after a chord mean in a chart?',
+			'One more beat of the same chord. In 4/4, F / G / is F for two beats and G for two.'
+		),
+		textCard(
+			'repeat',
+			'What do |: and :| mean?',
+			'Play the bars between them twice. A :| with no |: before it sends you back to the start.'
+		),
+		textCard(
+			'endings',
+			'How do the endings marked 1. and 2. work?',
+			'The first time, play the bar marked 1. and go back. The second time, skip it and play the bar marked 2. in its place.'
+		)
 	],
 	sources: [SOURCES.chordChart, SOURCES.repeatSign],
 	drills: []

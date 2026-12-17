@@ -1,7 +1,7 @@
 import { SOURCES } from './sources';
 import type { ExampleStep } from './content';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 /** The chords the form examples play, as MIDI notes in close position around middle C. */
 export const CHORD_NOTES = {
@@ -99,6 +99,24 @@ export const songSections: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'verse-chorus',
+			'How is a chorus different from a verse?',
+			'A verse comes back with new words and moves the story on. A chorus comes back with the same words and holds the title or the hook.'
+		),
+		textCard(
+			'bridge',
+			'What does a bridge do in a song?',
+			'It brings contrast. It moves away from the home chord, often ends on V, and usually comes once, before the last chorus.'
+		),
+		textCard(
+			'letters',
+			'How is a form written in letters?',
+			'One capital letter per section. A section that comes back keeps its letter, and a new kind of section gets the next one.'
+		),
+		textCard('aaba', 'How long is an AABA song, most often?', '32 bars: four sections of 8.')
 	],
 	sources: [SOURCES.formInPopularMusic, SOURCES.verseChorusForm, SOURCES.aabaForm],
 	drills: []
@@ -209,6 +227,28 @@ export const tensionAndRelease: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'stop-on-v',
+			'Why does a phrase that stops on V sound unfinished?',
+			'V pulls toward I. V to I sounds finished, so it ends phrases and songs.'
+		),
+		textCard(
+			'rhythm',
+			'How does rhythm build tension, and how does it let it go?',
+			'Repeating a figure, or making the notes shorter and closer together, builds it. A long held note or a stop lets it go.'
+		),
+		textCard(
+			'register',
+			'How does a line build tension by register?',
+			'It moves steadily higher, or lower. Coming back to where it started lets the tension go.'
+		),
+		textCard(
+			'crescendo',
+			'What is a crescendo?',
+			'A gradual rise in volume. It builds tension, and a diminuendo, getting quieter, lets it go.'
+		)
 	],
 	sources: [SOURCES.tension, SOURCES.cadences, SOURCES.verseChorusForm, SOURCES.dynamics],
 	drills: []
