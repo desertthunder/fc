@@ -23,6 +23,7 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { trainingYourEar } from './ear-training';
 import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
 import { bassClef, grandStaff, staffAndTrebleClef } from './reading-concepts';
 import { songSections, tensionAndRelease } from './form';
@@ -97,6 +98,7 @@ const ENTRIES: readonly Concept[] = [
 	callAndResponse,
 	chordTonesAndPassingTones,
 	harmonizingAMelody,
+	trainingYourEar,
 
 	songSections,
 	tensionAndRelease,

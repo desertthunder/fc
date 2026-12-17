@@ -587,8 +587,9 @@ describe('the harmony concepts', () => {
 
 	it('gives each three or four drills, main tag Harmony, after Chords in a key', () => {
 		for (const concept of harmony) {
-			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(3);
-			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
+			const played = conceptDrills(concept).filter((drill) => drill.settings.type !== 'ear');
+			expect(played.length, concept.id).toBeGreaterThanOrEqual(3);
+			expect(played.length, concept.id).toBeLessThanOrEqual(4);
 			expect(mainTag(concept), concept.id).toBe('harmony');
 		}
 		const ids = CONCEPTS.map((concept) => concept.id);
@@ -614,7 +615,7 @@ describe('the harmony concepts', () => {
 		expect(new Set(starts).size).toBe(1);
 		const ends = examples.map((example) => JSON.stringify(example.steps.slice(-2)));
 		expect(new Set(ends).size).toBe(4);
-		const drills = conceptDrills(findConcept('cadences')!).map((drill) =>
+		const drills = findConcept('cadences')!.parts.keys!.drills.map((drill) =>
 			drill.settings.type === 'chords' ? drill.settings.order : []
 		);
 		expect(new Set(drills.map((order) => JSON.stringify([...order].slice(0, -2)))).size).toBe(1);
