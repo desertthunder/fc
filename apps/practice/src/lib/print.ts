@@ -1,4 +1,5 @@
-import type { Block, ExampleFigure, ExampleStep, Figure, Paragraph } from './concepts/content';
+import type { Block, ExampleFigure, ExampleStep, Figure, Paragraph, Source } from './concepts/content';
+import type { Concept } from './concepts/types';
 import { isFigure } from './figures';
 
 /** The address of the site, which a printed page names and links to. */
@@ -6,6 +7,47 @@ export const SITE = 'https://practice.functionalcomposer.dev';
 
 /** The book of every concept, printed at build to `/pdf/functional-music-theory.pdf`. */
 export const BOOK_TITLE = 'Functional Music Theory';
+
+/** An address as printed: whole, but without the scheme every one of them has. */
+export const shownAddress = (url: string): string => url.replace(/^https?:\/\//, '');
+
+/** Who wrote the book, as its cover and the foot of each page name him. */
+export const BOOK_AUTHOR = 'Owais Jamil';
+
+/** The functional composer home page, which the book's cover and the foot of each page name. */
+export const HOME = 'https://functionalcomposer.dev';
+
+/** A source the book cites, with the concepts that cite it, in the order the book prints them. */
+export type CitedSource = { source: Source; concepts: string[] };
+
+/** The sources one publisher holds, by title. */
+export type SourceGroup = { publisher: string; sources: CitedSource[] };
+
+/**
+ * Every source the concepts cite, once each, for the book's closing list: grouped by publisher, publishers and titles
+ * in alphabetical order. A source is the same source wherever its address is the same.
+ */
+export const bookSources = (concepts: readonly Concept[]): SourceGroup[] => {
+	const byUrl = new Map<string, CitedSource>();
+	for (const concept of concepts) {
+		for (const source of concept.sources) {
+			const cited = byUrl.get(source.url) ?? { source, concepts: [] };
+			if (!cited.concepts.includes(concept.id)) cited.concepts.push(concept.id);
+			byUrl.set(source.url, cited);
+		}
+	}
+	const groups = new Map<string, CitedSource[]>();
+	for (const cited of byUrl.values()) {
+		groups.set(cited.source.publisher, [...(groups.get(cited.source.publisher) ?? []), cited]);
+	}
+	const byName = (a: string, b: string) => a.localeCompare(b, 'en');
+	return [...groups]
+		.sort(([a], [b]) => byName(a, b))
+		.map(([publisher, sources]) => ({
+			publisher,
+			sources: sources.sort((a, b) => byName(a.source.title, b.source.title))
+		}));
+};
 
 /** The width of the printed column: a US Letter page less 0.6 in each side, at 96 CSS pixels to the inch. */
 export const PRINT_COLUMN = 7.3 * 96;

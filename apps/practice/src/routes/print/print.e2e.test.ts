@@ -43,7 +43,7 @@ it('prints every part of a concept on white, with its examples written out and n
 	);
 });
 
-it('prints the book in the Library order, each tag before its concepts, with a page number for every title', async () => {
+it('prints the book in the Library order, each tag before its concepts, then the sources, with a page number for every title', async () => {
 	const page = await browser.newPage();
 	await page.goto(`${site}print/book`);
 	await page.emulateMedia({ media: 'print' });
@@ -57,12 +57,19 @@ it('prints the book in the Library order, each tag before its concepts, with a p
 		...libraryTopics({}).flatMap((topic) => [
 			`tag:${topic.tag}`,
 			...topic.concepts.map((concept) => `concept:${concept.id}`)
-		])
+		]),
+		'sources'
 	]);
 	const slots = await page
 		.locator('.contents [data-page-of]')
 		.evaluateAll((numbers) => numbers.map((number) => (number as HTMLElement).dataset.pageOf));
 	expect(slots).toEqual(marks.slice(1));
+	const unlinked = await page
+		.locator('main a[href^="#"]')
+		.evaluateAll((links) =>
+			links.map((link) => link.getAttribute('href')!.slice(1)).filter((id) => !document.getElementById(id))
+		);
+	expect(unlinked).toEqual([]);
 	expect(await page.locator('button:not([inert] button)').count()).toBe(0);
 });
 

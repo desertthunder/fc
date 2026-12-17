@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { ExampleFigure, Paragraph, StaffFigure, TabFigure } from './concepts/content';
-import { beatsText, cssString, exampleText, figureRequest, PRINT_COLUMN, printBlocks } from './print';
+import type { ExampleFigure, Paragraph, Source, StaffFigure, TabFigure } from './concepts/content';
+import type { Concept } from './concepts/types';
+import { beatsText, bookSources, cssString, exampleText, figureRequest, PRINT_COLUMN, printBlocks } from './print';
 
 const staff = (caption: string): StaffFigure => ({
 	kind: 'staff',
@@ -117,5 +118,48 @@ describe('figureRequest', () => {
 			'figure=1&keyHeight=1rem;color:red'
 		])
 			expect(read(query), query).toBe('invalid');
+	});
+});
+
+describe('bookSources', () => {
+	const source = (title: string, publisher: string): Source => ({
+		title,
+		publisher,
+		url: `https://example.org/${title}`
+	});
+	const concept = (id: string, sources: Source[]): Concept => ({
+		id,
+		title: id,
+		aka: [],
+		summary: '',
+		tags: ['rhythm'],
+		sections: [],
+		parts: {},
+		ear: [],
+		cards: [],
+		buildsOn: [],
+		sources
+	});
+	const triads = source('Triads', 'Open Music Theory');
+	const tuplet = source('Tuplet', 'Wikipedia');
+	const intervals = source('Intervals', 'Open Music Theory');
+
+	it('lists each source once, with every concept that cites it in book order', () => {
+		const groups = bookSources([concept('b', [triads, tuplet]), concept('a', [triads])]);
+		const cited = groups.flatMap((group) => group.sources).find((each) => each.source === triads);
+		expect(cited?.concepts).toEqual(['b', 'a']);
+		expect(groups.flatMap((group) => group.sources)).toHaveLength(2);
+	});
+
+	it('groups by publisher, publishers and titles in alphabetical order', () => {
+		const groups = bookSources([concept('a', [tuplet, triads, intervals])]);
+		expect(groups.map((group) => group.publisher)).toEqual(['Open Music Theory', 'Wikipedia']);
+		expect(groups[0].sources.map((each) => each.source.title)).toEqual(['Intervals', 'Triads']);
+	});
+
+	it('counts a source cited under two names as one, by its address', () => {
+		const renamed = { ...triads, title: 'Triads, again' };
+		const groups = bookSources([concept('a', [triads]), concept('b', [renamed])]);
+		expect(groups[0].sources).toEqual([{ source: triads, concepts: ['a', 'b'] }]);
 	});
 });
