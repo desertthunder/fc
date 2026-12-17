@@ -8,6 +8,7 @@ import {
 	keysVoicing,
 	neckDots,
 	readChord,
+	TYPE_LABELS,
 	shapeForm,
 	shapePlace,
 	spellChord
@@ -34,6 +35,22 @@ describe('spellChord', () => {
 		expect(names(7, 'sus4')).toEqual(['G', 'C', 'D']);
 	});
 
+	it('spells and names the ninth, eleventh and thirteenth above the octave', () => {
+		expect(names(7, '13')).toEqual(['G', 'B', 'D', 'F', 'A', 'C', 'E']);
+		expect(spellChord({ root: 7, quality: '13' }).map((tone) => tone.role)).toEqual([
+			'root',
+			'major third',
+			'fifth',
+			'minor seventh',
+			'ninth',
+			'eleventh',
+			'thirteenth'
+		]);
+		expect(names(2, 'm9')).toEqual(['D', 'F', 'A', 'C', 'E']);
+		expect(names(3, 'maj9')).toEqual(['E♭', 'G', 'B♭', 'D', 'F']);
+		expect(names(2, '7sus4')).toEqual(['D', 'G', 'A', 'C']);
+	});
+
 	it('calls the 9 of a diminished seventh a seventh', () => {
 		expect(spellChord({ root: 0, quality: 'dim7' })[3]).toMatchObject({ name: 'B𝄫', role: 'diminished seventh' });
 	});
@@ -44,10 +61,25 @@ describe('spellChord', () => {
 	});
 });
 
+describe('TYPE_LABELS', () => {
+	it('labels the six extended types as they are written', () => {
+		expect((['9', 'maj9', 'm9', '11', '13', '7sus4'] as const).map((quality) => TYPE_LABELS[quality])).toEqual([
+			'9',
+			'maj9',
+			'm9',
+			'11',
+			'13',
+			'7sus4'
+		]);
+	});
+});
+
 describe('chordName', () => {
 	it('writes the root and the type in words', () => {
 		expect(chordName({ root: 0, quality: '' })).toBe('C major');
 		expect(chordName({ root: 6, quality: 'm7b5' })).toBe('F♯ half-diminished seventh');
+		expect(chordName({ root: 2, quality: 'm9' })).toBe('D minor ninth');
+		expect(chordName({ root: 7, quality: '13' })).toBe('G thirteenth');
 	});
 });
 
@@ -104,9 +136,31 @@ describe('neckDots', () => {
 	});
 });
 
+describe('neckDots with no shape', () => {
+	it('marks every root and quiets the other chord notes', () => {
+		const dots = neckDots({ root: 7, quality: '13' }, undefined);
+		expect(new Set(dots.filter((dot) => dot.role === 'root').map((dot) => dot.label))).toEqual(new Set(['G']));
+		expect(dots.filter((dot) => dot.role === 'tone')).toEqual([]);
+		expect(dots.filter((dot) => dot.role === 'quiet').length).toBeGreaterThan(0);
+	});
+});
+
 describe('keysVoicing', () => {
 	it('stacks the chord from a root between C3 and B3', () => {
 		expect(keysVoicing({ root: 9, quality: 'm7' })).toEqual([57, 60, 64, 67]);
+	});
+
+	it('leaves out the notes players leave out of a ninth, an eleventh and a thirteenth', () => {
+		expect(keysVoicing({ root: 0, quality: '9' })).toEqual([48, 52, 58, 62]);
+		expect(keysVoicing({ root: 0, quality: '11' })).toEqual([48, 55, 58, 62, 65]);
+		expect(keysVoicing({ root: 7, quality: '13' })).toEqual([55, 59, 65, 69, 76]);
+		expect(keysVoicing({ root: 2, quality: 'm9' })).toEqual([50, 53, 57, 60, 64]);
+	});
+
+	it('keeps every chord on the keys the page draws, C3 to C6', () => {
+		for (const quality of CHORD_QUALITIES)
+			for (let root = 0; root < 12; root++)
+				for (const midi of keysVoicing({ root, quality })) expect(midi).toBeLessThanOrEqual(84);
 	});
 });
 

@@ -209,7 +209,14 @@ const GUITAR_FORMS: Readonly<Record<ChordQuality, readonly Form[]>> = {
 	add9: [
 		{ name: 'C', root: 1, frets: [X, 3, 2, 0, 3, X] },
 		{ name: 'G', root: 0, frets: [3, 0, 0, 2, 0, 3] }
-	]
+	],
+	// TODO: guitar shapes for the ninths, the eleventh, the thirteenth and the seventh sus4.
+	'9': [],
+	maj9: [],
+	m9: [],
+	'11': [],
+	'13': [],
+	'7sus4': []
 };
 
 /** A form moved so that its root string sounds the chord's root, at the lowest fret that does. */
@@ -236,6 +243,7 @@ const guitarShape = (root: number, quality: ChordQuality): ChordShape => {
 	const open = GUITAR_OPEN[`${root}:${quality}`];
 	if (open) return fingerShape(open);
 	const forms = GUITAR_FORMS[quality];
+	if (forms.length === 0) throw new RangeError(`No guitar shape for ${quality} chords yet`);
 	const usual = forms.filter((form) => BARRE_FORMS.includes(form.name));
 	const placed = (usual.length ? usual : forms).map((form) => {
 		const placed = place(form, root);
@@ -341,6 +349,13 @@ const isDropped = (tuning: Tuning): boolean =>
 	tuning.strings[1] - tuning.strings[0] === 7 &&
 	tuning.strings[2] - tuning.strings[1] === 5;
 
+/** A shape that sounds every note of a chord on a tuning, or null where no hand can: a 13 has more notes than a ukulele has strings. */
+const solvedShape = (tuning: Tuning, root: number, quality: ChordQuality): ChordShape | null =>
+	solveShape(
+		tuning,
+		chordIntervals(quality).map((interval) => root + interval)
+	);
+
 /**
  * The shape to play a chord with on a guitar or ukulele.
  *
@@ -349,6 +364,7 @@ const isDropped = (tuning: Tuning): boolean =>
  *
  * @param root Pitch class of the chord's root, 0 (C) to 11 (B).
  * @param tuning Defaults to the instrument's standard tuning.
+ * @throws When there is no shape: a guitar chord type with no forms yet, or a chord with more notes than strings.
  * @example chordShape('guitar', 9, 'm').frets // [null, 0, 2, 2, 1, 0]
  * @example chordShape('guitar', 4, '5', TUNINGS.dropD).frets // [2, 2, 2, null, null, null]
  */
@@ -364,18 +380,22 @@ export const chordShape = (
 		if (quality === '5' && isDropped(tuning)) return droppedPowerChord(tuning, root);
 		return retune(guitarShape(pitchClass(root), quality), tuning);
 	}
-	const tones = chordIntervals(quality).map((interval) => root + interval);
-	// Every chord here has at most four notes, so four strings can always sound it.
-	return solveShape(tuning, tones) ?? fingerShape(tuning.strings.map(() => 0));
+	const shape = solvedShape(tuning, root, quality);
+	if (!shape) throw new RangeError(`No ${instrument} shape sounds every note of a ${quality} chord`);
+	return shape;
 };
 
 /**
  * Every shape to play a chord with, in order up the neck.
  *
- * On a guitar that is each CAGED form the chord has, or each power chord shape. A ukulele gives its one shape.
+ * On a guitar that is each CAGED form the chord has, or each power chord shape. A ukulele gives its one shape. None
+ * when there is no shape yet, as for the ninths, elevenths and thirteenths on guitar.
  *
  * @param root Pitch class of the chord's root, 0 (C) to 11 (B).
  * @example chordShapes('guitar', 0, '').map((shape) => shape.form) // ['C', 'A', 'G', 'E', 'D']
  */
-export const chordShapes = (instrument: StringedInstrument, root: number, quality: ChordQuality): ChordShape[] =>
-	instrument === 'guitar' ? guitarShapes(pitchClass(root), quality) : [chordShape(instrument, root, quality)];
+export const chordShapes = (instrument: StringedInstrument, root: number, quality: ChordQuality): ChordShape[] => {
+	if (instrument === 'guitar') return guitarShapes(pitchClass(root), quality);
+	const shape = solvedShape(TUNINGS[instrument], root, quality);
+	return shape ? [shape] : [];
+};
