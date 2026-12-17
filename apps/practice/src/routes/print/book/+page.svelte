@@ -1,12 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { version } from '$app/env';
-	import { CircleOfFifths, RingMark } from '@fc/ui';
+	import { RingMark } from '@fc/ui';
 	import PrintedConcept from '#lib/components/PrintedConcept.svelte';
 	import { CONCEPTS } from '#lib/concepts/index.js';
-	import { PART_INSTRUMENTS, PART_NAMES } from '#lib/concepts/types.js';
-	import { countConcepts, libraryTopics } from '#lib/library.js';
-	import { BOOK_TITLE, cssString } from '#lib/print.js';
+	import { libraryTopics } from '#lib/library.js';
+	import { BOOK_AUTHOR, BOOK_TITLE, bookSources, cssString, HOME, shownAddress } from '#lib/print.js';
 	import '../print.css';
 
 	/** Set once the page has hydrated, so the build prints it only after its figures have measured themselves. */
@@ -16,23 +14,18 @@
 	/** The book follows the Library: each tag in the Library's order, its concepts simplest first. */
 	const topics = libraryTopics({});
 
-	/**
-	 * When the site was built. SvelteKit names each build by the time it was made, so the date is the same when the
-	 * page is built and when it is opened.
-	 */
-	const built = new Date(Number(version)).toLocaleDateString('en-US', {
-		year: 'numeric',
-		month: 'long',
-		day: 'numeric',
-		timeZone: 'UTC'
-	});
+	/** Every source the book cites, listed once at its end. */
+	const sources = bookSources(topics.flatMap((topic) => topic.concepts));
 
-	const instruments = PART_INSTRUMENTS.map((instrument) => PART_NAMES[instrument].toLowerCase());
-	const playedOn = `${instruments.slice(0, -1).join(', ')} and ${instruments.at(-1)}`;
+	/** Each concept's title by its id, to name the page a source's link goes to. */
+	const titles = new Map(CONCEPTS.map((concept) => [concept.id, concept.title]));
 
-	/** The foot of every page names the book. */
-	const pageStyle = `<style>@page { @bottom-left { content: ${cssString(BOOK_TITLE)}; } }</style>`;
+	const home = shownAddress(HOME);
 
+	/** The foot of every page names the book, who wrote it and where it lives. */
+	const pageStyle = `<style>@page { @bottom-left { content: ${cssString(`${BOOK_TITLE} by ${BOOK_AUTHOR} · ${home}`)}; } }</style>`;
+
+	const SOURCES_MARK = 'sources';
 	const tagMark = (tag: string) => `tag:${tag}`;
 	const conceptMark = (id: string) => `concept:${id}`;
 </script>
@@ -48,20 +41,18 @@
 	Page numbers are left blank: the build prints the book once, reads where each title lands, and fills them in
 	before it prints the book again. Each number keeps room for three digits, so filling them in moves nothing.
 -->
-{#snippet pageOf(mark: string)}
-	<span class="number" data-page-of={mark}></span>
+{#snippet pageOf(mark: string, target: string, title: string)}
+	<a class="number" href="#{target}" aria-label="{title}, page" data-page-of={mark}></a>
 {/snippet}
 
 <main class="fc-paper" data-ready={ready || undefined}>
 	<section class="cover" aria-label="Cover">
-		<p class="maker">
-			<span class="ring"><RingMark /></span>
-			functional composer
-		</p>
-		<div class="circle"><CircleOfFifths label="The circle of fifths" picked="C" size={440} /></div>
+		<p class="maker">functional composer</p>
+		<div class="mark"><RingMark label="The functional composer mark: broken rings around a lambda" /></div>
 		<h1>Functional<br />Music Theory</h1>
+		<p class="author">by {BOOK_AUTHOR}</p>
 		<p class="byline">
-			<span>{countConcepts(CONCEPTS.length)} for {playedOn}, with every figure</span><span>{built}</span>
+			<span>{CONCEPTS.length} theory concepts</span><span>{home}</span>
 		</p>
 	</section>
 
@@ -70,14 +61,25 @@
 		<ol>
 			{#each topics as topic (topic.tag)}
 				<li class="tag">
-					<span>{topic.name}</span><span class="leader"></span>{@render pageOf(tagMark(topic.tag))}
+					<span>{topic.name}</span><span class="leader"></span>{@render pageOf(
+						tagMark(topic.tag),
+						`part-${topic.tag}`,
+						topic.name
+					)}
 				</li>
 				{#each topic.concepts as concept (concept.id)}
 					<li>
-						<span>{concept.title}</span><span class="leader"></span>{@render pageOf(conceptMark(concept.id))}
+						<span>{concept.title}</span><span class="leader"></span>{@render pageOf(
+							conceptMark(concept.id),
+							`${concept.id}-title`,
+							concept.title
+						)}
 					</li>
 				{/each}
 			{/each}
+			<li class="tag">
+				<span>Sources</span><span class="leader"></span>{@render pageOf(SOURCES_MARK, 'sources', 'Sources')}
+			</li>
 		</ol>
 	</section>
 
@@ -87,7 +89,9 @@
 			<h1 id="part-{topic.tag}" data-mark={tagMark(topic.tag)}>{topic.name}</h1>
 			<ol>
 				{#each topic.concepts as concept (concept.id)}
-					<li><span>{concept.title}</span>{@render pageOf(conceptMark(concept.id))}</li>
+					<li>
+						<span>{concept.title}</span>{@render pageOf(conceptMark(concept.id), `${concept.id}-title`, concept.title)}
+					</li>
 				{/each}
 			</ol>
 		</section>
@@ -98,6 +102,32 @@
 			</div>
 		{/each}
 	{/each}
+
+	<section class="sources" aria-labelledby="sources">
+		<h1 id="sources" data-mark={SOURCES_MARK}>Sources</h1>
+		{#each sources as group (group.publisher)}
+			<h2>{group.publisher}</h2>
+			<ol>
+				{#each group.sources as { source, concepts } (source.url)}
+					<li>
+						<span class="title">{source.title}</span>{source.author ? `, ${source.author}` : ''}.
+						<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
+						<a href={source.url} rel="external">{shownAddress(source.url)}</a>
+						<span class="cited">
+							{concepts.length > 1 ? 'pp.' : 'p.'}
+							{#each concepts as id, i (id)}{i > 0 ? ', ' : ''}<a
+									class="page"
+									href="#{id}-title"
+									aria-label="{titles.get(id)}, page"
+									data-page-of={conceptMark(id)}></a
+								>{/each}
+						</span>
+					</li>
+				{/each}
+			</ol>
+		{/each}
+		<p class="home">{BOOK_TITLE} by {BOOK_AUTHOR}. <a href={HOME} rel="external">{home}</a></p>
+	</section>
 </main>
 
 <style>
@@ -131,14 +161,16 @@
 
 	.contents,
 	.opener,
-	.concept {
+	.concept,
+	.sources {
 		break-before: page;
 	}
 
 	@media screen {
 		.contents,
 		.opener,
-		.concept {
+		.concept,
+		.sources {
 			margin-top: 0.6in;
 			padding-top: 0.6in;
 			border-top: 1px solid var(--fc-edge);
@@ -154,33 +186,30 @@
 	}
 
 	.maker {
-		display: flex;
-		align-items: center;
-		gap: 8pt;
 		font: 500 15pt / 1 var(--fc-font-title);
 	}
 
-	.ring {
-		display: flex;
-		width: 21pt;
-		height: 21pt;
-	}
-
-	.circle {
+	/* A set size, since the mark's rings draw past its box and would otherwise reach the title. */
+	.mark {
 		display: grid;
 		flex: 1;
 		place-items: center;
 		min-height: 0;
 	}
 
-	/* The cover shows the circle alone, without the facts about the picked key that sit under it on a page. */
-	.circle :global(.facts) {
-		display: none;
+	.mark :global(svg) {
+		width: 5in;
 	}
 
 	.cover h1 {
 		font: 500 57pt / 1.02 var(--fc-font-title);
 		letter-spacing: -0.01em;
+	}
+
+	.author {
+		margin-top: 9pt;
+		font: 500 18pt / 1.2 var(--fc-font-title);
+		color: var(--fc-muted);
 	}
 
 	.byline {
@@ -239,6 +268,8 @@
 
 	.number {
 		flex-shrink: 0;
+		color: inherit;
+		text-decoration: none;
 		min-width: 3ch;
 		font-variant-numeric: tabular-nums;
 		text-align: right;
@@ -283,5 +314,63 @@
 
 	.opener .number {
 		color: var(--fc-muted);
+	}
+
+	.sources h1 {
+		margin-bottom: 9pt;
+		font: 500 28pt / 1.1 var(--fc-font-title);
+	}
+
+	.sources h2 {
+		margin: 18pt 0 6pt;
+		padding-bottom: 4pt;
+		border-bottom: 1px solid var(--fc-fg);
+		font: 600 12pt / 1.2 var(--fc-font-title);
+		break-after: avoid;
+	}
+
+	.sources ol {
+		display: flex;
+		flex-direction: column;
+		gap: 4pt;
+		font-size: 9.5pt;
+		line-height: 1.4;
+	}
+
+	.sources li {
+		break-inside: avoid;
+	}
+
+	.sources .title {
+		font-weight: 500;
+	}
+
+	.sources a {
+		font-family: var(--fc-font-mono);
+		font-size: 8.5pt;
+		color: var(--fc-muted);
+		overflow-wrap: anywhere;
+	}
+
+	.sources a.page {
+		font-family: inherit;
+		font-size: inherit;
+		color: inherit;
+	}
+
+	.cited {
+		color: var(--fc-muted);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.sources .home {
+		margin-top: 24pt;
+		padding-top: 8pt;
+		border-top: 1px solid var(--fc-line);
+		font-size: 10pt;
+	}
+
+	.sources .home a {
+		font-size: 10pt;
 	}
 </style>

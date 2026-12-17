@@ -7,7 +7,7 @@
 	import type { LessonDrill, Section } from '#lib/concepts/content.js';
 	import { isFigure } from '#lib/figures.js';
 	import { headingSlug } from '#lib/lesson-text.js';
-	import { type PrintBlock, printBlocks, SITE } from '#lib/print.js';
+	import { type PrintBlock, printBlocks, shownAddress, SITE } from '#lib/print.js';
 	import type { Instrument } from '#lib/progress.js';
 
 	type Props = {
@@ -47,8 +47,6 @@
 
 	const conceptPath = (target: Concept) => resolve('/(app)/concepts/[id]', { id: target.id });
 	const address = $derived(`${SITE}${conceptPath(concept)}`);
-	/** An address as printed: whole, but without the scheme every one of them has. */
-	const shownAddress = (url: string) => url.replace(/^https?:\/\//, '');
 	const idOf = (id: string) => `${idPrefix}${id}`;
 </script>
 
@@ -122,7 +120,7 @@
 <article class="concept">
 	<div class="idea" style:page={parts[0]}>
 		<header>
-			<h1 data-mark={mark}>{concept.title}</h1>
+			<h1 id={idOf('title')} data-mark={mark}>{concept.title}</h1>
 			{#if concept.aka.length > 0}<p class="aka">Also called {concept.aka.join(', ')}</p>{/if}
 			<p class="tags">{concept.tags.map(tagName).join(' · ')}</p>
 		</header>
