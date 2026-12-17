@@ -118,6 +118,14 @@ export const cardCounts = (data: PracticeData, cards: readonly Card[], now: numb
 };
 
 /**
+ * How many cards are known, in words.
+ *
+ * @example knownLine({ known: 3, learning: 1, new: 0 }) // '3 of 4 known'
+ */
+export const knownLine = ({ known, learning, new: fresh }: CardCounts): string =>
+	`${known} of ${known + learning + fresh} known`;
+
+/**
  * The cards for one session of `size`, weakest first. Cards still learning come first, the lowest recall chance
  * first; then up to `NEW_PER_SESSION` new cards in the order of `cards`, which is concept order then deck order when
  * it comes from `allCards`; then known cards, the lowest recall chance first, fill what is left.

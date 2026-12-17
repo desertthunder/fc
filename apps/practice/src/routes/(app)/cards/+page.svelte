@@ -2,6 +2,7 @@
 	import { Button, Panel } from '@fc/ui';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import CardBar from '#lib/components/CardBar.svelte';
 	import ChipRadios from '#lib/components/ChipRadios.svelte';
 	import {
 		cardsIn,
@@ -37,9 +38,6 @@
 
 	const isOn = (chip: Tag | 'all') => (chip === 'all' ? picked === 'all' : picked !== 'all' && picked.includes(chip));
 	const press = (chip: Tag | 'all') => practice.update((data) => setCardTopics(data, toggleTopic(picked, chip)));
-
-	/** The width of one part of a bar, as a share of the topic's cards. */
-	const share = (part: number, total: number) => (total ? `${(100 * part) / total}%` : '0%');
 
 	const start = () => goto(resolve('/(app)/cards/session'));
 </script>
@@ -94,16 +92,10 @@
 		<ul>
 			{#each topics as tag, i (tag)}
 				{@const row = counts.get(tag) ?? { known: 0, learning: 0, new: 0 }}
-				{@const total = row.known + row.learning + row.new}
 				<li style:--row={i}>
 					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- libraryHref resolves it -->
 					<a href={libraryHref({ q: '', tag })}>{tagName(tag)}</a>
-					<span class="bar" aria-hidden="true">
-						{#if practice.ready}
-							<span class="part known" style:width={share(row.known, total)}></span>
-							<span class="part learning" style:width={share(row.learning, total)}></span>
-						{/if}
-					</span>
+					<CardBar counts={practice.ready ? row : undefined} />
 					<span class="counts" class:none={row.known + row.learning === 0}>
 						{#if practice.ready}{row.known} known, {row.learning} learning, {row.new} new{/if}
 					</span>
@@ -286,27 +278,6 @@
 		text-decoration: underline;
 	}
 
-	.bar {
-		display: flex;
-		height: 0.625rem;
-		overflow: hidden;
-		border-radius: var(--fc-radius);
-		box-shadow: inset 0 0 0 1px var(--fc-edge);
-	}
-
-	.part {
-		flex: none;
-		height: 100%;
-		animation: grow var(--fc-slow) var(--fc-ease) calc(var(--row) * 30ms) both;
-		transition: width var(--fc-base) var(--fc-ease);
-	}
-
-	@keyframes grow {
-		from {
-			width: 0;
-		}
-	}
-
 	.counts {
 		font-size: 0.84375rem;
 	}
@@ -340,13 +311,11 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.chip,
-		.part {
+		.chip {
 			transition: none;
 		}
 
-		li,
-		.part {
+		li {
 			animation: none;
 		}
 	}

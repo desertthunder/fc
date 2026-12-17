@@ -3,6 +3,7 @@ import {
 	cardCounts,
 	cardMemories,
 	cardStatus,
+	knownLine,
 	NEW_PER_SESSION,
 	pickSession,
 	recallChance,
@@ -83,6 +84,11 @@ describe('card status', () => {
 			learning: 1,
 			new: 2
 		});
+	});
+
+	it('says how many of the cards are known, counting learning and new cards in the total', () => {
+		expect(knownLine({ known: 3, learning: 1, new: 0 })).toBe('3 of 4 known');
+		expect(knownLine({ known: 0, learning: 0, new: 2 })).toBe('0 of 2 known');
 	});
 });
 

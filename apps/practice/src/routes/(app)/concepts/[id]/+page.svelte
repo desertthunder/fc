@@ -3,10 +3,13 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { cardCounts, knownLine } from '#lib/card-progress.js';
+	import CardBar from '#lib/components/CardBar.svelte';
 	import LessonFigure from '#lib/components/LessonFigure.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import LinkedText from '#lib/components/LinkedText.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
+	import { cardShows, conceptCards } from '#lib/concepts/cards.js';
 	import { findConcept, leadsTo, partsOf, shownPart, tagName } from '#lib/concepts/index.js';
 	import { type Concept, PART_NAMES, type PartInstrument } from '#lib/concepts/types.js';
 	import { formatScore } from '#lib/describe.js';
@@ -34,6 +37,16 @@
 	const drills = $derived(part?.drills ?? []);
 	/** Examples in the idea play on the part shown, or on the saved instrument when the concept has no part. */
 	const voice = $derived(shown ?? practice.data.settings.instrument);
+
+	/** The cards a session started here studies: the concept's, on the instrument the site is on. */
+	const cards = $derived(conceptCards(concept.id).filter((card) => cardShows(card, practice.data.settings.instrument)));
+	/** Read once the page is in the browser, so a prerendered page does not bake in the build time. */
+	let now = $state(0);
+	$effect(() => {
+		if (practice.ready) now = Date.now();
+	});
+	const counts = $derived(practice.ready ? cardCounts(practice.data, cards, now) : undefined);
+	const rail = $derived(drills.length > 0 || concept.ear.length > 0 || cards.length > 0);
 
 	const builds = $derived(concept.buildsOn.flatMap((id) => findConcept(id) ?? []));
 	const leads = $derived(leadsTo(concept.id).flatMap((id) => findConcept(id) ?? []));
@@ -108,7 +121,7 @@
 	</ul>
 {/snippet}
 
-<main class="fc-print-paper" class:rail={drills.length > 0 || concept.ear.length > 0}>
+<main class="fc-print-paper" class:rail>
 	<div class="text">
 		<header>
 			<div class="title">
@@ -147,13 +160,27 @@
 		{/if}
 	</div>
 
-	{#if drills.length > 0 || concept.ear.length > 0}
-		<aside aria-labelledby="drills">
-			<h2 id="drills">Drills</h2>
-			{#if drills.length > 0}{@render drillList(drills)}{/if}
-			{#if concept.ear.length > 0}
-				<h3 id="by-ear">By ear</h3>
-				{@render drillList(concept.ear, true)}
+	{#if rail}
+		<aside aria-label="Practice">
+			{#if drills.length > 0 || concept.ear.length > 0}
+				<h2 id="drills">Drills</h2>
+				{#if drills.length > 0}{@render drillList(drills)}{/if}
+				{#if concept.ear.length > 0}
+					<h3 id="by-ear">By ear</h3>
+					{@render drillList(concept.ear, true)}
+				{/if}
+			{/if}
+			{#if cards.length > 0}
+				<section class="cards" aria-labelledby="cards">
+					<h2 id="cards">Cards</h2>
+					<div class="row">
+						<span class="line" aria-live="polite">{counts ? knownLine(counts) : ''}</span>
+						<CardBar {counts} />
+						<span class="actions">
+							<LinkButton href={resolve(`/(app)/cards/session?concept=${concept.id}`)}>Study these cards</LinkButton>
+						</span>
+					</div>
+				</section>
 			{/if}
 		</aside>
 	{/if}
@@ -341,13 +368,33 @@
 		list-style: none;
 	}
 
-	.drills li {
+	.cards {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-3);
+	}
+
+	.cards:not(:first-child) {
+		margin-top: var(--fc-space-3);
+	}
+
+	.drills li,
+	.cards .row {
 		display: flex;
 		flex-direction: column;
 		gap: var(--fc-space-2);
 		padding: 0.75rem var(--fc-space-4);
 		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius-lg);
+	}
+
+	.cards .row {
+		gap: 0.625rem;
+	}
+
+	.cards .line {
+		min-height: 1.5em;
+		font-weight: 500;
 	}
 
 	.title {
