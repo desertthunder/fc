@@ -24,6 +24,7 @@ import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, six
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
 import { modesOfHarmonicAndMelodicMinor, symmetricScales } from './more-scales';
+import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
 import { bassClef, grandStaff, staffAndTrebleClef } from './reading-concepts';
 import { songSections, tensionAndRelease } from './form';
 import { chordCharts, readingTab } from './reading';
@@ -73,8 +74,12 @@ const ENTRIES: readonly Concept[] = [
 	triads,
 	powerChords,
 	barreChords,
+	diminishedAndAugmentedChords,
+	susAndAddChords,
 	seventhChords,
+	extendedChords,
 	inversions,
+	slashChords,
 	cagedShapes,
 
 	chordsInAKey,

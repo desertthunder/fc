@@ -433,6 +433,12 @@ describe('buildDrill: chord changes on keys', () => {
 		).toEqual(['D7', 'Gsus4', 'C/G']);
 	});
 
+	it('leaves out the notes players drop from a ninth, an eleventh or a thirteenth, and grades without them', () => {
+		const [thirteenth] = keys('G13').events;
+		expect(thirteenth.midi.map((note) => note % 12).sort((a, b) => a - b)).toEqual([4, 5, 7, 9, 11]);
+		expect(thirteenth.pitchClasses).toEqual([7, 11, 5, 9, 4]);
+	});
+
 	it('refuses what only a guitar has', () => {
 		const chords = [{ chord: 'E' }];
 		expect(() => buildDrill({ type: 'changes', instrument: 'keys', chords, strum: 'onTheBeat' })).toThrow(/strum/);
@@ -440,6 +446,18 @@ describe('buildDrill: chord changes on keys', () => {
 		expect(() => buildDrill({ type: 'changes', instrument: 'keys', chords: [{ chord: 'F', form: 'E' }] })).toThrow(
 			/no forms/
 		);
+	});
+});
+
+describe('buildDrill: slash chords on guitar', () => {
+	it("puts a slash chord's bass note at the bottom of a guitar shape", () => {
+		const [slash] = buildDrill({ type: 'changes', chords: [{ chord: 'D/F♯' }] }).events;
+		expect(slash.shape?.frets).toEqual([2, null, 0, 2, 3, 2]);
+		expect(slash.midi[0] % 12).toBe(6);
+		expect(slash.pitchClasses).toEqual([2, 6, 9]);
+		const [color] = buildDrill({ type: 'changes', chords: [{ chord: 'Am/G' }] }).events;
+		expect(color.midi[0] % 12).toBe(7);
+		expect(color.pitchClasses).toEqual([7, 9, 0, 4]);
 	});
 });
 

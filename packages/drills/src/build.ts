@@ -27,13 +27,15 @@ import {
 	romanNumeral,
 	SCALES,
 	shapeNotes,
+	slashShape,
 	stepToSemitones,
 	type StringedInstrument,
 	type NoteNames,
 	type Tuning,
 	TUNINGS,
 	usesSixteenths,
-	voiceChord
+	voiceChord,
+	voicedIntervals
 } from '@fc/theory';
 import type {
 	ChordChange,
@@ -334,16 +336,27 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 		const pitchClasses = intervals.map((interval) => pitchClass(root + interval));
 		const names = writtenWithFlat(change.chord) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
 		const bassNames = bassName && writtenWithFlat(bassName) ? NOTE_NAMES_FLAT : names;
-		const shape = change.form ? formShape(change, root, quality, tuning) : undefined;
+		let shape: ChordShape | undefined;
 		let midi: number[];
-		let sounded = pitchClasses;
+		/** Keys leave out the notes players drop from a ninth, an eleventh or a thirteenth, and are graded without them. */
+		const played = keys ? voicedIntervals(quality) : intervals;
+		let sounded = played.map((interval) => pitchClass(root + interval));
+		const bassBelow = bass !== undefined && settings.left === undefined;
 		if (keys) {
-			const upper = keysChord(root, intervals, previous);
+			const upper = keysChord(root, played, previous);
 			previous = upper;
-			const bassBelow = bass !== undefined && settings.left === undefined;
 			midi = bassBelow ? [below(bass, upper[0]), ...upper] : upper;
-			if (bassBelow && !pitchClasses.includes(bass)) sounded = [bass, ...pitchClasses];
-		} else midi = shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning));
+		} else {
+			shape = change.form ? formShape(change, root, quality, tuning) : undefined;
+			if (bassBelow) {
+				const plain = shape ?? chordShape('guitar', root, quality, tuning);
+				const slashed = slashShape(tuning, plain, bass);
+				if (!slashed) throw new RangeError(`No string in reach of the ${symbol} shape plays ${bassName}`);
+				shape = slashed;
+			}
+			midi = shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning));
+		}
+		if (bassBelow && !sounded.includes(bass)) sounded = [bass, ...sounded];
 		const event: DrillEvent = {
 			beat,
 			duration: bars * BEATS_PER_BAR,
