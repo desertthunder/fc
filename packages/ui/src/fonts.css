@@ -1,4 +1,7 @@
-/* Geist, Geist Mono and Geist Pixel by Vercel and basement.studio, SIL Open Font License 1.1. See CREDITS.md. */
+/*
+ * Geist, Geist Mono and Geist Pixel by Vercel and basement.studio, and Noto Music by the Noto Project Authors, all
+ * SIL Open Font License 1.1. See CREDITS.md.
+ */
 @font-face {
 	font-family: 'Geist';
 	src: url('./fonts/Geist-Variable.woff2') format('woff2');
@@ -18,4 +21,17 @@
 	src: url('./fonts/GeistPixel-Square.woff2') format('woff2');
 	font-weight: 500;
 	font-display: swap;
+}
+
+/*
+ * Only ♭ ♮ ♯, which Geist lacks. Scaled up to sit with Geist's letters; the ♯ and ♮ outlines are raised 165 units in
+ * the file to line up with the letters beside them.
+ */
+@font-face {
+	font-family: 'Noto Music';
+	src: url('./fonts/NotoMusic-accidentals.woff2') format('woff2');
+	font-weight: 100 900;
+	font-display: swap;
+	unicode-range: U+266D-266F;
+	size-adjust: 112%;
 }

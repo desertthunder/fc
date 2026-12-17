@@ -136,7 +136,7 @@
 	</ul>
 {/snippet}
 
-<main class:rail={drills.length > 0 || concept.ear.length > 0}>
+<main class="fc-print-paper" class:rail={drills.length > 0 || concept.ear.length > 0}>
 	<div class="text">
 		<header>
 			<h1>{concept.title}</h1>
@@ -154,14 +154,15 @@
 		{#if shown && part}
 			<div class="switch">
 				{#if parts.length > 1}
-					<Segmented
-						label="Instrument"
-						items={parts.map((instrument) => ({ value: instrument, label: PART_NAMES[instrument] }))}
-						value={shown}
-						onpick={pick} />
-				{:else}
-					<p class="one">{PART_NAMES[shown]}</p>
+					<div class="screen-only">
+						<Segmented
+							label="Instrument"
+							items={parts.map((instrument) => ({ value: instrument, label: PART_NAMES[instrument] }))}
+							value={shown}
+							onpick={pick} />
+					</div>
 				{/if}
+				<p class="one" class:print-only={parts.length > 1}>{PART_NAMES[shown]}</p>
 			</div>
 			{@render sections(part.sections)}
 		{/if}
@@ -420,6 +421,34 @@
 
 		h1 {
 			font-size: 2rem;
+		}
+	}
+
+	.print-only {
+		display: none;
+	}
+
+	/* On paper the page is the text alone: the part shown on screen, named in place of the switch, and no drills. */
+	@media print {
+		main,
+		main.rail {
+			grid-template-columns: minmax(0, 1fr);
+			grid-template-areas: none;
+			padding: 0;
+		}
+
+		.rail .text,
+		.rail .after {
+			grid-area: auto;
+		}
+
+		aside,
+		.screen-only {
+			display: none;
+		}
+
+		.print-only {
+			display: block;
 		}
 	}
 </style>

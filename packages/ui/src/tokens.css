@@ -1,4 +1,7 @@
-/* Oxocarbon, dark only. One source for colour, type, space, shape and motion across every app. */
+/*
+ * Oxocarbon. One source for colour, type, space, shape and motion across every app. The page is dark; `.fc-paper`
+ * below switches the colours to dark on white for print.
+ */
 :root {
 	/* Surfaces and text */
 	--fc-bg: #161616;
@@ -17,15 +20,22 @@
 	--fc-red: #ee5396;
 	--fc-green: #42be65;
 	--fc-yellow: #f1c21b;
-	/* A lighter blue, for a fill that dark text sits on. */
+	/* A lighter blue, for a fill that dark text sits on, and that text. Both stay the same on paper. */
 	--fc-blue-light: #a6c8ff;
+	--fc-on-light: #161616;
 
 	/* The colour interactive things take when active or focused. */
 	--fc-accent: var(--fc-blue);
 
+	/* Piano keys keep their own colours, so a white key stays light when the page turns white. */
+	--fc-key-white: #f2f4f8;
+	--fc-key-black: #161616;
+	--fc-key-edge: #161616;
+
 	/* Type */
-	--fc-font-ui: 'Geist', system-ui, sans-serif;
-	--fc-font-mono: 'Geist Mono', ui-monospace, monospace;
+	/* Geist has no ♯ ♭ ♮, so those three come from Noto Music (see fonts.css). */
+	--fc-font-ui: 'Geist', 'Noto Music', system-ui, sans-serif;
+	--fc-font-mono: 'Geist Mono', 'Noto Music', ui-monospace, monospace;
 	--fc-font-title: 'Geist Pixel', var(--fc-font-mono);
 
 	--fc-text-xs: 0.75rem;
@@ -62,4 +72,59 @@
 	--fc-slow: 700ms;
 
 	color-scheme: dark;
+}
+
+/*
+ * Paper: Carbon's 60-step colours, each at least 4.5:1 on white so text and note marks read in print and in
+ * grayscale. Keep the two blocks below the same; `tokens.test.ts` checks that they are.
+ */
+.fc-paper {
+	--fc-bg: #ffffff;
+	--fc-raised: #f2f4f8;
+	--fc-line: #dde1e6;
+	--fc-edge: #697077;
+	--fc-fg: #161616;
+	--fc-muted: #4d5358;
+	--fc-blue: #0f62fe;
+	--fc-sky: #0072c3;
+	--fc-cyan: #007d79;
+	--fc-purple: #8a3ffc;
+	--fc-pink: #d02670;
+	--fc-red: #da1e28;
+	--fc-green: #198038;
+	--fc-yellow: #8e6a00;
+	--fc-accent: #0f62fe;
+	--fc-key-white: #ffffff;
+	--fc-key-black: #161616;
+	--fc-key-edge: #697077;
+
+	color-scheme: light;
+	print-color-adjust: exact;
+}
+
+/* A page that puts `fc-print-paper` on an element prints on paper. */
+@media print {
+	:root:has(.fc-print-paper) {
+		--fc-bg: #ffffff;
+		--fc-raised: #f2f4f8;
+		--fc-line: #dde1e6;
+		--fc-edge: #697077;
+		--fc-fg: #161616;
+		--fc-muted: #4d5358;
+		--fc-blue: #0f62fe;
+		--fc-sky: #0072c3;
+		--fc-cyan: #007d79;
+		--fc-purple: #8a3ffc;
+		--fc-pink: #d02670;
+		--fc-red: #da1e28;
+		--fc-green: #198038;
+		--fc-yellow: #8e6a00;
+		--fc-accent: #0f62fe;
+		--fc-key-white: #ffffff;
+		--fc-key-black: #161616;
+		--fc-key-edge: #697077;
+
+		color-scheme: light;
+		print-color-adjust: exact;
+	}
 }

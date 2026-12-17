@@ -171,8 +171,8 @@
 	}
 
 	.key {
-		--fill: var(--fc-fg);
-		--ink: var(--fc-bg);
+		--fill: var(--fc-key-white);
+		--ink: var(--fc-key-black);
 		display: flex;
 		flex-direction: column;
 		align-items: center;
@@ -181,7 +181,7 @@
 		box-sizing: border-box;
 		margin: 0;
 		padding: 0 0 var(--fc-space-2);
-		border: 1px solid var(--fc-bg);
+		border: 1px solid var(--fc-key-edge);
 		border-top: 0;
 		border-radius: 0 0 var(--fc-radius) var(--fc-radius);
 		background: var(--fill);
@@ -201,8 +201,8 @@
 	}
 
 	.black {
-		--fill: var(--fc-bg);
-		--ink: var(--fc-fg);
+		--fill: var(--fc-key-black);
+		--ink: var(--fc-key-white);
 		position: absolute;
 		top: 0;
 		left: calc(var(--position) * var(--white-width));
@@ -220,13 +220,13 @@
 	}
 
 	.chord {
-		--fill: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-fg));
-		--ink: var(--fc-bg);
+		--fill: color-mix(in srgb, var(--fc-accent) 45%, var(--fc-key-white));
+		--ink: var(--fc-key-black);
 	}
 
 	.black.chord {
-		--fill: color-mix(in srgb, var(--fc-accent) 60%, var(--fc-bg));
-		--ink: var(--fc-fg);
+		--fill: color-mix(in srgb, var(--fc-accent) 60%, var(--fc-key-black));
+		--ink: var(--fc-key-white);
 	}
 
 	.rightHand {
@@ -261,7 +261,7 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		border-radius: 50%;
-		background: var(--fc-purple);
+		background: #be95ff;
 	}
 
 	.white .dot {
@@ -282,14 +282,14 @@
 		height: 1.375rem;
 		padding: 0 0.25rem;
 		border-radius: 50%;
-		background: var(--fc-bg);
-		color: var(--fc-fg);
+		background: var(--fc-key-black);
+		color: var(--fc-key-white);
 		font: 600 var(--fc-text-xs) / 1 var(--fc-font-ui);
 	}
 
 	.black.tone .label {
-		background: var(--fc-fg);
-		color: var(--fc-bg);
+		background: var(--fc-key-white);
+		color: var(--fc-key-black);
 	}
 
 	.leftHand .label,
