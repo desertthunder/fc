@@ -838,7 +838,7 @@ export const AM_FORMS = formsOf(A, 'm');
 export const formPlaces = (shape: Pick<FormShape, 'frets'>, shift = 0): FretPlace[] =>
 	shape.frets.flatMap((fret, string) => (fret === null ? [] : [{ string, fret: fret + shift }]));
 
-const samePlace = (a: FretPlace, b: FretPlace) => a.string === b.string && a.fret === b.fret;
+export const samePlace = (a: FretPlace, b: FretPlace) => a.string === b.string && a.fret === b.fret;
 
 /** The places two forms both play: where they meet on the neck. */
 export const sharedPlaces = (a: Pick<FormShape, 'frets'>, b: Pick<FormShape, 'frets'>): FretPlace[] =>
@@ -1053,7 +1053,7 @@ export const PENTATONIC_POSITIONS = positionsOf(A, 'minorPentatonic', 'm');
 export const MAJOR_POSITIONS = positionsOf(G, 'major', '');
 
 /** A position as dots: roots as squares, the chord form filled and the other scale notes as outlines. */
-const positionDots = ({ position, chord }: (typeof PENTATONIC_POSITIONS)[number], root: number): FretDot[] =>
+export const positionDots = ({ position, chord }: (typeof PENTATONIC_POSITIONS)[number], root: number): FretDot[] =>
 	position.places.map(({ string, fret, note }) => ({
 		string,
 		fret,
@@ -1062,14 +1062,14 @@ const positionDots = ({ position, chord }: (typeof PENTATONIC_POSITIONS)[number]
 		label: nameOf(string, fret)
 	}));
 
-const placeList = (places: readonly FretPlace[]) =>
+export const placeList = (places: readonly FretPlace[]) =>
 	[...places]
 		.sort((a, b) => b.string - a.string || a.fret - b.fret)
 		.map(({ string, fret }) => `string ${stringNumber(string)} ${fretWords(fret)}`)
 		.join(', ');
 
 /** One position on its own board, a fret either side. */
-const positionFigure = (
+export const positionFigure = (
 	placed: (typeof PENTATONIC_POSITIONS)[number],
 	index: number,
 	root: number,
@@ -1087,11 +1087,11 @@ const positionFigure = (
 };
 
 /** A position as tab places, lowest note first. */
-const tabPlaces = (position: ScalePosition): TabPlace[] =>
+export const tabPlaces = (position: ScalePosition): TabPlace[] =>
 	position.places.map(({ string, fret }) => ({ string: stringNumber(string), fret }));
 
 /** Up a line and back down it, the top note played once. */
-const upAndDown = <T>(line: readonly T[]): T[] => [...line, ...line.slice(0, -1).reverse()];
+export const upAndDown = <T>(line: readonly T[]): T[] => [...line, ...line.slice(0, -1).reverse()];
 
 /** Eighth notes picked down and up in turn, the last one held to the end of its bar. */
 export const eighths = (places: readonly TabPlace[]): TabNote[] => {
@@ -1101,7 +1101,13 @@ export const eighths = (places: readonly TabPlace[]): TabNote[] => {
 	return notes;
 };
 
-const positionTab = (id: string, title: string, note: string, bpm: number, notes: readonly TabNote[]): LessonDrill => ({
+export const positionTab = (
+	id: string,
+	title: string,
+	note: string,
+	bpm: number,
+	notes: readonly TabNote[]
+): LessonDrill => ({
 	id,
 	title,
 	note,
@@ -1111,7 +1117,7 @@ const positionTab = (id: string, title: string, note: string, bpm: number, notes
 });
 
 /** Each position up and back down, one after another. */
-const eachPosition = (positions: readonly { position: ScalePosition }[]) =>
+export const eachPosition = (positions: readonly { position: ScalePosition }[]) =>
 	positions.flatMap(({ position }) => eighths(upAndDown(tabPlaces(position))));
 
 /**
@@ -1129,126 +1135,6 @@ export const PENTATONIC_CLIMB: TabPlace[] = PENTATONIC_POSITIONS.slice(0, 3)
 	}, [])
 	.map(({ string, fret }) => ({ string: stringNumber(string), fret }));
 
-const FIRST_THREE_PENTATONIC = eachPosition(PENTATONIC_POSITIONS.slice(0, 3));
-
-export const fivePositionsOfThePentatonic: Lesson = {
-	id: 'five-positions-of-the-pentatonic',
-	title: 'Five positions of the pentatonic',
-	summary: 'A minor pentatonic in five positions up the neck, each on a form of Am, and how two positions join.',
-	sections: [
-		{
-			blocks: [
-				{
-					text: '[[minor-pentatonic]] taught A minor pentatonic at fret 5. That is one of five positions. Together the five cover the neck, and each one is named for the chord form it sits on.',
-					cites: [2]
-				},
-				{
-					text: 'A minor pentatonic is A, C, D, E and G. A, C and E are the A minor chord, so every position holds one of the five forms of Am from [[five-shapes-of-one-chord]]. D and G sit around it.',
-					cites: [1]
-				}
-			]
-		},
-		{
-			heading: 'The five positions',
-			blocks: [
-				{
-					text: 'In each figure the A notes are squares, the rest of the chord form is filled and every other note of the scale is an outline. Find the chord form first, then the notes around it.'
-				},
-				{
-					text: 'Position 1 is the one from [[minor-pentatonic]]. It sits on the E form of Am: the Em shape barred at fret 5.'
-				},
-				positionFigure(PENTATONIC_POSITIONS[0], 0, A, 'Am'),
-				{
-					text: 'Position 2 sits on the D form, with its root on string 4 at fret 7. Position 3 sits on the C form, with its root on string 5 at fret 12.'
-				},
-				positionFigure(PENTATONIC_POSITIONS[1], 1, A, 'Am'),
-				positionFigure(PENTATONIC_POSITIONS[2], 2, A, 'Am'),
-				{
-					text: 'Position 4 sits on the A form at fret 12: the open Am, an octave higher. Position 5 sits on the G form. It is also at frets 2 to 5, twelve frets lower, and from there it joins position 1.'
-				},
-				positionFigure(PENTATONIC_POSITIONS[3], 3, A, 'Am'),
-				positionFigure(PENTATONIC_POSITIONS[4], 4, A, 'Am'),
-				{
-					text: 'Every position has two notes on each string. Use one finger for each fret, finger 1 on the lowest fret. Position 3 spans five frets: finger 1 takes fret 9 and finger 4 stretches to fret 13 on string 2.'
-				}
-			]
-		},
-		{
-			heading: 'How two positions join',
-			blocks: [
-				{
-					text: 'Neighboring positions share notes. The top note on each string of position 1 is the bottom note of position 2 on the same string. The same is true of every pair, so the five positions are one pattern cut into overlapping pieces.',
-					cites: [3]
-				},
-				{
-					kind: 'fretboard',
-					from: 4,
-					to: 11,
-					dots: [...positionDots(PENTATONIC_POSITIONS[0], A), ...positionDots(PENTATONIC_POSITIONS[1], A)].filter(
-						(dot, i, all) => all.findIndex((other) => samePlace(dot, other)) === i
-					),
-					spans: PENTATONIC_POSITIONS.slice(0, 2).map(({ position }, i) => ({
-						from: position.lowest,
-						to: position.highest,
-						label: `Position ${i + 1}`
-					})),
-					caption: 'Positions 1 and 2 together. The notes at frets 7 and 8 belong to both.',
-					description: `Positions 1 and 2 on one board, frets 5 to 10. They share ${placeList(
-						PENTATONIC_POSITIONS[0].position.places.filter((place) =>
-							PENTATONIC_POSITIONS[1].position.places.some((other) => samePlace(place, other))
-						)
-					)}`
-				},
-				{
-					text: 'To move from one position to the next, keep going up a string past the shared note. On string 5, play D and E in position 1, then G at fret 10. The hand is now in position 2.'
-				},
-				{
-					text: 'The climb drill goes up two strings in each position: strings 6 and 5 in position 1, 4 and 3 in position 2, then 2 and 1 in position 3. It shifts on string 5 to G at fret 10 and on string 3 to G at fret 12, then comes back down the same way.'
-				}
-			]
-		},
-		{
-			heading: 'The drills',
-			blocks: [
-				{
-					text: 'The position drills play each position up and back down in eighth notes, picking down and up in turn. Before each position starts, look at where its chord form is.'
-				}
-			]
-		}
-	],
-	sources: [SOURCES.pentatonicScale, SOURCES.cagedPentatonic, SOURCES.connectPentatonic],
-	drills: [
-		positionTab(
-			'five-positions-of-the-pentatonic/positions-1-to-3',
-			'Positions 1 to 3',
-			'Each position up and down, three bars each. Move the hand during the held last note.',
-			START_BPM,
-			FIRST_THREE_PENTATONIC
-		),
-		positionTab(
-			'five-positions-of-the-pentatonic/positions-4-and-5',
-			'Positions 4 and 5',
-			'Position 4 from fret 12 on the A form, then position 5 from fret 14 on the G form.',
-			START_BPM,
-			eachPosition(PENTATONIC_POSITIONS.slice(3))
-		),
-		positionTab(
-			'five-positions-of-the-pentatonic/climb',
-			'Climb through positions 1 to 3',
-			'Two strings in each position. Shift on string 5 and on string 3, and come back down the same way.',
-			START_BPM,
-			eighths(upAndDown(PENTATONIC_CLIMB))
-		),
-		positionTab(
-			'five-positions-of-the-pentatonic/positions-1-to-3-faster',
-			'Positions 1 to 3, faster',
-			'The first drill again. Find each chord form before you play its position.',
-			FASTER_BPM,
-			FIRST_THREE_PENTATONIC
-		)
-	]
-};
-
 /**
  * Thirds through a position: each note with the note two steps above it. Up the position when `down` is false, and
  * down it, from the top, when it is true.
@@ -1257,110 +1143,6 @@ export const thirds = (position: ScalePosition, down = false): TabPlace[] => {
 	const places = tabPlaces(position);
 	const pairs = places.slice(0, -2).map((place, i) => [place, places[i + 2]]);
 	return down ? pairs.reverse().flatMap(([low, high]) => [high, low]) : pairs.flat();
-};
-
-const FIRST_THREE_MAJOR = eachPosition(MAJOR_POSITIONS.slice(0, 3));
-
-export const majorScalePositions: Lesson = {
-	id: 'major-scale-positions',
-	title: 'Major scale positions',
-	summary: 'G major in five positions, each built on a form of the G chord, played in steps and in thirds.',
-	sections: [
-		{
-			blocks: [
-				{
-					text: 'The major scale fills the same five places on the neck. Each position holds one form of the major chord, and the other notes of the scale sit around it.',
-					cites: [2]
-				},
-				{
-					text: 'A major scale goes up in whole steps and half steps: whole, whole, half, whole, whole, whole, half. From G that gives G, A, B, C, D, E and F♯.',
-					cites: [1]
-				},
-				{
-					text: 'Leave out C and F♯, the 4th and the 7th, and what is left is G major pentatonic: G, A, B, D and E. So each major position is a pentatonic position with two notes added.',
-					cites: [4]
-				},
-				{
-					text: 'These positions have two or three notes on each string and span four or five frets. There are other ways to finger the scale, such as three notes on every string. These drills keep to the five positions, so the chord forms stay in view.',
-					cites: [3]
-				}
-			]
-		},
-		{
-			heading: 'The five positions of G major',
-			blocks: [
-				{
-					text: 'A position does not start on G. It starts on the lowest note of the scale on string 6 inside the position. Position 1 starts on F♯ at fret 2, one fret below the root.',
-					cites: [3]
-				},
-				{
-					text: 'Position 1 sits on the E form of G: the E shape barred at fret 3. Position 2 sits on the D form, with its root on string 4 at fret 5.'
-				},
-				positionFigure(MAJOR_POSITIONS[0], 0, G, 'G'),
-				positionFigure(MAJOR_POSITIONS[1], 1, G, 'G'),
-				{
-					text: 'Position 3 sits on the C form, with its root on string 5 at fret 10. Position 4 sits on the A form, barred at fret 10.'
-				},
-				positionFigure(MAJOR_POSITIONS[2], 2, G, 'G'),
-				positionFigure(MAJOR_POSITIONS[3], 3, G, 'G'),
-				{
-					text: 'Position 5 sits on the G form: the open G chord, twelve frets higher. Past it, position 1 starts again at fret 14.'
-				},
-				positionFigure(MAJOR_POSITIONS[4], 4, G, 'G'),
-				{
-					text: 'Use one finger for each fret, starting with finger 1 on the lowest fret. Where a position spans five frets, finger 1 or finger 4 reaches one fret further.',
-					cites: [3]
-				},
-				{
-					text: 'Neighboring positions overlap, as the pentatonic positions do, so one position leads into the next.',
-					cites: [3]
-				}
-			]
-		},
-		{
-			heading: 'Steps and thirds',
-			blocks: [
-				{ text: 'In steps, play a position from its lowest note to its highest and back down, every note in turn.' },
-				{
-					text: 'In thirds, skip one note each time: F♯ A, G B, A C, and on up. Each pair is a third. The thirds drill goes up position 1, down position 2, up position 3 and so on, so the hand only moves up the neck.'
-				},
-				{
-					text: 'Pick down and up in turn. Every note gets its own pick stroke, even where two notes in a row are on the same string.'
-				}
-			]
-		}
-	],
-	sources: [SOURCES.majorScales, SOURCES.cagedScales, SOURCES.majorScalePatterns, SOURCES.pentatonicScale],
-	drills: [
-		positionTab(
-			'major-scale-positions/steps-positions-1-to-3',
-			'In steps, positions 1 to 3',
-			'Each position up and down. Find its G chord form before you start it.',
-			START_BPM,
-			FIRST_THREE_MAJOR
-		),
-		positionTab(
-			'major-scale-positions/steps-positions-4-and-5',
-			'In steps, positions 4 and 5',
-			'Position 4 on the A form at fret 10, then position 5 on the G form from fret 12.',
-			START_BPM,
-			eachPosition(MAJOR_POSITIONS.slice(3))
-		),
-		positionTab(
-			'major-scale-positions/thirds',
-			'In thirds, all five positions',
-			'Up position 1, down position 2, and on up the neck. Each pair skips one note.',
-			START_BPM,
-			MAJOR_POSITIONS.flatMap(({ position }, i) => eighths(thirds(position, i % 2 === 1)))
-		),
-		positionTab(
-			'major-scale-positions/steps-positions-1-to-3-faster',
-			'In steps, positions 1 to 3, faster',
-			'The first drill again. Keep each finger over its fret.',
-			FASTER_BPM,
-			FIRST_THREE_MAJOR
-		)
-	]
 };
 
 /** A natural minor in five positions, from the one at fret 5, each on the same frame as the pentatonic. */
@@ -1405,133 +1187,6 @@ export const rootToRoot = (position: ScalePosition, root: number): TabPlace[] =>
 	const first = position.places.findIndex((place) => pitchClass(place.note) === root);
 	const last = position.places.findLastIndex((place) => pitchClass(place.note) === root);
 	return tabPlaces({ ...position, places: position.places.slice(first, last + 1) });
-};
-
-const MINOR_FIRST = MINOR_POSITIONS[0];
-const PENTATONIC_THEN_MINOR = [
-	...eighths(upAndDown(tabPlaces(PENTATONIC_POSITIONS[0].position))),
-	...eighths(upAndDown(tabPlaces(MINOR_FIRST)))
-];
-
-export const minorScaleAndRelativeMinor: Lesson = {
-	id: 'minor-scale-and-relative-minor',
-	title: 'The minor scale and the relative minor',
-	summary: 'The natural minor is the minor pentatonic with two more notes. A minor and C major share every position.',
-	sections: [
-		{
-			blocks: [
-				{
-					text: 'A natural minor is A, B, C, D, E, F and G. Up from A it goes whole, half, whole, whole, half, whole, whole.',
-					cites: [1]
-				},
-				{
-					text: 'The minor pentatonic of [[minor-pentatonic]] is the same scale with two notes left out: the 2nd and the ♭6th. In A those are B and F. Put them back and the pentatonic becomes the natural minor.',
-					cites: [2]
-				}
-			]
-		},
-		{
-			heading: 'Two notes in a position you know',
-			blocks: [
-				{
-					text: 'The position at fret 5 keeps every note of the pentatonic. In the figure the A notes are squares, the rest of the pentatonic is outlined and the two added notes are triangles.'
-				},
-				{
-					kind: 'fretboard',
-					from: 4,
-					to: 10,
-					dots: minorPositionDots(MINOR_FIRST),
-					caption: 'A natural minor at fret 5. The triangles are B and F, the notes the pentatonic leaves out.',
-					description: `A natural minor from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}: the A minor pentatonic at fret 5 with B and F added. B is on ${placeList(
-						MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 11)
-					)}. F is on ${placeList(MINOR_FIRST.places.filter((place) => pitchClass(place.note) === 5))}`
-				},
-				{
-					text: 'B is always two frets above an A on the same string, and F one fret above an E. On string 6, B sits at fret 7 between A and C. On string 5, F sits at fret 8, right after E.'
-				},
-				{
-					text: 'Keep one finger for each fret from 5 to 8. The F on string 2 takes finger 2 at fret 6. The B on string 4 is at fret 9, so finger 4 reaches one fret further.'
-				},
-				{
-					text: 'Listen for the two notes. B is a whole step above A, and F only a half step above E. Hold each one for a beat, then let it fall to the note below.'
-				}
-			]
-		},
-		{
-			heading: 'The relative minor',
-			blocks: [
-				{
-					text: 'A natural minor has the same seven notes as C major. Two keys that share every note are relative keys: A minor is the relative minor of C major, and C major the relative major of A minor.',
-					cites: [1, 3]
-				},
-				{
-					text: 'The relative minor starts on the 6th degree of the major scale, three half steps below its root. On one string that is three frets down: C at fret 8 of string 6, A at fret 5.',
-					cites: [1, 3]
-				},
-				{
-					kind: 'fretboard',
-					from: 4,
-					to: 10,
-					dots: relativeMajorDots(MINOR_FIRST),
-					caption: 'The same position as C major. Now every C is a square.',
-					description: `The same notes as the last figure, from fret ${MINOR_FIRST.lowest} to fret ${MINOR_FIRST.highest}, read as C major. The C notes are on ${placeList(
-						MINOR_FIRST.places.filter((place) => pitchClass(place.note) === C)
-					)}`
-				},
-				{
-					text: `So every position of A minor is a position of C major. Position 1 of A minor, on the E form of Am, holds the same notes as the position on the G form of C. In every pair the form of C comes one step before the form of Am in C, A, G, E, D: ${RELATIVE_POSITIONS.map(
-						({ minor, major }) => `${major.form} with ${minor.form}`
-					).join(', ')}.`
-				},
-				{
-					text: 'The notes are the same, but the scales are not. What makes the position A minor or C major is the note a line comes home to, and the chord under it. Over Am, rest on A. Over C, rest on C.',
-					cites: [2]
-				}
-			]
-		},
-		{
-			heading: 'The drills',
-			blocks: [
-				{
-					text: 'The first drill plays the pentatonic up and down, then the natural minor in the same place, so you hear the two notes arrive. Each drill picks eighth notes, down and up in turn.'
-				},
-				{
-					text: 'The third drill stays in the position at fret 5. It plays C major from the C on string 6 to the C on string 1 and back, then A minor from A to A. Your hand does not move. Only the note you start and end on changes.'
-				}
-			]
-		}
-	],
-	sources: [SOURCES.minorScales, SOURCES.minorScalesOnGuitar, SOURCES.relativeKey],
-	drills: [
-		positionTab(
-			'minor-scale-and-relative-minor/pentatonic-then-minor',
-			'Pentatonic, then natural minor',
-			'The pentatonic at fret 5 up and down, then the natural minor in the same place. Listen for B and F.',
-			START_BPM,
-			PENTATONIC_THEN_MINOR
-		),
-		positionTab(
-			'minor-scale-and-relative-minor/minor-in-thirds',
-			'Natural minor in thirds',
-			'Up the position in thirds, then back down. Each pair skips one note.',
-			START_BPM,
-			[...eighths(thirds(MINOR_FIRST)), ...eighths(thirds(MINOR_FIRST, true))]
-		),
-		positionTab(
-			'minor-scale-and-relative-minor/c-major-then-a-minor',
-			'C major, then A minor',
-			'One position, two scales. Start and end C major on C, then A minor on A.',
-			START_BPM,
-			[...eighths(upAndDown(rootToRoot(MINOR_FIRST, C))), ...eighths(upAndDown(rootToRoot(MINOR_FIRST, A)))]
-		),
-		positionTab(
-			'minor-scale-and-relative-minor/pentatonic-then-minor-faster',
-			'Pentatonic, then natural minor, faster',
-			'The first drill again. Keep finger 4 ready for the B at fret 9.',
-			FASTER_BPM,
-			PENTATONIC_THEN_MINOR
-		)
-	]
 };
 
 /** How each chord of a major key is laid out when I has its root on one string. */
