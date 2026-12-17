@@ -46,10 +46,9 @@ describe('the address', () => {
 });
 
 describe('the list', () => {
-	it('holds all 31 scales once, under five groups', () => {
+	it('lists every scale once', () => {
 		const listed = SCALE_LIST.flatMap(({ scales }) => scales);
-		expect(SCALE_LIST).toHaveLength(5);
-		expect(listed).toHaveLength(31);
+		expect(listed).toHaveLength(new Set(listed).size);
 		expect(new Set(listed)).toEqual(new Set(Object.keys(SCALES)));
 	});
 
