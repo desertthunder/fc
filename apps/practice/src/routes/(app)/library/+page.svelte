@@ -11,7 +11,7 @@
 	import { countDrills } from '#lib/describe.js';
 	import { countConcepts, countResults, type LibraryAddress, libraryTopics, readLibraryAddress } from '#lib/library.js';
 	import { practice } from '#lib/practice.svelte.js';
-	import { BOOK_TITLE } from '#lib/print.js';
+	import { BOOK_HREF, BOOK_TITLE } from '#lib/print.js';
 	import { setClosedTopics } from '#lib/progress.js';
 	import { SEARCH_FILE } from '#lib/search/build.js';
 	import { libraryHref, rowHref } from '#lib/search/hrefs.js';
@@ -163,10 +163,7 @@
 			<kbd aria-hidden="true">/</kbd>
 		</div>
 		<div class="book">
-			<LinkButton
-				href="/pdf/functional-music-theory.pdf"
-				download="functional-music-theory.pdf"
-				icon="i-bi-file-earmark-arrow-down">
+			<LinkButton href={BOOK_HREF} download="functional-music-theory.pdf" icon="i-bi-file-earmark-arrow-down">
 				All concepts as one PDF
 			</LinkButton>
 			<span class="book-name">{BOOK_TITLE}{bookPages ? `, ${bookPages} pages` : ''}</span>

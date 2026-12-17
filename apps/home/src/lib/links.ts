@@ -34,6 +34,14 @@ export const apps: readonly Link[] = [
 		href: 'https://tntz.functionalcomposer.dev',
 		icon: 'i-bi-triangle',
 		ring: 3
+	},
+	{
+		name: 'Printable notes',
+		description: 'Music theory PDF',
+		handle: 'practice.functionalcomposer.dev',
+		href: 'https://practice.functionalcomposer.dev/pdf/functional-music-theory.pdf',
+		icon: 'i-bi-file-earmark-arrow-down',
+		ring: 4
 	}
 ];
 

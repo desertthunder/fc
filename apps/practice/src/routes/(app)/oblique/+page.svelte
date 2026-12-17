@@ -186,11 +186,12 @@
 		display: grid;
 		position: relative;
 		height: 100%;
-		perspective: 75rem;
 	}
 
+	/* The perspective sits on the card's parent: it only reaches an element's own children. */
 	.dealt {
 		grid-area: 1 / 1;
+		perspective: 75rem;
 	}
 
 	.card {
@@ -202,7 +203,7 @@
 	}
 
 	.card.up {
-		transform: none;
+		transform: rotateY(0deg);
 	}
 
 	.back,
@@ -211,7 +212,20 @@
 		inset: 0;
 		box-sizing: border-box;
 		border-radius: var(--fc-radius-lg);
-		backface-visibility: hidden;
+		transition: visibility 0s linear calc(var(--fc-base) / 10);
+	}
+
+	/*
+	 * Each side shows or hides as the turn passes edge-on, which the easing reaches about a tenth of the way through.
+	 * `backface-visibility` would do this, but Firefox hid the face of a card turned up with it.
+	 */
+	.face,
+	.card.up .back {
+		visibility: hidden;
+	}
+
+	.card.up .face {
+		visibility: visible;
 	}
 
 	.back {
@@ -233,6 +247,7 @@
 		background: var(--fc-fg);
 		color: var(--fc-bg);
 		font: 500 var(--fc-text-xl) / 1.3 var(--fc-font-ui);
+		transform: rotateY(0deg);
 	}
 
 	.face.long {
@@ -300,7 +315,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.card {
+		.card,
+		.back,
+		.face {
 			transition: none;
 		}
 	}
