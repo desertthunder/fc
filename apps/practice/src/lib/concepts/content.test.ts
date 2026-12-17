@@ -160,8 +160,8 @@ describe('the drills', () => {
 				expect(figureProblems(figure), `${concept.id}: ${figureName(figure)}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad, every drill of a guitar set on guitar and everything else on keys', () => {
-		const guitar = new Set(GUITAR_SETS.flatMap(drillsOf));
+	it('plays rhythm drills on the pad, every drill of a guitar part on guitar and everything else on keys', () => {
+		const guitar = new Set(CONCEPTS.flatMap((concept) => concept.parts.guitar?.drills ?? []));
 		for (const drill of drills)
 			expect(drill.instrument, drill.id).toBe(
 				drill.settings.type === 'rhythm' ? 'pad' : guitar.has(drill) ? 'guitar' : 'keys'
@@ -213,17 +213,12 @@ describe('coverage: everything Practice Room could do', () => {
 		// TODO: drop the rhythms in other meters, the triplets and the polyrhythms from this list once their concepts have drills.
 		const waiting: RhythmName[] = [
 			'strum',
-			'waltz',
-			'threeFourEighths',
-			'sixEight',
-			'sixEightLongShort',
 			'fiveFour',
 			'fiveFourTwoThree',
 			'sevenEight',
 			'sevenEightThreeTwoTwo',
 			'eighthTriplets',
 			'quarterTriplets',
-			'shuffle',
 			'threeAgainstTwo',
 			'fourAgainstThree'
 		];

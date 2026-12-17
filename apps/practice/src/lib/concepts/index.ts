@@ -18,6 +18,7 @@ import {
 } from './guitar-playing';
 import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
+import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import type { LessonDrill } from './content';
 import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
@@ -31,7 +32,11 @@ export type * from './types';
  * concept never sits above one it builds on. Nothing is numbered and nothing says what comes next.
  */
 const ENTRIES: readonly Concept[] = [
+	noteValuesAndRests,
+	timeSignatures,
 	sixteenthNoteGrid,
+	syncopation,
+	swingAndShuffle,
 
 	noteNames,
 	intervals,
