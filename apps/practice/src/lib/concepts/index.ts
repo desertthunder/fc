@@ -22,6 +22,8 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { songSections, tensionAndRelease } from './form';
+import { chordCharts, readingTab } from './reading';
 import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
 import { callAndResponse, chordTonesAndPassingTones, harmonizingAMelody, motifsAndPhrases } from './melody-concepts';
 import { oddMeters, polyrhythm, triplets } from './triplets-and-meters';
@@ -84,6 +86,12 @@ const ENTRIES: readonly Concept[] = [
 	callAndResponse,
 	chordTonesAndPassingTones,
 	harmonizingAMelody,
+
+	songSections,
+	tensionAndRelease,
+
+	chordCharts,
+	readingTab,
 
 	neckAndOpenStrings,
 	pickingDownAndUp,

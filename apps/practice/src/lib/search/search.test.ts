@@ -150,4 +150,9 @@ describe('searchConcepts', () => {
 		expect(find('palm muting', { instrument: 'keys' })).toEqual([]);
 		expect(find('roll', { instrument: 'pad' })[0]).toBe('diddles-and-rolls');
 	});
+
+	it('keeps a concept with no part on every instrument', () => {
+		for (const instrument of ['keys', 'guitar', 'pad'] as const)
+			expect(find('chorus', { instrument }), instrument).toContain('song-sections');
+	});
 });

@@ -41,13 +41,16 @@ export type Topic = { tag: Tag; name: string; concepts: Concept[] };
 /**
  * The Library's sections, in the order of `TAGS`, each concept in registry order. With no tag picked a concept sits
  * under its main tag. With one picked there is one section, holding every concept with that tag among its tags.
- * With an instrument picked only concepts with a part for it are kept. Sections left empty are dropped.
+ * With an instrument picked only concepts with a part for it are kept, and concepts with no part at all, whose idea
+ * holds on any instrument. Sections left empty are dropped.
  */
 export const libraryTopics = (
 	{ tag, on }: Omit<LibraryAddress, 'q'>,
 	concepts: readonly Concept[] = CONCEPTS
 ): Topic[] => {
-	const kept = on ? concepts.filter((concept) => concept.parts[on]) : concepts;
+	const kept = on
+		? concepts.filter((concept) => concept.parts[on] || Object.keys(concept.parts).length === 0)
+		: concepts;
 	return TAGS.filter((each) => !tag || each.id === tag)
 		.map((each) => ({
 			tag: each.id,

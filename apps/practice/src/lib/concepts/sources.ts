@@ -61,6 +61,23 @@ export const SOURCES = {
 		'chapter/other-rhythmic-essentials'
 	),
 	swingRhythms: omt('Swing Rhythms', 'Megan Lavengood', 'chapter/swing-rhythms'),
+	formInPopularMusic: omt(
+		'Introduction to Form in Popular Music',
+		'Bryn Hughes and Megan Lavengood',
+		'chapter/intro-to-form-in-popular-music'
+	),
+	verseChorusForm: omt('Verse-Chorus Form', 'Bryn Hughes and Megan Lavengood', 'chapter/verse-chorus-form'),
+	aabaForm: omt('AABA Form and Strophic Form', 'Bryn Hughes and Megan Lavengood', 'chapter/aaba-and-strophic-form'),
+	cadences: omt('Introduction to Harmony, Cadences, and Phrase Endings', 'John Peterson', 'chapter/intro-to-harmony'),
+	tension: { title: 'Tension (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tension_(music)' },
+	dynamics: {
+		title: 'Dynamics (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Dynamics_(music)'
+	},
+	chordChart: { title: 'Chord chart', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chord_chart' },
+	repeatSign: { title: 'Repeat sign', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Repeat_sign' },
+	tablature: { title: 'Tablature', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tablature' },
 	tuplet: { title: 'Tuplet', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tuplet' },
 	polyrhythm: { title: 'Polyrhythm', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polyrhythm' },
 	timeSignature: {
