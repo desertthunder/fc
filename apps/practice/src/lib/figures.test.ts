@@ -196,6 +196,19 @@ describe('describeKeyboard', () => {
 	it('names the marked notes from low to high after the description, and says which is the root', () => {
 		expect(describeKeyboard(triad)).toBe('An octave of keys from middle C. Marked: C, the root; E; G.');
 	});
+
+	it('says what a note is when the figure names it', () => {
+		const figure = {
+			...triad,
+			notes: [
+				{ midi: 60, name: 'C', root: true, says: 'a chord tone' },
+				{ midi: 62, name: 'D', says: 'a passing tone' }
+			]
+		};
+		expect(describeKeyboard(figure)).toBe(
+			'An octave of keys from middle C. Marked: C, a chord tone; D, a passing tone.'
+		);
+	});
 });
 
 describe('tabLines', () => {
