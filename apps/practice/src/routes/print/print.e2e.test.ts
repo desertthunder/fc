@@ -2,6 +2,9 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { conceptFigures } from '#lib/concept-export.js';
+import type { Figure } from '#lib/concepts/content.js';
+import { CONCEPTS } from '#lib/concepts/index.js';
 import { libraryTopics } from '#lib/library.js';
 import { SITE } from '#lib/print.js';
 
@@ -61,4 +64,61 @@ it('prints the book in the Library order, each tag before its concepts, with a p
 		.evaluateAll((numbers) => numbers.map((number) => (number as HTMLElement).dataset.pageOf));
 	expect(slots).toEqual(marks.slice(1));
 	expect(await page.locator('button:not([inert] button)').count()).toBe(0);
+});
+
+/** The first figure of each kind in the registry, as the concept and position a print address names it by. */
+const firstOfEach = (): { kind: Figure['kind']; id: string; position: number }[] => {
+	const found = new Map<Figure['kind'], { kind: Figure['kind']; id: string; position: number }>();
+	for (const concept of CONCEPTS)
+		conceptFigures(concept).forEach((figure, i) => {
+			if (!found.has(figure.kind)) found.set(figure.kind, { kind: figure.kind, id: concept.id, position: i + 1 });
+		});
+	return [...found.values()];
+};
+
+/** What a figure drawn alone looks like in the browser: its figures, the page's width and the root's background. */
+const drawn = async (address: string) => {
+	const page = await browser.newPage();
+	await page.goto(`${site}${address}`);
+	await page.locator('main.alone').waitFor();
+	return {
+		page,
+		figures: await page.locator('main figure').count(),
+		headings: await page.locator('h1').count(),
+		width: await page.locator('main').evaluate((main) => main.getBoundingClientRect().width),
+		background: await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor),
+		scheme: await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)
+	};
+};
+
+it.each(firstOfEach())('draws a $kind figure alone at the width asked, on white', async ({ id, position }) => {
+	const { figures, headings, width, background, scheme } = await drawn(
+		`print/${id}?figure=${position}&width=432&theme=paper`
+	);
+	expect({ figures, headings, width, background, scheme }).toEqual({
+		figures: 1,
+		headings: 0,
+		width: 432,
+		background: 'rgb(255, 255, 255)',
+		scheme: 'light'
+	});
+});
+
+it("draws a figure alone on the site's dark page", async () => {
+	const { id, position } = firstOfEach().find((figure) => figure.kind === 'circle')!;
+	const { figures, background, scheme } = await drawn(`print/${id}?figure=${position}&width=432&theme=dark`);
+	expect({ figures, background, scheme }).toEqual({ figures: 1, background: 'rgb(22, 22, 22)', scheme: 'dark' });
+});
+
+it('draws a keyboard figure with the key height asked for', async () => {
+	const { id, position } = firstOfEach().find((figure) => figure.kind === 'keyboard')!;
+	const { page } = await drawn(`print/${id}?figure=${position}&keyHeight=9.5rem`);
+	expect(await page.locator('.keys').evaluate((keys) => keys.getBoundingClientRect().height)).toBe(9.5 * 16);
+});
+
+it('shows the not-found page for a figure the concept does not have', async () => {
+	const page = await browser.newPage();
+	await page.goto(`${site}print/inversions?figure=999`);
+	await expect.poll(() => page.getByRole('heading', { name: 'Page not found' }).isVisible()).toBe(true);
+	expect(await page.locator('main.alone').count()).toBe(0);
 });

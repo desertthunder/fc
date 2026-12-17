@@ -126,3 +126,53 @@ export const exampleText = (example: ExampleFigure): string => {
 /** A string for a CSS `content` value, safe to put inside a `<style>` element. */
 export const cssString = (text: string): string =>
 	`"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('<', '\\3c ').replaceAll('\n', ' ')}"`;
+
+/** The colors a figure drawn alone takes: the site's dark page, or dark on white for paper. */
+export type FigureTheme = 'dark' | 'paper';
+
+/** One figure of a concept drawn alone on its print page, as its address asks for it. */
+export type FigureRequest = {
+	/** Counts from 1 in the order of `conceptFigures`. */
+	position: number;
+	/** In CSS pixels. */
+	width: number;
+	theme: FigureTheme;
+	/** A keyboard's key height as a CSS length. A keyboard keeps the site's height without it. */
+	keyHeight?: string;
+};
+
+/** A key height the print page accepts: a number of `rem` or `px`, so the address cannot inject other CSS. */
+const KEY_HEIGHT = /^\d+(\.\d+)?(rem|px)$/;
+
+const positiveNumber = (text: string): number | undefined => {
+	if (!/^\d+(\.\d+)?$/.test(text)) return undefined;
+	const value = Number(text);
+	return value > 0 ? value : undefined;
+};
+
+/**
+ * What a print address asks for: `undefined` without `figure`, so the page prints the whole concept, and `'invalid'`
+ * when any parameter cannot be read, which the page answers as not found rather than drawing something else.
+ * `width` defaults to the printed column and `theme` to paper.
+ *
+ * @example figureRequest(new URLSearchParams('figure=2&width=432&theme=paper'))
+ * // { position: 2, width: 432, theme: 'paper' }
+ */
+export const figureRequest = (params: URLSearchParams): FigureRequest | 'invalid' | undefined => {
+	const figure = params.get('figure');
+	if (figure === null) return undefined;
+	const position = positiveNumber(figure);
+	if (position === undefined || !Number.isInteger(position)) return 'invalid';
+
+	const widthText = params.get('width');
+	const width = widthText === null ? PRINT_COLUMN : positiveNumber(widthText);
+	if (width === undefined) return 'invalid';
+
+	const theme = params.get('theme') ?? 'paper';
+	if (theme !== 'dark' && theme !== 'paper') return 'invalid';
+
+	const keyHeight = params.get('keyHeight') ?? undefined;
+	if (keyHeight !== undefined && !KEY_HEIGHT.test(keyHeight)) return 'invalid';
+
+	return { position, width, theme, ...(keyHeight === undefined ? {} : { keyHeight }) };
+};

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ExampleFigure, Paragraph, StaffFigure, TabFigure } from './concepts/content';
-import { beatsText, cssString, exampleText, printBlocks } from './print';
+import { beatsText, cssString, exampleText, figureRequest, PRINT_COLUMN, printBlocks } from './print';
 
 const staff = (caption: string): StaffFigure => ({
 	kind: 'staff',
@@ -80,5 +80,42 @@ describe('beatsText', () => {
 describe('cssString', () => {
 	it('escapes quotes and anything that could end the style element', () => {
 		expect(cssString('A "big" </style> \\')).toBe('"A \\"big\\" \\3c /style> \\\\"');
+	});
+});
+
+describe('figureRequest', () => {
+	const read = (query: string) => figureRequest(new URLSearchParams(query));
+
+	it('asks for nothing without a figure, so the page prints the whole concept', () => {
+		expect(read('')).toBeUndefined();
+		expect(read('width=432&theme=dark')).toBeUndefined();
+	});
+
+	it('reads the position, width, theme and key height', () => {
+		expect(read('figure=2&width=432&theme=dark&keyHeight=9.5rem')).toEqual({
+			position: 2,
+			width: 432,
+			theme: 'dark',
+			keyHeight: '9.5rem'
+		});
+	});
+
+	it('draws at the printed column on paper when the address names only the figure', () => {
+		expect(read('figure=1')).toEqual({ position: 1, width: PRINT_COLUMN, theme: 'paper' });
+	});
+
+	it('refuses a parameter it cannot read rather than draw something else', () => {
+		for (const query of [
+			'figure=0',
+			'figure=1.5',
+			'figure=two',
+			'figure=',
+			'figure=1&width=-4',
+			'figure=1&width=wide',
+			'figure=1&theme=light',
+			'figure=1&keyHeight=9.5',
+			'figure=1&keyHeight=1rem;color:red'
+		])
+			expect(read(query), query).toBe('invalid');
 	});
 });

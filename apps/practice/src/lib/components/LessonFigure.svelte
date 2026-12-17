@@ -25,9 +25,13 @@
 		 * into lines that fit the printed column.
 		 */
 		printed?: boolean;
+		/** The width printed tab is broken into lines for, in CSS pixels. The printed column by default. */
+		column?: number;
+		/** A keyboard's key height as a CSS length, in place of the site's. */
+		keyHeight?: string;
 	};
 
-	let { figure, instrument, printed = false }: Props = $props();
+	let { figure, instrument, printed = false, column = PRINT_COLUMN, keyHeight }: Props = $props();
 
 	/** No name for any pitch class, for a fretboard that asks for the note. */
 	const UNNAMED: readonly string[] = Array.from({ length: 12 }, () => '');
@@ -37,7 +41,7 @@
 	/** Before the figure is measured, as in the prerendered page, tab draws one bar a line so nothing overflows a phone. */
 	let width = $state(0);
 	const lines = $derived(
-		figure.kind === 'tab' ? tabLines(printed ? PRINT_COLUMN : width, figure.bars, figure.slots ?? 8) : []
+		figure.kind === 'tab' ? tabLines(printed ? column : width, figure.bars, figure.slots ?? 8) : []
 	);
 	const tabText = $derived(figure.kind === 'tab' ? `${figure.description}. ${describeTab(figure.bars)}` : '');
 	const keyMarks = $derived(
@@ -95,7 +99,7 @@
 			</div>
 		{:else if figure.kind === 'keyboard'}
 			<!-- A picture, not an instrument: its keys are out of the tab order and it reads out as one description. -->
-			<div class="keyboard" role="img" aria-label={describeKeyboard(figure)}>
+			<div class="keyboard" role="img" aria-label={describeKeyboard(figure)} style:--fc-key-height={keyHeight}>
 				<div inert>
 					<PianoKeys from={figure.from} to={figure.to} marks={keyMarks} labels={keyLabels} />
 				</div>
