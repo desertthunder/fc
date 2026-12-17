@@ -1,8 +1,9 @@
 import type { SearchResult } from './search';
 import type { Shortcut } from './shortcuts';
 
-/** How a result row names the lookup page a shortcut opens. */
+/** How a result row names the page a shortcut opens. */
 export const SHORTCUT_KINDS: Readonly<Record<Shortcut['page'], string>> = {
+	cards: 'Page',
 	chords: 'Chord',
 	progressions: 'Progression',
 	scales: 'Scale'

@@ -31,6 +31,12 @@ describe('searchShortcuts', () => {
 		]);
 	});
 
+	it('opens the Cards page for cards or flash cards', () => {
+		for (const text of ['cards', 'Card', 'car', 'flash cards', 'Flashcards'])
+			expect(searchShortcuts(text)).toEqual([{ page: 'cards', label: 'Cards', search: '' }]);
+		expect(searchShortcuts('ca')).toEqual([]);
+	});
+
 	it('gives none for other text, or for a lowercase letter alone', () => {
 		for (const text of ['pentatonic', 'palm muting', 'a', 'e', 'dorian', '']) expect(searchShortcuts(text)).toEqual([]);
 	});

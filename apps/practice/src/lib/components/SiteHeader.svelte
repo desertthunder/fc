@@ -22,6 +22,7 @@
 		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
 		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
 		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
+		{ name: 'Cards', href: resolve('/(app)/cards') },
 		{ name: 'Saved', href: resolve('/(app)/saved') },
 		{ name: 'Oblique', href: resolve('/(app)/oblique') }
 	];
