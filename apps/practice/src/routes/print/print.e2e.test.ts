@@ -1,6 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { type Browser, chromium } from 'playwright';
-import { build, preview, type PreviewServer } from 'vite';
+import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { SITE } from '#lib/print.js';
 
@@ -11,7 +11,6 @@ let browser: Browser;
 let site: string;
 
 beforeAll(async () => {
-	await build({ root, logLevel: 'warn' });
 	server = await preview({ root, logLevel: 'warn', preview: { host: '127.0.0.1', port: 0 } });
 	site = server.resolvedUrls?.local[0] ?? '';
 	browser = await chromium.launch();
