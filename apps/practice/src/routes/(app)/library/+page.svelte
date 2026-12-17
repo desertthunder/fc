@@ -2,6 +2,7 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import ChipRadios from '#lib/components/ChipRadios.svelte';
 	import ResultBody from '#lib/components/ResultBody.svelte';
 	import { CONCEPTS, conceptDrills, partsOf } from '#lib/concepts/index.js';
@@ -15,6 +16,12 @@
 	import { resultRows } from '#lib/search/links.js';
 	import { loadSearchIndex, searchConcepts, type SearchIndex } from '#lib/search/search.js';
 	import { searchShortcuts } from '#lib/search/shortcuts.js';
+
+	/** Sections take their saved open or closed state without animating; only a change after that moves. */
+	let settled = $state(false);
+	onMount(() => {
+		requestAnimationFrame(() => requestAnimationFrame(() => (settled = true)));
+	});
 
 	const drillCount = CONCEPTS.reduce((sum, concept) => sum + conceptDrills(concept).length, 0);
 
@@ -97,20 +104,25 @@
 					<span class="count">{countConcepts(topic.concepts.length)}</span>
 				</button>
 			</h2>
-			<ul class="rows" id="rows-{topic.tag}" hidden={!open}>
-				{#each topic.concepts as concept (concept.id)}
-					<li>
-						<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
-						<span class="summary">{concept.summary}</span>
-						<span class="instruments">
-							{#each partsOf(concept) as instrument (instrument)}
-								<span class="instrument">{PART_NAMES[instrument]}</span>
-							{/each}
-						</span>
-						<span class="drills">{countDrills(conceptDrills(concept).length)}</span>
-					</li>
-				{/each}
-			</ul>
+			<div class="fold" class:open class:settled id="rows-{topic.tag}" inert={!open}>
+				<ul class="rows">
+					{#each topic.concepts as concept (concept.id)}
+						{@const drills = conceptDrills(concept).length}
+						<li>
+							<span class="text">
+								<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
+								<span class="summary">{concept.summary}</span>
+							</span>
+							<span class="instruments">
+								{#each partsOf(concept) as instrument (instrument)}
+									<span class="instrument">{PART_NAMES[instrument]}</span>
+								{/each}
+							</span>
+							<span class="drills" class:none={drills === 0}>{drills ? countDrills(drills) : 'No drills'}</span>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</section>
 	{/each}
 {/snippet}
@@ -263,9 +275,13 @@
 		flex-direction: column;
 	}
 
+	section + section {
+		margin-top: var(--fc-space-6);
+	}
+
 	h2 {
 		margin: 0;
-		border-bottom: 1px solid var(--fc-line);
+		border-bottom: 1px solid var(--fc-edge);
 	}
 
 	h2 button {
@@ -304,6 +320,7 @@
 	.count {
 		color: var(--fc-muted);
 		font-size: var(--fc-text-sm);
+		font-weight: 400;
 		white-space: nowrap;
 	}
 
@@ -313,46 +330,148 @@
 		list-style: none;
 	}
 
-	.rows[hidden] {
-		display: none;
+	/** A topic folds by animating its row track from 0fr to 1fr, so it opens to its content's own height. */
+	.fold {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
 	}
 
+	.fold.open {
+		grid-template-rows: 1fr;
+		visibility: visible;
+	}
+
+	.fold.settled {
+		transition:
+			grid-template-rows var(--fc-base) var(--fc-ease),
+			visibility 0s linear var(--fc-base);
+	}
+
+	.fold.settled.open {
+		transition:
+			grid-template-rows var(--fc-base) var(--fc-ease),
+			visibility 0s;
+	}
+
+	.fold > .rows {
+		min-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		translate: 0 calc(-1 * var(--fc-space-2));
+	}
+
+	.fold.open > .rows {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	.fold.settled > .rows {
+		transition:
+			opacity var(--fc-base) var(--fc-ease),
+			translate var(--fc-base) var(--fc-ease);
+	}
+
+	.rows {
+		margin-inline: calc(-1 * var(--fc-space-3));
+	}
+
+	/** The title's link covers the whole row, so the row is one target. */
 	.rows li {
+		position: relative;
 		display: grid;
-		grid-template-columns: minmax(12rem, 18rem) 1fr 9rem 5rem;
-		align-items: baseline;
-		gap: var(--fc-space-1) var(--fc-space-4);
-		padding: var(--fc-space-3) 0;
-		border-bottom: 1px solid var(--fc-line);
+		grid-template-columns: 1fr 9rem 5rem;
+		align-items: start;
+		gap: var(--fc-space-2) var(--fc-space-6);
+		padding: var(--fc-space-3);
+		transition: background-color var(--fc-fast) var(--fc-ease);
+	}
+
+	/** The rule between rows lines up with the topic's, inside the row's hover fill. */
+	.rows li + li::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: var(--fc-space-3);
+		left: var(--fc-space-3);
+		border-top: 1px solid var(--fc-line);
+	}
+
+	.rows li:hover {
+		background: var(--fc-raised);
+	}
+
+	.rows li:has(a:focus-visible) {
+		outline: 2px solid var(--fc-accent);
+		outline-offset: -2px;
+	}
+
+	.text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-1);
+		min-width: 0;
 	}
 
 	.rows a {
-		color: var(--fc-accent);
-		font-weight: 500;
+		color: var(--fc-fg);
+		font-size: var(--fc-text-lg);
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-color var(--fc-fast) var(--fc-ease);
 	}
 
-	.summary,
-	.drills {
+	.rows a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.rows a:focus-visible {
+		outline: none;
+	}
+
+	.rows li:hover a {
+		text-decoration-color: currentcolor;
+	}
+
+	.summary {
+		max-width: 60ch;
 		color: var(--fc-muted);
+		font-size: var(--fc-text-sm);
+		line-height: 1.5;
 	}
 
 	.drills {
+		padding-top: 0.125rem;
 		font-size: var(--fc-text-sm);
+		font-variant-numeric: tabular-nums;
+		line-height: 1.5rem;
 		text-align: right;
+		white-space: nowrap;
+	}
+
+	.drills.none {
+		color: var(--fc-muted);
 	}
 
 	.instruments {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--fc-space-1);
+		padding-top: 0.125rem;
 	}
 
 	.instrument {
 		padding: 0 0.375rem;
-		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius-sm);
-		color: var(--fc-muted);
+		background: var(--fc-line);
+		color: var(--fc-fg);
 		font-size: var(--fc-text-xs);
-		line-height: 1.25rem;
+		line-height: 1.5rem;
 	}
 
 	.results li {
@@ -382,14 +501,22 @@
 			grid-template-columns: 1fr auto;
 		}
 
-		.summary {
+		.text {
 			grid-column: 1 / -1;
-			grid-row: 2;
+		}
+
+		.instruments {
+			padding-top: 0;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.chevron {
+		.chevron,
+		.rows li,
+		.rows a,
+		.fold.settled,
+		.fold.settled.open,
+		.fold.settled > .rows {
 			transition: none;
 		}
 	}
