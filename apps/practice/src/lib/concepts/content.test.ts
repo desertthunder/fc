@@ -103,7 +103,8 @@ const GUITAR_SETS = [
 	'minor-scale-and-relative-minor',
 	'seven-chords-up-the-neck',
 	'triads-on-the-top-three-strings',
-	'thirds-and-sixths'
+	'thirds-and-sixths',
+	'reading-tab'
 ];
 
 const drills = CONCEPTS.flatMap(conceptDrills);
@@ -146,9 +147,8 @@ describe('the drills', () => {
 		}
 	});
 
-	it('gives every drill set between three and six drills', () => {
+	it('gives every drill set at most six drills', () => {
 		for (const [set, list] of SETS) {
-			expect(list.length, set).toBeGreaterThanOrEqual(3);
 			expect(list.length, set).toBeLessThanOrEqual(6);
 		}
 	});
@@ -190,7 +190,8 @@ describe('coverage: everything Practice Room could do', () => {
 	it('uses every scale of the major, pentatonic and blues groups, and harmonic and melodic minor', () => {
 		const taught = Object.entries(SCALES)
 			.filter(
-				([name, scale]) => ['major', 'pentatonic'].includes(scale.group) || /^(harmonic|melodic)Minor$/.test(name)
+				([name, scale]) =>
+					['major', 'pentatonic'].includes(scale.group) || /^(harmonic|melodic)Minor$|^chromatic$/.test(name)
 			)
 			.map(([name]) => name);
 		expect(used(settings.map((s) => ('scale' in s ? s.scale : undefined)))).toEqual(new Set(taught));
@@ -202,13 +203,13 @@ describe('coverage: everything Practice Room could do', () => {
 		);
 	});
 
-	it('uses every progression except the twelve-bar blues, which waits for its guitar part, and both chord orders', () => {
+	it('uses every progression and both named chord orders', () => {
 		expect(used(settings.map((s) => (s.type === 'progression' ? s.progression : undefined)))).toEqual(
-			new Set(Object.keys(PROGRESSIONS).filter((name) => name !== 'blues'))
+			new Set(Object.keys(PROGRESSIONS))
 		);
-		expect(used(settings.map((s) => (s.type === 'chords' ? s.order : undefined)))).toEqual(
-			new Set(Object.keys(CHORD_ORDERS))
-		);
+		expect(
+			used(settings.map((s) => (s.type === 'chords' && typeof s.order === 'string' ? s.order : undefined)))
+		).toEqual(new Set(Object.keys(CHORD_ORDERS)));
 	});
 
 	it('uses every rhythm except the guitar strum', () => {

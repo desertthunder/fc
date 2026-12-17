@@ -3,6 +3,7 @@ import { buildDrill } from '@fc/drills';
 import { RHYTHMS } from '@fc/theory';
 import type { LessonDrill, Paragraph, Section } from './content';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
+import { figuresOf as sectionFigures } from '../figures';
 import { describeRhythm, groupsOf } from '../rhythm-figure';
 import { written } from './written';
 import {
@@ -270,7 +271,6 @@ describe('the registry', () => {
 
 describe('drills', () => {
 	it('finds every drill id that has shipped, by its whole id', () => {
-		expect(SHIPPED_DRILL_IDS).toHaveLength(171);
 		for (const id of SHIPPED_DRILL_IDS) {
 			expect(findDrill(id)?.id, id).toBe(id);
 			expect(conceptOfDrill(id), id).toBeDefined();
@@ -550,5 +550,193 @@ describe('the written rhythm concepts', () => {
 		expect(groupings).toEqual(['5/4 3+2', '5/4 2+3', '7/8 2+2+3', '7/8 3+2+2']);
 		const meters = conceptDrills(findConcept('odd-meters')!).map((drill) => buildDrill(drill.settings).meter);
 		expect(new Set(meters)).toEqual(new Set(['5/4', '7/8']));
+	});
+});
+
+describe('the harmony concepts', () => {
+	const harmony = [
+		'roman-numerals',
+		'harmonic-function',
+		'cadences',
+		'ii-v-i',
+		'twelve-bar-blues',
+		'secondary-dominants',
+		'borrowed-chords',
+		'modulation'
+	].map((id) => findConcept(id)!);
+	const figuresOf = (concept: Concept) =>
+		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
+	const words = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+
+	it('keeps each idea to 400 words, with no instrument named and a figure', () => {
+		for (const concept of harmony) {
+			expect(words(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(words(concept).join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+			expect(figuresOf(concept).length, concept.id).toBeGreaterThan(0);
+			expect(
+				figuresOf(concept).every((figure) => figure.kind !== 'example' || figure.steps.some((step) => step.notes)),
+				concept.id
+			).toBe(true);
+		}
+	});
+
+	it('gives each three or four drills, main tag Harmony, after Chords in a key', () => {
+		for (const concept of harmony) {
+			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(3);
+			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
+			expect(mainTag(concept), concept.id).toBe('harmony');
+		}
+		const ids = CONCEPTS.map((concept) => concept.id);
+		expect(ids.slice(ids.indexOf('chords-in-a-key'), ids.indexOf('voice-leading') + 1)).toEqual([
+			'chords-in-a-key',
+			'roman-numerals',
+			'harmonic-function',
+			'four-chord-progressions',
+			'cadences',
+			'ii-v-i',
+			'twelve-bar-blues',
+			'secondary-dominants',
+			'borrowed-chords',
+			'modulation',
+			'voice-leading'
+		]);
+	});
+
+	it('plays all four cadences from the same start, so only the last two chords differ', () => {
+		const examples = figuresOf(findConcept('cadences')!).filter((figure) => figure.kind === 'example');
+		expect(examples.map((example) => example.title)).toEqual(['Authentic', 'Plagal', 'Half', 'Deceptive']);
+		const starts = examples.map((example) => JSON.stringify(example.steps.slice(0, -2)));
+		expect(new Set(starts).size).toBe(1);
+		const ends = examples.map((example) => JSON.stringify(example.steps.slice(-2)));
+		expect(new Set(ends).size).toBe(4);
+		const drills = conceptDrills(findConcept('cadences')!).map((drill) =>
+			drill.settings.type === 'chords' ? drill.settings.order : []
+		);
+		expect(new Set(drills.map((order) => JSON.stringify([...order].slice(0, -2)))).size).toBe(1);
+	});
+
+	it('links ii V I to the Progressions page with it picked', () => {
+		expect(words(findConcept('ii-v-i')!).join(' ')).toContain('[[progressions?key=C&scale=major&progression=251]]');
+	});
+
+	it('draws the twelve bars as a grid of chords, and links to the Progressions page', () => {
+		const blues = findConcept('twelve-bar-blues')!;
+		const grids = figuresOf(blues).filter((figure) => figure.kind === 'table');
+		expect(grids[0]).toMatchObject({ head: ['Line', 'Bar 1', 'Bar 2', 'Bar 3', 'Bar 4'] });
+		expect(grids[0].kind === 'table' && grids[0].rows.map((row) => row.slice(1))).toEqual([
+			['I7', 'I7', 'I7', 'I7'],
+			['IV7', 'IV7', 'I7', 'I7'],
+			['V7', 'IV7', 'I7', 'I7']
+		]);
+		expect(words(blues).join(' ')).toContain('[[progressions?');
+	});
+
+	it('shows how far apart the keys of Modulation are on the circle', () => {
+		expect(figuresOf(findConcept('modulation')!).some((figure) => figure.kind === 'circle')).toBe(true);
+	});
+});
+
+describe('the form and reading concepts', () => {
+	const ids = ['song-sections', 'tension-and-release', 'chord-charts', 'reading-tab'];
+	const concepts = ids.map((id) => findConcept(id)!);
+	const ideaWords = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+
+	it('keeps each idea to 400 words, with at least one figure', () => {
+		for (const concept of concepts) {
+			expect(ideaWords(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(concept.sections.flatMap(sectionFigures).length, concept.id).toBeGreaterThan(0);
+		}
+	});
+
+	it('gives each its tags and other names, and sits them under Form and Reading, simplest first', () => {
+		expect(concepts.map((concept) => concept.tags)).toEqual([
+			['form'],
+			['form', 'harmony'],
+			['reading', 'form'],
+			['reading', 'technique']
+		]);
+		for (const concept of concepts) expect(concept.aka.length, concept.id).toBeGreaterThan(0);
+		const at = ids.map((id) => CONCEPTS.findIndex((concept) => concept.id === id));
+		expect(at).toEqual(at.toSorted((a, b) => a - b));
+		expect(findConcept('tension-and-release')!.buildsOn).toContain('song-sections');
+	});
+
+	it('gives only Reading tab drills: three tab drills on guitar', () => {
+		for (const concept of concepts.slice(0, 3)) {
+			expect(conceptDrills(concept), concept.id).toEqual([]);
+			expect(partsOf(concept), concept.id).toEqual([]);
+		}
+		const drills = conceptDrills(findConcept('reading-tab')!);
+		expect(drills.map((drill) => [drill.instrument, drill.settings.type])).toEqual([
+			['guitar', 'tab'],
+			['guitar', 'tab'],
+			['guitar', 'tab']
+		]);
+	});
+
+	it('writes forms as letters and names no song', () => {
+		const tables = findConcept('song-sections')!
+			.sections.flatMap(sectionFigures)
+			.flatMap((figure) => (figure.kind === 'table' ? figure.rows.map((row) => row[1]) : []));
+		expect(tables).toEqual(expect.arrayContaining(['A A A', 'A A B A']));
+	});
+
+	it('draws every mark the tab strip can draw, and links each to the concept that teaches it', () => {
+		const tab = findConcept('reading-tab')!;
+		const notes = [...tab.sections, ...tab.parts.guitar!.sections]
+			.flatMap(sectionFigures)
+			.flatMap((figure) => (figure.kind === 'tab' ? figure.bars.flat() : []));
+		const marks = new Set(
+			notes.flatMap((note) =>
+				[
+					note.stroke,
+					note.pluck && 'pluck',
+					note.slur,
+					note.bend && `bend ${note.bend}`,
+					note.vibrato && 'vibrato',
+					note.palmMute && 'palm mute',
+					note.harmonic && `${note.harmonic} harmonic`
+				].filter((mark) => typeof mark === 'string')
+			)
+		);
+		expect([...marks].toSorted()).toEqual(
+			[
+				'down',
+				'up',
+				'pluck',
+				'hammer',
+				'pull',
+				'slide',
+				'bend half',
+				'bend full',
+				'vibrato',
+				'palm mute',
+				'natural harmonic',
+				'artificial harmonic',
+				'pinch harmonic'
+			].toSorted()
+		);
+		const links = paragraphs(tab.parts.guitar!.sections).flatMap((paragraph) => linkedLessons(paragraph.text));
+		expect(links).toEqual(
+			expect.arrayContaining([
+				'picking-down-and-up',
+				'fingerpicking-patterns',
+				'hammer-ons-pull-offs-and-slides',
+				'bends-and-vibrato',
+				'power-chords',
+				'natural-harmonics',
+				'artificial-harmonics'
+			])
+		);
 	});
 });

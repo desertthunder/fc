@@ -62,6 +62,23 @@ export const SOURCES = {
 		'chapter/other-rhythmic-essentials'
 	),
 	swingRhythms: omt('Swing Rhythms', 'Megan Lavengood', 'chapter/swing-rhythms'),
+	formInPopularMusic: omt(
+		'Introduction to Form in Popular Music',
+		'Bryn Hughes and Megan Lavengood',
+		'chapter/intro-to-form-in-popular-music'
+	),
+	verseChorusForm: omt('Verse-Chorus Form', 'Bryn Hughes and Megan Lavengood', 'chapter/verse-chorus-form'),
+	aabaForm: omt('AABA Form and Strophic Form', 'Bryn Hughes and Megan Lavengood', 'chapter/aaba-and-strophic-form'),
+	cadences: omt('Introduction to Harmony, Cadences, and Phrase Endings', 'John Peterson', 'chapter/intro-to-harmony'),
+	tension: { title: 'Tension (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tension_(music)' },
+	dynamics: {
+		title: 'Dynamics (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Dynamics_(music)'
+	},
+	chordChart: { title: 'Chord chart', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Chord_chart' },
+	repeatSign: { title: 'Repeat sign', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Repeat_sign' },
+	tablature: { title: 'Tablature', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tablature' },
 	tuplet: { title: 'Tuplet', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tuplet' },
 	polyrhythm: { title: 'Polyrhythm', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polyrhythm' },
 	timeSignature: {
@@ -444,11 +461,60 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
 	},
+	circleOfFifths: {
+		title: 'Circle of fifths',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Circle_of_fifths'
+	},
+	scaleDegree: { title: 'Degree (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Degree_(music)' },
+	tendencyTones: {
+		title: 'Strict Four-Voice Composition: Tendency Tones and Functional Harmonic Dissonances',
+		publisher: 'Open Music Theory (Wharton and Shaffer), LibreTexts',
+		url: 'https://human.libretexts.org/Bookshelves/Music/Music_Theory/Open_Music_Theory_1e_(Wharton_and_Shaffer_Eds)/02%3A_Voice-Leading_and_Model_Composition/2.12%3A_Strict_Four-Voice_Composition_-_Tendency_Tones_and_Functional_Harmonic_Dissonances'
+	},
 	capo: { title: 'Capo', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Capo' },
 	usingACapo: {
 		title: 'Using a capo',
 		publisher: 'JustinGuitar',
 		url: 'https://justinguitar.com/guitar-lessons/using-a-capo-bc-163'
+	},
+	introToHarmony: omt(
+		'Introduction to Harmony, Cadences, and Phrase Endings',
+		'John Peterson',
+		'chapter/intro-to-harmony'
+	),
+	iiVIOpen: omt('ii–V–I', 'Megan Lavengood', 'chapter/ii-v-i'),
+	harmonicFunction: {
+		title: 'Function (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Function_(music)'
+	},
+	cadence: { title: 'Cadence', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Cadence' },
+	iiVI: {
+		title: 'ii–V–I progression',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression'
+	},
+	modalMixture: omt('Modal Mixture', 'Brian Jarvis', 'chapter/modal-mixture'),
+	twelveBarBlues: {
+		title: 'Twelve-bar blues',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Twelve-bar_blues'
+	},
+	turnaround: {
+		title: 'Turnaround (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Turnaround_(music)'
+	},
+	secondaryChord: {
+		title: 'Secondary chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Secondary_chord'
+	},
+	modulation: {
+		title: 'Modulation (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Modulation_(music)'
 	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',

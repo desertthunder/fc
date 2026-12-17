@@ -42,11 +42,12 @@ describe('libraryTopics', () => {
 		expect(topics[0].concepts.every((concept) => concept.tags.includes('scales'))).toBe(true);
 	});
 
-	it('with an instrument picked keeps only concepts with a part for it, and drops empty sections', () => {
+	it('with an instrument picked keeps concepts with a part for it or with no part, and drops empty sections', () => {
 		const topics = libraryTopics({ on: 'pad' });
 		const concepts = topics.flatMap((topic) => topic.concepts);
 		expect(concepts.length).toBeGreaterThan(0);
-		expect(concepts.every((concept) => concept.parts.pad)).toBe(true);
+		expect(concepts.every((concept) => concept.parts.pad || Object.keys(concept.parts).length === 0)).toBe(true);
+		expect(concepts).toContain(findConcept('song-sections'));
 		expect(topics.every((topic) => topic.concepts.length > 0)).toBe(true);
 		expect(libraryTopics({ tag: 'scales', on: 'pad' })).toEqual([]);
 	});

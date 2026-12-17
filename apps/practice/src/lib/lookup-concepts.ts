@@ -8,8 +8,6 @@ import { readScale, scaleSearch, scaleTitle } from './scale-reference';
  * one is written, its id moves out of here: a test fails while it is in both places.
  */
 export const UNWRITTEN: Readonly<Record<string, string>> = {
-	'ii-v-i': 'ii V I',
-	'twelve-bar-blues': 'Twelve-bar blues',
 	'modes-of-harmonic-and-melodic-minor': 'Modes of harmonic and melodic minor',
 	'symmetric-scales': 'Symmetric scales'
 };

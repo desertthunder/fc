@@ -1,5 +1,26 @@
 # @fc/drills
 
+## 0.4.0
+
+### Minor Changes
+
+- 2752def: Add an ear drill. `{ type: 'ear', kind, answers }` plays a sound and asks what it was, in six kinds: an interval going up, going down or together, a chord's type, a scale degree after I IV V I, a chord of the key after its I chord, a scale up and down, and a cadence after the I chord. `buildEarDrill` draws ten questions from the two to seven answers, never the same answer or key twice in a row, from a random source that `seededRandom` can make repeatable. Each question lists the notes to play in seconds and its answer, `checkEarAnswer` says right or wrong in words such as "It was a perfect fifth: G up to D.", and `earScore` gives the questions right out of ten. An ear drill has no tempo, count-in or instrument, and `buildDrill` refuses one.
+- 30dbfd4: Chord changes drills play on keys with `instrument: 'keys'`: each chord voiced near middle C and led the shortest way from the one before, with a slash chord's bass note at the bottom.
+- 3c3648f: Add four Rhythm concepts: Note values and rests, Time signatures, Syncopation, and Swing and shuffle. Each has counted rhythm figures, examples with Play, three or four drills on the pad, and a strum drill on guitar for Syncopation and for Swing and shuffle. Time signatures plays its drills in 3/4 and 6/8 and says 6/8 is felt as two beats of three. `@fc/theory` gains the rhythms `halfQuarters`, `quarterEighths`, `dottedQuarter`, `offbeatAccents`, `anticipation` and `swingRide`, and `@fc/drills` gains the strum pattern `syncopated`, down, up, up, down up.
+- 79445af: Rhythm drills can be in 3/4, 6/8, 5/4 and 7/8 as well as 4/4, in eighth-note or quarter-note triplets, and as polyrhythms. A rhythm in `@fc/theory` takes a `meter`, a `split` (steps in each counted beat, replacing `stepsPerBar`) and `groups`, such as 3+2 in 5/4, and a polyrhythm writes the left hand's pattern in `left`. `rhythmMeter` and `METERS` give a rhythm's beats, steps and groups. Thirteen rhythms are added: waltz and eighths in 3/4, two in 6/8, 5/4 in 3+2 and 2+3, 7/8 in 2+2+3 and 3+2+2, eighth and quarter triplets, a shuffle, 3 against 2 and 4 against 3. A drill now has `meter`, `beatsPerBar` and `groups`, and `groupStarts` finds where each group begins; its beats are the counted beats, eighth notes in x/8, and `foot` lists beats rather than sixteenths, two in a bar of 6/8. Grading needs two hits where both hands play together. The click accents the first beat of each later group with the new `accent` click option, the count-in is one bar of the drill's meter, `BeatGrid` takes `groups` and sets each group apart with a line, and the pad view shows a polyrhythm's hands on rows marked L and R.
+- bb761b3: Give keys drills a left hand. Every note of a scale, chords, progression or chord changes drill now has a hand, `L` or `R`, and a drill without a `left` setting is all right hand. A scale drill takes `left: 'together'` (the same scale an octave lower) or `left: 'alone'`, and a chord drill takes `left: 'roots'` or `left: { pedal: 'C' }`, always below the chords. Chord changes accept slash chords such as `C/E`, whose bass note the left hand holds. Grading gives each played note to the hand whose part is nearest its pitch at that time, adds a score for each hand in `hands`, and can grade one hand with `hand`, marking the other's events `skipped`.
+
+### Patch Changes
+
+- 42aaa1d: Add 19 scales, for 31 in all: the modes of harmonic and melodic minor, whole tone, both diminished scales, chromatic, harmonic major, double harmonic and Hungarian minor. Each scale has one of five groups and can have other names. `findScale` finds a scale by any of its names and `parseScale` reads text such as `G lydian b7`. A seven-note scale numbers its degrees 1 to 7, so Altered has a ♭4, and any scale plays in a scale drill.
+- Updated dependencies [e59fab8]
+- Updated dependencies [42aaa1d]
+- Updated dependencies [5472b70]
+- Updated dependencies [3c3648f]
+- Updated dependencies [79445af]
+- Updated dependencies [eb82c2e]
+  - @fc/theory@0.5.0
+
 ## 0.3.0
 
 ### Minor Changes

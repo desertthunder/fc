@@ -1,4 +1,6 @@
 import { capoAndMovableShapes } from './capo';
+import { borrowedChords, modulation, secondaryDominants, twelveBarBlues } from './outside-the-key';
+import { cadences, harmonicFunction, iiVI, romanNumerals } from './harmony';
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
 import {
@@ -22,6 +24,9 @@ import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, six
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
 import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
+import { songSections, tensionAndRelease } from './form';
+import { chordCharts, readingTab } from './reading';
+import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
 import { callAndResponse, chordTonesAndPassingTones, harmonizingAMelody, motifsAndPhrases } from './melody-concepts';
 import { oddMeters, polyrhythm, triplets } from './triplets-and-meters';
 import type { LessonDrill } from './content';
@@ -47,10 +52,14 @@ const ENTRIES: readonly Concept[] = [
 	oddMeters,
 
 	noteNames,
+	halfStepsAndWholeSteps,
 	intervals,
 	thirdsAndSixths,
+	keySignatures,
+	circleOfFifths,
 
 	majorScale,
+	scaleDegrees,
 	naturalMinor,
 	pentatonicScales,
 	bluesScale,
@@ -70,7 +79,15 @@ const ENTRIES: readonly Concept[] = [
 	cagedShapes,
 
 	chordsInAKey,
+	romanNumerals,
+	harmonicFunction,
 	fourChordProgressions,
+	cadences,
+	iiVI,
+	twelveBarBlues,
+	secondaryDominants,
+	borrowedChords,
+	modulation,
 	voiceLeading,
 
 	stepsSkipsAndLeaps,
@@ -79,6 +96,12 @@ const ENTRIES: readonly Concept[] = [
 	callAndResponse,
 	chordTonesAndPassingTones,
 	harmonizingAMelody,
+
+	songSections,
+	tensionAndRelease,
+
+	chordCharts,
+	readingTab,
 
 	neckAndOpenStrings,
 	pickingDownAndUp,

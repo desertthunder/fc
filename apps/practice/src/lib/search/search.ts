@@ -95,7 +95,8 @@ export const searchConcepts = (index: SearchIndex, query: string, filters: Searc
 			if (filters.tag && !concept.tags.includes(filters.tag)) return false;
 			if (!filters.instrument) return true;
 			return (
-				concept.instruments.includes(filters.instrument) && (!hit.instrument || hit.instrument === filters.instrument)
+				(concept.instruments.length === 0 || concept.instruments.includes(filters.instrument)) &&
+				(!hit.instrument || hit.instrument === filters.instrument)
 			);
 		}
 	});

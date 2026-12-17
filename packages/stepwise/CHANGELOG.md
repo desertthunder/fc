@@ -1,5 +1,25 @@
 # @fc/stepwise
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [e88ba9e]
+- Updated dependencies [48a8a2c]
+- Updated dependencies [e59fab8]
+- Updated dependencies [491b5d8]
+- Updated dependencies [9fe5038]
+- Updated dependencies [42aaa1d]
+- Updated dependencies [5472b70]
+- Updated dependencies [3c3648f]
+- Updated dependencies [a135e7a]
+- Updated dependencies [79445af]
+- Updated dependencies [eb82c2e]
+- Updated dependencies [a014849]
+  - @fc/ui@0.9.0
+  - @fc/theory@0.5.0
+  - @fc/audio@0.6.0
+
 ## 0.1.4
 
 ### Patch Changes
