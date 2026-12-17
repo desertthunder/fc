@@ -1,5 +1,11 @@
 # @fc/home
 
+## 0.7.1
+
+### Patch Changes
+
+- 58849d1: Link the Functional Music Theory PDF from both home pages: a "Printable notes (PDF)" button on the practice home, and a "Printable notes" row under Apps on functionalcomposer.dev.
+
 ## 0.7.0
 
 ### Minor Changes
