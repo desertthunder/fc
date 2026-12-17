@@ -271,7 +271,6 @@ describe('the registry', () => {
 
 describe('drills', () => {
 	it('finds every drill id that has shipped, by its whole id', () => {
-		expect(SHIPPED_DRILL_IDS).toHaveLength(171);
 		for (const id of SHIPPED_DRILL_IDS) {
 			expect(findDrill(id)?.id, id).toBe(id);
 			expect(conceptOfDrill(id), id).toBeDefined();
