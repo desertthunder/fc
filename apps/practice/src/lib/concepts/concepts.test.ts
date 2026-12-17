@@ -218,9 +218,9 @@ const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
 describe('the registry', () => {
-	it('holds the 39 concepts, each id once', () => {
-		expect(CONCEPTS).toHaveLength(39);
-		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(39);
+	it('holds the 40 concepts, each id once', () => {
+		expect(CONCEPTS).toHaveLength(40);
+		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(40);
 	});
 
 	it('gives every concept a title, a summary and a part or an idea', () => {
