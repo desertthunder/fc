@@ -39,7 +39,7 @@
 	{/snippet}
 </Story>
 
-<Story name="6/8 and 7/8 in groups">
+<Story name="Grouped eighth-note bars">
 	{#snippet template()}
 		<div class="box">
 			<BeatGrid label="6/8" steps={sixEight} beats={6} groups={[3, 3]} foot={[0, 3]} />
