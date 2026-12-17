@@ -1,3 +1,4 @@
+import { INTERVAL_EAR_DRILLS, TRIAD_EAR_DRILLS } from './ear-drills';
 import type { FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
 import {
 	type CagedForm,
@@ -355,6 +356,7 @@ export const intervals: Concept = written({
 	],
 	sources: [SOURCES.intervals, SOURCES.fretboardIntervals, SOURCES.standardTuning],
 	drills: [
+		...INTERVAL_EAR_DRILLS,
 		find(
 			'intervals-on-the-neck/fifths-and-fourths',
 			'Fifths and fourths, strings 6 to 5',
@@ -789,6 +791,7 @@ export const triads: Concept = written({
 	],
 	sources: [SOURCES.triads, SOURCES.triad, SOURCES.eMinorChord],
 	drills: [
+		...TRIAD_EAR_DRILLS,
 		changes(
 			'how-a-chord-is-built/e-to-em',
 			'E to Em',

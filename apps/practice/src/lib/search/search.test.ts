@@ -18,6 +18,7 @@ describe('the index file', () => {
 				sum +
 				1 +
 				concept.sections.length +
+				concept.ear.length +
 				PART_INSTRUMENTS.reduce(
 					(count, instrument) =>
 						count + (concept.parts[instrument]?.sections.length ?? 0) + (concept.parts[instrument]?.drills.length ?? 0),

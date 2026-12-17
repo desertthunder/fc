@@ -1,3 +1,4 @@
+import { CHORD_IN_KEY_EAR_DRILLS, SEVENTH_CHORD_EAR_DRILLS } from './ear-drills';
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
 import { written } from './written';
@@ -91,6 +92,7 @@ export const chordsInAKey: Concept = written({
 		SOURCES.barChord
 	],
 	drills: [
+		...CHORD_IN_KEY_EAR_DRILLS,
 		chords(
 			'chords-in-a-key/c-up',
 			'C major triads, up the scale',
@@ -169,6 +171,7 @@ export const seventhChords: Concept = written({
 	],
 	sources: [SOURCES.seventhChords, SOURCES.romanNumerals],
 	drills: [
+		...SEVENTH_CHORD_EAR_DRILLS,
 		chords(
 			'seventh-chords/c-up',
 			'C major sevenths, up the scale',

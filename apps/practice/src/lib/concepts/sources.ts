@@ -419,6 +419,12 @@ export const SOURCES = {
 		url: 'https://en.wikipedia.org/wiki/Extended_chord'
 	},
 	slashChord: { title: 'Slash chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Slash_chord' },
+	earTraining: { title: 'Ear training', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ear_training' },
+	relativePitch: {
+		title: 'Relative pitch',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Relative_pitch'
+	},
 	nonchordTone: { title: 'Nonchord tone', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonchord_tone' },
 	fingerstyle: {
 		title: 'Fingerstyle guitar',

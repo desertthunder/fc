@@ -54,7 +54,7 @@ describe('the four concepts', () => {
 
 	it('give each drill a playable drill', () => {
 		for (const concept of ALL)
-			for (const drill of conceptDrills(concept))
+			for (const drill of conceptDrills(concept).filter((one) => one.settings.type !== 'ear'))
 				expect(buildDrill(drill.settings).events.length, drill.id).toBeGreaterThan(0);
 	});
 });

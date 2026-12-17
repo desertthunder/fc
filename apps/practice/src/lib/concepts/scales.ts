@@ -1,3 +1,4 @@
+import { MINOR_EAR_DRILLS } from './ear-drills';
 import { pitchClass, scalePositions, TUNINGS } from '@fc/theory';
 import {
 	eachPosition,
@@ -416,7 +417,7 @@ export const naturalMinor: Concept = {
 			]
 		}
 	},
-	ear: [],
+	ear: MINOR_EAR_DRILLS,
 	sources: [SOURCES.minorScales, SOURCES.relativeKey, SOURCES.minorScalesOnGuitar]
 };
 
