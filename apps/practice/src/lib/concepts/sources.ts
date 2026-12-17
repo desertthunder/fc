@@ -554,6 +554,18 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Modulation_(music)'
 	},
+	tritoneSubstitution: {
+		title: 'Tritone substitution',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Tritone_substitution'
+	},
+	pedalPoint: { title: 'Pedal point', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Pedal_point' },
+	drone: { title: 'Drone (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Drone_(music)' },
+	neoRiemannian: {
+		title: 'Neo-Riemannian theory',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Neo-Riemannian_theory'
+	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
 		publisher: 'Drumeo',

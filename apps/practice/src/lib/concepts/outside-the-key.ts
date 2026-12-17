@@ -21,7 +21,7 @@ const notesOf = (symbol: string): number[] => {
 };
 
 /** Chords played in turn, `beats` each. */
-const played = (title: string, detail: string, symbols: readonly string[], beats = 2): ExampleFigure => ({
+export const played = (title: string, detail: string, symbols: readonly string[], beats = 2): ExampleFigure => ({
 	kind: 'example',
 	title,
 	detail,
@@ -43,7 +43,7 @@ const chordFigure = (
 	description
 });
 
-const keysChanges = (
+export const keysChanges = (
 	id: string,
 	title: string,
 	note: string,

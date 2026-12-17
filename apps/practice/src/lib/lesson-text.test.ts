@@ -47,6 +47,18 @@ describe('textParts', () => {
 		expect(textParts('[[power-chords#]]')).toEqual([{ text: '[[power-chords#]]' }]);
 	});
 
+	it('splits out a link to another site, over https only', () => {
+		expect(textParts('Open [Tonnetz](https://tntz.functionalcomposer.dev).')).toEqual([
+			{ text: 'Open ' },
+			{ label: 'Tonnetz', href: 'https://tntz.functionalcomposer.dev' },
+			{ text: '.' }
+		]);
+		expect(textParts('[x](http://a.dev) [y](javascript:alert)')).toEqual([
+			{ text: '[x](http://a.dev) [y](javascript:alert)' }
+		]);
+		expect(linkedLessons('[Tonnetz](https://tntz.functionalcomposer.dev)')).toEqual([]);
+	});
+
 	it('leaves brackets that are not a lesson id as text', () => {
 		expect(textParts('[[Not An Id]] and [single]')).toEqual([{ text: '[[Not An Id]] and [single]' }]);
 	});
