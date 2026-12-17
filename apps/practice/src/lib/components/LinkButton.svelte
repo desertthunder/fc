@@ -5,14 +5,23 @@
 		href: string;
 		/** `primary` for the one main action on a screen. */
 		variant?: 'default' | 'primary';
+		/** An icon class from the shared preset, such as `i-bi-file-earmark-arrow-down`, shown before the label. */
+		icon?: string;
+		/**
+		 * The link saves its file, under this name, instead of opening it. Such a file is built after the pages, so the
+		 * link is marked external and the prerender does not look for it.
+		 */
+		download?: string;
 		children: Snippet;
 	};
 
-	let { href, variant = 'default', children }: Props = $props();
+	let { href, variant = 'default', icon, download, children }: Props = $props();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass an href that is already resolved -->
-<a class={['link-button', variant]} {href}>{@render children()}</a>
+<a class={['link-button', variant]} {href} {download} rel={download ? 'external' : undefined}>
+	{#if icon}<span class={icon} aria-hidden="true"></span>{/if}{@render children()}
+</a>
 
 <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
@@ -21,6 +30,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		gap: var(--fc-space-2);
 		height: var(--fc-control);
 		padding: 0 var(--fc-space-3);
 		border: 1px solid var(--fc-edge);

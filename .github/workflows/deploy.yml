@@ -47,6 +47,11 @@ jobs:
       - if: steps.app.outputs.name
         run: pnpm install --frozen-lockfile
 
+      # The practice build prints a PDF of each concept in Chromium.
+      - name: Install Chromium
+        if: steps.app.outputs.name == 'practice'
+        run: pnpm --filter @fc/practice exec playwright install --with-deps chromium
+
       - name: Build
         if: steps.app.outputs.name
         run: pnpm --filter "${{ steps.app.outputs.workspace }}" build

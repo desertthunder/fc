@@ -111,7 +111,14 @@
 <main class="fc-print-paper" class:rail={drills.length > 0 || concept.ear.length > 0}>
 	<div class="text">
 		<header>
-			<h1>{concept.title}</h1>
+			<div class="title">
+				<h1>{concept.title}</h1>
+				<span class="screen-only">
+					<LinkButton href="/pdf/{concept.id}.pdf" download="{concept.id}.pdf" icon="i-bi-file-earmark-arrow-down">
+						PDF
+					</LinkButton>
+				</span>
+			</div>
 			{#if concept.aka.length > 0}<p class="aka">Also called {concept.aka.join(', ')}</p>{/if}
 			<ul class="tags" aria-label="Tags">
 				{#each concept.tags as tag (tag)}
@@ -224,6 +231,19 @@
 	h1 {
 		margin: 0;
 		font: 500 2.75rem / 1.1 var(--fc-font-title);
+	}
+
+	/* The button sits level with the heading's first line, and drops under it when the heading fills the row. */
+	.title {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: var(--fc-space-2) var(--fc-space-4);
+	}
+
+	.title .screen-only {
+		margin-top: 0.5rem;
 	}
 
 	.aka {
