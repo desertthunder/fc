@@ -1901,3 +1901,101 @@ export const thirdsAndSixths: Concept = written({
 		)
 	]
 });
+
+/**
+ * A position with every root a square, one note that is added or changed a triangle, and the rest outlined. The
+ * marked note takes the name the text gives it, such as E♭ for the blue note in A.
+ */
+export const markedDots = (position: ScalePosition, root: number, marked: number, name: string): FretDot[] =>
+	position.places.map(({ string, fret, note }): FretDot => {
+		const pc = pitchClass(note);
+		if (pc === marked) return { string, fret, role: 'added', label: name };
+		return { string, fret, role: pc === root ? 'root' : 'scale', label: nameOf(string, fret) };
+	});
+
+/** The places of one pitch class in a position, in words. */
+export const placesOfNote = (position: ScalePosition, pc: number) =>
+	placeList(position.places.filter((place) => pitchClass(place.note) === pc));
+
+const F_SHARP = 6;
+const F = 5;
+const A_MINOR = MINOR_POSITIONS[0];
+const A_DORIAN = scalePositions(TUNINGS.guitar, A, 'dorian')[0];
+const G_MAJOR = MAJOR_POSITIONS[0].position;
+const G_MIXOLYDIAN = scalePositions(TUNINGS.guitar, G, 'mixolydian')[0];
+
+/** Natural minor up and down, then Dorian up and down, in the position at fret 5. */
+const MINOR_THEN_DORIAN = [...eachPosition([{ position: A_MINOR }]), ...eachPosition([{ position: A_DORIAN }])];
+
+/**
+ * The guitar part of Modes: Dorian and Mixolydian in one position each, beside the scale they change by one note.
+ * Its cites count in the sources of the Modes concept in melody-and-scales.ts.
+ */
+export const MODES_ON_GUITAR: Part = {
+	sections: [
+		{
+			heading: 'Dorian in the minor position',
+			blocks: [
+				{
+					text: 'Take A natural minor in the position at fret 5 and raise every F one fret to F♯. The rest of the position stays, so A Dorian uses the same frame and the same chord form of Am.'
+				},
+				{
+					kind: 'fretboard',
+					from: A_DORIAN.lowest - 1,
+					to: A_DORIAN.highest + 1,
+					dots: markedDots(A_DORIAN, A, F_SHARP, 'F♯'),
+					caption: 'A Dorian at fret 5. The triangles are F♯, one fret above where natural minor has F.',
+					description: `A Dorian from fret ${A_DORIAN.lowest} to fret ${A_DORIAN.highest}. Every A is a square. F♯ is on ${placesOfNote(A_DORIAN, F_SHARP)}`
+				},
+				{
+					text: 'On string 5, F♯ sits at fret 9, so finger 4 reaches one fret past the box. On string 2 it is at fret 7, under finger 3.'
+				}
+			]
+		},
+		{
+			heading: 'Mixolydian in the major position',
+			blocks: [
+				{ text: 'Take G major in the position at fret 2 and lower every F♯ one fret to F. That is G Mixolydian.' },
+				{
+					kind: 'fretboard',
+					from: Math.max(0, G_MIXOLYDIAN.lowest - 1),
+					to: G_MIXOLYDIAN.highest + 1,
+					dots: markedDots(G_MIXOLYDIAN, G, F, 'F'),
+					caption: 'G Mixolydian at fret 2. The triangles are F, one fret below where major has F♯.',
+					description: `G Mixolydian from fret ${G_MIXOLYDIAN.lowest} to fret ${G_MIXOLYDIAN.highest}. Every G is a square. F is on ${placesOfNote(G_MIXOLYDIAN, F)}`
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'Each drill plays the scale you know up and down, then the mode in the same place. Your hand stays put and only one note moves. Listen for it.'
+				}
+			]
+		}
+	],
+	drills: [
+		positionTab(
+			'modes-on-guitar/a-minor-then-a-dorian',
+			'A minor, then A Dorian',
+			'Natural minor at fret 5 up and down, then Dorian in the same place. Every F becomes F♯.',
+			START_BPM,
+			MINOR_THEN_DORIAN
+		),
+		positionTab(
+			'modes-on-guitar/g-major-then-g-mixolydian',
+			'G major, then G Mixolydian',
+			'G major at fret 2 up and down, then Mixolydian in the same place. Every F♯ becomes F.',
+			START_BPM,
+			[...eachPosition([{ position: G_MAJOR }]), ...eachPosition([{ position: G_MIXOLYDIAN }])]
+		),
+		positionTab(
+			'modes-on-guitar/a-minor-then-a-dorian-faster',
+			'A minor, then A Dorian, faster',
+			'The first drill again. Keep finger 4 ready for the F♯ at fret 9.',
+			FASTER_BPM,
+			MINOR_THEN_DORIAN
+		)
+	]
+};

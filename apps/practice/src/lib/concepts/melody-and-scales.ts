@@ -1,4 +1,5 @@
 import type { PatternName, ScaleName } from '@fc/theory';
+import { MODES_ON_GUITAR } from './guitar-concepts';
 import { SOURCES } from './sources';
 import { written } from './written';
 import type { LessonDrill } from './content';
@@ -130,9 +131,19 @@ export const modes: Concept = written({
 					text: 'Each drill starts on a different white key so nothing changes under your fingers except where home is. Hold the first note a moment before you start, so your ear takes it as home.'
 				}
 			]
+		},
+		{
+			heading: 'One note from a scale you know',
+			blocks: [
+				{
+					text: 'Two modes are one note away from scales you already play. Dorian is natural minor with a raised sixth: A Dorian has F♯ where A minor has F. Mixolydian is major with a lowered seventh: G Mixolydian has F where G major has F♯.',
+					cites: [3, 4]
+				}
+			]
 		}
 	],
-	sources: [SOURCES.modes, SOURCES.diatonicModes],
+	guitar: MODES_ON_GUITAR.sections,
+	sources: [SOURCES.modes, SOURCES.diatonicModes, SOURCES.dorianMode, SOURCES.mixolydianMode],
 	drills: [
 		scale(
 			'modes/f-lydian',
@@ -178,6 +189,7 @@ export const modes: Concept = written({
 			B,
 			'locrian',
 			'upDown1'
-		)
+		),
+		...MODES_ON_GUITAR.drills
 	]
 });

@@ -401,6 +401,19 @@ export const SOURCES = {
 		publisher: 'MusicRadar',
 		url: 'https://www.musicradar.com/news/how-to-read-guitar-tab'
 	},
+	bluesScale: { title: 'Blues scale', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Blues_scale' },
+	dorianMode: { title: 'Dorian mode', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Dorian_mode' },
+	mixolydianMode: {
+		title: 'Mixolydian mode',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
+	},
+	capo: { title: 'Capo', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Capo' },
+	usingACapo: {
+		title: 'Using a capo',
+		publisher: 'JustinGuitar',
+		url: 'https://justinguitar.com/guitar-lessons/using-a-capo-bc-163'
+	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
 		publisher: 'Drumeo',

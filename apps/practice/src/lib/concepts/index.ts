@@ -1,3 +1,4 @@
+import { capoAndMovableShapes } from './capo';
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
 import {
@@ -78,6 +79,7 @@ const ENTRIES: readonly Concept[] = [
 	fingerpickingPatterns,
 	naturalHarmonics,
 	artificialHarmonics,
+	capoAndMovableShapes,
 	singleStrokesDoublesAndParadiddles,
 	diddlesAndRolls,
 	flamsAndDrags

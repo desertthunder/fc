@@ -1,13 +1,15 @@
-import { pitchClass } from '@fc/theory';
+import { pitchClass, scalePositions, TUNINGS } from '@fc/theory';
 import {
 	eachPosition,
 	eighths,
 	MAJOR_POSITIONS,
+	markedDots,
 	MINOR_POSITIONS,
 	minorPositionDots,
 	PENTATONIC_CLIMB,
 	PENTATONIC_POSITIONS,
 	placeList,
+	placesOfNote,
 	positionDots,
 	positionFigure,
 	positionTab,
@@ -35,6 +37,7 @@ import type { Concept } from './types';
 const C = 0;
 const G = 7;
 const A = 9;
+const E = 4;
 
 const FIRST_THREE_MAJOR = eachPosition(MAJOR_POSITIONS.slice(0, 3));
 
@@ -733,6 +736,14 @@ export const pentatonicScales: Concept = {
 	]
 };
 
+/** The ♭5 of A and of E: the blue note in each key. */
+const E_FLAT = 3;
+const B_FLAT = 10;
+/** A blues in the position at fret 5, on the E form of Am. */
+const A_BLUES = scalePositions(TUNINGS.guitar, A, 'blues')[0];
+/** E blues in the open position: the same shape as A_BLUES, with the open strings as the nut. */
+const E_BLUES = scalePositions(TUNINGS.guitar, E, 'blues')[0];
+
 export const bluesScale: Concept = {
 	id: 'blues-scale',
 	title: 'Blues scale',
@@ -747,6 +758,10 @@ export const bluesScale: Concept = {
 				{
 					text: 'The blues scale is the minor pentatonic with one note added, between its fourth and fifth. The pentatonic sits inside the blues scale as well as inside the major scale.',
 					cites: [1]
+				},
+				{
+					text: 'The added note is the flat fifth, called the blue note. In A it is E♭, between D and E. In E it is B♭, between A and B. The scale fits over a whole twelve-bar blues.',
+					cites: [2]
 				}
 			]
 		}
@@ -765,8 +780,73 @@ export const bluesScale: Concept = {
 					'upDown1'
 				)
 			]
+		},
+		guitar: {
+			sections: [
+				{
+					heading: 'One note in the pentatonic position',
+					blocks: [
+						{
+							text: 'Start from the A minor pentatonic at fret 5 from [[pentatonic-scales]]. The blue note goes in twice: one fret above D on string 5, and one fret below E on string 3.'
+						},
+						{
+							kind: 'fretboard',
+							from: A_BLUES.lowest - 1,
+							to: A_BLUES.highest + 1,
+							dots: markedDots(A_BLUES, A, E_FLAT, 'E♭'),
+							caption: 'A blues at fret 5. The triangles are E♭, the blue note.',
+							description: `A blues from fret ${A_BLUES.lowest} to fret ${A_BLUES.highest}: the A minor pentatonic with E♭ added. Every A is a square. E♭ is on ${placesOfNote(A_BLUES, E_FLAT)}`
+						},
+						{
+							text: 'On string 5 the three notes D, E♭ and E sit at frets 5, 6 and 7, one finger each. On string 3, E♭ is at fret 8 under finger 4, right after D at fret 7.'
+						}
+					]
+				},
+				{
+					heading: 'The same shape in E',
+					blocks: [
+						{
+							text: 'Move the position down five frets and it is E blues, with the open strings in place of fret 5. The blue note B♭ is at fret 1 of string 5 and fret 3 of string 3.'
+						},
+						{
+							kind: 'fretboard',
+							from: E_BLUES.lowest,
+							to: E_BLUES.highest + 1,
+							dots: markedDots(E_BLUES, E, B_FLAT, 'B♭'),
+							caption: 'E blues in the open position. The triangles are B♭, the blue note.',
+							description: `E blues from the open strings to fret ${E_BLUES.highest}. Every E is a square. B♭ is on ${placesOfNote(E_BLUES, B_FLAT)}`
+						},
+						{
+							text: 'The blue note is a passing note. Play it on the way from the fourth to the fifth, or bend up to it, and do not stop on it.'
+						}
+					]
+				}
+			],
+			drills: [
+				positionTab(
+					'blues-scale/a-first-position',
+					'A blues at fret 5',
+					'Up the position and back down. The E♭ comes between D and E on strings 5 and 3.',
+					START_BPM,
+					eachPosition([{ position: A_BLUES }])
+				),
+				positionTab(
+					'blues-scale/e-open-position',
+					'E blues, open',
+					'The same shape with the open strings as fret 5. B♭ is at fret 1 and fret 3.',
+					START_BPM,
+					eachPosition([{ position: E_BLUES }])
+				),
+				positionTab(
+					'blues-scale/a-first-position-faster',
+					'A blues at fret 5, faster',
+					'The first drill again. Keep the blue note short.',
+					FASTER_BPM,
+					eachPosition([{ position: A_BLUES }])
+				)
+			]
 		}
 	},
 	ear: [],
-	sources: [SOURCES.pentatonic]
+	sources: [SOURCES.pentatonic, SOURCES.bluesScale]
 };
