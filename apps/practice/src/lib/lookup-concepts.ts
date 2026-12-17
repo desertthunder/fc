@@ -10,6 +10,7 @@ import { readScale, scaleSearch, scaleTitle } from './scale-reference';
 export const UNWRITTEN: Readonly<Record<string, string>> = {
 	'diminished-and-augmented-chords': 'Diminished and augmented chords',
 	'sus-and-add-chords': 'Sus and add chords',
+	'extended-chords': 'Extended chords',
 	'ii-v-i': 'ii V I',
 	'twelve-bar-blues': 'Twelve-bar blues',
 	'modes-of-harmonic-and-melodic-minor': 'Modes of harmonic and melodic minor',
@@ -34,7 +35,13 @@ export const CHORD_CONCEPTS: Readonly<Record<ChordQuality, string>> = {
 	'maj7#5': 'seventh-chords',
 	'7#5': 'seventh-chords',
 	'6': 'sus-and-add-chords',
-	add9: 'sus-and-add-chords'
+	add9: 'sus-and-add-chords',
+	'9': 'extended-chords',
+	maj9: 'extended-chords',
+	m9: 'extended-chords',
+	'11': 'extended-chords',
+	'13': 'extended-chords',
+	'7sus4': 'sus-and-add-chords'
 };
 
 /** The concept that explains each progression on the Progressions page. */

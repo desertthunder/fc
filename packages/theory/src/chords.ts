@@ -18,7 +18,13 @@ export type ChordQuality =
 	| 'maj7#5'
 	| '7#5'
 	| '6'
-	| 'add9';
+	| 'add9'
+	| '9'
+	| 'maj9'
+	| 'm9'
+	| '11'
+	| '13'
+	| '7sus4';
 
 export type Chord = {
 	/** Scale degree of the root, 0 to 6. */
@@ -51,11 +57,18 @@ const INTERVALS: Readonly<Record<ChordQuality, readonly number[]>> = {
 	'maj7#5': [4, 8, 11],
 	'7#5': [4, 8, 10],
 	'6': [4, 7, 9],
-	add9: [4, 7, 14]
+	add9: [4, 7, 14],
+	'9': [4, 7, 10, 14],
+	maj9: [4, 7, 11, 14],
+	m9: [3, 7, 10, 14],
+	'11': [4, 7, 10, 14, 17],
+	'13': [4, 7, 10, 14, 17, 21],
+	'7sus4': [5, 7, 10]
 };
 
 /**
- * Every chord quality: triads, sus and power chords first, then sevenths, then sixth and add9 chords.
+ * Every chord quality: triads, sus and power chords first, then sevenths, then sixth and add9 chords, then ninths,
+ * elevenths, thirteenths and the seventh sus4.
  *
  * Written out because `Object.keys` would put `'5'`, `'6'` and `'7'` first, as it does any key that reads as a number.
  */
@@ -76,7 +89,13 @@ export const CHORD_QUALITIES: readonly ChordQuality[] = [
 	'maj7#5',
 	'7#5',
 	'6',
-	'add9'
+	'add9',
+	'9',
+	'maj9',
+	'm9',
+	'11',
+	'13',
+	'7sus4'
 ];
 
 /** Chord quality by the intervals above the root, joined with commas. */
@@ -90,6 +109,55 @@ const QUALITIES: Readonly<Record<string, ChordQuality>> = Object.fromEntries(
  * @example chordIntervals('m7') // [0, 3, 7, 10]
  */
 export const chordIntervals = (quality: ChordQuality): number[] => [0, ...INTERVALS[quality]];
+
+/**
+ * The chord tones players leave out of an extended chord, in semitones above the root: the fifth of a ninth, the
+ * third of an eleventh, which would clash with the eleventh, and the fifth and eleventh of a thirteenth.
+ */
+const LEFT_OUT: Readonly<Partial<Record<ChordQuality, readonly number[]>>> = { '9': [7], '11': [4], '13': [7, 17] };
+
+/**
+ * Semitones above the root of the notes a chord is usually played with: every chord tone, less the ones players
+ * leave out of a ninth, an eleventh or a thirteenth.
+ *
+ * @example voicedIntervals('13') // [0, 4, 10, 14, 21]
+ */
+export const voicedIntervals = (quality: ChordQuality): number[] =>
+	chordIntervals(quality).filter((interval) => !LEFT_OUT[quality]?.includes(interval));
+
+/** What each quality is called after a note name, such as "minor seventh" in "A minor seventh". */
+const NAMES: Readonly<Record<ChordQuality, string>> = {
+	'': 'major',
+	m: 'minor',
+	dim: 'diminished',
+	aug: 'augmented',
+	sus2: 'sus2',
+	sus4: 'sus4',
+	'5': 'power chord',
+	maj7: 'major seventh',
+	'7': 'dominant seventh',
+	m7: 'minor seventh',
+	m7b5: 'half-diminished seventh',
+	dim7: 'diminished seventh',
+	mMaj7: 'minor major seventh',
+	'maj7#5': 'augmented major seventh',
+	'7#5': 'augmented seventh',
+	'6': 'major sixth',
+	add9: 'add nine',
+	'9': 'dominant ninth',
+	maj9: 'major ninth',
+	m9: 'minor ninth',
+	'11': 'eleventh',
+	'13': 'thirteenth',
+	'7sus4': 'seventh sus4'
+};
+
+/**
+ * A quality's name in words.
+ *
+ * @example chordTypeName('m9') // 'minor ninth'
+ */
+export const chordTypeName = (quality: ChordQuality): string => NAMES[quality];
 
 /** How each quality is written after a note name. */
 const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
@@ -109,7 +177,13 @@ const SYMBOL_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	'maj7#5': 'maj7♯5',
 	'7#5': '7♯5',
 	'6': '6',
-	add9: 'add9'
+	add9: 'add9',
+	'9': '9',
+	maj9: 'maj9',
+	m9: 'm9',
+	'11': '11',
+	'13': '13',
+	'7sus4': '7sus4'
 };
 
 /** How each quality is written after a roman numeral, where case already shows major or minor. */
@@ -130,7 +204,13 @@ const ROMAN_SUFFIX: Readonly<Record<ChordQuality, string>> = {
 	'maj7#5': '+maj7',
 	'7#5': '+7',
 	'6': '6',
-	add9: 'add9'
+	add9: 'add9',
+	'9': '9',
+	maj9: 'maj9',
+	m9: '9',
+	'11': '11',
+	'13': '13',
+	'7sus4': '7sus4'
 };
 
 const NUMERALS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'] as const;

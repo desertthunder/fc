@@ -6,13 +6,15 @@ import {
 	type ChordShape,
 	chordIntervals,
 	chordSymbol,
+	chordTypeName,
 	diatonicChord,
 	noteNames,
 	parseChordSymbol,
 	pitchClass,
 	romanNumeral,
 	SCALES,
-	TUNINGS
+	TUNINGS,
+	voicedIntervals
 } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
 import { conceptDrills } from './concepts';
@@ -39,28 +41,13 @@ export const TYPE_LABELS: Readonly<Record<ChordQuality, string>> = {
 	'maj7#5': 'maj7♯5',
 	'7#5': '7♯5',
 	'6': '6',
-	add9: 'add9'
-};
-
-/** The full name of each chord type, written after the root. */
-const TYPE_NAMES: Readonly<Record<ChordQuality, string>> = {
-	'': 'major',
-	m: 'minor',
-	dim: 'diminished',
-	aug: 'augmented',
-	sus2: 'sus2',
-	sus4: 'sus4',
-	'5': 'power chord',
-	maj7: 'major seventh',
-	'7': 'dominant seventh',
-	m7: 'minor seventh',
-	m7b5: 'half-diminished seventh',
-	dim7: 'diminished seventh',
-	mMaj7: 'minor major seventh',
-	'maj7#5': 'augmented major seventh',
-	'7#5': 'augmented seventh',
-	'6': 'major sixth',
-	add9: 'add nine'
+	add9: 'add9',
+	'9': '9',
+	maj9: 'maj9',
+	m9: 'm9',
+	'11': '11',
+	'13': '13',
+	'7sus4': '7sus4'
 };
 
 /** What a chord tone is called, and which letter it takes counting the root as 1, by semitones above the root. */
@@ -76,7 +63,9 @@ const TONES: Readonly<Record<number, { name: string; degree: number }>> = {
 	9: { name: 'sixth', degree: 6 },
 	10: { name: 'minor seventh', degree: 7 },
 	11: { name: 'major seventh', degree: 7 },
-	14: { name: 'ninth', degree: 9 }
+	14: { name: 'ninth', degree: 9 },
+	17: { name: 'eleventh', degree: 11 },
+	21: { name: 'thirteenth', degree: 13 }
 };
 
 const LETTERS = 'CDEFGAB';
@@ -107,7 +96,7 @@ export const spellChord = ({ root, quality }: PickedChord): ChordTone[] => {
 };
 
 /** The chord's name in words, such as "C♯ minor seventh". */
-export const chordName = ({ root, quality }: PickedChord): string => `${ROOT_NAMES[root]} ${TYPE_NAMES[quality]}`;
+export const chordName = ({ root, quality }: PickedChord): string => `${ROOT_NAMES[root]} ${chordTypeName(quality)}`;
 
 /** The chord's symbol, such as "C♯m7". */
 export const pickedSymbol = (chord: PickedChord): string => chordSymbol(chord, ROOT_NAMES);
@@ -150,7 +139,7 @@ export const NECK_FRETS = 15;
 
 /**
  * Every note of a chord on the neck. The notes of the picked shape keep their roles, root or chord note, and every
- * other place is quiet.
+ * other place is quiet. A chord with no shape yet marks every root.
  */
 export const neckDots = (chord: PickedChord, shape: ChordShape | undefined): FretDot[] => {
 	const tones = spellChord(chord);
@@ -159,16 +148,21 @@ export const neckDots = (chord: PickedChord, shape: ChordShape | undefined): Fre
 		Array.from({ length: NECK_FRETS + 1 }, (_, fret) => fret).flatMap((fret): FretDot[] => {
 			const tone = tones.find((candidate) => candidate.pitchClass === pitchClass(open + fret));
 			if (!tone) return [];
-			const inShape = shape?.frets[string] === fret;
-			const role = !inShape ? 'quiet' : tone.pitchClass === chord.root ? 'root' : 'tone';
+			const isRoot = tone.pitchClass === chord.root;
+			/** With no shape to pick, the roots still stand out, so the neck has somewhere to start from. */
+			const inShape = shape ? shape.frets[string] === fret : isRoot;
+			const role = !inShape ? 'quiet' : isRoot ? 'root' : 'tone';
 			return [{ string, fret, role, label: tone.name }];
 		})
 	);
 };
 
-/** MIDI notes for the chord on piano keys: root position, with the root between C3 and B3. */
+/**
+ * MIDI notes for the chord on piano keys: root position, with the root between C3 and B3, leaving out the notes
+ * players leave out of a ninth, an eleventh or a thirteenth.
+ */
 export const keysVoicing = ({ root, quality }: PickedChord): number[] =>
-	chordIntervals(quality).map((interval) => 48 + root + interval);
+	voicedIntervals(quality).map((interval) => 48 + root + interval);
 
 /** A key the chord is built on a degree of: its name, and its root and scale for a link to it. */
 export type ChordKey = { numeral: string; key: string; root: number; scale: 'major' | 'minor' };

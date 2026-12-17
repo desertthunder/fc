@@ -2,12 +2,16 @@ import { describe, expect, it } from 'vitest';
 import {
 	CHORD_ORDERS,
 	CHORD_QUALITIES,
+	type ChordQuality,
+	chordIntervals,
 	chordSymbol,
+	chordTypeName,
 	diatonicChord,
 	parseChordSymbol,
 	progressionChords,
 	PROGRESSIONS,
-	romanNumeral
+	romanNumeral,
+	voicedIntervals
 } from './chords';
 import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, noteNames } from './notes';
 import { parentIntervals, type ScaleName } from './scales';
@@ -164,7 +168,70 @@ describe('parseChordSymbol', () => {
 		expect(parseChordSymbol('Am7b5')).toEqual({ root: 9, quality: 'm7b5' });
 	});
 
+	it('reads ninths, elevenths, thirteenths and the seventh sus4', () => {
+		expect(parseChordSymbol('Dm9')).toEqual({ root: 2, quality: 'm9' });
+		expect(parseChordSymbol('G13')).toEqual({ root: 7, quality: '13' });
+		expect(parseChordSymbol('Ebmaj9')).toEqual({ root: 3, quality: 'maj9' });
+		expect(parseChordSymbol('C11')).toEqual({ root: 0, quality: '11' });
+		expect(parseChordSymbol('A9')).toEqual({ root: 9, quality: '9' });
+		expect(parseChordSymbol('D7sus4')).toEqual({ root: 2, quality: '7sus4' });
+	});
+
 	it('refuses anything else', () => {
 		for (const symbol of ['', 'H', 'em', 'Csus', 'C#b', 'Am add9']) expect(() => parseChordSymbol(symbol)).toThrow();
+	});
+});
+
+describe('the extended chords', () => {
+	/** Each chord's notes on C, written out, as names from C upward. */
+	const ON_C: readonly [ChordQuality, string, string[]][] = [
+		['9', 'C9', ['C', 'E', 'G', 'B♭', 'D']],
+		['maj9', 'Cmaj9', ['C', 'E', 'G', 'B', 'D']],
+		['m9', 'Cm9', ['C', 'E♭', 'G', 'B♭', 'D']],
+		['11', 'C11', ['C', 'E', 'G', 'B♭', 'D', 'F']],
+		['13', 'C13', ['C', 'E', 'G', 'B♭', 'D', 'F', 'A']],
+		['7sus4', 'C7sus4', ['C', 'F', 'G', 'B♭']]
+	];
+
+	it('builds each one on C from the notes it is written with', () => {
+		for (const [quality, symbol, notes] of ON_C) {
+			expect(
+				chordIntervals(quality).map((interval) => NOTE_NAMES_FLAT[interval % 12]),
+				quality
+			).toEqual(notes);
+			expect(chordSymbol({ root: 0, quality }, NOTE_NAMES_FLAT)).toBe(symbol);
+		}
+	});
+
+	it('stacks the ninth, eleventh and thirteenth above the octave', () => {
+		expect(chordIntervals('13')).toEqual([0, 4, 7, 10, 14, 17, 21]);
+	});
+
+	it('names each one', () => {
+		expect(ON_C.map(([quality]) => chordTypeName(quality))).toEqual([
+			'dominant ninth',
+			'major ninth',
+			'minor ninth',
+			'eleventh',
+			'thirteenth',
+			'seventh sus4'
+		]);
+		for (const quality of CHORD_QUALITIES) expect(chordTypeName(quality), quality).not.toBe('');
+	});
+
+	it('leaves out the fifth of a ninth, the third of an eleventh, and the fifth and eleventh of a thirteenth', () => {
+		expect(voicedIntervals('9')).toEqual([0, 4, 10, 14]);
+		expect(voicedIntervals('11')).toEqual([0, 7, 10, 14, 17]);
+		expect(voicedIntervals('13')).toEqual([0, 4, 10, 14, 21]);
+		expect(voicedIntervals('maj9')).toEqual(chordIntervals('maj9'));
+		expect(voicedIntervals('m7')).toEqual(chordIntervals('m7'));
+	});
+
+	it('is never one of the chords a key is built from', () => {
+		for (const scale of ['major', 'minor'] as const)
+			for (const degree of degrees) {
+				expect(['9', 'maj9', 'm9', '11', '13', '7sus4']).not.toContain(diatonicChord(0, scale, degree).quality);
+				expect(['9', 'maj9', 'm9', '11', '13', '7sus4']).not.toContain(diatonicChord(0, scale, degree, true).quality);
+			}
 	});
 });
