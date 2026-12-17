@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import type { ExampleFigure, Paragraph, StaffFigure, TabFigure } from './concepts/content';
+import { beatsText, cssString, exampleText, printBlocks } from './print';
+
+const staff = (caption: string): StaffFigure => ({
+	kind: 'staff',
+	caption,
+	description: caption,
+	clef: 'treble',
+	notes: [{ pitches: ['C4'] }]
+});
+const text: Paragraph = { text: 'Between.' };
+const tab: TabFigure = { kind: 'tab', caption: 'Tab', description: 'Tab', bars: [[]] };
+const example = (title: string, steps: ExampleFigure['steps']): ExampleFigure => ({
+	kind: 'example',
+	title,
+	detail: 'detail',
+	steps
+});
+
+describe('printBlocks', () => {
+	it('packs staffs that follow each other into one row, at most four across', () => {
+		const run = [1, 2, 3, 4, 5, 6, 7].map((n) => staff(`Staff ${n}`));
+		expect(printBlocks(run)).toEqual([{ kind: 'pack', figures: run, across: 4 }]);
+		expect(printBlocks(run.slice(0, 2))).toEqual([{ kind: 'pack', figures: run.slice(0, 2), across: 2 }]);
+	});
+
+	it('leaves a lone staff, and staffs split by text, as they are', () => {
+		const [a, b] = [staff('A'), staff('B')];
+		expect(printBlocks([a, text, b])).toEqual([a, text, b]);
+	});
+
+	it('never packs figures of different kinds or tab', () => {
+		const a = staff('A');
+		expect(printBlocks([a, tab, tab])).toEqual([a, tab, tab]);
+	});
+});
+
+describe('exampleText', () => {
+	it('writes chords as note names split by arrows', () => {
+		expect(
+			exampleText(
+				example('C to F', [
+					{ beats: 1, notes: [67, 60, 64] },
+					{ beats: 1, notes: [60, 65, 69] }
+				])
+			)
+		).toBe('C4 E4 G4 → C4 F4 A4');
+	});
+
+	it('writes a melody as names in a row, with its rests', () => {
+		expect(exampleText(example('Steps', [{ beats: 1, notes: [60] }, { beats: 1 }, { beats: 1, notes: [62] }]))).toBe(
+			'C4 rest D4'
+		);
+	});
+
+	it('spells a flat key with flats', () => {
+		const bFlat = [70, 72, 74, 75, 77, 79, 81].map((midi) => ({ beats: 1, notes: [midi] }));
+		expect(exampleText(example('Major scale', bFlat))).toBe('B♭4 C5 D5 E♭5 F5 G5 A5');
+	});
+
+	it('writes drum hits as their lengths, counting runs', () => {
+		const steps = [
+			{ beats: 2, hit: true },
+			...Array.from({ length: 3 }, () => ({ beats: 1, hit: true })),
+			{ beats: 1 },
+			{ beats: 1.5, hit: true },
+			{ beats: 0.5, hit: true }
+		];
+		expect(exampleText(example('Rhythm', steps))).toBe('Hits, in beats: 2, 3 × 1, rest 1, 1½, ½');
+	});
+});
+
+describe('beatsText', () => {
+	it('writes thirds and halves as fractions', () => {
+		expect([1, 0.5, 2 / 3, 1 / 3, 2.5, 0.75].map(beatsText)).toEqual(['1', '½', '⅔', '⅓', '2½', '¾']);
+	});
+});
+
+describe('cssString', () => {
+	it('escapes quotes and anything that could end the style element', () => {
+		expect(cssString('A "big" </style> \\')).toBe('"A \\"big\\" \\3c /style> \\\\"');
+	});
+});
