@@ -55,6 +55,7 @@
 		}
 		if (picker) picker.value = '';
 	};
+	const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 	const confirmImport = () => {
 		if (incoming) practice.replace(incoming);
 		incoming = null;
@@ -131,7 +132,7 @@
 
 	<section class="file" aria-labelledby="your-data">
 		<h2 id="your-data">Your data</h2>
-		<p>Your saved drills and scores are saved in this browser only.</p>
+		<p>Your saved drills, scores and card answers are saved in this browser only.</p>
 		<div class="buttons">
 			<Button onclick={saveFile} disabled={!practice.ready}>Export</Button>
 			<Button onclick={() => picker?.click()} disabled={!practice.ready}>Import</Button>
@@ -140,8 +141,8 @@
 		{#if incoming}
 			<div class="confirm" role="alertdialog" aria-label="Replace saved progress">
 				<p>
-					This file has {incoming.takes.length === 1 ? '1 take' : `${incoming.takes.length} takes`}. Replace what is
-					saved here with it?
+					This file has {plural(incoming.takes.length, 'take')} and {plural(incoming.reviews.length, 'card answer')}.
+					Replace what is saved here with it?
 				</p>
 				<div class="buttons">
 					<Button variant="primary" onclick={confirmImport}>Replace</Button>

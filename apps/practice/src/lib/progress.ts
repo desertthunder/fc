@@ -39,6 +39,47 @@ export type PracticeSettings = {
 	guitar: GuitarSettings;
 	/** The Library's topic sections the person closed. Every section starts open. */
 	closedTopics: Tag[];
+	/** The topics a card session draws from. Starts on every topic. */
+	cardTopics: Tag[] | 'all';
+	/** How many cards a session holds. Starts on 20. */
+	sessionSize: SessionSize;
+};
+
+export const SESSION_SIZES = [10, 20, 40] as const;
+export type SessionSize = (typeof SESSION_SIZES)[number];
+
+/** 1 is Missed it, FSRS's Again. 3 is Got it, FSRS's Good. */
+export type Grade = 1 | 3;
+
+/** One answer to one card. */
+export type Review = {
+	card: string;
+	/** When it was graded, in milliseconds since 1970. */
+	time: number;
+	grade: Grade;
+};
+
+/**
+ * What a card's reviews left behind, saved only for a card whose oldest reviews were dropped to keep the list short.
+ * Replaying the card's kept reviews from here gives the same memory state as replaying every review it ever had.
+ */
+export type CardMemory = {
+	/** FSRS stability, in days. */
+	stability: number;
+	/** FSRS difficulty, 1 to 10. */
+	difficulty: number;
+	/** FSRS's learning state: 1 learning, 2 review, 3 relearning. */
+	state: 1 | 2 | 3;
+	/** Learning or relearning steps passed, which FSRS counts in its learning state. */
+	steps: number;
+	reps: number;
+	lapses: number;
+	/** The time of the last review, in milliseconds since 1970. */
+	last: number;
+	/** How many times the card was graded Got it. */
+	gotIt: number;
+	/** The grade of the last review. */
+	lastGrade: Grade;
 };
 
 /** How the guitar view draws a drill. */
@@ -70,13 +111,17 @@ export type PracticeData = {
 	/**
 	 * Format version. Raise it and add a step to `migrate` in `progress-store.ts` when the shape changes.
 	 * Version 1 also held the start day of a week-by-week course, which tracks replaced. Version 2 held a schedule
-	 * of due days, which saved drills replaced.
+	 * of due days, which saved drills replaced. Version 3 had no card reviews.
 	 */
-	version: 3;
+	version: 4;
 	/** Saved drill ids, newest first. */
 	saved: string[];
 	/** Newest first. */
 	takes: Take[];
+	/** Every card answer, oldest first. Capped at `REVIEWS_KEPT`: older ones fold into `cardBase`. */
+	reviews: Review[];
+	/** Each card's memory before its oldest kept review, by card id. Empty until the reviews pass the cap. */
+	cardBase: Record<string, CardMemory>;
 	settings: PracticeSettings;
 };
 
@@ -86,19 +131,25 @@ export const ROUGH_BELOW = 0.6;
 export const CLEAN_FROM = 0.85;
 /** How many takes are kept. The oldest are dropped first. */
 export const TAKES_KEPT = 500;
+/** How many card reviews are kept. Older ones fold into `cardBase`, so nothing they taught is lost. */
+export const REVIEWS_KEPT = 20_000;
 /** How many different drills the Recently played list shows. */
 export const RECENT_SHOWN = 10;
 
 export const emptyPractice = (): PracticeData => ({
-	version: 3,
+	version: 4,
 	saved: [],
 	takes: [],
+	reviews: [],
+	cardBase: {},
 	settings: {
 		instrument: 'keys',
 		timingOffset: 0,
 		staffAboveTab: false,
 		guitar: { ...DEFAULT_GUITAR },
-		closedTopics: []
+		closedTopics: [],
+		cardTopics: 'all',
+		sessionSize: 20
 	}
 });
 
@@ -106,6 +157,18 @@ export const emptyPractice = (): PracticeData => ({
 export const setClosedTopics = (data: PracticeData, closedTopics: readonly Tag[]): PracticeData => ({
 	...data,
 	settings: { ...data.settings, closedTopics: [...new Set(closedTopics)] }
+});
+
+/** Pick the topics a card session draws from: every topic, or some. Topics are kept in no order and once each. */
+export const setCardTopics = (data: PracticeData, cardTopics: readonly Tag[] | 'all'): PracticeData => ({
+	...data,
+	settings: { ...data.settings, cardTopics: cardTopics === 'all' ? 'all' : [...new Set(cardTopics)] }
+});
+
+/** Pick how many cards a session holds. */
+export const setSessionSize = (data: PracticeData, sessionSize: SessionSize): PracticeData => ({
+	...data,
+	settings: { ...data.settings, sessionSize }
 });
 
 /** Switch the treble staff above guitar tab on or off. */

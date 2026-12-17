@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { recordReview } from './card-progress';
 import { DEFAULT_GUITAR, emptyPractice, type PracticeData, recordTake, saveDrill } from './progress';
 import {
 	exportFileName,
@@ -22,14 +23,35 @@ const fakeStorage = (initial: Record<string, string> = {}) => {
 const sample = (): PracticeData => {
 	const data = ['a', 'b'].reduce(saveDrill, emptyPractice());
 	const played = recordTake(data, { drillId: 'a', instrument: 'keys', bpm: 72, time: 1_796_000_000_000, score: 0.9 });
+	const reviewed = recordReview(
+		recordReview(played, 'intervals:tritone', 3, 1_796_000_000_000),
+		'gen:x:1',
+		1,
+		1_796_000_060_000
+	);
 	return {
-		...played,
+		...reviewed,
+		cardBase: {
+			'triads:minor': {
+				stability: 4,
+				difficulty: 5,
+				state: 2,
+				steps: 0,
+				reps: 3,
+				lapses: 0,
+				last: 1_795_000_000_000,
+				gotIt: 3,
+				lastGrade: 3
+			}
+		},
 		settings: {
 			instrument: 'guitar',
 			timingOffset: 35,
 			staffAboveTab: true,
 			guitar: { ...DEFAULT_GUITAR, leftHanded: true },
-			closedTopics: ['rhythm', 'form']
+			closedTopics: ['rhythm', 'form'],
+			cardTopics: ['rhythm'],
+			sessionSize: 40
 		}
 	};
 };
@@ -98,7 +120,9 @@ describe('migrate', () => {
 			timingOffset: 0,
 			staffAboveTab: false,
 			guitar: DEFAULT_GUITAR,
-			closedTopics: []
+			closedTopics: [],
+			cardTopics: 'all',
+			sessionSize: 20
 		});
 		expect(
 			migrate({ version: 3, settings: { closedTopics: ['form', 'lessons', 7, 'form'] } }).settings.closedTopics
@@ -118,10 +142,10 @@ describe('migrate', () => {
 			settings: { timingOffset: 20 }
 		};
 		expect(migrate(old)).toEqual({
-			version: 3,
+			...emptyPractice(),
 			saved: ['a'],
 			takes: old.takes,
-			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR, closedTopics: [] }
+			settings: { ...emptyPractice().settings, timingOffset: 20 }
 		});
 	});
 
@@ -145,7 +169,67 @@ describe('migrate', () => {
 			timingOffset: 12,
 			staffAboveTab: true,
 			guitar: DEFAULT_GUITAR,
-			closedTopics: []
+			closedTopics: [],
+			cardTopics: 'all',
+			sessionSize: 20
+		});
+	});
+
+	it('starts version 3 data with no reviews and card sessions on every topic, 20 long', () => {
+		const old = { version: 3, saved: ['a'], takes: [], settings: { instrument: 'guitar', closedTopics: ['form'] } };
+		const data = migrate(old);
+		expect(data.version).toBe(4);
+		expect(data.reviews).toEqual([]);
+		expect(data.cardBase).toEqual({});
+		expect(data.settings).toMatchObject({
+			instrument: 'guitar',
+			closedTopics: ['form'],
+			cardTopics: 'all',
+			sessionSize: 20
+		});
+	});
+
+	it('drops reviews, card memories and card settings that are not valid, and keeps the rest oldest first', () => {
+		const memory = {
+			stability: 2,
+			difficulty: 6,
+			state: 2,
+			steps: 0,
+			reps: 2,
+			lapses: 1,
+			last: 50,
+			gotIt: 1,
+			lastGrade: 1
+		};
+		const data = migrate({
+			version: 4,
+			reviews: [
+				{ card: 'b', time: 30, grade: 3 },
+				{ card: 'a', time: 10, grade: 1, extra: true },
+				{ card: 'a', time: 20, grade: 2 },
+				{ card: 7, time: 20, grade: 3 },
+				{ card: 'c', time: 'later', grade: 3 },
+				'nonsense'
+			],
+			cardBase: {
+				a: memory,
+				b: { ...memory, stability: 0 },
+				c: { ...memory, state: 0 },
+				d: { ...memory, reps: 1.5 },
+				e: { ...memory, lastGrade: 2 }
+			},
+			settings: { cardTopics: ['form', 'kazoo', 'form'], sessionSize: 25 }
+		});
+		expect(data.reviews).toEqual([
+			{ card: 'a', time: 10, grade: 1 },
+			{ card: 'b', time: 30, grade: 3 }
+		]);
+		expect(data.cardBase).toEqual({ a: memory });
+		expect(data.settings.cardTopics).toEqual(['form']);
+		expect(data.settings.sessionSize).toBe(20);
+		expect(migrate({ version: 4, settings: { cardTopics: 'some', sessionSize: 10 } }).settings).toMatchObject({
+			cardTopics: 'all',
+			sessionSize: 10
 		});
 	});
 
@@ -161,7 +245,7 @@ describe('migrate', () => {
 	});
 
 	it('refuses data from a newer version of the app', () => {
-		expect(() => migrate({ version: 4 })).toThrow('newer version');
+		expect(() => migrate({ version: 5 })).toThrow('newer version');
 	});
 });
 
@@ -178,6 +262,13 @@ describe('export and import', () => {
 			settings: {}
 		});
 		expect(importPractice(file).saved).toEqual(['a', 'b']);
+	});
+
+	it('carries card reviews and memories through a file', () => {
+		const data = importPractice(exportPractice(sample()));
+		expect(data.reviews).toEqual(sample().reviews);
+		expect(data.cardBase).toEqual(sample().cardBase);
+		expect(data.reviews.length).toBeGreaterThan(0);
 	});
 
 	it('names the file by day', () => {

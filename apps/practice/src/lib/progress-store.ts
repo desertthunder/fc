@@ -1,9 +1,14 @@
 import {
+	type CardMemory,
 	DEFAULT_GUITAR,
 	emptyPractice,
 	type GuitarSettings,
 	type Instrument,
 	type PracticeData,
+	type Review,
+	REVIEWS_KEPT,
+	SESSION_SIZES,
+	type SessionSize,
 	type Take
 } from './progress';
 import { type Tag, TAGS } from './concepts/types';
@@ -29,6 +34,39 @@ const isTake = (value: unknown): value is Take =>
 	(value.score === null || isNumber(value.score)) &&
 	(value.hands === undefined || value.hands === 'left' || value.hands === 'right');
 
+const isReview = (value: unknown): value is Review =>
+	isObject(value) && typeof value.card === 'string' && isNumber(value.time) && (value.grade === 1 || value.grade === 3);
+
+const isCardMemory = (value: unknown): value is CardMemory =>
+	isObject(value) &&
+	isNumber(value.stability) &&
+	value.stability > 0 &&
+	isNumber(value.difficulty) &&
+	(value.state === 1 || value.state === 2 || value.state === 3) &&
+	[value.steps, value.reps, value.lapses, value.gotIt].every(
+		(count) => Number.isInteger(count) && (count as number) >= 0
+	) &&
+	isNumber(value.last) &&
+	(value.lastGrade === 1 || value.lastGrade === 3);
+
+/** Saved reviews, oldest first, the newest `REVIEWS_KEPT` of them. Two at the same time keep their saved order. */
+const reviews = (saved: unknown): Review[] =>
+	Array.isArray(saved)
+		? saved
+				.filter(isReview)
+				.map(({ card, time, grade }) => ({ card, time, grade }))
+				.sort((a, b) => a.time - b.time)
+				.slice(-REVIEWS_KEPT)
+		: [];
+
+/** Saved card memories, dropping any that is not one. */
+const cardBase = (saved: unknown): Record<string, CardMemory> =>
+	Object.fromEntries(
+		Object.entries(isObject(saved) ? saved : {}).filter((entry): entry is [string, CardMemory] =>
+			isCardMemory(entry[1])
+		)
+	);
+
 /**
  * A version 2 schedule as saved drills, the earliest due day first. Entries without a valid due day are dropped.
  * Days are `YYYY-MM-DD`, so they sort as text.
@@ -43,9 +81,12 @@ const scheduleToSaved = (schedule: unknown): string[] =>
 const savedIds = (saved: unknown): string[] =>
 	Array.isArray(saved) ? [...new Set(saved.filter((id): id is string => typeof id === 'string'))] : [];
 
-/** Saved closed topics, dropping any that is not a tag and any repeat. */
-const closedTopics = (saved: unknown): Tag[] =>
+/** Saved topics, dropping any that is not a tag and any repeat. */
+const savedTags = (saved: unknown): Tag[] =>
 	Array.isArray(saved) ? [...new Set(saved.filter((id): id is Tag => TAGS.some((tag) => tag.id === id)))] : [];
+
+/** The saved topics for card sessions: every topic, or the valid tags among those saved. */
+const cardTopics = (saved: unknown): Tag[] | 'all' => (Array.isArray(saved) ? savedTags(saved) : 'all');
 
 /** Saved guitar switches, each one that is missing or not a true or false taking its default. */
 const guitarSettings = (saved: unknown): GuitarSettings => {
@@ -69,19 +110,22 @@ const guitarSettings = (saved: unknown): GuitarSettings => {
  * Throws when the data is not practice data at all, or is from a newer version of the app.
  *
  * Version 1 data loads as version 2 does: its course start day is dropped. Version 2's schedule becomes saved drills,
- * the earliest due day first, and its due days and intervals are dropped. The same step reads an exported file.
+ * the earliest due day first, and its due days and intervals are dropped. Version 3 had no card reviews, so it starts
+ * with none and with card sessions on every topic, 20 cards long. The same step reads an exported file.
  * When the format changes again: raise `version` in `PracticeData`, and convert the old shape here before validating.
  */
 export const migrate = (saved: unknown): PracticeData => {
 	if (!isObject(saved) || !isNumber(saved.version)) throw new Error('This is not a practice file.');
-	if (saved.version > 3) throw new Error('This file is from a newer version of the app.');
+	if (saved.version > 4) throw new Error('This file is from a newer version of the app.');
 
 	const fresh = emptyPractice();
 	const settings = isObject(saved.settings) ? saved.settings : {};
 	return {
-		version: 3,
+		version: 4,
 		saved: saved.version < 3 ? scheduleToSaved(saved.schedule) : savedIds(saved.saved),
 		takes: Array.isArray(saved.takes) ? saved.takes.filter(isTake).sort((a, b) => b.time - a.time) : [],
+		reviews: reviews(saved.reviews),
+		cardBase: cardBase(saved.cardBase),
 		settings: {
 			instrument: INSTRUMENTS.includes(settings.instrument as string)
 				? (settings.instrument as Instrument)
@@ -89,7 +133,11 @@ export const migrate = (saved: unknown): PracticeData => {
 			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
 			staffAboveTab: settings.staffAboveTab === true,
 			guitar: guitarSettings(settings.guitar),
-			closedTopics: closedTopics(settings.closedTopics)
+			closedTopics: savedTags(settings.closedTopics),
+			cardTopics: cardTopics(settings.cardTopics),
+			sessionSize: SESSION_SIZES.includes(settings.sessionSize as SessionSize)
+				? (settings.sessionSize as SessionSize)
+				: fresh.settings.sessionSize
 		}
 	};
 };
