@@ -1,7 +1,7 @@
 import type { RhythmName } from '@fc/theory';
 import type { FootName } from '@fc/drills';
 import { SOURCES } from './sources';
-import { written } from './compose';
+import { written } from './written';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
 

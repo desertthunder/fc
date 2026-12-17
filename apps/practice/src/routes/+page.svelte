@@ -5,9 +5,8 @@
 	import { replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import TryADrill from '#lib/components/TryADrill.svelte';
-	import { CONCEPTS, conceptDrills, conceptOfDrill } from '#lib/concepts/index.js';
+	import { CONCEPTS, conceptDrills, conceptOfDrill, findDrill } from '#lib/concepts/index.js';
 	import { countDrills } from '#lib/describe.js';
-	import { findDrill } from '#lib/concepts/index.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
 	const first = conceptOfDrill(drill.id)!;

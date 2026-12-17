@@ -1,22 +1,11 @@
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
-import {
-	cagedShapes,
-	fivePositionsOfThePentatonic,
-	intervals,
-	inversions,
-	majorScalePositions,
-	minorScaleAndRelativeMinor,
-	noteNames,
-	thirdsAndSixths,
-	triads
-} from './guitar-concepts';
+import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
 import {
 	artificialHarmonics,
 	barreChords,
 	bendsAndVibrato,
 	fingerpickingPatterns,
 	hammerOnsPullOffsAndSlides,
-	minorPentatonic,
 	naturalHarmonics,
 	neckAndOpenStrings,
 	octavesAndTremoloPicking,
@@ -27,10 +16,10 @@ import {
 	sixteenthStrums,
 	strumming
 } from './guitar-playing';
-import { majorScale, minorScales, modes, pentatonicAndBlues, stepsSkipsAndLeaps } from './melody-and-scales';
+import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import type { LessonDrill } from './content';
-import { compose, type ConceptEntry, type Piece } from './compose';
+import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
 import { headingSlug } from '../lesson-text';
 import type { Instrument } from '../progress';
@@ -40,87 +29,19 @@ export type * from './types';
 /**
  * Every concept, grouped by main tag in the order of `TAGS`. Inside a main tag the order is simplest first, so a
  * concept never sits above one it builds on. Nothing is numbered and nothing says what comes next.
- *
- * The scale concepts are still put together from their lessons by `compose`.
  */
-const ENTRIES: readonly (Concept | ConceptEntry)[] = [
+const ENTRIES: readonly Concept[] = [
 	sixteenthNoteGrid,
 
 	noteNames,
 	intervals,
 	thirdsAndSixths,
 
-	{
-		id: 'major-scale',
-		title: 'Major scale',
-		aka: ['Ionian'],
-		summary: 'One pattern of whole and half steps, played four ways, and its five positions on the neck.',
-		tags: ['scales'],
-		buildsOn: ['intervals'],
-		from: [
-			{ lesson: majorScale, text: 'idea' },
-			{ lesson: majorScalePositions, text: 'guitar' }
-		]
-	},
-	{
-		id: 'natural-minor',
-		title: 'Natural minor and relative minor',
-		aka: ['Aeolian'],
-		summary: 'The minor scale a key signature means, and the major scale that shares its notes.',
-		tags: ['scales'],
-		buildsOn: ['major-scale'],
-		from: [
-			{
-				lesson: minorScales,
-				text: 'idea',
-				sections: [0],
-				drills: ['minor-scales/natural', 'minor-scales/natural-thirds']
-			},
-			{ lesson: minorScaleAndRelativeMinor, text: 'guitar' }
-		]
-	},
-	{
-		id: 'pentatonic-scales',
-		title: 'Pentatonic scales',
-		aka: [],
-		summary: 'Five notes and no half steps, as major or minor, and the five positions on the neck.',
-		tags: ['scales'],
-		buildsOn: ['major-scale', 'natural-minor'],
-		from: [
-			{
-				lesson: pentatonicAndBlues,
-				text: 'idea',
-				sections: [0],
-				drills: [
-					'pentatonic-blues/c-major-pentatonic',
-					'pentatonic-blues/a-minor-pentatonic',
-					'pentatonic-blues/a-minor-pentatonic-skips'
-				]
-			},
-			{ lesson: minorPentatonic, text: 'guitar' },
-			{ lesson: fivePositionsOfThePentatonic, text: 'guitar' }
-		]
-	},
-	{
-		id: 'blues-scale',
-		title: 'Blues scale',
-		aka: [],
-		summary: 'The minor pentatonic with one note added between its fourth and fifth.',
-		tags: ['scales'],
-		buildsOn: ['pentatonic-scales'],
-		from: [{ lesson: pentatonicAndBlues, text: 'idea', sections: [1], drills: ['pentatonic-blues/a-blues'] }]
-	},
-	{
-		id: 'harmonic-and-melodic-minor',
-		title: 'Harmonic and melodic minor',
-		aka: [],
-		summary: 'Minor with a raised seventh, or with a raised sixth and seventh.',
-		tags: ['scales'],
-		buildsOn: ['natural-minor'],
-		from: [
-			{ lesson: minorScales, text: 'idea', sections: [1], drills: ['minor-scales/harmonic', 'minor-scales/melodic'] }
-		]
-	},
+	majorScale,
+	naturalMinor,
+	pentatonicScales,
+	bluesScale,
+	harmonicAndMelodicMinor,
 	modes,
 
 	openChords,
@@ -154,14 +75,7 @@ const ENTRIES: readonly (Concept | ConceptEntry)[] = [
 ];
 
 /** Every concept, in the registry's order. */
-export const CONCEPTS: readonly Concept[] = ENTRIES.map((entry) => ('from' in entry ? compose(entry) : entry));
-
-/** For each lesson, the concepts its text went into, and whether it became the idea or one instrument's part. */
-const FROM_LESSON: ReadonlyMap<string, { concept: string; text: Piece['text'] }[]> = ENTRIES.reduce((map, entry) => {
-	for (const piece of 'from' in entry ? entry.from : [])
-		map.set(piece.lesson.id, [...(map.get(piece.lesson.id) ?? []), { concept: entry.id, text: piece.text }]);
-	return map;
-}, new Map<string, { concept: string; text: Piece['text'] }[]>());
+export const CONCEPTS: readonly Concept[] = ENTRIES;
 
 export const findConcept = (id: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>
 	concepts.find((concept) => concept.id === id);
@@ -259,7 +173,7 @@ export const shownPart = (concept: Concept, saved: Instrument, on?: string | nul
 export type ConceptLink = { concept: Concept; on?: PartInstrument; heading?: string };
 
 /** Whether a concept has a section with this heading, in its idea or in one instrument's part. */
-const headingPlace = (concept: Concept, heading: string): Piece['text'] | undefined => {
+const headingPlace = (concept: Concept, heading: string): 'idea' | PartInstrument | undefined => {
 	const has = (sections: Concept['sections']) =>
 		sections.some((section) => section.heading && headingSlug(section.heading) === heading);
 	if (has(concept.sections)) return 'idea';
@@ -267,21 +181,16 @@ const headingPlace = (concept: Concept, heading: string): Piece['text'] | undefi
 };
 
 /**
- * Where a `[[id]]` or `[[id#heading]]` link in the text leads. The text of the scale lessons still names lessons, so a
- * lesson's id leads to the concept its text went into, on the part it became. A heading that is not found leads to
- * the page.
+ * Where a `[[id]]` or `[[id#heading]]` link in the text leads: the concept's page, on the part that holds the heading
+ * when the heading is in a part. A heading that is not found leads to the page.
  *
- * @example linkTarget('major-scale-positions') // { concept: major-scale, on: 'guitar' }
+ * @example linkTarget('power-chords', 'palm-muting') // { concept: power-chords, on: 'guitar', heading: 'palm-muting' }
  */
 export const linkTarget = (id: string, heading?: string): ConceptLink | undefined => {
-	const pieces = [...(findConcept(id) ? [{ concept: id, text: 'idea' as const }] : []), ...(FROM_LESSON.get(id) ?? [])];
-	for (const piece of pieces) {
-		const concept = findConcept(piece.concept);
-		if (!concept) continue;
-		const place = heading ? headingPlace(concept, heading) : piece.text;
-		if (!place) continue;
-		const on = place === 'idea' || partsOf(concept).length < 2 ? undefined : place;
-		return { concept, ...(on && { on }), ...(heading && { heading }) };
-	}
-	return heading ? linkTarget(id) : undefined;
+	const concept = findConcept(id);
+	if (!concept) return undefined;
+	const place = heading ? headingPlace(concept, heading) : undefined;
+	if (!place) return { concept };
+	const on = place === 'idea' || partsOf(concept).length < 2 ? undefined : place;
+	return { concept, ...(on && { on }), heading };
 };

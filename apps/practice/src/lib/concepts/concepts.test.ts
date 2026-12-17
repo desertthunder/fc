@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { SOURCES } from './sources';
-import type { Lesson, LessonDrill, Paragraph, Section } from './content';
+import type { LessonDrill, Paragraph, Section } from './content';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
-import { compose, written } from './compose';
+import { written } from './written';
 import {
 	conceptDrills,
 	conceptOfDrill,
@@ -262,8 +261,6 @@ describe('the registry', () => {
 			expect(new Set(concept.sources.map((source) => source.url)).size, concept.id).toBe(concept.sources.length);
 			const cited = new Set(paragraphs(sectionsOf(concept)).flatMap((paragraph) => paragraph.cites ?? []));
 			for (const n of cited) expect(concept.sources[n - 1], `${concept.id} cites ${n}`).toBeDefined();
-			// TODO: check Blues scale too once it is written as a concept; `compose` lists every source of its lesson.
-			if (concept.id === 'blues-scale') continue;
 			expect(cited.size, concept.id).toBe(concept.sources.length);
 		}
 	});
@@ -375,20 +372,14 @@ describe('links in the text', () => {
 		expect(linkTarget('nope')).toBeUndefined();
 	});
 
-	it("leads a lesson id to the concept its text went into, on that lesson's part", () => {
-		expect(linkTarget('major-scale-positions')).toEqual({ concept: findConcept('major-scale'), on: 'guitar' });
-		expect(linkTarget('minor-pentatonic')).toEqual({ concept: findConcept('pentatonic-scales'), on: 'guitar' });
+	it('leads nowhere from the id of a lesson that is gone', () => {
+		expect(linkTarget('major-scale-positions')).toBeUndefined();
 		expect(linkTarget('first-chords')).toBeUndefined();
 	});
 
 	it('leads a heading to the concept and the part that hold it, and to the page when no part does', () => {
 		const major = findConcept('major-scale')!;
 		const heading = major.parts.guitar!.sections.find((section) => section.heading)!.heading!;
-		expect(linkTarget('major-scale-positions', headingSlug(heading))).toEqual({
-			concept: major,
-			on: 'guitar',
-			heading: headingSlug(heading)
-		});
 		expect(linkTarget('major-scale', headingSlug(heading))).toEqual({
 			concept: major,
 			on: 'guitar',
@@ -424,88 +415,6 @@ describe('tags', () => {
 			'Reading',
 			'Technique'
 		]);
-	});
-});
-
-describe('compose', () => {
-	const drill = (id: string, instrument: LessonDrill['instrument']): LessonDrill => ({
-		id,
-		title: id,
-		note: '',
-		instrument,
-		bpm: 60,
-		settings: { type: 'rhythm', rhythm: 'eighths' }
-	});
-	const keys: Lesson = {
-		id: 'keys-lesson',
-		title: 'Keys',
-		summary: '',
-		sections: [
-			{ blocks: [{ text: 'First idea.', cites: [1, 2] }] },
-			{ heading: 'Second idea', blocks: [{ text: 'Second.', cites: [2] }] }
-		],
-		sources: [SOURCES.modes, SOURCES.pentatonic],
-		drills: [drill('keys-lesson/one', 'keys'), drill('keys-lesson/two', 'keys')]
-	};
-	const guitar: Lesson = {
-		id: 'guitar-lesson',
-		title: 'Guitar',
-		summary: '',
-		sections: [{ blocks: [{ text: 'On the neck.', cites: [1, 2] }] }],
-		sources: [SOURCES.pentatonic, SOURCES.minorScales],
-		drills: [drill('guitar-lesson/one', 'guitar')]
-	};
-	const entry = { id: 'x', title: 'X', aka: [], summary: '', tags: ['scales'] as Tag[], buildsOn: [] };
-
-	it('lists each source once and renumbers the cites to match', () => {
-		const made = compose({
-			...entry,
-			from: [
-				{ lesson: keys, text: 'idea' },
-				{ lesson: guitar, text: 'guitar' }
-			]
-		});
-		expect(made.sources).toEqual([SOURCES.modes, SOURCES.pentatonic, SOURCES.minorScales]);
-		expect(paragraphs(made.sections).map((p) => p.cites)).toEqual([[1, 2], [2]]);
-		expect(paragraphs(made.parts.guitar!.sections).map((p) => p.cites)).toEqual([[2, 3]]);
-	});
-
-	it('puts the text where the entry says and each drill in the part of its instrument', () => {
-		const made = compose({
-			...entry,
-			from: [
-				{ lesson: keys, text: 'idea' },
-				{ lesson: guitar, text: 'guitar' }
-			]
-		});
-		expect(made.parts.keys).toEqual({ sections: [], drills: keys.drills });
-		expect(made.parts.guitar?.drills).toEqual(guitar.drills);
-		expect(made.parts.pad).toBeUndefined();
-	});
-
-	it('takes only the sections and drills picked from a lesson that holds two ideas', () => {
-		const made = compose({
-			...entry,
-			from: [{ lesson: keys, text: 'idea', sections: [1], drills: ['keys-lesson/two'] }]
-		});
-		expect(made.sections.map((section) => section.heading)).toEqual(['Second idea']);
-		expect(made.parts.keys?.drills.map((d) => d.id)).toEqual(['keys-lesson/two']);
-	});
-
-	it('puts ear drills with the concept, in no part, and counts them among its drills', () => {
-		const ear: LessonDrill = {
-			...drill('keys-lesson/by-ear', 'keys'),
-			settings: { type: 'ear', kind: 'chord', answers: ['', 'm'] }
-		};
-		const made = compose({ ...entry, from: [{ lesson: { ...keys, drills: [...keys.drills, ear] }, text: 'idea' }] });
-		expect(made.ear).toEqual([ear]);
-		expect(made.parts.keys?.drills).toEqual(keys.drills);
-		expect(conceptDrills(made).map((d) => d.id)).toEqual(['keys-lesson/one', 'keys-lesson/two', 'keys-lesson/by-ear']);
-	});
-
-	it('refuses a drill played on an instrument no part covers', () => {
-		const ukulele = { ...guitar, drills: [drill('guitar-lesson/uke', 'ukulele')] };
-		expect(() => compose({ ...entry, from: [{ lesson: ukulele, text: 'guitar' }] })).toThrow('ukulele');
 	});
 });
 

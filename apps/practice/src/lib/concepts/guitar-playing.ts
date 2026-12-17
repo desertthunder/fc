@@ -9,16 +9,16 @@ import {
 import { type CagedForm, harmonicNote, NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
 import type { FretDot, FretHarmonic, TabBar } from '@fc/ui';
 import { SOURCES } from './sources';
-import { written } from './compose';
-import type { ChordShape, Lesson, LessonDrill } from './content';
+import { written } from './written';
+import type { ChordShape, LessonDrill } from './content';
 import type { Concept } from './types';
 
 /** Every guitar drill list starts here. */
-const START_BPM = 60;
+export const START_BPM = 60;
 /** The last guitar drill of a concept is its first one again, at this tempo. */
-const FASTER_BPM = 80;
+export const FASTER_BPM = 80;
 
-const tab = (
+export const tab = (
 	id: string,
 	title: string,
 	note: string,
@@ -1018,7 +1018,7 @@ export const PENTATONIC_POSITION: readonly (readonly [number, number])[] = [
 const PENTATONIC_NAMES = ['A', 'C', 'D', 'E', 'G', 'A', 'C', 'D', 'E', 'G', 'A', 'C'];
 
 /** The position as fretboard dots, the A's as roots. The figure counts strings from low E at 0. */
-const PENTATONIC_DOTS: FretDot[] = PENTATONIC_POSITION.map(([string, fret], i) => ({
+export const PENTATONIC_DOTS: FretDot[] = PENTATONIC_POSITION.map(([string, fret], i) => ({
 	string: 6 - string,
 	fret,
 	role: PENTATONIC_NAMES[i] === 'A' ? 'root' : 'scale',
@@ -1026,10 +1026,12 @@ const PENTATONIC_DOTS: FretDot[] = PENTATONIC_POSITION.map(([string, fret], i) =
 }));
 
 /** Up the position in eighths and straight back down, playing the top C twice. */
-const PENTATONIC_UP_AND_DOWN = alternate(line([...PENTATONIC_POSITION, ...[...PENTATONIC_POSITION].reverse()], 0.5));
+export const PENTATONIC_UP_AND_DOWN = alternate(
+	line([...PENTATONIC_POSITION, ...[...PENTATONIC_POSITION].reverse()], 0.5)
+);
 
 /** Three notes, then three from one note higher, up to the top, ending on the high A for a beat. */
-const PENTATONIC_THREES = alternate([
+export const PENTATONIC_THREES = alternate([
 	...line(
 		Array.from({ length: PENTATONIC_POSITION.length - 2 }, (_, i) => PENTATONIC_POSITION.slice(i, i + 3)).flat(),
 		0.5
@@ -1038,7 +1040,7 @@ const PENTATONIC_THREES = alternate([
 ]);
 
 /** Each pair of neighboring strings, four notes up and four down, one bar each. */
-const PENTATONIC_PAIRS = alternate(
+export const PENTATONIC_PAIRS = alternate(
 	line(
 		[0, 2, 4, 6, 8].flatMap((first) => {
 			const four = PENTATONIC_POSITION.slice(first, first + 4);
@@ -1047,107 +1049,6 @@ const PENTATONIC_PAIRS = alternate(
 		0.5
 	)
 );
-
-export const minorPentatonic: Lesson = {
-	id: 'minor-pentatonic',
-	title: 'Minor pentatonic, first position',
-	summary: 'A minor pentatonic at fret 5, one finger to a fret: the scale most rock and blues lead lines start from.',
-	sections: [
-		{
-			blocks: [
-				{
-					text: 'A scale position is a set of notes the fretting hand reaches without moving along the neck. The minor pentatonic is the one to learn first. It has five notes, and blues and rock players improvise with it more than with any other scale.',
-					cites: [1]
-				},
-				{
-					text: 'A minor pentatonic is A, C, D, E and G. Counted from A they are degrees 1, ♭3, 4, 5 and ♭7 of the A minor scale, which is the natural minor with its 2nd and 6th left out.',
-					cites: [1, 2]
-				},
-				{
-					text: 'It holds all three notes of an A minor chord, A, C and E, so every note of it sits well over that chord.',
-					cites: [1]
-				}
-			]
-		},
-		{
-			heading: 'The position at fret 5',
-			blocks: [
-				{
-					text: 'Put finger 1 on string 6 at fret 5. That is A, the root. The hand stays here, one finger to a fret: finger 1 plays fret 5, finger 3 fret 7 and finger 4 fret 8.',
-					cites: [2]
-				},
-				{
-					text: 'Finger 2 has no note in this position. Keep it over fret 6 anyway, so the other fingers stay one fret apart.'
-				},
-				{
-					text: 'Every string has two notes. Strings 6, 2 and 1 use frets 5 and 8, with fingers 1 and 4. Strings 5, 4 and 3 use frets 5 and 7, with fingers 1 and 3.',
-					cites: [2]
-				},
-				{
-					text: 'The roots are on string 6 at fret 5, string 4 at fret 7 and string 1 at fret 5: three A’s, an octave apart. Start and end on one of them and the scale sounds finished.'
-				},
-				{
-					kind: 'fretboard',
-					from: 5,
-					to: 8,
-					dots: PENTATONIC_DOTS,
-					caption: 'A minor pentatonic at fret 5. The squares are the roots, A.',
-					description:
-						'Frets 5 to 8 on all six strings. Low E string: A at fret 5, the root, and C at fret 8. A string: D at fret 5, E at fret 7. D string: G at fret 5, A at fret 7, the root. G string: C at fret 5, D at fret 7. B string: E at fret 5, G at fret 8. High E string: A at fret 5, the root, and C at fret 8'
-				}
-			]
-		},
-		{
-			heading: 'Three ways through it',
-			blocks: [
-				{
-					text: 'Up and down plays the twelve notes from the low A to the high C and back, with alternate picking as in [[picking-down-and-up]]. Say the note names as you go.',
-					cites: [2]
-				},
-				{
-					text: 'In threes plays three notes, then starts again one note higher: A C D, C D E, D E G, and on up to G A C. It breaks the habit of running the scale as one line.'
-				},
-				{
-					text: 'In pairs of strings stays on two strings at a time, four notes up and four back down, then moves across one string. Each pair is a small shape of its own, and lead lines often stay inside one.'
-				},
-				{
-					text: '[[hammer-ons-pull-offs-and-slides]] plays hammer-ons and pull-offs inside this position, and [[bends-and-vibrato]] bends its notes.'
-				}
-			]
-		}
-	],
-	sources: [SOURCES.pentatonicScale, SOURCES.aMinorPentatonic],
-	drills: [
-		tab(
-			'minor-pentatonic/up-and-down',
-			'Up and down the position',
-			'Low A to high C and back in eighths, alternate picking. Fingers 1, 3 and 4 only.',
-			START_BPM,
-			PENTATONIC_UP_AND_DOWN
-		),
-		tab(
-			'minor-pentatonic/threes',
-			'In threes',
-			'A C D, C D E, D E G, and on up. Each group starts one note higher than the last.',
-			START_BPM,
-			PENTATONIC_THREES
-		),
-		tab(
-			'minor-pentatonic/pairs-of-strings',
-			'In pairs of strings',
-			'Four notes up and four down on strings 6 and 5, then one string higher each bar.',
-			START_BPM,
-			PENTATONIC_PAIRS
-		),
-		tab(
-			'minor-pentatonic/up-and-down-faster',
-			'Up and down the position, faster',
-			'The first drill again. Keep each finger over its fret, so the hand never moves.',
-			FASTER_BPM,
-			PENTATONIC_UP_AND_DOWN
-		)
-	]
-};
 
 /** Two eighth notes on one string: the first picked down and joined to the second by `slur`. */
 const slurred = (slur: 'hammer' | 'pull', string: number, from: number, to: number): TabNote[] => [
@@ -1272,7 +1173,7 @@ export const hammerOnsPullOffsAndSlides: Concept = written({
 			heading: 'In the position',
 			blocks: [
 				{
-					text: 'Every string of the pentatonic position from [[minor-pentatonic]] has two notes, so each string holds one hammer-on or one pull-off. The fourth drill pulls off down strings 1 to 4 and hammers back up. Fingers 1 and 3, or 1 and 4, do all the work, and the hand stays at fret 5.'
+					text: 'Every string of the pentatonic position from [[pentatonic-scales]] has two notes, so each string holds one hammer-on or one pull-off. The fourth drill pulls off down strings 1 to 4 and hammers back up. Fingers 1 and 3, or 1 and 4, do all the work, and the hand stays at fret 5.'
 				}
 			]
 		}
@@ -1405,7 +1306,7 @@ export const bendsAndVibrato: Concept = written({
 			blocks: [
 				{ text: 'The half-step bend raises D, on string 3 at fret 7, to E♭, the note at fret 8.', cites: [2] },
 				{
-					text: 'The whole-step bends raise the same D to E, the note at fret 9, and G, on string 2 at fret 8, to A, the note at fret 10. Both start in the pentatonic position of [[minor-pentatonic]] and both land on notes of the scale.'
+					text: 'The whole-step bends raise the same D to E, the note at fret 9, and G, on string 2 at fret 8, to A, the note at fret 10. Both start in the pentatonic position of [[pentatonic-scales]] and both land on notes of the scale.'
 				},
 				{
 					text: 'In the position, fret 8 belongs to finger 4, the weakest finger. For the bend on string 2 use finger 3 there instead, with fingers 1 and 2 behind it.',
@@ -2031,7 +1932,7 @@ export const pickingAcrossStrings: Concept = written({
 					cites: [4]
 				},
 				{
-					text: 'The drill uses the A minor pentatonic position of [[minor-pentatonic]]. Keep the pick close to the strings as it jumps, and let the fretting fingers lie lightly against the string being skipped so it stays quiet.'
+					text: 'The drill uses the A minor pentatonic position of [[pentatonic-scales]]. Keep the pick close to the strings as it jumps, and let the fretting fingers lie lightly against the string being skipped so it stays quiet.'
 				}
 			]
 		},

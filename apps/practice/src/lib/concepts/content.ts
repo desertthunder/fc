@@ -113,6 +113,13 @@ export type StaffFigure = FigureText & {
 	notes: readonly StaffChord[];
 };
 
+/** The circle of fifths as a still picture, with one major key picked out and its two neighbors marked. */
+export type CircleFigure = FigureText & {
+	kind: 'circle';
+	/** The major key picked out, as the circle writes it, such as "G", "F♯" or "B♭". Leave out for none. */
+	picked?: string;
+};
+
 /** One step of an example: a note, a chord, a drum hit or a rest. */
 export type ExampleStep = {
 	/** How long the step lasts, in beats. */
@@ -172,6 +179,7 @@ export type RhythmFigure = FigureText & {
 /** A picture, a table or an example between a section's paragraphs. */
 export type Figure =
 	| ChordsFigure
+	| CircleFigure
 	| FretboardFigure
 	| KeyboardFigure
 	| StaffFigure
@@ -200,17 +208,4 @@ export type LessonDrill = {
 	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
-};
-
-// TODO: delete once the scale concepts are written as concepts, with `compose`.
-/** The text and drills of the scale lessons that `compose` still puts concepts together from. */
-export type Lesson = {
-	/** Stable id. Text links to a lesson by it until the text moves into concepts. */
-	id: string;
-	title: string;
-	/** One line for lists. */
-	summary: string;
-	sections: Section[];
-	sources: Source[];
-	drills: LessonDrill[];
 };

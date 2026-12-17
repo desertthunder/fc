@@ -1,6 +1,6 @@
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
-import { written } from './compose';
+import { written } from './written';
 import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS } from './guitar-concepts';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
@@ -148,6 +148,9 @@ export const seventhChords: Concept = written({
 				{
 					text: 'A seventh chord is a triad with one more note stacked on top, a seventh above the root. The quality depends on both parts: a major triad with a major seventh is a major seventh chord, a major triad with a minor seventh is a dominant seventh, and a minor triad with a minor seventh is a minor seventh.',
 					cites: [1]
+				},
+				{
+					text: 'See and hear each one on the Chords page: [[chords?root=C&type=maj7]], [[chords?root=C&type=7]] and [[chords?root=C&type=m7]].'
 				},
 				{
 					text: 'As with triads, each degree of a key always gets the same kind. In a major key I and IV are major sevenths, ii, iii and vi are minor sevenths, and V is the one dominant seventh. In roman numerals a small 7 is added to the numeral.',

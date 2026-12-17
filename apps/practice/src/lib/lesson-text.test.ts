@@ -21,6 +21,19 @@ describe('textParts', () => {
 		expect(textParts('[[strumming]] next')).toEqual([{ lesson: 'strumming' }, { text: ' next' }]);
 	});
 
+	it('splits out a link to a lookup page with its address', () => {
+		expect(textParts('Hear [[chords?root=C&type=7]].')).toEqual([
+			{ text: 'Hear ' },
+			{ lookup: 'chords', query: 'root=C&type=7' },
+			{ text: '.' }
+		]);
+		expect(linkedLessons('[[scales?root=D&scale=dorian]]')).toEqual([]);
+	});
+
+	it('leaves a page that is not a lookup page as text', () => {
+		expect(textParts('[[library?q=x]]')).toEqual([{ text: '[[library?q=x]]' }]);
+	});
+
 	it('splits out a link to a heading inside a page', () => {
 		expect(textParts('See [[power-chords#palm-muting]].')).toEqual([
 			{ text: 'See ' },
