@@ -12,6 +12,7 @@
 	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
 	import RhythmFigure from '#lib/components/RhythmFigure.svelte';
 	import { describeKeyboard, tabLines } from '#lib/figures.js';
+	import { exampleText, PRINT_COLUMN } from '#lib/print.js';
 	import type { Figure } from '#lib/concepts/content.js';
 	import type { Instrument } from '#lib/progress.js';
 
@@ -19,9 +20,14 @@
 		figure: Figure;
 		/** The instrument the page shows. An example plays in its voice. */
 		instrument: Instrument;
+		/**
+		 * Drawn for paper: on the page with no panel, an example written out in place of its Play button, and tab broken
+		 * into lines that fit the printed column.
+		 */
+		printed?: boolean;
 	};
 
-	let { figure, instrument }: Props = $props();
+	let { figure, instrument, printed = false }: Props = $props();
 
 	/** No name for any pitch class, for a fretboard that asks for the note. */
 	const UNNAMED: readonly string[] = Array.from({ length: 12 }, () => '');
@@ -30,7 +36,9 @@
 
 	/** Before the figure is measured, as in the prerendered page, tab draws one bar a line so nothing overflows a phone. */
 	let width = $state(0);
-	const lines = $derived(figure.kind === 'tab' ? tabLines(width, figure.bars, figure.slots ?? 8) : []);
+	const lines = $derived(
+		figure.kind === 'tab' ? tabLines(printed ? PRINT_COLUMN : width, figure.bars, figure.slots ?? 8) : []
+	);
 	const tabText = $derived(figure.kind === 'tab' ? `${figure.description}. ${describeTab(figure.bars)}` : '');
 	const keyMarks = $derived(
 		figure.kind === 'keyboard'
@@ -49,10 +57,16 @@
 	);
 </script>
 
-{#if figure.kind === 'example'}
+{#if figure.kind === 'example' && printed}
+	<figure class="printed example">
+		<span class="title">{figure.title}</span>
+		<span class="detail">{figure.detail}</span>
+		<span class="notes">{exampleText(figure)}</span>
+	</figure>
+{:else if figure.kind === 'example'}
 	<ExampleBlock example={figure} {instrument} />
 {:else}
-	<figure bind:clientWidth={width}>
+	<figure bind:clientWidth={width} class:printed>
 		{#if figure.kind === 'chords'}
 			<div class="chords" role="group" aria-label={figure.description}>
 				{#each figure.chords as chord, i (i)}
@@ -120,7 +134,7 @@
 				{/each}
 			</div>
 		{/if}
-		<figcaption>{figure.caption}</figcaption>
+		{#if figure.caption}<figcaption>{figure.caption}</figcaption>{/if}
 	</figure>
 {/if}
 
@@ -239,5 +253,57 @@
 		font-size: var(--fc-text-sm);
 		line-height: 1.5;
 		color: var(--fc-muted);
+	}
+
+	@media print {
+		figure {
+			break-inside: avoid;
+		}
+	}
+
+	/* On paper a figure sits on the page, whole on one page, and nothing scrolls, so it shrinks to the column instead. */
+	figure.printed {
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: none;
+		break-inside: avoid;
+		--fc-tab-surface: var(--fc-bg);
+	}
+
+	.printed .neck,
+	.printed .notation,
+	.printed .table {
+		overflow: visible;
+	}
+
+	.printed .neck :global(.fretboard) {
+		min-width: 0;
+	}
+
+	.printed .notation :global(.staff) {
+		max-width: 100%;
+	}
+
+	.printed figcaption {
+		font-size: 9pt;
+	}
+
+	.example {
+		gap: 0.125rem;
+	}
+
+	.example .title {
+		font-weight: 500;
+	}
+
+	.example .detail {
+		font-size: 9pt;
+		color: var(--fc-muted);
+	}
+
+	.example .notes {
+		font-family: var(--fc-font-mono);
+		font-size: 10pt;
 	}
 </style>

@@ -1,6 +1,10 @@
+import { execFile } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { type Browser, chromium } from 'playwright';
-import { build, preview, type PreviewServer } from 'vite';
+import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { cardBySlug, cardLabel } from '#lib/oblique/deck.js';
 
@@ -10,8 +14,17 @@ let server: PreviewServer;
 let browser: Browser;
 let site: string;
 
+/**
+ * Builds the site with Vite's own command. Built inside the Vitest process, from a clean checkout, SvelteKit never
+ * writes the entry files its client build reads, and the build fails.
+ */
+const buildSite = async () => {
+	const vite = join(dirname(createRequire(import.meta.url).resolve('vite/package.json')), 'bin', 'vite.js');
+	await promisify(execFile)(process.execPath, [vite, 'build', '--logLevel', 'warn'], { cwd: root });
+};
+
 beforeAll(async () => {
-	await build({ root, logLevel: 'warn' });
+	await buildSite();
 	server = await preview({ root, logLevel: 'warn', preview: { host: '127.0.0.1', port: 0 } });
 	site = server.resolvedUrls?.local[0] ?? '';
 	browser = await chromium.launch();
