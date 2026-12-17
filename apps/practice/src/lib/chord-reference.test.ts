@@ -145,4 +145,24 @@ describe('conceptsUsing', () => {
 	it('lists none for a chord no drill plays', () => {
 		expect(conceptsUsing({ root: 1, quality: 'maj7#5' }, CONCEPTS)).toEqual([]);
 	});
+
+	it('counts no chord for an ear drill, which only asks about chords', () => {
+		const [first] = CONCEPTS;
+		const ear = {
+			...first,
+			id: 'by-ear-only',
+			parts: {},
+			ear: [
+				{
+					id: 'by-ear-only/triads',
+					title: 'Triads',
+					note: '',
+					instrument: 'keys' as const,
+					bpm: 0,
+					settings: { type: 'ear' as const, kind: 'chord' as const, answers: ['', 'm'] as const }
+				}
+			]
+		};
+		expect(conceptsUsing({ root: 0, quality: '' }, [ear])).toEqual([]);
+	});
 });

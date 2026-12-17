@@ -276,9 +276,11 @@ export const tagName = (tag: Tag): string => TAGS.find((other) => other.id === t
 export const leadsTo = (id: string, concepts: readonly Concept[] = CONCEPTS): string[] =>
 	concepts.filter((concept) => concept.buildsOn.includes(id)).map((concept) => concept.id);
 
-/** Every drill of a concept, part by part. */
-export const conceptDrills = (concept: Concept): LessonDrill[] =>
-	PART_INSTRUMENTS.flatMap((instrument) => concept.parts[instrument]?.drills ?? []);
+/** Every drill of a concept, part by part, then its ear drills. */
+export const conceptDrills = (concept: Concept): LessonDrill[] => [
+	...PART_INSTRUMENTS.flatMap((instrument) => concept.parts[instrument]?.drills ?? []),
+	...concept.ear
+];
 
 /** The concept a drill belongs to, by the drill's whole id. */
 export const conceptOfDrill = (drillId: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>

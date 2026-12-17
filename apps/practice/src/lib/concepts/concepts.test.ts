@@ -204,6 +204,7 @@ const concept = (id: string, buildsOn: string[] = [], tags: Tag[] = ['scales']):
 	tags,
 	sections: [],
 	parts: {},
+	ear: [],
 	buildsOn,
 	sources: []
 });
@@ -513,6 +514,17 @@ describe('compose', () => {
 		});
 		expect(made.sections.map((section) => section.heading)).toEqual(['Second idea']);
 		expect(made.parts.keys?.drills.map((d) => d.id)).toEqual(['keys-lesson/two']);
+	});
+
+	it('puts ear drills with the concept, in no part, and counts them among its drills', () => {
+		const ear: LessonDrill = {
+			...drill('keys-lesson/by-ear', 'keys'),
+			settings: { type: 'ear', kind: 'chord', answers: ['', 'm'] }
+		};
+		const made = compose({ ...entry, from: [{ lesson: { ...keys, drills: [...keys.drills, ear] }, text: 'idea' }] });
+		expect(made.ear).toEqual([ear]);
+		expect(made.parts.keys?.drills).toEqual(keys.drills);
+		expect(conceptDrills(made).map((d) => d.id)).toEqual(['keys-lesson/one', 'keys-lesson/two', 'keys-lesson/by-ear']);
 	});
 
 	it('refuses a drill played on an instrument no part covers', () => {

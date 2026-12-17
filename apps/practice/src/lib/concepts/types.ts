@@ -41,6 +41,8 @@ export type Concept = {
 	sections: Section[];
 	/** Only the instruments the concept covers have a part. */
 	parts: Partial<Record<PartInstrument, Part>>;
+	/** Drills answered by ear. They sound on whichever instrument is picked, so every part shows them. */
+	ear: LessonDrill[];
 	/** Ids of the concepts this one builds on. "Leads to" is the reverse and is never written down. */
 	buildsOn: string[];
 	/** Every source the concept's text relies on. A paragraph's `cites` count from 1 in this list. */

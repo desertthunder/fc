@@ -197,7 +197,7 @@ export type LessonDrill = {
 	/** One or two sentences on what to listen or watch for. */
 	note: string;
 	instrument: Instrument;
-	/** Suggested tempo. */
+	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
 };

@@ -1,4 +1,5 @@
 import { type AudioEngine, GUITAR_HIGHEST, GUITAR_LOWEST, playGuitar, secondsPerBeat, STRUM_SPREAD } from '@fc/audio';
+import type { EarSound } from '@fc/drills';
 import type { ExampleFigure } from './lessons/types';
 import { playPad } from './playback';
 import type { Instrument } from './progress';
@@ -14,9 +15,11 @@ const LEAD_IN = 0.08;
 /** Level of a lone note and of each note of a chord, on each voice. */
 const LEVEL = { piano: { single: 0.22, chord: 0.12 }, guitar: { single: 0.9, chord: 0.6 } };
 
+type Voice = 'piano' | 'guitar';
+
 /** One sound of an example, timed in seconds from its start. */
 export type ExampleSound =
-	| { kind: 'note'; time: number; midi: number; duration: number; voice: 'piano' | 'guitar'; level: number }
+	| { kind: 'note'; time: number; midi: number; duration: number; voice: Voice; level: number }
 	| { kind: 'hit'; time: number };
 
 export type ExamplePlan = {
@@ -33,29 +36,48 @@ const onGuitar = (midi: number): number => {
 	return note;
 };
 
+const voiceOf = (instrument: Instrument): Voice =>
+	instrument === 'guitar' || instrument === 'ukulele' ? 'guitar' : 'piano';
+
+/** Notes sounded at once: together on the piano, or strummed down from the lowest on a guitar. */
+const together = (midi: readonly number[], time: number, duration: number, voice: Voice): ExampleSound[] => {
+	const notes = midi.map((note) => (voice === 'guitar' ? onGuitar(note) : note));
+	if (voice === 'guitar') notes.sort((a, b) => a - b);
+	const level = notes.length > 1 ? LEVEL[voice].chord : LEVEL[voice].single;
+	return notes.map((note, i) => {
+		const offset = voice === 'guitar' ? i * STRUM_SPREAD : 0;
+		return { kind: 'note', time: time + offset, midi: note, duration: duration - offset, voice, level };
+	});
+};
+
 /**
  * Everything an example sounds, in time order. Keys and pad pages hear the piano, and guitar and ukulele pages a
  * plucked guitar, its chords strummed down from the lowest note. Drum hits sound the same on every page.
  */
 export const planExample = (example: ExampleFigure, instrument: Instrument): ExamplePlan => {
 	const beat = secondsPerBeat(example.bpm ?? EXAMPLE_BPM);
-	const voice = instrument === 'guitar' || instrument === 'ukulele' ? 'guitar' : 'piano';
+	const voice = voiceOf(instrument);
 	const sounds: ExampleSound[] = [];
 	let at = 0;
 	for (const step of example.steps) {
 		const time = at * beat;
-		const duration = Math.max(step.beats * beat * 0.95, SHORTEST);
 		if (step.hit) sounds.push({ kind: 'hit', time });
-		const notes = [...(step.notes ?? [])].map((midi) => (voice === 'guitar' ? onGuitar(midi) : midi));
-		if (voice === 'guitar') notes.sort((a, b) => a - b);
-		const level = notes.length > 1 ? LEVEL[voice].chord : LEVEL[voice].single;
-		for (const [i, midi] of notes.entries()) {
-			const offset = voice === 'guitar' ? i * STRUM_SPREAD : 0;
-			sounds.push({ kind: 'note', time: time + offset, midi, duration: duration - offset, voice, level });
-		}
+		sounds.push(...together(step.notes ?? [], time, Math.max(step.beats * beat * 0.95, SHORTEST), voice));
 		at += step.beats;
 	}
 	return { sounds, length: at * beat + TAIL };
+};
+
+/**
+ * Everything an ear question sounds, as an example plays it: on the piano, or on a guitar for guitar and ukulele,
+ * its chords strummed down from the lowest note.
+ */
+export const planEar = (question: readonly EarSound[], instrument: Instrument): ExamplePlan => {
+	const voice = voiceOf(instrument);
+	return {
+		sounds: question.flatMap((sound) => together(sound.midi, sound.time, sound.duration, voice)),
+		length: Math.max(0, ...question.map((sound) => sound.time + sound.duration)) + TAIL
+	};
 };
 
 /** The lowest and highest piano notes an example plays, or `null` when it plays none. */

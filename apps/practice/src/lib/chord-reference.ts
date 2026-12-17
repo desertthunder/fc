@@ -198,12 +198,12 @@ export const keysOf = ({ root, quality }: PickedChord): ChordKey[] => {
 /** The chords each concept's drills play, worked out once per concept. */
 const chordsByConcept = new Map<string, Chord[]>();
 
-/** The chords every drill of a concept plays. */
+/** The chords every drill of a concept plays. An ear drill asks about chords rather than playing them, so it counts none. */
 const conceptChords = (concept: Concept): Chord[] => {
 	let chords = chordsByConcept.get(concept.id);
 	if (!chords) {
 		chords = conceptDrills(concept).flatMap((drill) =>
-			buildDrill(drill.settings).events.flatMap((event) => event.chord ?? [])
+			drill.settings.type === 'ear' ? [] : buildDrill(drill.settings).events.flatMap((event) => event.chord ?? [])
 		);
 		chordsByConcept.set(concept.id, chords);
 	}
