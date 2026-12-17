@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildDrill } from '@fc/drills';
+import { RHYTHMS } from '@fc/theory';
 import type { LessonDrill, Paragraph, Section } from './content';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
+import { describeRhythm, groupsOf } from '../rhythm-figure';
 import { written } from './written';
 import {
 	conceptDrills,
@@ -218,9 +220,9 @@ const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
 describe('the registry', () => {
-	it('holds the 39 concepts, each id once', () => {
-		expect(CONCEPTS).toHaveLength(39);
-		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(39);
+	it('holds the 42 concepts, each id once', () => {
+		expect(CONCEPTS).toHaveLength(42);
+		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(42);
 	});
 
 	it('gives every concept a title, a summary and a part or an idea', () => {
@@ -461,9 +463,17 @@ describe('written', () => {
 });
 
 describe('the written rhythm concepts', () => {
-	const written = ['note-values-and-rests', 'time-signatures', 'syncopation', 'swing-and-shuffle'].map((id) =>
-		findConcept(id)!
-	);
+	const written = [
+		'note-values-and-rests',
+		'time-signatures',
+		'syncopation',
+		'swing-and-shuffle',
+		'triplets',
+		'polyrhythm',
+		'odd-meters'
+	].map((id) => findConcept(id)!);
+	const figuresOf = (concept: Concept) =>
+		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
 	const words = (concept: Concept) =>
 		paragraphs(concept.sections)
 			.map((paragraph) => paragraph.text)
@@ -498,12 +508,17 @@ describe('the written rhythm concepts', () => {
 			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
 			expect(mainTag(concept), concept.id).toBe('rhythm');
 		}
-		expect(CONCEPTS.slice(0, 5).map((concept) => concept.id)).toEqual([
+		for (const id of ['triplets', 'polyrhythm', 'odd-meters'])
+			expect(conceptDrills(findConcept(id)!), id).toHaveLength(3);
+		expect(CONCEPTS.slice(0, 8).map((concept) => concept.id)).toEqual([
 			'note-values-and-rests',
 			'time-signatures',
 			'sixteenth-note-grid',
 			'syncopation',
-			'swing-and-shuffle'
+			'swing-and-shuffle',
+			'triplets',
+			'polyrhythm',
+			'odd-meters'
 		]);
 	});
 
@@ -516,5 +531,25 @@ describe('the written rhythm concepts', () => {
 		expect(new Set(meters)).toEqual(new Set(['3/4', '6/8']));
 		const swing = findConcept('swing-and-shuffle')!.parts.pad!.drills;
 		expect(swing.every((drill) => buildDrill(drill.settings).stepsPerBar === 12)).toBe(true);
+	});
+
+	it('gives Polyrhythm its spoken phrases and draws both hands, landing together', () => {
+		const text = words(findConcept('polyrhythm')!).join(' ');
+		expect(text).toContain('"cold cup of tea"');
+		expect(text).toContain('"pass the golden butter"');
+		const hands = figuresOf(findConcept('polyrhythm')!).filter((figure) => figure.kind === 'rhythm');
+		expect(hands).toHaveLength(2);
+		for (const figure of hands) expect(describeRhythm(figure)).toContain('Together: 1.');
+		for (const drill of conceptDrills(findConcept('polyrhythm')!))
+			expect(drill.settings.type === 'rhythm' && RHYTHMS[drill.settings.rhythm].family, drill.id).toBe('polyrhythm');
+	});
+
+	it('draws Odd meters with each grouping and plays them in 5/4 and 7/8', () => {
+		const groupings = figuresOf(findConcept('odd-meters')!).flatMap((figure) =>
+			figure.kind === 'rhythm' ? [`${figure.meter} ${groupsOf(figure).join('+')}`] : []
+		);
+		expect(groupings).toEqual(['5/4 3+2', '5/4 2+3', '7/8 2+2+3', '7/8 3+2+2']);
+		const meters = conceptDrills(findConcept('odd-meters')!).map((drill) => buildDrill(drill.settings).meter);
+		expect(new Set(meters)).toEqual(new Set(['5/4', '7/8']));
 	});
 });

@@ -214,7 +214,6 @@ describe('buildDrill: meters', () => {
 
 	it('takes the grouping a 5/4 or 7/8 rhythm is written in', () => {
 		expect(buildDrill({ type: 'rhythm', rhythm: 'fiveFour' })).toMatchObject({ groups: [3, 2], totalBeats: 20 });
-		expect(buildDrill({ type: 'rhythm', rhythm: 'fiveFourTwoThree' }).groups).toEqual([2, 3]);
 		const seven = buildDrill({ type: 'rhythm', rhythm: 'sevenEightThreeTwoTwo' });
 		expect(seven).toMatchObject({ beatsPerBar: 7, groups: [3, 2, 2], stepsPerBar: 7, totalBeats: 28 });
 		expect(seven.foot).toEqual([0, 3, 5]);

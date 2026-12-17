@@ -111,7 +111,6 @@ describe('rhythmMeter', () => {
 	it("takes a rhythm's own grouping over its meter's", () => {
 		expect(rhythmMeter(RHYTHMS.sevenEight).groups).toEqual(METERS['7/8'].groups);
 		expect(rhythmMeter(RHYTHMS.sevenEightThreeTwoTwo).groups).toEqual([3, 2, 2]);
-		expect(rhythmMeter(RHYTHMS.fiveFourTwoThree).groups).toEqual([2, 3]);
 	});
 });
 

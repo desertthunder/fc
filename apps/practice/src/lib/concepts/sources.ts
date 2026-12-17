@@ -61,6 +61,13 @@ export const SOURCES = {
 		'chapter/other-rhythmic-essentials'
 	),
 	swingRhythms: omt('Swing Rhythms', 'Megan Lavengood', 'chapter/swing-rhythms'),
+	tuplet: { title: 'Tuplet', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Tuplet' },
+	polyrhythm: { title: 'Polyrhythm', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Polyrhythm' },
+	timeSignature: {
+		title: 'Time signature',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Time_signature'
+	},
 	swungNote: { title: 'Swung note', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Swung_note' },
 	rudiments: {
 		title: 'PAS International Drum Rudiments',

@@ -81,14 +81,15 @@ export type RhythmName =
 	| 'sixEight'
 	| 'sixEightLongShort'
 	| 'fiveFour'
-	| 'fiveFourTwoThree'
 	| 'sevenEight'
 	| 'sevenEightThreeTwoTwo'
 	| 'eighthTriplets'
 	| 'quarterTriplets'
+	| 'tripletsInTwos'
 	| 'shuffle'
 	| 'swingRide'
 	| 'threeAgainstTwo'
+	| 'twoAgainstThree'
 	| 'fourAgainstThree';
 
 const SIXTEENTHS = 'xxxxxxxxxxxxxxxx';
@@ -256,15 +257,6 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		pattern: 'x.x.x.x.x.',
 		accents: '>.....>...'
 	},
-	fiveFourTwoThree: {
-		name: '5/4, 2+3',
-		family: 'pattern',
-		meter: '5/4',
-		split: 2,
-		groups: [2, 3],
-		pattern: 'x.x.x.x.x.',
-		accents: '>...>.....'
-	},
 	sevenEight: { name: '7/8, 2+2+3', family: 'pattern', meter: '7/8', pattern: 'xxxxxxx', accents: '>.>.>..' },
 	sevenEightThreeTwoTwo: {
 		name: '7/8, 3+2+2',
@@ -289,6 +281,13 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		pattern: 'x.x.x.x.x.x.',
 		accents: '>.....>.....'
 	},
+	tripletsInTwos: {
+		name: 'Triplets accented in twos',
+		family: 'pattern',
+		split: 3,
+		pattern: TRIPLETS,
+		accents: '>.>.>.>.>.>.'
+	},
 	shuffle: { name: 'Shuffle, long short', family: 'pattern', split: 3, pattern: 'x.xx.xx.xx.x' },
 	swingRide: {
 		name: 'Swing ride pattern',
@@ -304,6 +303,13 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		split: 3,
 		pattern: 'x...x...x...',
 		left: 'x.....x.....'
+	},
+	twoAgainstThree: {
+		name: '3 against 2, hands swapped',
+		family: 'polyrhythm',
+		split: 3,
+		pattern: 'x.....x.....',
+		left: 'x...x...x...'
 	},
 	fourAgainstThree: {
 		name: '4 against 3',
