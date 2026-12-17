@@ -3,8 +3,8 @@
 /**
  * Evaluates exported code in Strudel 1.3.0, for tests only.
  *
- * Strudel is a pinned dev dependency of this package, so nothing that imports this module may ship
- * in a site. The apps import `@fc/strudel`, never `@fc/strudel/testing`.
+ * These Strudel modules are pinned dev dependencies of this package, so nothing that imports this module may ship
+ * in a site. A site plays code with `@fc/strudel/play`, never `@fc/strudel/testing`.
  */
 import * as core from '@strudel/core';
 import * as mini from '@strudel/mini';

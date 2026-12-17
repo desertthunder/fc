@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { RingMark } from '@fc/ui';
 	import { resolve } from '$app/paths';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -13,12 +13,7 @@
 		content="The samples, fonts and icons the functional composer sites use, and their licenses." />
 </svelte:head>
 
-<header>
-	<a class="brand" href={resolve('/')}>
-		<span class="mark"><RingMark /></span>
-		<span class="name">functional composer</span>
-	</a>
-</header>
+<SiteHeader />
 
 <main>
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own CREDITS.md, rendered when the site is built -->
@@ -27,27 +22,6 @@
 </main>
 
 <style>
-	header {
-		padding: var(--fc-space-3) var(--fc-space-8);
-		border-bottom: 1px solid var(--fc-line);
-	}
-
-	.brand {
-		display: inline-flex;
-		align-items: center;
-		gap: var(--fc-space-2);
-		color: var(--fc-fg);
-		text-decoration: none;
-	}
-
-	.mark {
-		width: 1.75rem;
-	}
-
-	.name {
-		font: 500 1.375rem / 1 var(--fc-font-title);
-	}
-
 	main {
 		display: flex;
 		flex-direction: column;
@@ -132,7 +106,6 @@
 	}
 
 	@media (max-width: 40rem) {
-		header,
 		main {
 			padding-inline: var(--fc-space-4);
 		}

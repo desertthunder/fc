@@ -1,0 +1,32 @@
+[
+	{
+		"id": "2-1",
+		"chapter": 2,
+		"title": "The four basic shapes",
+		"code": "note(\"c2\")\n  .s(\"<sine triangle square sawtooth>\")"
+	},
+	{
+		"id": "2-2",
+		"chapter": 2,
+		"title": "Two saws, slightly apart",
+		"code": "note(\"<c3 eb3 g3 bb3>\")\n  .s(\"sawtooth\")\n  .add(note(\"0, .08\"))   // a second saw, 8 cents up\n  .lpf(1200)"
+	},
+	{
+		"id": "13-1",
+		"chapter": 13,
+		"title": "Two-operator FM",
+		"code": "note(\"c3 e3 g3 b3\")\n  .s(\"sine\")\n  .fmh(2)                  // ratio\n  .fm(\"<0 1 4 8>\")         // index"
+	},
+	{
+		"id": "21-1",
+		"chapter": 21,
+		"title": "The C major scale",
+		"code": "n(\"0 1 2 3 4 5 6 7\")\n  .scale(\"C4:major\")"
+	},
+	{
+		"id": "21-2",
+		"chapter": 21,
+		"title": "One melody in two scales",
+		"code": "n(\"0 2 4 7 6 4 2 1\")\n  .scale(\"<C4:major A3:minor>\")"
+	}
+]
