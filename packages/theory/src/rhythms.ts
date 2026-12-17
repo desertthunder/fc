@@ -57,6 +57,11 @@ export type RhythmName =
 	| 'strum'
 	| 'clave'
 	| 'push'
+	| 'halfQuarters'
+	| 'quarterEighths'
+	| 'dottedQuarter'
+	| 'offbeatAccents'
+	| 'anticipation'
 	| 'eightOnAHand'
 	| 'doubleBeat'
 	| 'accentTap'
@@ -82,6 +87,7 @@ export type RhythmName =
 	| 'eighthTriplets'
 	| 'quarterTriplets'
 	| 'shuffle'
+	| 'swingRide'
 	| 'threeAgainstTwo'
 	| 'fourAgainstThree';
 
@@ -104,6 +110,21 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 	strum: { name: 'Strum: down, down up, up down up', family: 'pattern', pattern: 'x...x.x...x.x.x.' },
 	clave: { name: 'Son clave, 3-2', family: 'pattern', pattern: 'x..x..x...x.x...' },
 	push: { name: 'Sixteenth pushes', family: 'pattern', pattern: 'x..x.x..x.x.x.x.' },
+	halfQuarters: { name: 'Half and quarter notes', family: 'pattern', pattern: 'x.......x...x...' },
+	quarterEighths: { name: 'Quarters, eighths and a rest', family: 'pattern', pattern: 'x...x.x.....x.x.' },
+	dottedQuarter: { name: 'Dotted quarter and eighth', family: 'pattern', pattern: 'x.....x.x.....x.' },
+	offbeatAccents: {
+		name: 'Accents on the ands',
+		family: 'pattern',
+		pattern: 'x.x.x.x.x.x.x.x.',
+		accents: '..>...>...>...>.'
+	},
+	anticipation: {
+		name: 'Anticipating beat 3',
+		family: 'pattern',
+		pattern: 'x...x.x.....x...',
+		accents: '......>.........'
+	},
 
 	eightOnAHand: { name: 'Eight on a hand', family: 'warmup', pattern: SIXTEENTHS, sticking: 'RRRRRRRRLLLLLLLL' },
 	doubleBeat: {
@@ -269,6 +290,13 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		accents: '>.....>.....'
 	},
 	shuffle: { name: 'Shuffle, long short', family: 'pattern', split: 3, pattern: 'x.xx.xx.xx.x' },
+	swingRide: {
+		name: 'Swing ride pattern',
+		family: 'pattern',
+		split: 3,
+		pattern: 'x..x.xx..x.x',
+		accents: '...>.....>..'
+	},
 
 	threeAgainstTwo: {
 		name: '3 against 2',

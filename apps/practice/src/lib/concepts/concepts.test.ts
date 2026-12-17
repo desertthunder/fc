@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { buildDrill } from '@fc/drills';
 import { SOURCES } from '../lessons/sources';
 import type { Lesson, LessonDrill, Paragraph, Section } from '../lessons/types';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
@@ -218,9 +219,9 @@ const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
 describe('the registry', () => {
-	it('holds the 35 concepts made from the lessons, each id once', () => {
-		expect(CONCEPTS).toHaveLength(35);
-		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(35);
+	it('holds the 39 concepts made from the lessons, each id once', () => {
+		expect(CONCEPTS).toHaveLength(39);
+		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(39);
 	});
 
 	it('gives every concept a title, a summary and a part or an idea', () => {
@@ -530,5 +531,64 @@ describe('compose', () => {
 	it('refuses a drill played on an instrument no part covers', () => {
 		const ukulele = { ...guitar, drills: [drill('guitar-lesson/uke', 'ukulele')] };
 		expect(() => compose({ ...entry, from: [{ lesson: ukulele, text: 'guitar' }] })).toThrow('ukulele');
+	});
+});
+
+describe('the written rhythm concepts', () => {
+	const written = ['note-values-and-rests', 'time-signatures', 'syncopation', 'swing-and-shuffle'].map((id) =>
+		findConcept(id)!
+	);
+	const words = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+
+	it('keeps each idea to 400 words, with no instrument named', () => {
+		for (const concept of written) {
+			expect(words(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(words(concept).join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+		}
+	});
+
+	it('gives each idea a counted rhythm figure and something to play', () => {
+		for (const concept of written) {
+			const figures = concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
+			expect(
+				figures.some((figure) => figure.kind === 'rhythm' && (figure.bars?.length ?? 0) > 0),
+				concept.id
+			).toBe(true);
+			expect(
+				figures.some((figure) => figure.kind === 'example'),
+				concept.id
+			).toBe(true);
+		}
+	});
+
+	it('gives each three or four drills, main tag Rhythm, sitting simplest first', () => {
+		for (const concept of written) {
+			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(3);
+			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(4);
+			expect(mainTag(concept), concept.id).toBe('rhythm');
+		}
+		expect(CONCEPTS.slice(0, 5).map((concept) => concept.id)).toEqual([
+			'note-values-and-rests',
+			'time-signatures',
+			'sixteenth-note-grid',
+			'syncopation',
+			'swing-and-shuffle'
+		]);
+	});
+
+	it('says 6/8 is felt as two beats of three', () => {
+		expect(words(findConcept('time-signatures')!).join(' ')).toContain('felt as two beats of three, not as six beats');
+	});
+
+	it('plays Time signatures in 3/4 and 6/8 and Swing and shuffle in triplets', () => {
+		const meters = conceptDrills(findConcept('time-signatures')!).map((drill) => buildDrill(drill.settings).meter);
+		expect(new Set(meters)).toEqual(new Set(['3/4', '6/8']));
+		const swing = findConcept('swing-and-shuffle')!.parts.pad!.drills;
+		expect(swing.every((drill) => buildDrill(drill.settings).stepsPerBar === 12)).toBe(true);
 	});
 });

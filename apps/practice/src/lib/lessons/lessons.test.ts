@@ -134,11 +134,15 @@ describe('the lessons', () => {
 				expect(figureProblems(figure), `${lesson.id}: ${figureName(figure)}`).toEqual([]);
 	});
 
-	it('plays rhythm drills on the pad, every drill of a guitar lesson on guitar and everything else on keys', () => {
+	it('plays rhythm drills on the pad, every drill of a guitar lesson and every strum on guitar, the rest on keys', () => {
 		const guitar = new Set(GUITAR.flatMap((lesson) => lesson.drills));
 		for (const drill of drills)
 			expect(drill.instrument, drill.id).toBe(
-				drill.settings.type === 'rhythm' ? 'pad' : guitar.has(drill) ? 'guitar' : 'keys'
+				drill.settings.type === 'rhythm'
+					? 'pad'
+					: guitar.has(drill) || drill.settings.type === 'changes'
+						? 'guitar'
+						: 'keys'
 			);
 		for (const type of ['tab', 'changes', 'find'])
 			for (const drill of drills.filter((drill) => drill.settings.type === type))
@@ -208,17 +212,12 @@ describe('coverage: everything Practice Room could do', () => {
 		// TODO: drop the rhythms in other meters, the triplets and the polyrhythms from this list once their concepts have drills.
 		const waiting: RhythmName[] = [
 			'strum',
-			'waltz',
-			'threeFourEighths',
-			'sixEight',
-			'sixEightLongShort',
 			'fiveFour',
 			'fiveFourTwoThree',
 			'sevenEight',
 			'sevenEightThreeTwoTwo',
 			'eighthTriplets',
 			'quarterTriplets',
-			'shuffle',
 			'threeAgainstTwo',
 			'fourAgainstThree'
 		];
@@ -269,7 +268,7 @@ describe('looking things up', () => {
 describe('the list of lessons', () => {
 	it('holds every lesson once, with the guitar lessons last', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(39);
+		expect(LESSONS).toHaveLength(43);
 		expect(GUITAR).toHaveLength(26);
 		expect(GUITAR.slice(15)).toEqual(GUITAR_CONCEPTS);
 	});

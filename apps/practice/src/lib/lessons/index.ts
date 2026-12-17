@@ -31,6 +31,7 @@ import {
 import { chordsInAKey, fourChords, seventhChords, smoothChanges } from './chords';
 import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from './melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from './rhythm';
+import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import type { Lesson, LessonDrill } from './types';
 
 export type * from './types';
@@ -50,6 +51,10 @@ export const LESSONS: readonly Lesson[] = [
 	sticksWarmUps,
 	diddlesAndRolls,
 	flamsAndDrags,
+	noteValuesAndRests,
+	timeSignatures,
+	syncopation,
+	swingAndShuffle,
 	neckAndOpenStrings,
 	pickingDownAndUp,
 	firstChords,
