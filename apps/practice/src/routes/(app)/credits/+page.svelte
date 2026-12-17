@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { SAMPLE_COLLECTIONS, SAMPLE_REPOSITORY } from '#lib/samples.js';
 </script>
 
@@ -54,6 +55,17 @@
 				</li>
 			{/each}
 		</ul>
+	</section>
+
+	<section aria-labelledby="oblique">
+		<h2 id="oblique">Oblique Strategies</h2>
+		<p>
+			The cards on the <a href={resolve('/(app)/oblique')}>Oblique page</a> are Oblique Strategies by Brian Eno and
+			Peter Schmidt, first published in 1975. Their words belong to Brian Eno and the estate of Peter Schmidt. The list
+			comes from
+			<a href="https://github.com/joelparkerhenderson/oblique-strategies">Joel Parker Henderson's collection</a>. The
+			deck itself is sold at <a href="https://enoshop.co.uk/products/oblique-strategies">Brian Eno's shop</a>.
+		</p>
 	</section>
 
 	<section aria-labelledby="rest">
