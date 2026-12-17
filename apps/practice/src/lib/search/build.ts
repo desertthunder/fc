@@ -55,9 +55,11 @@ const plainText = (text: string): string =>
 		.map((part) =>
 			'text' in part
 				? part.text
-				: 'lookup' in part
-					? lookupLink(part.lookup, part.query).label
-					: (linkTarget(part.lesson)?.concept.title ?? part.lesson)
+				: 'label' in part
+					? part.label
+					: 'lookup' in part
+						? lookupLink(part.lookup, part.query).label
+						: (linkTarget(part.lesson)?.concept.title ?? part.lesson)
 		)
 		.join('');
 

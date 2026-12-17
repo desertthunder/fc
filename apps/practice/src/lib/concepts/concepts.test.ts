@@ -641,6 +641,78 @@ describe('the harmony concepts', () => {
 	});
 });
 
+describe('the harmony moves', () => {
+	const moves = ['pedal-points-and-drones', 'tonnetz-moves', 'tritone-substitution'].map((id) => findConcept(id)!);
+	const figuresOf = (concept: Concept) =>
+		concept.sections.flatMap((section) => section.blocks.filter((block) => 'kind' in block));
+	const text = (concept: Concept) => paragraphs(concept.sections).map((paragraph) => paragraph.text);
+
+	it('keeps each idea to 400 words, with no instrument named, a keyboard figure and examples that play', () => {
+		for (const concept of moves) {
+			const words = text(concept).join(' ').split(/\s+/).filter(Boolean);
+			expect(words.length, concept.id).toBeLessThanOrEqual(400);
+			expect(words.join(' '), concept.id).not.toMatch(/\b(guitar|keys|keyboard|piano|pad|drums?|sticks?)\b/i);
+			expect(
+				figuresOf(concept).some((figure) => figure.kind === 'keyboard'),
+				concept.id
+			).toBe(true);
+			const examples = figuresOf(concept).filter((figure) => figure.kind === 'example');
+			expect(examples.length, concept.id).toBeGreaterThan(0);
+			expect(
+				examples.every((example) => example.steps.every((step) => step.notes?.length)),
+				concept.id
+			).toBe(true);
+		}
+	});
+
+	it('gives each two or three drills, main tag Harmony, after Voice leading', () => {
+		for (const concept of moves) {
+			expect(conceptDrills(concept).length, concept.id).toBeGreaterThanOrEqual(2);
+			expect(conceptDrills(concept).length, concept.id).toBeLessThanOrEqual(3);
+			expect(mainTag(concept), concept.id).toBe('harmony');
+		}
+		const ids = CONCEPTS.map((concept) => concept.id);
+		expect(ids.slice(ids.indexOf('voice-leading'), ids.indexOf('voice-leading') + 4)).toEqual([
+			'voice-leading',
+			'pedal-points-and-drones',
+			'tonnetz-moves',
+			'tritone-substitution'
+		]);
+	});
+
+	it('shows that the two dominants share their third and seventh, on the same keys', () => {
+		const [g7, dFlat7] = figuresOf(findConcept('tritone-substitution')!).filter((figure) => figure.kind === 'keyboard');
+		const midis = (figure: typeof g7) => (figure.kind === 'keyboard' ? figure.notes.map((note) => note.midi) : []);
+		const shared = midis(g7).filter((midi) => midis(dFlat7).includes(midi));
+		const root = (figure: typeof g7) => (figure.kind === 'keyboard' ? figure.notes.find((note) => note.root)!.midi : 0);
+		expect(shared.map((midi) => (midi - root(g7)) % 12)).toEqual([4, 10]);
+		expect(shared.map((midi) => (((midi - root(dFlat7)) % 12) + 12) % 12)).toEqual([10, 4]);
+	});
+
+	it('plays the pedal as the lowest note of every chord but the last', () => {
+		const examples = figuresOf(findConcept('pedal-points-and-drones')!).filter((figure) => figure.kind === 'example');
+		for (const example of examples) {
+			const lowest = example.steps.slice(0, -1).map((step) => Math.min(...step.notes!));
+			expect(new Set(lowest).size, example.title).toBe(1);
+		}
+	});
+
+	it('moves one note of each chord in the Tonnetz examples, and links to the Tonnetz app', () => {
+		const tonnetz = findConcept('tonnetz-moves')!;
+		for (const figure of figuresOf(tonnetz)) {
+			if (figure.kind !== 'example') continue;
+			for (const [i, step] of figure.steps.slice(1).entries()) {
+				const before = figure.steps[i].notes!;
+				expect(step.notes!.filter((note) => !before.includes(note)).length, figure.title).toBe(1);
+			}
+		}
+		const sites = text(tonnetz)
+			.flatMap((paragraph) => textParts(paragraph))
+			.flatMap((part) => ('href' in part ? [part.href] : []));
+		expect(sites).toEqual(['https://tntz.functionalcomposer.dev']);
+	});
+});
+
 describe('the form and reading concepts', () => {
 	const ids = ['song-sections', 'tension-and-release', 'chord-charts', 'reading-tab'];
 	const concepts = ids.map((id) => findConcept(id)!);

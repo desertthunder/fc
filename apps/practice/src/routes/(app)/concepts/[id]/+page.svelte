@@ -86,7 +86,9 @@
 				<LessonFigure figure={block} instrument={voice} />
 			{:else}
 				<p>
-					{#each textParts(block.text) as text, p (p)}{#if 'lookup' in text}{@const lookup = lookupLink(
+					{#each textParts(block.text) as text, p (p)}{#if 'href' in text}<a href={text.href} rel="external">
+								{text.label}
+							</a>{:else if 'lookup' in text}{@const lookup = lookupLink(
 								text.lookup,
 								text.query
 							)}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in lookupHref -->
