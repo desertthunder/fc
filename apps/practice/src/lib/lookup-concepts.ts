@@ -7,10 +7,7 @@ import { readScale, scaleSearch, scaleTitle } from './scale-reference';
  * Concepts the tables below name that are planned but not written yet. A lookup page shows no line for them. Once
  * one is written, its id moves out of here: a test fails while it is in both places.
  */
-export const UNWRITTEN: Readonly<Record<string, string>> = {
-	'modes-of-harmonic-and-melodic-minor': 'Modes of harmonic and melodic minor',
-	'symmetric-scales': 'Symmetric scales'
-};
+export const UNWRITTEN: Readonly<Record<string, string>> = {};
 
 /** The concept that explains each chord type on the Chords page. */
 export const CHORD_CONCEPTS: Readonly<Record<ChordQuality, string>> = {
