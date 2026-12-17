@@ -26,15 +26,15 @@
 		},
 		{
 			title: 'Play it a little, daily',
-			text: 'A concept comes with a few short drills. I play a few of them a day, in short sittings, instead of one long session.'
+			text: 'Each concept has a few short drills. I play a few a day in short sittings, instead of one long session.'
 		},
 		{
-			title: 'Get an honest score',
-			text: 'On keys, each take is checked for right notes and for timing against the click. Or switch that off and just play along.'
+			title: 'Get a score',
+			text: 'On keys, each take is graded for right notes and for timing against the click. Or turn grading off and play along.'
 		},
 		{
 			title: 'Save what needs work',
-			text: 'Save a drill to find it again on Saved, with its best score. The ones I played last are listed there too.'
+			text: 'Save a drill to find it on Saved with its best score. Saved also lists the drills you played last.'
 		}
 	];
 
@@ -81,10 +81,10 @@
 		<div class="pitch">
 			<h1>How I keep my basics in shape</h1>
 			<p class="lead">
-				I'm Owais, and I make music as functional composer. This is how I structure my practice to stay up to date with
-				my basics. A library of music concepts. Each one has short drills to play along with.
+				I'm Owais, and I make music as functional composer. This site is how I practice the basics: a library of music
+				concepts, each with short drills to play along with.
 			</p>
-			<p class="sub">It's the same setup I use, and it's free for anyone. Nothing to install and no account.</p>
+			<p class="sub">It's free, with nothing to install and no account.</p>
 			<div class="actions">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 				<a class="action" href={firstHref}>Start with {first.title}</a>
@@ -104,7 +104,7 @@
 	<section aria-labelledby="how">
 		<div class="intro">
 			<h2 id="how">How it works</h2>
-			<p>Practice time is short, so it has to go to the right things. Every concept works the same way.</p>
+			<p>Every concept works the same way.</p>
 		</div>
 		<ol class="steps">
 			{#each steps as step, i (step.title)}
@@ -119,8 +119,8 @@
 
 	<section class="split" aria-labelledby="basics">
 		<div class="intro">
-			<h2 id="basics">The basics I mean</h2>
-			<p>Four things I want under my hands without thinking, for keys, drums and guitar. Ukulele comes next.</p>
+			<h2 id="basics">The basics</h2>
+			<p>What I want to play without thinking, on keys, drums and guitar. Ukulele comes next.</p>
 		</div>
 		<div class="list">
 			{#each basics as basic (basic.title)}
@@ -141,7 +141,7 @@
 			<div>
 				<h3>Something to play</h3>
 				<p>
-					A MIDI keyboard is best. A computer keyboard or the on-screen keys work too, and a phone is fine for rhythm.
+					A MIDI keyboard is best. A computer keyboard or the on-screen keys also work, and a phone works for rhythm.
 				</p>
 			</div>
 			<div>
