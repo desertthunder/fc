@@ -26,7 +26,8 @@ const isTake = (value: unknown): value is Take =>
 	INSTRUMENTS.includes(value.instrument as string) &&
 	isNumber(value.bpm) &&
 	isNumber(value.time) &&
-	(value.score === null || isNumber(value.score));
+	(value.score === null || isNumber(value.score)) &&
+	(value.hands === undefined || value.hands === 'left' || value.hands === 'right');
 
 /**
  * A version 2 schedule as saved drills, the earliest due day first. Entries without a valid due day are dropped.
@@ -87,6 +88,7 @@ export const migrate = (saved: unknown): PracticeData => {
 				: fresh.settings.instrument,
 			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
 			staffAboveTab: settings.staffAboveTab === true,
+			keysStaff: settings.keysStaff === true,
 			guitar: guitarSettings(settings.guitar),
 			closedTopics: closedTopics(settings.closedTopics)
 		}

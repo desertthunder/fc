@@ -25,6 +25,8 @@ export type Take = {
 	time: number;
 	/** 0 to 1, or `null` when the take was not graded. */
 	score: number | null;
+	/** The one hand played, in a two-hand drill where the app played the other. Left out when both hands played. */
+	hands?: 'left' | 'right';
 };
 
 export type PracticeSettings = {
@@ -34,6 +36,8 @@ export type PracticeSettings = {
 	timingOffset: number;
 	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
 	staffAboveTab: boolean;
+	/** Draw the grand staff in a two-hand keys drill. Off until the person switches it on. */
+	keysStaff: boolean;
 	guitar: GuitarSettings;
 	/** The Library's topic sections the person closed. Every section starts open. */
 	closedTopics: Tag[];
@@ -95,6 +99,7 @@ export const emptyPractice = (): PracticeData => ({
 		instrument: 'keys',
 		timingOffset: 0,
 		staffAboveTab: false,
+		keysStaff: false,
 		guitar: { ...DEFAULT_GUITAR },
 		closedTopics: []
 	}
@@ -110,6 +115,12 @@ export const setClosedTopics = (data: PracticeData, closedTopics: readonly Tag[]
 export const setStaffAboveTab = (data: PracticeData, on: boolean): PracticeData => ({
 	...data,
 	settings: { ...data.settings, staffAboveTab: on }
+});
+
+/** Switch the grand staff in two-hand keys drills on or off. */
+export const setKeysStaff = (data: PracticeData, on: boolean): PracticeData => ({
+	...data,
+	settings: { ...data.settings, keysStaff: on }
 });
 
 /** Pick the instrument every concept page opens on. */
@@ -158,8 +169,10 @@ export const recentDrills = (data: PracticeData, count = RECENT_SHOWN): string[]
 export const lastTake = (data: PracticeData, drillId: string): Take | undefined =>
 	data.takes.find((take) => take.drillId === drillId);
 
-/** The best graded score for a drill, or `null` if it has no graded take. */
+/** The best graded score for a drill, or `null` if it has no graded take. A take played with one hand never counts. */
 export const bestScore = (data: PracticeData, drillId: string): number | null => {
-	const scores = data.takes.flatMap((take) => (take.drillId === drillId && take.score !== null ? [take.score] : []));
+	const scores = data.takes.flatMap((take) =>
+		take.drillId === drillId && take.score !== null && take.hands === undefined ? [take.score] : []
+	);
 	return scores.length ? Math.max(...scores) : null;
 };

@@ -312,3 +312,19 @@ describe('startPlayback', () => {
 		expect(bus.stop).toHaveBeenCalled();
 	});
 });
+
+describe('one hand practiced alone', () => {
+	const together = buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'upDown1', left: 'together' });
+	const tones = (hands?: ('L' | 'R')[]) =>
+		of(planPlayback(together, { bpm: 60, metronome: false, guide: true, guideHands: hands }), 'tone').map(
+			(tone) => tone.midi
+		);
+
+	it("plays only the other hand's notes", () => {
+		const left = together.events.filter((event) => event.hand === 'L').flatMap((event) => event.midi);
+		const right = together.events.filter((event) => event.hand !== 'L').flatMap((event) => event.midi);
+		expect(tones(['L']).sort()).toEqual([...left].sort());
+		expect(tones(['R']).sort()).toEqual([...right].sort());
+		expect(tones()).toHaveLength(left.length + right.length);
+	});
+});

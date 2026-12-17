@@ -7,8 +7,10 @@
 	 * - `right` and `wrong`: how the last note on this key was graded
 	 * - `scale`: belongs to the scale or drill, shown as a dot
 	 * - `root` and `tone`: a note a figure points out, its label in a badge: square for the root, round for the rest
+	 * - `leftHand` and `rightHand`: play this now, with that hand. Its label sits in a badge: a square on a purple key
+	 *   for the left hand, a circle on a blue key for the right, so the hands differ in shape as well as color
 	 */
-	export type KeyMark = 'next' | 'chord' | 'right' | 'wrong' | 'scale' | 'root' | 'tone';
+	export type KeyMark = 'next' | 'chord' | 'right' | 'wrong' | 'scale' | 'root' | 'tone' | 'leftHand' | 'rightHand';
 
 	const NAMES = ['C', 'C sharp', 'D', 'D sharp', 'E', 'F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B'];
 	const BLACK = new Set([1, 3, 6, 8, 10]);
@@ -34,6 +36,8 @@
 		/** Called when a key is clicked, tapped, or played with Enter or Space. */
 		onpress?: (midi: number) => void;
 		onrelease?: (midi: number) => void;
+		/** Notes to keep in view when the keys scroll sideways, such as the ones to play next. */
+		follow?: readonly number[];
 	};
 
 	let {
@@ -44,7 +48,8 @@
 		pressed = [],
 		labels = {},
 		onpress,
-		onrelease
+		onrelease,
+		follow = []
 	}: Props = $props();
 
 	const keys = $derived(Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i));
@@ -62,6 +67,22 @@
 	const isDown = (midi: number) => pressed.includes(midi) || held.includes(midi);
 
 	let root = $state<HTMLElement>();
+
+	/**
+	 * Scrolls the keys sideways, when they do not fit, so the followed notes are in the middle. Only the keyboard
+	 * scrolls, never the page, and it jumps rather than glides when motion is reduced.
+	 */
+	$effect(() => {
+		const notes = follow.filter((midi) => midi >= from && midi <= to);
+		if (!root || notes.length === 0 || root.scrollWidth <= root.clientWidth) return;
+		const ends = [Math.min(...notes), Math.max(...notes)].map((midi) =>
+			root!.querySelector<HTMLElement>(`[data-midi="${midi}"]`)
+		);
+		if (!ends[0] || !ends[1]) return;
+		const middle = (ends[0].offsetLeft + ends[1].offsetLeft + ends[1].offsetWidth) / 2;
+		const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+		root.scrollTo({ left: middle - root.clientWidth / 2, behavior: smooth ? 'smooth' : 'auto' });
+	});
 
 	const press = (midi: number) => {
 		if (held.includes(midi)) return;
@@ -208,6 +229,16 @@
 		--ink: var(--fc-fg);
 	}
 
+	.rightHand {
+		--fill: var(--fc-accent);
+		--ink: var(--fc-bg);
+	}
+
+	.leftHand {
+		--fill: var(--fc-purple);
+		--ink: var(--fc-bg);
+	}
+
 	.right {
 		--fill: var(--fc-green);
 		--ink: var(--fc-bg);
@@ -259,6 +290,34 @@
 	.black.tone .label {
 		background: var(--fc-fg);
 		color: var(--fc-bg);
+	}
+
+	.leftHand .label,
+	.rightHand .label {
+		display: grid;
+		place-items: center;
+		box-sizing: border-box;
+		width: 1.375rem;
+		height: 1.375rem;
+		font: 600 var(--fc-text-xs) / 1 var(--fc-font-ui);
+	}
+
+	.rightHand .label {
+		border-radius: 50%;
+		background: var(--fc-bg);
+		color: var(--fc-fg);
+	}
+
+	.leftHand .label {
+		border-radius: 3px;
+		background: var(--fc-bg);
+		color: var(--fc-purple);
+	}
+
+	.black.leftHand .label,
+	.black.rightHand .label {
+		width: 1rem;
+		height: 1rem;
 	}
 
 	.root .label {

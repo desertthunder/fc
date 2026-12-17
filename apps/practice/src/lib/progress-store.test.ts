@@ -28,6 +28,7 @@ const sample = (): PracticeData => {
 			instrument: 'guitar',
 			timingOffset: 35,
 			staffAboveTab: true,
+			keysStaff: true,
 			guitar: { ...DEFAULT_GUITAR, leftHanded: true },
 			closedTopics: ['rhythm', 'form']
 		}
@@ -84,16 +85,20 @@ describe('migrate', () => {
 				{ drillId: 'a', instrument: 'keys', bpm: 72, time: 5, score: null },
 				{ drillId: 'a', instrument: 'kazoo', bpm: 72, time: 6, score: 1 },
 				{ drillId: 'a', instrument: 'pad', bpm: 90, time: 9, score: 0.5 },
+				{ drillId: 'a', instrument: 'keys', bpm: 72, time: 7, score: 0.5, hands: 'left' },
+				{ drillId: 'a', instrument: 'keys', bpm: 72, time: 8, score: 0.5, hands: 'both' },
 				'nonsense'
 			],
 			settings: { timingOffset: 'lots', staffAboveTab: 'yes', guitar: { leftHanded: 'yes' } }
 		});
 		expect(data.saved).toEqual(['a', 'c']);
-		expect(data.takes.map((take) => take.time)).toEqual([9, 5]);
+		expect(data.takes.map((take) => take.time)).toEqual([9, 7, 5]);
+		expect(data.takes.find((take) => take.time === 7)?.hands).toBe('left');
 		expect(data.settings).toEqual({
 			instrument: 'keys',
 			timingOffset: 0,
 			staffAboveTab: false,
+			keysStaff: false,
 			guitar: DEFAULT_GUITAR,
 			closedTopics: []
 		});
@@ -118,7 +123,14 @@ describe('migrate', () => {
 			version: 3,
 			saved: ['a'],
 			takes: old.takes,
-			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR, closedTopics: [] }
+			settings: {
+				instrument: 'keys',
+				timingOffset: 20,
+				staffAboveTab: false,
+				keysStaff: false,
+				guitar: DEFAULT_GUITAR,
+				closedTopics: []
+			}
 		});
 	});
 
@@ -141,6 +153,7 @@ describe('migrate', () => {
 			instrument: 'keys',
 			timingOffset: 12,
 			staffAboveTab: true,
+			keysStaff: false,
 			guitar: DEFAULT_GUITAR,
 			closedTopics: []
 		});
