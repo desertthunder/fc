@@ -1,5 +1,14 @@
 # @fc/tonnetz
 
+## 0.1.6
+
+### Patch Changes
+
+- Updated dependencies [f9fb609]
+- Updated dependencies [d48fc1c]
+  - @fc/theory@0.6.0
+  - @fc/ui@0.10.0
+
 ## 0.1.5
 
 ### Patch Changes

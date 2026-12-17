@@ -1,5 +1,16 @@
 # @fc/ui
 
+## 0.10.0
+
+### Minor Changes
+
+- d48fc1c: Two-hand keys drills show four octaves, mark each note L or R, let you practice one hand while the app plays the other, score each hand and can show the grand staff.
+
+### Patch Changes
+
+- Updated dependencies [f9fb609]
+  - @fc/theory@0.6.0
+
 ## 0.9.0
 
 ### Minor Changes

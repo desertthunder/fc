@@ -1,5 +1,31 @@
 # @fc/practice
 
+## 0.11.0
+
+### Minor Changes
+
+- f9fb609: Write Diminished and augmented chords, Sus and add chords, Extended chords and Slash chords. Guitar chord changes drills play a slash chord's bass note, and keys chord changes drills leave out the notes players drop from a ninth, an eleventh or a thirteenth.
+- 8faa7d9: Add 16 ear drills to Intervals, Triads, Seventh chords, Natural minor, Modes, Scale degrees, Chords in a key and Cadences, and write Training your ear.
+- 87b345f: Write four concepts: Song sections, Tension and release, Chord charts and Reading tab. Concepts with no instrument part now show under every instrument filter in the Library and in search.
+- 326e62b: Write Half steps and whole steps, Key signatures, Circle of fifths and Scale degrees.
+- 5b72300: Note names, Intervals, Triads and Inversions have a keys part, and Seventh chords has a guitar part.
+- 5fba561: A wrong or old address shows a not-found page with a search and links to the Library and Saved.
+- 311a82f: Write The staff and treble clef, Bass clef and The grand staff, and add a Staff switch to keys drills that draws each bar on a staff. A drill written to be read opens with it on.
+- f2450bc: Write two scale concepts: Symmetric scales, and Modes of harmonic and melodic minor. Every scale on the Scales page now links to a written concept.
+- d0f31a0: Add two-hand keys drills to the scale, reading and harmony concepts: hands together, left hand over roots or a pedal, and the left hand alone on the bass clef.
+- d48fc1c: Two-hand keys drills show four octaves, mark each note L or R, let you practice one hand while the app plays the other, score each hand and can show the grand staff.
+
+### Patch Changes
+
+- 0d49c75: Add the Twelve-bar blues, Secondary dominants, Borrowed chords and Modulation concepts, each with figures, examples to play and three or four drills.
+- bacb713: Write Tritone substitution, Pedal points and drones, and Tonnetz moves, and let concept text link to another site.
+- Updated dependencies [f9fb609]
+- Updated dependencies [311a82f]
+- Updated dependencies [d48fc1c]
+  - @fc/drills@0.5.0
+  - @fc/theory@0.6.0
+  - @fc/ui@0.10.0
+
 ## 0.10.0
 
 ### Minor Changes

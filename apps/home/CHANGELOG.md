@@ -1,5 +1,12 @@
 # @fc/home
 
+## 0.6.5
+
+### Patch Changes
+
+- Updated dependencies [d48fc1c]
+  - @fc/ui@0.10.0
+
 ## 0.6.4
 
 ### Patch Changes
