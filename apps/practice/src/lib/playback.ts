@@ -9,7 +9,7 @@ import {
 	type TransportPosition,
 	type Voice
 } from '@fc/audio';
-import { type Drill, isSwung, type StrumStep, SWING } from '@fc/drills';
+import { type Drill, groupStarts, isSwung, type StrumStep, SWING } from '@fc/drills';
 import type { PadSound } from './samples';
 
 export type PlaybackOptions = {
@@ -18,7 +18,7 @@ export type PlaybackOptions = {
 	metronome: boolean;
 	/** Play the notes, chords or hits of the drill as a guide. */
 	guide: boolean;
-	/** Beats counted before the drill starts. Defaults to one bar. */
+	/** Beats counted before the drill starts. Defaults to one bar of the drill's meter. */
 	countIn?: number;
 	/**
 	 * The notes each event sounds on a guitar, from `guitarPart`. When given, the guide plucks them on the guitar
@@ -36,7 +36,7 @@ export type PlaybackOptions = {
 
 /** One sound of a take, timed in seconds from the first beat of the drill. Count-in sounds have negative times. */
 export type PlannedSound =
-	| { kind: 'click'; time: number; strong: boolean; offBeat?: boolean }
+	| { kind: 'click'; time: number; strong: boolean; accent?: boolean; offBeat?: boolean }
 	| { kind: 'tone'; time: number; midi: number; duration: number; voice: Voice; gain: number }
 	| { kind: 'pad'; time: number; sound: PadSound }
 	/** One pluck of a string, and the pitches it moves to after it without a new pluck. */
@@ -53,7 +53,6 @@ export type PlannedSound =
 			level: number;
 	  };
 
-const BEATS_PER_BAR = 4;
 /** Progressions get a bass note under each chord, an octave or two below the keys. */
 const BASS_BASE = 36;
 /** Until its recording has loaded, the foot in rhythm drills is a low thump on this note. */
@@ -76,8 +75,8 @@ const BEND_GLIDE = 0.15;
 /**
  * Everything that should sound for one take of a drill, in time order.
  *
- * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger. When
- *   the strum pattern swings, a quieter click falls on each swung off-beat, where the guide's upstrokes land.
+ * - The count-in clicks, and the drill clicks too when the metronome is on. The first beat of a bar is stronger, and
+ *   the first beat of each later group in the bar, such as beat 4 in 6/8, is accented. When the strum pattern swings, a quieter click falls on each swung off-beat, where the guide's upstrokes land.
  * - A progression always gets a bass note on each root, for two beats.
  * - With the guide on, notes and chords are played, and rhythm drills play a pad sound for each hand and the foot.
  * - Tab drills are played on a plucked string. A hammer-on, pull-off or slide moves the string it came from to the
@@ -89,18 +88,21 @@ const BEND_GLIDE = 0.15;
  *   until the next one, which a muted strum stops.
  */
 export const planPlayback = (drill: Drill, options: PlaybackOptions): PlannedSound[] => {
-	const { metronome, guide, countIn = BEATS_PER_BAR } = options;
+	const { metronome, guide, countIn = drill.beatsPerBar } = options;
 	const beat = secondsPerBeat(options.bpm);
 	const sounds: PlannedSound[] = [];
 	const swing = 'strum' in drill.settings && isSwung(drill.settings);
+	const perBar = drill.beatsPerBar;
+	const accents = groupStarts(drill.groups).slice(1);
 
 	for (let b = -countIn; b < drill.totalBeats; b++) {
-		const beatInBar = ((b % BEATS_PER_BAR) + BEATS_PER_BAR) % BEATS_PER_BAR;
+		const beatInBar = ((b % perBar) + perBar) % perBar;
 		if (b < 0 || metronome) {
-			sounds.push({ kind: 'click', time: b * beat, strong: beatInBar === 0 });
+			const accent = accents.includes(beatInBar);
+			sounds.push({ kind: 'click', time: b * beat, strong: beatInBar === 0, ...(accent ? { accent } : {}) });
 			if (swing) sounds.push({ kind: 'click', time: (b + SWING) * beat, strong: false, offBeat: true });
 		}
-		if (b >= 0 && guide && drill.foot.includes(beatInBar * 4)) {
+		if (b >= 0 && guide && drill.foot.includes(beatInBar)) {
 			sounds.push({ kind: 'pad', time: b * beat, sound: 'foot' });
 		}
 	}
@@ -221,14 +223,15 @@ export type Playback = {
  */
 export const startPlayback = (engine: AudioEngine, drill: Drill, options: PlaybackOptions): Playback | null => {
 	if (!engine.unlock()) return null;
-	const countIn = options.countIn ?? BEATS_PER_BAR;
+	const countIn = options.countIn ?? drill.beatsPerBar;
 	const beat = secondsPerBeat(options.bpm);
 	const startTime = options.startTime ?? engine.now() + LEAD_IN + countIn * beat;
 	const bus = engine.bus();
 
 	for (const sound of planPlayback(drill, options)) {
 		const time = startTime + sound.time;
-		if (sound.kind === 'click') engine.click({ time, strong: sound.strong, offBeat: sound.offBeat, bus });
+		if (sound.kind === 'click')
+			engine.click({ time, strong: sound.strong, accent: sound.accent, offBeat: sound.offBeat, bus });
 		else if (sound.kind === 'pad') playPad(engine, sound.sound, { time, bus });
 		else if (sound.kind === 'string') {
 			const { midi, duration, muted, harmonic, level } = sound;
@@ -242,7 +245,8 @@ export const startPlayback = (engine: AudioEngine, drill: Drill, options: Playba
 	return {
 		startTime,
 		beat: currentBeat,
-		position: () => transportPosition(currentBeat(), { totalBeats: drill.totalBeats, countIn }),
+		position: () =>
+			transportPosition(currentBeat(), { totalBeats: drill.totalBeats, countIn, beatsPerBar: drill.beatsPerBar }),
 		toDrillTime: (performanceTime) => performanceTime - startedAt,
 		stop: () => bus.stop()
 	};

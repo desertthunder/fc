@@ -26,6 +26,8 @@ export type ClickOptions = {
 	time?: number;
 	/** The first beat of a bar. */
 	strong?: boolean;
+	/** The first beat of a later group in the bar, such as beat 4 in 6/8: between a strong click and a beat. */
+	accent?: boolean;
 	/** Between the beats, as in a swung metronome: quieter than a beat. */
 	offBeat?: boolean;
 	bus?: Bus;
@@ -93,6 +95,7 @@ const MASTER_LEVEL = 0.8;
 const SILENT = 0.0001;
 const SHORTEST_TONE = 0.18;
 const CLICK_STRONG = { frequency: 1568, level: 0.16 };
+const CLICK_ACCENT = { frequency: 1318, level: 0.12 };
 const CLICK_WEAK = { frequency: 1046, level: 0.09 };
 const CLICK_OFF_BEAT = { frequency: 1046, level: 0.045 };
 const NOISE_SECONDS = 0.06;
@@ -287,10 +290,16 @@ export const createAudioEngine = (options: AudioEngineOptions = {}): AudioEngine
 			oscillator.start(start);
 			oscillator.stop(start + length + 0.05);
 		},
-		click({ time, strong = false, offBeat = false, bus } = {}) {
+		click({ time, strong = false, accent = false, offBeat = false, bus } = {}) {
 			if (!context) return;
 			const start = time ?? context.currentTime;
-			const { frequency, level } = strong ? CLICK_STRONG : offBeat ? CLICK_OFF_BEAT : CLICK_WEAK;
+			const { frequency, level } = strong
+				? CLICK_STRONG
+				: accent
+					? CLICK_ACCENT
+					: offBeat
+						? CLICK_OFF_BEAT
+						: CLICK_WEAK;
 			const oscillator = context.createOscillator();
 			const envelope = context.createGain();
 			oscillator.type = 'square';

@@ -197,6 +197,47 @@ describe('gradeTake: rhythm', () => {
 	});
 });
 
+describe('gradeTake: rhythm in other meters', () => {
+	/** Hits written out by hand, in milliseconds at 60 bpm, for the first bar, then repeated for four bars. */
+	const bars = (bar: readonly number[], barMs: number): PlayedNote[] =>
+		[0, 1, 2, 3].flatMap((b) => bar.map((time) => ({ midi: 0, time: b * barMs + time })));
+
+	it('grades 3/4 in bars of three beats', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'waltz' });
+		expect(gradeTake(drill, bars([0, 1000, 2000], 3000), { bpm })).toMatchObject({ right: 12, extra: 0, score: 1 });
+	});
+
+	it('grades 6/8 with its eighth notes as the beats', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'sixEightLongShort' });
+		const result = gradeTake(drill, bars([0, 2000, 3000, 5000], 6000), { bpm });
+		expect(result).toMatchObject({ right: 16, extra: 0, score: 1 });
+		const late = gradeTake(drill, bars([0, 2000, 3000, 5400], 6000), { bpm });
+		expect(late).toMatchObject({ right: 12, extra: 4 });
+	});
+
+	it('grades 5/4 and 7/8 in their own bar lengths', () => {
+		const five = buildDrill({ type: 'rhythm', rhythm: 'fiveFour' });
+		expect(gradeTake(five, bars([0, 1000, 2000, 3000, 4000], 5000), { bpm })).toMatchObject({ right: 20, score: 1 });
+		const seven = buildDrill({ type: 'rhythm', rhythm: 'sevenEight' });
+		const played = bars([0, 1000, 2000, 3000, 4000, 5000, 6000], 7000);
+		expect(gradeTake(seven, played, { bpm })).toMatchObject({ right: 28, extra: 0, score: 1 });
+	});
+
+	it('grades quarter-note triplets two thirds of a beat apart', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'quarterTriplets' });
+		const played = bars([0, 667, 1333, 2000, 2667, 3333], 4000);
+		expect(gradeTake(drill, played, { bpm })).toMatchObject({ right: 24, extra: 0, score: 1 });
+	});
+
+	it('needs two hits where both hands of a polyrhythm play together', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'threeAgainstTwo' });
+		const both = bars([0, 10, 1333, 2000, 2667], 4000);
+		expect(gradeTake(drill, both, { bpm })).toMatchObject({ right: 20, extra: 0, score: 1 });
+		const one = bars([0, 1333, 2000, 2667], 4000);
+		expect(gradeTake(drill, one, { bpm })).toMatchObject({ right: 16, extra: 0 });
+	});
+});
+
 describe('gradeTake: tab', () => {
 	const tab = buildDrill({
 		type: 'tab',
