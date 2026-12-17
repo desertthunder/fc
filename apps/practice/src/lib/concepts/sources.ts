@@ -576,5 +576,18 @@ export const SOURCES = {
 		title: '3 Drumline-Inspired Warm-ups',
 		publisher: 'Drumeo',
 		url: 'https://www.drumeo.com/beat/3-drumline-inspired-warmups/'
+	},
+	guitarChord: { title: 'Guitar chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Guitar_chord' },
+	seventhChordShapes: {
+		title: 'Seventh (7th) chords on guitar',
+		author: 'Giancarlo Facoetti',
+		publisher: 'FaChords',
+		url: 'https://www.fachords.com/seventh-chord-guitar/'
+	},
+	eShapeDominantSeventh: {
+		title: 'E Shape Chords: Dominant 7th',
+		author: 'Justin Sandercoe',
+		publisher: 'JustinGuitar',
+		url: 'https://justinguitar.com/guitar-lessons/e-shape-chords-dominant-7th-4b-003'
 	}
 } satisfies Record<string, Source>;

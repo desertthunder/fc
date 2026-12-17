@@ -2,7 +2,7 @@ import { CHORD_IN_KEY_EAR_DRILLS, SEVENTH_CHORD_EAR_DRILLS } from './ear-drills'
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
 import { written } from './written';
-import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS } from './guitar-concepts';
+import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS, SEVENTH_CHORD_SHAPES } from './guitar-concepts';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
 
@@ -143,7 +143,7 @@ export const seventhChords: Concept = written({
 	title: 'Seventh chords',
 	summary: 'Add one more third to every chord in the key.',
 	tags: ['chords', 'harmony'],
-	buildsOn: ['triads'],
+	buildsOn: ['triads', 'barre-chords'],
 	sections: [
 		{
 			blocks: [
@@ -169,7 +169,14 @@ export const seventhChords: Concept = written({
 			]
 		}
 	],
-	sources: [SOURCES.seventhChords, SOURCES.romanNumerals],
+	guitar: SEVENTH_CHORD_SHAPES.sections,
+	sources: [
+		SOURCES.seventhChords,
+		SOURCES.romanNumerals,
+		SOURCES.guitarChord,
+		SOURCES.seventhChordShapes,
+		SOURCES.eShapeDominantSeventh
+	],
 	drills: [
 		...SEVENTH_CHORD_EAR_DRILLS,
 		chords(
@@ -215,7 +222,8 @@ export const seventhChords: Concept = written({
 			'251',
 			'led',
 			true
-		)
+		),
+		...SEVENTH_CHORD_SHAPES.drills
 	]
 });
 

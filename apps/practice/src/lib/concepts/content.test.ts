@@ -126,6 +126,16 @@ const setOf = (prefix: string, concept = prefix) => ({
 	drills: drillsOf(prefix)
 });
 
+/** One guitar drill set with the idea and the guitar part of the concept it is in. */
+const guitarSetOf = (prefix: string, id: string) => {
+	const concept = findConcept(id)!;
+	return {
+		id: prefix,
+		sections: [...concept.sections, ...(concept.parts.guitar?.sections ?? [])],
+		drills: drillsOf(prefix)
+	};
+};
+
 /** Every drill set, by the start of its drills' ids. */
 const SETS = Map.groupBy(drills, (drill) => drill.id.split('/')[0]);
 
@@ -633,12 +643,12 @@ describe('guitar drills', () => {
 
 describe('guitar parts of the note, chord and scale concepts', () => {
 	const chordsInAKey = OPEN_KEY_CHORDS;
-	const intervals = setOf('intervals-on-the-neck', 'intervals');
-	const notes = setOf('notes-on-the-neck', 'note-names');
-	const building = setOf('how-a-chord-is-built', 'triads');
+	const intervals = guitarSetOf('intervals-on-the-neck', 'intervals');
+	const notes = guitarSetOf('notes-on-the-neck', 'note-names');
+	const building = guitarSetOf('how-a-chord-is-built', 'triads');
 	const fiveShapes = setOf('five-shapes-of-one-chord', 'caged-shapes');
 	const sevenChords = KEY_CHORDS_UP_THE_NECK;
-	const triads = setOf('triads-on-the-top-three-strings', 'inversions');
+	const triads = guitarSetOf('triads-on-the-top-three-strings', 'inversions');
 	const thirdsAndSixths = setOf('thirds-and-sixths');
 
 	it('links the guitar part of chords in a key to barre chords, and to no other concept', () => {
