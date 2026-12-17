@@ -79,10 +79,7 @@
 		pressed={held}
 		onpress={press}
 		onrelease={release} />
-	<figcaption>
-		A drill, as it looks while you play. The blue key is next: click or tap it, or use the home row of your keyboard,
-		where A is the lowest C. The piano is the Salamander Grand Piano by Alexander Holm.
-	</figcaption>
+	<figcaption>A drill</figcaption>
 </figure>
 
 <style>
