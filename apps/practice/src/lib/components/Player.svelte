@@ -22,12 +22,13 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
+	import { clefFor, staffBars } from '#lib/keys-staff.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
 	import type { Concept } from '#lib/concepts/types.js';
 	import type { LessonDrill } from '#lib/concepts/content.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
-	import { bestScore, lastTake, recordTake, setKeysStaff } from '#lib/progress.js';
+	import { bestScore, lastTake, recordTake } from '#lib/progress.js';
 	import {
 		barsOf,
 		biasLabel,
@@ -86,6 +87,12 @@
 	/** What to retune before a drill in another tuning. Empty in standard tuning. */
 	const retune = $derived(guitar ? retuneText(tuning, built.names) : '');
 	const tabbed = settings.type === 'tab' || settings.type === 'scale';
+	/** A keys drill can be read from a staff over each bar. Only a drill written to be read opens with it on. */
+	const staffable = !isRhythm && !guitar && !isFind;
+	// svelte-ignore state_referenced_locally
+	let showStaff = $state(staffable && drill.staff !== undefined);
+	const clef = $derived(drill.staff ?? clefFor(built));
+	const staves = $derived(showStaff ? staffBars(built, bars) : []);
 
 	/** A keys drill with a part for each hand. Its notes are marked L and R, and either hand can be practiced alone. */
 	const twoHands = $derived(!isRhythm && !guitar && !isFind && drillHands(built).length > 1);
@@ -340,13 +347,6 @@
 	});
 	/** The notes the keys keep in view when they scroll. */
 	const follow = $derived(twoHands ? nowIndexes.flatMap((index) => built.events[index].midi) : []);
-	/** The bar the grand staff shows: the one being played, or the first. */
-	const staffBar = $derived(cursor?.bar ?? (beat !== null && beat >= built.totalBeats ? bars.length - 1 : 0));
-	const staffOn = $derived(practice.data.settings.keysStaff);
-	const toggleStaff = (event: Event & { currentTarget: HTMLInputElement }) => {
-		const on = event.currentTarget.checked;
-		practice.update((data) => setKeysStaff(data, on));
-	};
 	/** The events of a bar played by one hand. */
 	const ofHand = (bar: { index: number; event: DrillEvent }[], hand: Hand) =>
 		bar.filter(({ event }) => (event.hand ?? 'R') === hand);
@@ -430,9 +430,7 @@
 			<Toggle bind:checked={countIn} disabled={playing}>Count-in</Toggle>
 			<Toggle bind:checked={guide} disabled={playing}>Play it for me</Toggle>
 			{#if !part}<Toggle bind:checked={grade} disabled={playing}>Grade</Toggle>{/if}
-			{#if twoHands}
-				<Toggle checked={staffOn} disabled={!practice.ready} onchange={toggleStaff}>Staff</Toggle>
-			{/if}
+			{#if staffable}<Toggle bind:checked={showStaff}>Staff</Toggle>{/if}
 		</div>
 		{#if twoHands}
 			<Segmented
@@ -493,6 +491,7 @@
 				{#each bars as bar, b (b)}
 					<div class="bar">
 						<span class="bar-name">Bar {b + 1}</span>
+						{#if showStaff}<Staff label="Bar {b + 1}, both hands" clef="grand" chords={staffChords(built, b)} />{/if}
 						{#each ['R', 'L'] as const as hand (hand)}
 							<div class="hand-row">
 								<span class="hand {hand === 'L' ? 'left' : 'right'}" aria-hidden="true">{hand}</span>
@@ -511,6 +510,7 @@
 				{#each bars as bar, b (b)}
 					<div class="bar">
 						<span class="bar-name">Bar {b + 1}</span>
+						{#if showStaff}<Staff label={`Bar ${b + 1}`} {clef} chords={staves[b]} />{/if}
 						<ol>
 							{#each bar as { index, event } (index)}
 								{@render noteBox(index, event)}
@@ -546,9 +546,6 @@
 						<a href={resolve('/(app)/credits')}>Credits</a>
 					</p>
 				{:else}
-					{#if twoHands && staffOn}
-						<Staff label="Bar {staffBar + 1}, both hands" clef="grand" chords={staffChords(built, staffBar)} />
-					{/if}
 					<PianoKeys
 						label={drill.title}
 						{from}

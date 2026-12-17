@@ -36,8 +36,6 @@ export type PracticeSettings = {
 	timingOffset: number;
 	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
 	staffAboveTab: boolean;
-	/** Draw the grand staff in a two-hand keys drill. Off until the person switches it on. */
-	keysStaff: boolean;
 	guitar: GuitarSettings;
 	/** The Library's topic sections the person closed. Every section starts open. */
 	closedTopics: Tag[];
@@ -99,7 +97,6 @@ export const emptyPractice = (): PracticeData => ({
 		instrument: 'keys',
 		timingOffset: 0,
 		staffAboveTab: false,
-		keysStaff: false,
 		guitar: { ...DEFAULT_GUITAR },
 		closedTopics: []
 	}
@@ -115,12 +112,6 @@ export const setClosedTopics = (data: PracticeData, closedTopics: readonly Tag[]
 export const setStaffAboveTab = (data: PracticeData, on: boolean): PracticeData => ({
 	...data,
 	settings: { ...data.settings, staffAboveTab: on }
-});
-
-/** Switch the grand staff in two-hand keys drills on or off. */
-export const setKeysStaff = (data: PracticeData, on: boolean): PracticeData => ({
-	...data,
-	settings: { ...data.settings, keysStaff: on }
 });
 
 /** Pick the instrument every concept page opens on. */

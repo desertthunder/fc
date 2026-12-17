@@ -14,7 +14,6 @@ import {
 	setGuitar,
 	setClosedTopics,
 	setInstrument,
-	setKeysStaff,
 	setStaffAboveTab,
 	type Take,
 	TAKES_KEPT,
@@ -119,14 +118,6 @@ describe('progress', () => {
 		expect(lastTake(oneHand, 'a')?.hands).toBe('right');
 		expect(bestScore(oneHand, 'a')).toBe(0.8);
 		expect(bestScore(recordTake(emptyPractice(), { ...take('c', 0.9), hands: 'left' }), 'c')).toBeNull();
-	});
-});
-
-describe('setKeysStaff', () => {
-	it('is off at first and changes only that setting', () => {
-		const data = emptyPractice();
-		expect(data.settings.keysStaff).toBe(false);
-		expect(setKeysStaff(data, true).settings).toEqual({ ...data.settings, keysStaff: true });
 	});
 });
 

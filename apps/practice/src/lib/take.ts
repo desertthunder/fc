@@ -1,4 +1,5 @@
 import { type Drill, type DrillEvent, drillHands, type EventResult, type Hand, type TakeResult } from '@fc/drills';
+import { spellPitch } from './keys-staff';
 import { CLEAN_FROM, ROUGH_BELOW } from './progress';
 /** The next note lights up this many beats early, so the eye gets there before the click does. */
 const LOOK_AHEAD = 0.12;
@@ -177,22 +178,6 @@ export const handScores = (drill: Drill, result: TakeResult): string => {
 	return L ? `Left ${percent(L.score)}` : `Right ${percent(R!.score)}`;
 };
 
-/** Sharp spellings, for a name the staff cannot draw, such as a double sharp. */
-const SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
-
-/**
- * A note as the staff writes it, spelled as the drill spells it. B♯ belongs to the octave below its C, and C♭ to
- * the octave above its B.
- *
- * @example staffPitch(['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'], 66) // 'F♯4'
- */
-export const staffPitch = (names: readonly string[], midi: number): string => {
-	const spelled = names[midi % 12] ?? '';
-	const name = /^[A-G][♯♭]?$/u.test(spelled) ? spelled : SHARPS[midi % 12];
-	const octave = Math.floor(midi / 12) - 1 + (name === 'B♯' ? -1 : name === 'C♭' ? 1 : 0);
-	return `${name}${octave}`;
-};
-
 /** One bar of a two-hand drill for the grand staff: the notes of both hands that start together, low to high. */
 export const staffChords = (drill: Drill, bar: number): { pitches: string[] }[] => {
 	const starts = new Map<number, number[]>();
@@ -203,6 +188,6 @@ export const staffChords = (drill: Drill, bar: number): { pitches: string[] }[] 
 	return [...starts.entries()]
 		.sort(([a], [b]) => a - b)
 		.map(([, midis]) => ({
-			pitches: [...new Set(midis)].sort((a, b) => a - b).map((m) => staffPitch(drill.names, m))
+			pitches: [...new Set(midis)].sort((a, b) => a - b).map((m) => spellPitch(m, drill.names[m % 12]))
 		}));
 };

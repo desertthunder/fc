@@ -88,7 +88,6 @@ export const migrate = (saved: unknown): PracticeData => {
 				: fresh.settings.instrument,
 			timingOffset: isNumber(settings.timingOffset) ? settings.timingOffset : fresh.settings.timingOffset,
 			staffAboveTab: settings.staffAboveTab === true,
-			keysStaff: settings.keysStaff === true,
 			guitar: guitarSettings(settings.guitar),
 			closedTopics: closedTopics(settings.closedTopics)
 		}

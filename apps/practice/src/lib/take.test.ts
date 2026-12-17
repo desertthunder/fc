@@ -9,7 +9,6 @@ import {
 	handEventsAtBeat,
 	handScores,
 	staffChords,
-	staffPitch,
 	stepAtBeat,
 	takeAdvice,
 	timingLabel
@@ -182,14 +181,6 @@ describe('two hands', () => {
 		const skipped = left.events.findIndex((event) => event.status === 'skipped');
 		expect(timingLabel(left.events[skipped])).toBe('');
 		expect(takeAdvice(together, left)).toBe('Clean. Try it a little faster.');
-	});
-
-	it('spells staff pitches as the drill does, with B sharp and C flat in the right octave', () => {
-		const flats = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
-		expect(staffPitch(flats, 70)).toBe('B♭4');
-		expect(staffPitch(['B♯', 'C♯', 'D', 'D♯', 'E', 'E♯', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'], 72)).toBe('B♯4');
-		expect(staffPitch(['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'C♭'], 71)).toBe('C♭5');
-		expect(staffPitch(['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F𝄪', 'G', 'G♯', 'A', 'A♯', 'B'], 66)).toBe('F♯4');
 	});
 
 	it('stacks both hands that start together into one chord on the grand staff', () => {

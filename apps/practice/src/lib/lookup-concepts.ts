@@ -8,9 +8,6 @@ import { readScale, scaleSearch, scaleTitle } from './scale-reference';
  * one is written, its id moves out of here: a test fails while it is in both places.
  */
 export const UNWRITTEN: Readonly<Record<string, string>> = {
-	'diminished-and-augmented-chords': 'Diminished and augmented chords',
-	'sus-and-add-chords': 'Sus and add chords',
-	'extended-chords': 'Extended chords',
 	'modes-of-harmonic-and-melodic-minor': 'Modes of harmonic and melodic minor',
 	'symmetric-scales': 'Symmetric scales'
 };

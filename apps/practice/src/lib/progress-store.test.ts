@@ -28,7 +28,6 @@ const sample = (): PracticeData => {
 			instrument: 'guitar',
 			timingOffset: 35,
 			staffAboveTab: true,
-			keysStaff: true,
 			guitar: { ...DEFAULT_GUITAR, leftHanded: true },
 			closedTopics: ['rhythm', 'form']
 		}
@@ -98,7 +97,6 @@ describe('migrate', () => {
 			instrument: 'keys',
 			timingOffset: 0,
 			staffAboveTab: false,
-			keysStaff: false,
 			guitar: DEFAULT_GUITAR,
 			closedTopics: []
 		});
@@ -123,14 +121,7 @@ describe('migrate', () => {
 			version: 3,
 			saved: ['a'],
 			takes: old.takes,
-			settings: {
-				instrument: 'keys',
-				timingOffset: 20,
-				staffAboveTab: false,
-				keysStaff: false,
-				guitar: DEFAULT_GUITAR,
-				closedTopics: []
-			}
+			settings: { instrument: 'keys', timingOffset: 20, staffAboveTab: false, guitar: DEFAULT_GUITAR, closedTopics: [] }
 		});
 	});
 
@@ -153,7 +144,6 @@ describe('migrate', () => {
 			instrument: 'keys',
 			timingOffset: 12,
 			staffAboveTab: true,
-			keysStaff: false,
 			guitar: DEFAULT_GUITAR,
 			closedTopics: []
 		});
