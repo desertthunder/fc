@@ -1,7 +1,7 @@
 import type { RhythmName } from '@fc/theory';
 import type { FootName } from '@fc/drills';
 import { SOURCES } from './sources';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
 
@@ -46,6 +46,14 @@ export const sixteenthNoteGrid: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard('steps', 'How many steps does a bar of sixteenth notes in 4/4 have?', 'Sixteen: four on each beat.'),
+		textCard(
+			'tresillo',
+			'What is the tresillo?',
+			'Eight steps grouped three, three and two rather than four and four. It is the most common syncopation in pop.'
+		)
 	],
 	sources: [SOURCES.popRhythm],
 	drills: [

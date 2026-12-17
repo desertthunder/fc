@@ -2,7 +2,7 @@ import { MODE_EAR_DRILLS } from './ear-drills';
 import type { PatternName, ScaleName } from '@fc/theory';
 import { MODES_ON_GUITAR } from './guitar-concepts';
 import { SOURCES } from './sources';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
 
@@ -144,6 +144,28 @@ export const modes: Concept = written({
 		}
 	],
 	guitar: MODES_ON_GUITAR.sections,
+	cards: [
+		textCard(
+			'home',
+			'D Dorian uses the same white keys as C major. What makes it a different scale?',
+			'Home is D, so the whole and half steps fall in different places.'
+		),
+		textCard(
+			'bright',
+			'Which modes sound bright?',
+			'Lydian, major and mixolydian, which have a major third above home. Locrian is the darkest.'
+		),
+		textCard(
+			'dorian',
+			'How is Dorian one note away from natural minor?',
+			'It raises the sixth. A Dorian has F♯ where A minor has F.'
+		),
+		textCard(
+			'mixolydian',
+			'How is Mixolydian one note away from major?',
+			'It lowers the seventh. G Mixolydian has F where G major has F♯.'
+		)
+	],
 	sources: [SOURCES.modes, SOURCES.diatonicModes, SOURCES.dorianMode, SOURCES.mixolydianMode],
 	drills: [
 		...MODE_EAR_DRILLS,

@@ -2,7 +2,7 @@ import { SCALE_DEGREE_EAR_DRILLS } from './ear-drills';
 import type { ScaleName, PatternName } from '@fc/theory';
 import { START_BPM } from './guitar-playing';
 import { SOURCES } from './sources';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ExampleStep, KeyboardNote, LessonDrill, StaffFigure } from './content';
 import type { Concept } from './types';
 
@@ -142,6 +142,28 @@ export const halfStepsAndWholeSteps: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'half-step',
+			'What is a half step?',
+			'The smallest distance between two notes in Western music. A whole step is two half steps.'
+		),
+		textCard(
+			'signs',
+			'What do a sharp, a flat and a natural sign do?',
+			'A sharp raises a note by a half step and a flat lowers it by a half step. A natural cancels either one.'
+		),
+		textCard(
+			'enharmonic',
+			'What does enharmonic mean?',
+			'Two names for one sound, such as C♯ and D♭. Natural notes have other names too: E♯ is F.'
+		),
+		textCard(
+			'which-name',
+			'Which name does a major scale use for a note with two names?',
+			'The one that keeps each letter once. D major writes C♯ and A♭ major writes D♭ for the same sound.'
+		)
+	],
 	sources: [SOURCES.halfAndWholeSteps],
 	drills: [
 		scaleDrill(
@@ -271,6 +293,28 @@ export const keySignatures: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'sharps',
+			'In what order are sharps added to a key signature?',
+			'F, C, G, D, A, E, B: Fat Cats Go Down Alleys Eating Birds.'
+		),
+		textCard(
+			'flats',
+			'In what order are flats added to a key signature?',
+			'B, E, A, D, G, C, F, the order of sharps backward.'
+		),
+		textCard(
+			'reading-sharps',
+			'How do you find the major key from a signature of sharps?',
+			'Go a half step above the last sharp. Three sharps end on G♯, so they are A major.'
+		),
+		textCard(
+			'reading-flats',
+			'How do you find the major key from a signature of flats?',
+			'The second to last flat is the key. One flat has no rule: it is F major.'
+		)
+	],
 	sources: [SOURCES.majorScales, SOURCES.minorScales],
 	drills: []
 });
@@ -365,6 +409,38 @@ export const circleOfFifths: Concept = written({
 			]
 		}
 	],
+	cards: [
+		{
+			slug: 'clockwise',
+			front: [{ text: 'What does each step clockwise around the circle of fifths do?' }],
+			back: [
+				{
+					text: 'It goes a fifth higher and adds a sharp. Each step the other way goes a fifth lower and adds a flat.'
+				},
+				{
+					kind: 'circle',
+					picked: 'C',
+					caption: '',
+					description: 'The circle of fifths with C major picked, G clockwise from it and F counterclockwise'
+				}
+			]
+		},
+		textCard(
+			'neighbors',
+			'How many notes do neighboring keys on the circle share?',
+			'Six of their seven. G major is C major with F♯ in place of F.'
+		),
+		textCard(
+			'bottom',
+			'Which two keys share the place at the bottom of the circle?',
+			'F♯ major, with six sharps, and G♭ major, with six flats. They sound the same.'
+		),
+		textCard(
+			'chord-moves',
+			'Which way around the circle do chords move most often?',
+			'Counterclockwise, a fifth down each step. V to I is one step.'
+		)
+	],
 	sources: [SOURCES.majorScales, SOURCES.circleOfFifths],
 	drills: [
 		{
@@ -458,6 +534,24 @@ export const scaleDegrees: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'leading-tone',
+			'Which scale degree is the leading tone?',
+			'7. It sits a half step below the tonic and pulls up to it hard.'
+		),
+		textCard(
+			'dominant',
+			'Which scale degree is the dominant?',
+			'5, a fifth above the tonic. It is the most settled note after the tonic.'
+		),
+		textCard(
+			'subdominant',
+			'Why is 4 called the subdominant?',
+			'Sub means below: it is a fifth below the tonic, as the dominant is a fifth above it.'
+		),
+		textCard('pulls', 'Which way do 4, 2 and 6 lean?', 'Each down a step to a settled note: 4 to 3, 2 to 1 and 6 to 5.')
 	],
 	sources: [SOURCES.majorScales, SOURCES.scaleDegree, SOURCES.tendencyTones],
 	drills: [

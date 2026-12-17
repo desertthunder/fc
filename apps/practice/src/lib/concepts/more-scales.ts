@@ -6,7 +6,7 @@ import { scale } from './melody-and-scales';
 import { SOURCES } from './sources';
 import type { ExampleFigure, KeyboardFigure, LessonDrill } from './content';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 const C = 0;
 const F = 5;
@@ -218,6 +218,28 @@ export const symmetricScales: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'repeats',
+			'What makes a scale symmetric?',
+			'It repeats one pattern of steps all the way up the octave, so it has only a few different versions.'
+		),
+		textCard(
+			'whole-tone',
+			'How many whole tone scales are there?',
+			'Two. C whole tone and the one a half step higher hold all twelve notes between them.'
+		),
+		textCard(
+			'whole-tone-chord',
+			'Which chord does the whole tone scale fit?',
+			'A dominant seventh with a raised fifth, such as C7♯5.'
+		),
+		textCard(
+			'diminished-chords',
+			'Which chords do the two diminished scales fit?',
+			'Half-whole fits a dominant seventh with a flat ninth, such as C7♭9. Whole-half fits a diminished seventh chord.'
+		)
+	],
 	sources: [SOURCES.collections, SOURCES.jazzScale, SOURCES.octatonicScale, SOURCES.modes],
 	drills: SYMMETRIC_DRILLS
 });
@@ -416,6 +438,28 @@ export const modesOfHarmonicAndMelodicMinor: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'phrygian-dominant',
+			'Which mode of harmonic minor is Phrygian dominant, and what does it fit?',
+			'The fifth. G Phrygian dominant is C harmonic minor from G, and it fits G7 with a flat ninth.'
+		),
+		textCard(
+			'lydian-dominant',
+			'Which chord does Lydian dominant fit?',
+			'A dominant seventh with a raised eleventh. F Lydian dominant is C melodic minor from F, over F7.'
+		),
+		textCard(
+			'altered',
+			'Which chord does the Altered scale fit?',
+			'A dominant seventh with every note around it altered: the ninth flat or sharp, the eleventh sharp and the thirteenth flat.'
+		),
+		textCard(
+			'harmonic-major',
+			'What is harmonic major?',
+			'The major scale with a lowered sixth: C D E F G A♭ B. It is also harmonic minor with a raised third.'
+		)
 	],
 	sources: [
 		SOURCES.harmonicMinorScale,

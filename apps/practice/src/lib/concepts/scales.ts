@@ -35,6 +35,7 @@ import { scale } from './melody-and-scales';
 import { bothHands, handsFigure } from './two-hands';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
+import { textCard, writtenCards } from './written';
 
 const C = 0;
 const F = 5;
@@ -276,7 +277,24 @@ export const majorScale: Concept = {
 		}
 	},
 	ear: [],
-	cards: [],
+	cards: writtenCards('major-scale', [
+		textCard(
+			'steps',
+			'What is the pattern of steps in a major scale?',
+			'Whole, whole, half, whole, whole, whole, half.'
+		),
+		textCard('c-first', 'Why does C major come first?', 'Started on C, the pattern of steps needs no sharps or flats.'),
+		textCard(
+			'thirds',
+			'Why play a scale in thirds?',
+			'Running it straight up and down teaches your hand one order only. Thirds break that order, so they test whether you know the scale or only its shape.'
+		),
+		textCard(
+			'pentatonic-inside',
+			'Which two notes turn the major pentatonic into the major scale?',
+			'The 4th and the 7th. In G they are C and F♯.'
+		)
+	]),
 	sources: [SOURCES.majorScales, SOURCES.cagedScales, SOURCES.majorScalePatterns, SOURCES.pentatonicScale]
 };
 
@@ -478,7 +496,28 @@ export const naturalMinor: Concept = {
 		}
 	},
 	ear: MINOR_EAR_DRILLS,
-	cards: [],
+	cards: writtenCards('natural-minor', [
+		textCard(
+			'third',
+			'What makes a scale minor?',
+			'Its third note, a half step lower than in the major scale of the same name.'
+		),
+		textCard(
+			'steps',
+			'What is the pattern of steps in natural minor?',
+			'Whole, half, whole, whole, half, whole, whole.'
+		),
+		textCard(
+			'relative',
+			'On which degree of a major scale does its relative minor start?',
+			'The 6th, three half steps below the major key’s root.'
+		),
+		textCard(
+			'home',
+			'A minor and C major share every note. What tells them apart?',
+			'The note a line comes home to, and the chord under it. Over Am, rest on A. Over C, rest on C.'
+		)
+	]),
 	sources: [SOURCES.minorScales, SOURCES.relativeKey, SOURCES.minorScalesOnGuitar]
 };
 
@@ -529,7 +568,23 @@ export const harmonicAndMelodicMinor: Concept = {
 		}
 	},
 	ear: [],
-	cards: [],
+	cards: writtenCards('harmonic-and-melodic-minor', [
+		textCard(
+			'harmonic',
+			'What does harmonic minor change in natural minor?',
+			'It raises the seventh. That leaves a gap of three half steps just before it.'
+		),
+		textCard(
+			'melodic',
+			'What does melodic minor change in natural minor?',
+			'It raises the sixth and the seventh. The raised sixth smooths over the gap of harmonic minor.'
+		),
+		textCard(
+			'coming-down',
+			'Traditionally, how does melodic minor come down?',
+			'As natural minor. Only going up does it use its raised notes.'
+		)
+	]),
 	sources: [SOURCES.minorScales]
 };
 
@@ -789,7 +844,23 @@ export const pentatonicScales: Concept = {
 		}
 	},
 	ear: [],
-	cards: [],
+	cards: writtenCards('pentatonic-scales', [
+		textCard(
+			'no-half-steps',
+			'Why does almost anything played in a pentatonic scale sound fine?',
+			'It leaves out the two notes that make half steps, so no two of its notes sit right next to each other.'
+		),
+		textCard(
+			'major-or-minor',
+			'Which major pentatonic has the same notes as A minor pentatonic?',
+			'C major pentatonic. Which one you hear depends on which note is home.'
+		),
+		textCard(
+			'degrees',
+			'Which degrees of natural minor make the minor pentatonic?',
+			'1, ♭3, 4, 5 and ♭7. The 2nd and 6th are left out.'
+		)
+	]),
 	sources: [
 		SOURCES.pentatonic,
 		SOURCES.modes,
@@ -912,6 +983,18 @@ export const bluesScale: Concept = {
 		}
 	},
 	ear: [],
-	cards: [],
+	cards: writtenCards('blues-scale', [
+		textCard(
+			'blue-note',
+			'Which note does the blues scale add to the minor pentatonic?',
+			'The flat fifth, between the fourth and the fifth. It is called the blue note.'
+		),
+		textCard('in-a', 'What is the blue note in A?', 'E♭, between D and E.'),
+		textCard(
+			'passing',
+			'How is the blue note played?',
+			'As a passing note, on the way from the fourth to the fifth, or bent up to. Do not stop on it.'
+		)
+	]),
 	sources: [SOURCES.pentatonic, SOURCES.bluesScale]
 };

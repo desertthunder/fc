@@ -31,7 +31,7 @@ import type { FretDot, FretPlace } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import { handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ChordShape, Figure, FretboardFigure, LessonDrill } from './content';
 import { INTERVALS_KEYS, INVERSIONS_KEYS, NOTE_NAMES_KEYS, TRIADS_KEYS } from './keys-parts';
 import type { Concept, Part } from './types';
@@ -358,6 +358,25 @@ export const intervals: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard('counted', 'How is an interval measured?', 'In half steps, from the lower note up to the higher one.'),
+		textCard(
+			'thirds-in-c',
+			'In C major, why is C to E a major third but D to F a minor third?',
+			'C to E is four half steps. D to F is only three, because it passes the half step from E to F.'
+		),
+		{
+			slug: 'b-string',
+			instrument: 'guitar',
+			front: [{ text: 'Why does an interval shape move up a fret when it crosses onto the B string?' }],
+			back: [
+				{
+					text: 'The G and B strings are a major third apart, one half step less than a fourth. So the second note sits one fret higher than on every other pair.'
+				},
+				intervalFigure(NECK_INTERVALS[1])
+			]
+		}
+	],
 	sources: [SOURCES.intervals, SOURCES.fretboardIntervals, SOURCES.standardTuning],
 	drills: [
 		...INTERVAL_EAR_DRILLS,
@@ -600,6 +619,34 @@ export const noteNames: Concept = written({
 				{
 					text: 'In the octave drills, find the note on string 6 or 5 first, then move it up with the octave shape. Do not count frets from the open string.'
 				}
+			]
+		}
+	],
+	cards: [
+		textCard(
+			'naturals',
+			'What are the seven natural notes?',
+			'A, B, C, D, E, F and G. After G the alphabet starts again at A.'
+		),
+		textCard(
+			'half-step-neighbors',
+			'Which neighboring natural notes are only a half step apart?',
+			'E and F, and B and C. Every other pair has a sharp or flat between them.'
+		),
+		textCard(
+			'octave',
+			'What do two notes an octave apart share?',
+			'Their name. The next C above a C is an octave higher, twelve half steps up.'
+		),
+		{
+			slug: 'octave-shape',
+			instrument: 'guitar',
+			front: [{ text: 'On the neck, where is the octave of a note on string 6 or 5?' }],
+			back: [
+				{
+					text: 'Skip a string and go two frets higher. From string 4 or 3, go three frets higher, because the shape crosses the B string.'
+				},
+				LOW_OCTAVES
 			]
 		}
 	],
@@ -1925,6 +1972,23 @@ export const thirdsAndSixths: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'order',
+			'In a major scale played in thirds, which thirds are major and which minor?',
+			'Major, minor, minor, major, major, minor, minor.'
+		),
+		textCard(
+			'chords',
+			'Why do the thirds of a major scale follow the order of the key’s chords?',
+			'Each third is the bottom of the chord built on its lower note.'
+		),
+		textCard(
+			'turned-over',
+			'Turn a major third over. What interval is it now?',
+			'A minor sixth. A minor third turned over is a major sixth.'
+		)
 	],
 	sources: [SOURCES.intervals, SOURCES.inversion, SOURCES.thirdsAndSixths, SOURCES.diatonicThirds],
 	drills: [
