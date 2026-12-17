@@ -19,9 +19,10 @@
 	import { formatScore } from '#lib/describe.js';
 	import { isFigure } from '#lib/figures.js';
 	import { headingSlug, textParts } from '#lib/lesson-text.js';
-	import type { Section } from '#lib/lessons/types.js';
+	import type { LessonDrill, Section } from '#lib/lessons/types.js';
 	import { type LookupLink, lookupLink, type LookupPage } from '#lib/lookup-concepts.js';
 	import { practice } from '#lib/practice.svelte.js';
+	import { libraryHref } from '#lib/search/hrefs.js';
 	import { bestScore, setInstrument } from '#lib/progress.js';
 	import type { PageProps } from './$types';
 
@@ -52,6 +53,13 @@
 		practice.update((saved) => setInstrument(saved, instrument));
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved; only the search is added
 		void replaceState(`${conceptHref(concept)}?on=${instrument}`, page.state);
+	};
+
+	/** A drill row's tempo and best score, such as "60 bpm, best 82%". An ear drill has no tempo. */
+	const meta = (drill: LessonDrill, best: number | null, byEar: boolean) => {
+		const score = best === null ? 'no best score yet' : `best ${formatScore(best)}`;
+		const text = [byEar ? '' : `${drill.bpm} bpm`, practice.ready ? score : ''].filter(Boolean).join(', ');
+		return text.charAt(0).toUpperCase() + text.slice(1);
 	};
 
 	const conceptHref = (target: Concept) => resolve('/(app)/concepts/[id]', { id: target.id });
@@ -110,13 +118,32 @@
 	{/if}
 {/snippet}
 
-<main class:rail={drills.length > 0}>
+{#snippet drillList(list: readonly LessonDrill[], byEar = false)}
+	<ul class="drills" aria-labelledby={byEar ? 'by-ear' : undefined}>
+		{#each list as drill (drill.id)}
+			{@const best = bestScore(practice.data, drill.id)}
+			<li>
+				<span class="title">{drill.title}</span>
+				<span class="meta">{meta(drill, best, byEar)}</span>
+				<span class="actions">
+					<SaveButton drillId={drill.id} />
+					<LinkButton href={resolve(`/(app)/play?drill=${drill.id}`)}>Start</LinkButton>
+				</span>
+			</li>
+		{/each}
+	</ul>
+{/snippet}
+
+<main class:rail={drills.length > 0 || concept.ear.length > 0}>
 	<div class="text">
 		<header>
 			<h1>{concept.title}</h1>
 			{#if concept.aka.length > 0}<p class="aka">Also called {concept.aka.join(', ')}</p>{/if}
 			<ul class="tags" aria-label="Tags">
-				{#each concept.tags as tag (tag)}<li>{tagName(tag)}</li>{/each}
+				{#each concept.tags as tag (tag)}
+					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved in libraryHref -->
+					<li><a href={libraryHref({ q: '', tag })}>{tagName(tag)}</a></li>
+				{/each}
 			</ul>
 		</header>
 
@@ -138,26 +165,14 @@
 		{/if}
 	</div>
 
-	{#if drills.length > 0}
+	{#if drills.length > 0 || concept.ear.length > 0}
 		<aside aria-labelledby="drills">
 			<h2 id="drills">Drills</h2>
-			<ul class="drills">
-				{#each drills as drill (drill.id)}
-					{@const best = bestScore(practice.data, drill.id)}
-					<li>
-						<span class="title">{drill.title}</span>
-						<span class="meta">
-							{drill.bpm} bpm{#if practice.ready}, {best === null
-									? 'no best score yet'
-									: `best ${formatScore(best)}`}{/if}
-						</span>
-						<span class="actions">
-							<SaveButton drillId={drill.id} />
-							<LinkButton href={resolve(`/(app)/play?drill=${drill.id}`)}>Start</LinkButton>
-						</span>
-					</li>
-				{/each}
-			</ul>
+			{#if drills.length > 0}{@render drillList(drills)}{/if}
+			{#if concept.ear.length > 0}
+				<h3 id="by-ear">By ear</h3>
+				{@render drillList(concept.ear, true)}
+			{/if}
 		</aside>
 	{/if}
 
@@ -250,12 +265,27 @@
 		list-style: none;
 	}
 
-	.tags li {
+	.tags a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 1.5rem;
 		padding: 0.125rem 0.5rem;
-		border: 1px solid var(--fc-line);
+		border: 1px solid var(--fc-edge);
 		border-radius: var(--fc-radius);
 		font-size: var(--fc-text-sm);
 		color: var(--fc-muted);
+		text-decoration: none;
+		transition: color var(--fc-fast) var(--fc-ease);
+	}
+
+	.tags a:hover {
+		color: var(--fc-fg);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.tags a {
+			transition: none;
+		}
 	}
 
 	a {
@@ -299,6 +329,12 @@
 	aside h2 {
 		margin: 0;
 		font-size: 1.0625rem;
+	}
+
+	aside h3 {
+		margin: var(--fc-space-3) 0 0;
+		font-size: 0.9375rem;
+		font-weight: 500;
 	}
 
 	.drills {

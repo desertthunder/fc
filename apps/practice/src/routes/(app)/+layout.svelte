@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { RingMark } from '@fc/ui';
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import SiteFooter from '#lib/components/SiteFooter.svelte';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import { practice } from '#lib/practice.svelte.js';
 	import type { LayoutProps } from './$types';
 
@@ -15,35 +14,10 @@
 		inBrowser = true;
 		practice.load();
 	});
-
-	const sections = [
-		{ name: 'Lessons', href: resolve('/(app)/lessons') },
-		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
-		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
-		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
-		{ name: 'Saved', href: resolve('/(app)/saved') }
-	];
-	const isCurrent = ({ href }: { href: string }) =>
-		page.url.pathname === href || page.url.pathname.startsWith(`${href}/`);
 </script>
 
 <div class="app">
-	<header>
-		<a class="brand" href={resolve('/(app)/lessons')}>
-			<span class="mark"><RingMark /></span>
-			<span class="name">practice</span>
-		</a>
-		<nav aria-label="Sections">
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- every href in `sections` is resolved above -->
-			{#each sections as section (section.href)}
-				<a href={section.href} aria-current={isCurrent(section) ? 'page' : undefined}>{section.name}</a>
-			{/each}
-			<!-- eslint-enable svelte/no-navigation-without-resolve -->
-		</nav>
-		<a class="about" href={resolve('/')}>About</a>
-		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site -->
-		<a class="home" href="https://functionalcomposer.dev">home</a>
-	</header>
+	<SiteHeader search={page.route.id !== '/(app)/library'} />
 
 	{#if practice.ready && !practice.saved}
 		<p class="warning" role="status">
@@ -64,75 +38,6 @@
 		min-height: 100dvh;
 	}
 
-	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--fc-space-2) var(--fc-space-6);
-		padding: var(--fc-space-3) var(--fc-space-8);
-		border-bottom: 1px solid var(--fc-line);
-		/* Named so it holds still while the page under it changes. */
-		view-transition-name: app-header;
-	}
-
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: var(--fc-space-2);
-		color: var(--fc-fg);
-		text-decoration: none;
-	}
-
-	.mark {
-		width: 1.75rem;
-	}
-
-	.name {
-		font: 500 1.375rem / 1 var(--fc-font-title);
-	}
-
-	nav {
-		display: flex;
-		flex: 1 1 auto;
-		flex-wrap: wrap;
-		gap: var(--fc-space-1);
-	}
-
-	nav a {
-		display: inline-flex;
-		align-items: center;
-		height: var(--fc-control);
-		padding: 0 var(--fc-space-3);
-		border: 1px solid transparent;
-		border-radius: var(--fc-radius);
-		color: var(--fc-muted);
-		font-size: var(--fc-text-sm);
-		text-decoration: none;
-		transition:
-			color var(--fc-fast) var(--fc-ease),
-			border-color var(--fc-fast) var(--fc-ease);
-	}
-
-	nav a:hover {
-		color: var(--fc-fg);
-	}
-
-	nav a[aria-current='page'] {
-		border-color: var(--fc-accent);
-		background: var(--fc-raised);
-		color: var(--fc-fg);
-	}
-
-	.about {
-		color: var(--fc-muted);
-		font-size: var(--fc-text-sm);
-	}
-
-	.home {
-		color: var(--fc-muted);
-		font: var(--fc-text-sm) var(--fc-font-mono);
-	}
-
 	.warning {
 		margin: 0;
 		padding: var(--fc-space-3) var(--fc-space-8);
@@ -142,13 +47,8 @@
 	}
 
 	@media (max-width: 40rem) {
-		header,
 		.warning {
 			padding-inline: var(--fc-space-4);
-		}
-
-		.home {
-			display: none;
 		}
 	}
 </style>

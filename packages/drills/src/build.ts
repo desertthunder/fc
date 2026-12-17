@@ -19,7 +19,10 @@ import {
 	PATTERNS,
 	pitchClass,
 	progressionChords,
+	hitSteps,
+	METERS,
 	RHYTHMS,
+	rhythmMeter,
 	rhythmSteps,
 	romanNumeral,
 	SCALES,
@@ -71,12 +74,31 @@ const CHANGES_REPEATS = 2;
 /** The highest fret a tab drill may use on each instrument. */
 export const NECK_FRETS: Readonly<Record<StringedInstrument, number>> = { guitar: 22, ukulele: 15 };
 
-const FOOT_STEPS: Readonly<Record<FootName, readonly number[]>> = {
-	all: [0, 4, 8, 12],
-	oneAndThree: [0, 8],
-	twoAndFour: [4, 12],
+/** The beats the foot taps in 4/4. */
+const FOOT_BEATS: Readonly<Record<FootName, readonly number[]>> = {
+	all: [0, 1, 2, 3],
+	oneAndThree: [0, 2],
+	twoAndFour: [1, 3],
 	none: []
 };
+
+/** The beats the foot taps in a rhythm drill's bar. */
+const footBeats = (settings: RhythmDrillSettings): number[] => {
+	const foot = settings.foot ?? 'all';
+	const { meter, beats, groups } = rhythmMeter(RHYTHMS[settings.rhythm]);
+	if (meter === '4/4' || foot === 'none') return [...FOOT_BEATS[foot]];
+	if (foot !== 'all') throw new RangeError(`The foot taps ${foot} only in 4/4, not ${meter}`);
+	if (!METERS[meter].eighths) return Array.from({ length: beats }, (_, beat) => beat);
+	return groupStarts(groups);
+};
+
+/**
+ * The beat each group of a bar starts on, from 0.
+ *
+ * @example groupStarts([2, 2, 3]) // [0, 2, 4]
+ */
+export const groupStarts = (groups: readonly number[]): number[] =>
+	groups.slice(0, -1).reduce((starts, group) => [...starts, starts.at(-1)! + group], [0]);
 
 const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 	const { key, scale } = settings;
@@ -497,31 +519,38 @@ const findEvents = (settings: FindDrillSettings): DrillEvent[] => {
 
 const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
 	const rhythm = RHYTHMS[settings.rhythm];
-	const stepsPerBar = rhythm.stepsPerBar ?? 16;
-	const stepLength = BEATS_PER_BAR / stepsPerBar;
+	const { split, stepsPerBar } = rhythmMeter(rhythm);
+	const stepLength = 1 / split;
 	const hits = rhythmSteps(rhythm).filter((step) => step.hit);
-	const sixteenths = stepsPerBar === 16 && usesSixteenths(rhythm.pattern);
+	const lefts = rhythm.left ? hitSteps(rhythm.left) : [];
+	const sixteenths = split === 4 && usesSixteenths(rhythm.pattern);
 	// Down strokes fall on the eighth notes when the pattern uses sixteenths, and on the beat when it does not.
-	const isDown = (step: number) => (sixteenths ? step % 2 === 0 : step % (stepsPerBar / BEATS_PER_BAR) === 0);
-	// A two-bar pattern is played twice and a one-bar pattern four times, so every rhythm drill is the same length.
+	const isDown = (step: number) => (sixteenths ? step % 2 === 0 : step % split === 0);
+	// A two-bar pattern is played twice and a one-bar pattern four times, so every rhythm drill is four bars long.
 	const repeats = Math.max(1, Math.round((RHYTHM_BARS * stepsPerBar) / rhythm.pattern.length));
 	let strokes = 0;
 
-	return Array.from({ length: repeats }, (_, repeat) =>
-		hits.map((hit): DrillEvent => {
-			const step = hit.index % stepsPerBar;
-			// Without a written sticking the hands alternate, carrying on across the bar line.
-			const hand = hit.hand ?? (strokes++ % 2 === 0 ? 'R' : 'L');
-			return {
-				beat: (repeat * rhythm.pattern.length + hit.index) * stepLength,
-				duration: stepLength,
-				midi: [],
-				pitchClasses: [],
-				label: isDown(step) ? 'D' : 'U',
-				hit: { step, hand, accent: hit.accent, ...(hit.grace ? { grace: hit.grace } : {}) }
-			};
+	const event = (index: number, repeat: number, hit: DrillEvent['hit'] & {}): DrillEvent => ({
+		beat: (repeat * rhythm.pattern.length + index) * stepLength,
+		duration: stepLength,
+		midi: [],
+		pitchClasses: [],
+		label: isDown(hit.step) ? 'D' : 'U',
+		hit
+	});
+	return Array.from({ length: repeats }, (_, repeat) => [
+		// In a polyrhythm the left hand has its own pattern, and comes first when both hands play together.
+		...lefts.map((index) => event(index, repeat, { step: index % stepsPerBar, hand: 'L', accent: false })),
+		...hits.map((hit) => {
+			// Without a written sticking the hands alternate, carrying on across the bar line. A polyrhythm's
+			// pattern is all right hand.
+			const hand = hit.hand ?? (rhythm.left ? 'R' : strokes++ % 2 === 0 ? 'R' : 'L');
+			const { accent, grace } = hit;
+			return event(hit.index, repeat, { step: hit.index % stepsPerBar, hand, accent, ...(grace ? { grace } : {}) });
 		})
-	).flat();
+	])
+		.flat()
+		.sort((a, b) => a.beat - b.beat);
 };
 
 /**
@@ -537,6 +566,9 @@ const rhythmEvents = (settings: RhythmDrillSettings): DrillEvent[] => {
  * A `left` setting adds a left hand, whose notes are always below the right hand's at the same moment: the scale an
  * octave lower, note for note, or a root or pedal note held under each chord. `left: 'alone'` gives a scale drill to
  * the left hand, an octave lower.
+ *
+ * Rhythm drills repeat their pattern for four bars of its meter, and their beats are its counted beats: quarter notes
+ * in x/4 and eighth notes in x/8. A polyrhythm's left hand plays its own pattern alongside the right.
  *
  * An ear drill asks questions instead of playing timed events: build it with `buildEarDrill`.
  *
@@ -570,19 +602,27 @@ export const buildDrill = (settings: DrillSettings): Drill => {
 						: noteNames(settings.key, parentIntervals(settings.scale));
 	const events = withLeftHand(settings, right, names);
 
+	const meter =
+		settings.type === 'rhythm'
+			? rhythmMeter(RHYTHMS[settings.rhythm])
+			: { meter: '4/4' as const, beats: BEATS_PER_BAR, groups: [BEATS_PER_BAR], stepsPerBar: 16 };
 	const end = Math.max(...events.map((event) => event.beat + event.duration));
+	// Two hits at once, as both hands start a polyrhythm, are no gap.
 	const gaps = drillHands({ events }).flatMap((hand) => {
 		const played = events.filter((event) => (event.hand ?? 'R') === hand);
-		return played.slice(1).map((event, i) => event.beat - played[i].beat);
+		return played.slice(1).flatMap((event, i) => (event.beat > played[i].beat ? [event.beat - played[i].beat] : []));
 	});
 	return {
 		settings,
 		names,
 		events,
-		totalBeats: Math.ceil(end / BEATS_PER_BAR) * BEATS_PER_BAR,
+		totalBeats: Math.ceil(end / meter.beats) * meter.beats,
 		minGap: Math.min(BEATS_PER_BAR, ...gaps),
-		foot: settings.type === 'rhythm' ? [...FOOT_STEPS[settings.foot ?? 'all']] : [],
-		stepsPerBar: settings.type === 'rhythm' ? (RHYTHMS[settings.rhythm].stepsPerBar ?? 16) : 16
+		foot: settings.type === 'rhythm' ? footBeats(settings) : [],
+		meter: meter.meter,
+		beatsPerBar: meter.beats,
+		groups: [...meter.groups],
+		stepsPerBar: meter.stepsPerBar
 	};
 };
 

@@ -117,6 +117,11 @@ const gradeNotes = (drill: Pick<Drill, 'events' | 'minGap'>, beats: Timed[], msP
 		drill.events.forEach((event, i) => {
 			if (Math.abs(note.beat - event.beat) < Math.abs(note.beat - drill.events[nearest].beat)) nearest = i;
 		});
+		// When two events fall together, as both hands do at the start of a polyrhythm, a second note takes the other.
+		const together = drill.events.findIndex(
+			(event, i) => event.beat === drill.events[nearest].beat && events[i].status === 'missed'
+		);
+		if (together >= 0) nearest = together;
 		const event = drill.events[nearest];
 		if (Math.abs(note.beat - event.beat) > window || events[nearest].status !== 'missed') {
 			extra++;
@@ -169,7 +174,7 @@ const scoreOf = (events: readonly EventResult[]): number =>
 /**
  * Compare what was played with what the drill expected.
  *
- * Any octave counts. In chord drills the notes of a chord can arrive in any order and inversion; stray notes inside
+ * Any octave counts. Two hits at the same beat, as both hands play together in a polyrhythm, each need a note. In chord drills the notes of a chord can arrive in any order and inversion; stray notes inside
  * a bar make it wrong, and its timing is taken from the first note. Extra notes are only counted in scale, tab and
  * rhythm drills.
  *

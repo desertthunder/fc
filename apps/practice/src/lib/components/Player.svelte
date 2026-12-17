@@ -24,6 +24,7 @@
 		eventAtBeat,
 		footSteps,
 		gridBars,
+		type GridRow,
 		stepAtBeat,
 		takeAdvice,
 		timingLabel
@@ -57,6 +58,7 @@
 				: settings
 		)
 	);
+	const HAND_NAMES = { L: 'left hand', R: 'right hand' } as const;
 	const isRhythm = settings.type === 'rhythm';
 	const isChords = isChordDrill(settings);
 	const isFind = settings.type === 'find';
@@ -120,7 +122,7 @@
 			position.phase === 'count-in'
 				? `Count in ${position.count}`
 				: position.phase === 'playing'
-					? `Bar ${position.bar + 1}, beat ${Math.floor(now % 4) + 1}`
+					? `Bar ${position.bar + 1}, beat ${Math.floor(now % built.beatsPerBar) + 1}`
 					: 'Last notes';
 		frame = requestAnimationFrame(tick);
 	};
@@ -145,7 +147,7 @@
 			bpm,
 			metronome,
 			guide,
-			countIn: countIn ? 4 : 0,
+			countIn: countIn ? built.beatsPerBar : 0,
 			...(part ? { strings: part.midi, strums: part.strokes } : {})
 		});
 		if (!playback) {
@@ -281,9 +283,9 @@
 	const labels = $derived(
 		isChords || !built.events[current] ? {} : { [built.events[current].midi[0]]: built.events[current].label }
 	);
-	const gridNotes = (bar: number) => {
+	const gridNotes = (row: GridRow) => {
 		const out: Record<number, string> = {};
-		for (const [step, index] of Object.entries(grid[bar].eventAt)) {
+		for (const [step, index] of Object.entries(row.eventAt)) {
 			const graded = shown(index);
 			if (graded) out[Number(step)] = timingLabel(graded);
 		}
@@ -376,12 +378,19 @@
 				{#each grid as bar, b (b)}
 					<div class="grid-bar" hidden={!allBars && b !== barShown}>
 						<span class="bar-name">Bar {b + 1} of {grid.length}</span>
-						<BeatGrid
-							label="Bar {b + 1}"
-							steps={bar.steps}
-							current={cursor?.bar === b ? cursor.step : null}
-							{foot}
-							notes={gridNotes(b)} />
+						{#each bar.rows as row (row.hand)}
+							<div class="grid-row">
+								{#if row.hand}<span class="hand {row.hand === 'L' ? 'left' : 'right'}">{row.hand}</span>{/if}
+								<BeatGrid
+									label={row.hand ? `Bar ${b + 1}, ${HAND_NAMES[row.hand]}` : `Bar ${b + 1}`}
+									steps={row.steps}
+									beats={built.beatsPerBar}
+									groups={built.groups}
+									current={cursor?.bar === b ? cursor.step : null}
+									{foot}
+									notes={gridNotes(row)} />
+							</div>
+						{/each}
 					</div>
 				{/each}
 			</div>
@@ -732,6 +741,32 @@
 
 	.grid-bar[hidden] {
 		display: none;
+	}
+
+	.grid-row {
+		display: flex;
+		align-items: center;
+		gap: var(--fc-space-2);
+	}
+
+	.grid-row > :global(ol) {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	.hand {
+		min-width: 1.5rem;
+		font-family: var(--fc-font-ui);
+		font-weight: 600;
+		text-align: center;
+	}
+
+	.hand.left {
+		color: var(--fc-purple);
+	}
+
+	.hand.right {
+		color: var(--fc-cyan);
 	}
 
 	.grid-bar,

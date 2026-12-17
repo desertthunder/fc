@@ -3,11 +3,11 @@ import { navDirection, pageDepth } from './motion';
 
 describe('pageDepth', () => {
 	it('orders the landing page, sections, a concept and the player', () => {
-		expect(['/', '/saved', '/lessons', '/concepts/modes', '/play'].map(pageDepth)).toEqual([0, 1, 1, 2, 3]);
+		expect(['/', '/saved', '/library', '/concepts/modes', '/play'].map(pageDepth)).toEqual([0, 1, 1, 2, 3]);
 	});
 
 	it('ignores a trailing slash', () => {
-		expect(pageDepth('/lessons/')).toBe(1);
+		expect(pageDepth('/library/')).toBe(1);
 		expect(pageDepth('/concepts/modes/')).toBe(2);
 	});
 });
@@ -21,11 +21,11 @@ describe('navDirection', () => {
 
 	it('goes back out again', () => {
 		expect(navDirection('/play', '/saved')).toBe('back');
-		expect(navDirection('/concepts/modes', '/lessons')).toBe('back');
+		expect(navDirection('/concepts/modes', '/library')).toBe('back');
 	});
 
 	it('treats pages at the same depth, and one drill to the next, as the same', () => {
-		expect(navDirection('/saved', '/lessons')).toBe('same');
+		expect(navDirection('/saved', '/library')).toBe('same');
 		expect(navDirection('/play', '/play')).toBe('same');
 	});
 });

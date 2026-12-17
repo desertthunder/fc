@@ -1,5 +1,5 @@
 import type { DrillSettings } from '@fc/drills';
-import type { FretDot, FretHarmonic, FretSpan, TabBar } from '@fc/ui';
+import type { Clef, FretDot, FretHarmonic, FretSpan, StaffChord, TabBar } from '@fc/ui';
 import type { Instrument } from '../progress';
 
 /** Something a lesson's text relies on. Every source has been opened and read. */
@@ -103,6 +103,16 @@ export type KeyboardFigure = FigureText & {
 	notes: readonly KeyboardNote[];
 };
 
+/** Notes on a staff: a treble clef, a bass clef or both as a grand staff, with an optional key signature. */
+export type StaffFigure = FigureText & {
+	kind: 'staff';
+	clef: Clef;
+	/** How many sharps (above 0) or flats (below 0) the key signature has, up to seven. Defaults to none. */
+	key?: number;
+	/** Whole notes or chords from left to right, such as `{ pitches: ['C4'], name: 'Middle C' }`. */
+	notes: readonly StaffChord[];
+};
+
 /** One step of an example: a note, a chord, a drum hit or a rest. */
 export type ExampleStep = {
 	/** How long the step lasts, in beats. */
@@ -161,7 +171,14 @@ export type RhythmFigure = FigureText & {
 
 /** A picture, a table or an example between a section's paragraphs. */
 export type Figure =
-	ChordsFigure | FretboardFigure | KeyboardFigure | TabFigure | TableFigure | ExampleFigure | RhythmFigure;
+	| ChordsFigure
+	| FretboardFigure
+	| KeyboardFigure
+	| StaffFigure
+	| TabFigure
+	| TableFigure
+	| ExampleFigure
+	| RhythmFigure;
 
 /** A paragraph or a figure, in the order they are read. */
 export type Block = Paragraph | Figure;
@@ -180,7 +197,7 @@ export type LessonDrill = {
 	/** One or two sentences on what to listen or watch for. */
 	note: string;
 	instrument: Instrument;
-	/** Suggested tempo. */
+	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
 };

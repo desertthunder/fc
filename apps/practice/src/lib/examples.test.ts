@@ -1,6 +1,6 @@
 import { type AudioEngine, GUITAR_LOWEST, STRUM_SPREAD } from '@fc/audio';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { EXAMPLE_BPM, exampleRange, planExample, startExample } from './examples';
+import { EXAMPLE_BPM, exampleRange, planEar, planExample, startExample } from './examples';
 import type { ExampleFigure } from './lessons/types';
 
 const melody: ExampleFigure = {
@@ -72,6 +72,34 @@ describe('planExample', () => {
 				{ kind: 'hit', time: 0 },
 				{ kind: 'hit', time: 2 * beat }
 			]);
+	});
+});
+
+describe('planEar', () => {
+	const fifth = [
+		{ time: 0, duration: 0.9, midi: [55] },
+		{ time: 1, duration: 1.6, midi: [62] }
+	];
+	const chord = [{ time: 0, duration: 1.6, midi: [64, 60, 67] }];
+
+	it('plays the question on the piano for keys and pad, at the times it gives, and rings out after the last', () => {
+		for (const instrument of ['keys', 'pad'] as const) {
+			const { sounds, length } = planEar(fifth, instrument);
+			expect(sounds).toEqual([
+				{ kind: 'note', time: 0, midi: 55, duration: 0.9, voice: 'piano', level: 0.22 },
+				{ kind: 'note', time: 1, midi: 62, duration: 1.6, voice: 'piano', level: 0.22 }
+			]);
+			expect(length).toBeCloseTo(3.4, 10);
+		}
+	});
+
+	it('strums a chord on guitar from its lowest note', () => {
+		const { sounds } = planEar(chord, 'guitar');
+		expect(sounds.map((sound) => sound.kind === 'note' && [sound.midi, sound.time, sound.voice])).toEqual([
+			[60, 0, 'guitar'],
+			[64, STRUM_SPREAD, 'guitar'],
+			[67, 2 * STRUM_SPREAD, 'guitar']
+		]);
 	});
 });
 

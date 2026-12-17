@@ -22,6 +22,8 @@
 		steps: readonly BeatStep[];
 		/** Beats shown. Defaults to 4, a whole bar. */
 		beats?: number;
+		/** Beats in each group of the bar, such as `[3, 3]` in 6/8. A line sets each group after the first apart. */
+		groups?: readonly number[];
 		/** The number counted on the first beat shown. Set it when a bar is split over two rows. Defaults to 1. */
 		firstBeat?: number;
 		/** The step being played now. */
@@ -38,6 +40,7 @@
 		label = 'One bar',
 		steps,
 		beats = 4,
+		groups = [],
 		firstBeat = 1,
 		current = null,
 		foot = [],
@@ -46,6 +49,10 @@
 	}: Props = $props();
 
 	const perBeat = $derived(Math.max(1, Math.round(steps.length / beats)));
+	/** The steps that start a group after the first. */
+	const groupSteps = $derived(
+		groups.slice(0, -1).reduce<number[]>((starts, group) => [...starts, (starts.at(-1) ?? 0) + group * perBeat], [])
+	);
 	const count = (index: number) =>
 		index % perBeat === 0
 			? String(Math.floor(index / perBeat) + firstBeat)
@@ -76,6 +83,7 @@
 			class:accented={step.hit && step.accent}
 			class:now={index === current}
 			class:beat={index % perBeat === 0 && index > 0}
+			class:group={groupSteps.includes(index)}
 			aria-label={describe(step, index)}
 			aria-current={index === current ? 'step' : undefined}>
 			<span class="count" aria-hidden="true">{count(index)}</span>
@@ -117,6 +125,13 @@
 	/* A little air before each beat, so the bar reads in groups. */
 	.beat {
 		margin-left: var(--fc-space-2);
+	}
+
+	/* A group starts after a wider gap and a line, so 6/8 reads as two groups of three. */
+	.group {
+		margin-left: var(--fc-space-3);
+		padding-left: var(--fc-space-2);
+		border-left: 1px solid var(--fc-line);
 	}
 
 	.right {

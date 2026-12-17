@@ -18,6 +18,8 @@
 	const flamTap = bar('RRLLRRLLRRLLRRLL', '>.>.>.>.>.>.>.>.', 'f.f.f.f.f.f.f.f.');
 	const dragTap = bar('R.L.L.R.R.L.L.R.', '..>...>...>...>.', 'd...d...d...d...');
 	const tresillo = bar('x..x..x.x..x..x.');
+	const sixEight = bar('xxxxxx', '>..>..');
+	const sevenEight = bar('xxxxxxx', '>.>.>..');
 	const timings = { 0: '+6', 1: '−9', 2: '+4', 3: '+11', 4: '−3', 5: '+19', 6: 'now' };
 </script>
 
@@ -33,6 +35,15 @@
 	{#snippet template()}
 		<div class="box">
 			<BeatGrid label="Double paradiddle" steps={doubleParadiddle} current={3} foot={[0, 6]} />
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Grouped eighth-note bars">
+	{#snippet template()}
+		<div class="box">
+			<BeatGrid label="6/8" steps={sixEight} beats={6} groups={[3, 3]} foot={[0, 3]} />
+			<BeatGrid label="7/8" steps={sevenEight} beats={7} groups={[2, 2, 3]} foot={[0, 2, 4]} />
 		</div>
 	{/snippet}
 </Story>

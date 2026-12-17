@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import EarPlayer from '#lib/components/EarPlayer.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import { conceptOfDrill } from '#lib/concepts/index.js';
 	import { findDrill } from '#lib/lessons/index.js';
@@ -24,12 +25,16 @@
 {#if drill && concept}
 	<!-- A new drill gets a new player, so a take, its tempo and its listeners never carry over. -->
 	{#key drill.id}
-		<Player {drill} {concept} />
+		{#if drill.settings.type === 'ear'}
+			<EarPlayer {drill} {concept} />
+		{:else}
+			<Player {drill} {concept} />
+		{/if}
 	{/key}
 {:else if looked}
 	<main>
 		<h1>No drill here</h1>
-		<p>This address does not name a drill. <a href={resolve('/(app)/lessons')}>Pick one from Lessons.</a></p>
+		<p>This address does not name a drill. <a href={resolve('/(app)/library')}>Pick one from the Library.</a></p>
 	</main>
 {/if}
 

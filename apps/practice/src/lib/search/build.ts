@@ -72,7 +72,10 @@ const blockText = (block: Block): string[] =>
 				'note' in block ? (block.note ?? '') : ''
 			].filter(Boolean);
 
-/** Every entry for one concept: names and summary, then each section and drill of the idea and of each part. */
+/**
+ * Every entry for one concept: names and summary, then each section and drill of the idea and of each part, then the
+ * ear drills, which belong to no part.
+ */
 const conceptDocs = (concept: Concept): Omit<SearchDoc, 'id'>[] => {
 	const section = (part: Section, instrument?: PartInstrument) => ({
 		concept: concept.id,
@@ -91,7 +94,8 @@ const conceptDocs = (concept: Concept): Omit<SearchDoc, 'id'>[] => {
 				drill: drill.title,
 				body: drill.note
 			}))
-		])
+		]),
+		...concept.ear.map((drill) => ({ concept: concept.id, drill: drill.title, body: drill.note }))
 	];
 };
 

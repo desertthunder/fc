@@ -31,22 +31,39 @@ describe('gridBars', () => {
 	it('lays a paradiddle out as sixteen strokes a bar with its sticking', () => {
 		const bars = gridBars(paradiddle);
 		expect(bars).toHaveLength(4);
-		expect(bars[0].steps.map((step) => step.hand).join('')).toBe('RLRRLRLLRLRRLRLL');
-		expect(bars[0].steps[0].accent).toBe(true);
-		expect(bars[1].eventAt[0]).toBe(16);
+		expect(bars[0].rows).toHaveLength(1);
+		expect(bars[0].rows[0].steps.map((step) => step.hand).join('')).toBe('RLRRLRLLRLRRLRLL');
+		expect(bars[0].rows[0].steps[0].accent).toBe(true);
+		expect(bars[1].rows[0].eventAt[0]).toBe(16);
 	});
 
 	it('keeps triplet bars at twelve steps', () => {
-		expect(gridBars(triplets)[0].steps).toHaveLength(12);
+		expect(gridBars(triplets)[0].rows[0].steps).toHaveLength(12);
 	});
 
 	it('marks rests and points every hit at its event', () => {
 		const bars = gridBars(twoBars);
-		const hits = bars.flatMap((bar) => bar.steps.filter((step) => step.hit));
+		const hits = bars.flatMap((bar) => bar.rows[0].steps.filter((step) => step.hit));
 		expect(hits).toHaveLength(twoBars.events.length);
-		expect(bars.flatMap((bar) => Object.values(bar.eventAt)).sort((a, b) => a - b)).toEqual(
+		expect(bars.flatMap((bar) => Object.values(bar.rows[0].eventAt)).sort((a, b) => a - b)).toEqual(
 			twoBars.events.map((_, i) => i)
 		);
+	});
+
+	it('lays a bar of 6/8 out in six steps', () => {
+		const bars = gridBars(buildDrill({ type: 'rhythm', rhythm: 'sixEight' }));
+		expect(bars).toHaveLength(4);
+		expect(bars[0].rows[0].steps).toHaveLength(6);
+		expect(bars[1].rows[0].eventAt[0]).toBe(6);
+	});
+
+	it('gives each hand of a polyrhythm its own row, left first', () => {
+		const bars = gridBars(buildDrill({ type: 'rhythm', rhythm: 'threeAgainstTwo' }));
+		const [left, right] = bars[0].rows;
+		expect([left.hand, right.hand]).toEqual(['L', 'R']);
+		expect(left.steps.flatMap((step, i) => (step.hit ? [i] : []))).toEqual([0, 6]);
+		expect(right.steps.flatMap((step, i) => (step.hit ? [i] : []))).toEqual([0, 4, 8]);
+		expect([left.eventAt[0], right.eventAt[0]]).toEqual([0, 1]);
 	});
 });
 
@@ -54,6 +71,8 @@ describe('footSteps', () => {
 	it('keeps the foot on the beat in sixteenths and in triplets', () => {
 		expect(footSteps(paradiddle)).toEqual([0, 4, 8, 12]);
 		expect(footSteps(triplets)).toEqual([0, 3, 6, 9]);
+		expect(footSteps(buildDrill({ type: 'rhythm', rhythm: 'sixEight' }))).toEqual([0, 3]);
+		expect(footSteps(buildDrill({ type: 'rhythm', rhythm: 'waltz' }))).toEqual([0, 2, 4]);
 	});
 });
 
@@ -73,6 +92,7 @@ describe('eventAtBeat and stepAtBeat', () => {
 		expect(stepAtBeat(paradiddle, 0)).toEqual({ bar: 0, step: 0 });
 		expect(stepAtBeat(paradiddle, 5.5)).toEqual({ bar: 1, step: 6 });
 		expect(stepAtBeat(triplets, 1)).toEqual({ bar: 0, step: 3 });
+		expect(stepAtBeat(buildDrill({ type: 'rhythm', rhythm: 'sevenEight' }), 9)).toEqual({ bar: 1, step: 2 });
 		expect(stepAtBeat(paradiddle, -0.5)).toBeNull();
 		expect(stepAtBeat(paradiddle, paradiddle.totalBeats)).toBeNull();
 	});

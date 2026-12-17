@@ -132,6 +132,15 @@ describe('sounds', () => {
 		]);
 	});
 
+	it('plays an accented click between the strong click and a beat', () => {
+		const { engine, fake } = setup();
+		engine.unlock();
+		engine.click({ time: 1, accent: true });
+		const [accent] = fake.of('oscillator');
+		expect(accent.frequency.value).toBe(1318);
+		expect(accent.connections[0].calls[0]).toEqual(['setValueAtTime', 0.12, 1]);
+	});
+
 	it('plays a hit from the shared noise burst', () => {
 		const { engine, fake } = setup();
 		engine.unlock();

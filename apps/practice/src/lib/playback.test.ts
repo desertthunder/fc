@@ -27,6 +27,23 @@ describe('planPlayback', () => {
 		expect(clicks.filter((click) => click.strong).map((click) => click.time)).toEqual([-4, 0, 4, 8, 12]);
 	});
 
+	it("counts in one bar of the drill's meter and accents the first beat of each later group", () => {
+		const six = buildDrill({ type: 'rhythm', rhythm: 'sixEight' });
+		const clicks = of(planPlayback(six, { bpm: 60, metronome: true, guide: false }), 'click');
+		expect(clicks).toHaveLength(6 + 24);
+		expect(clicks.filter((click) => click.strong).map((click) => click.time)).toEqual([-6, 0, 6, 12, 18]);
+		expect(clicks.filter((click) => click.accent).map((click) => click.time)).toEqual([-3, 3, 9, 15, 21]);
+		const seven = buildDrill({ type: 'rhythm', rhythm: 'sevenEight' });
+		const counted = of(planPlayback(seven, { bpm: 60, metronome: false, guide: false }), 'click');
+		expect(counted.map((click) => (click.strong ? 'S' : click.accent ? 'A' : '.')).join('')).toBe('S.A.A..');
+		const waltz = of(
+			planPlayback(buildDrill({ type: 'rhythm', rhythm: 'waltz' }), { bpm: 60, metronome: false, guide: false }),
+			'click'
+		);
+		expect(waltz.map((click) => click.time)).toEqual([-3, -2, -1]);
+		expect(waltz.some((click) => click.accent)).toBe(false);
+	});
+
 	it.each([40, 72, 120, 168])('spaces the clicks evenly at %i bpm', (bpm) => {
 		const times = planPlayback(scale, { bpm, metronome: true, guide: false }).map((sound) => sound.time);
 		const gaps = times.slice(1).map((time, i) => time - times[i]);

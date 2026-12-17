@@ -12,6 +12,7 @@ import {
 	removeSaved,
 	saveDrill,
 	setGuitar,
+	setClosedTopics,
 	setInstrument,
 	setStaffAboveTab,
 	type Take,
@@ -118,7 +119,7 @@ describe('setStaffAboveTab', () => {
 		const data = emptyPractice();
 		expect(data.settings.staffAboveTab).toBe(false);
 		const on = setStaffAboveTab(data, true);
-		expect(on.settings).toEqual({ instrument: 'keys', timingOffset: 0, staffAboveTab: true, guitar: DEFAULT_GUITAR });
+		expect(on.settings).toEqual({ ...data.settings, staffAboveTab: true });
 		expect(on.saved).toBe(data.saved);
 		expect(setStaffAboveTab(on, false).settings.staffAboveTab).toBe(false);
 	});
@@ -143,5 +144,15 @@ describe('setGuitar', () => {
 			leftHanded: true,
 			strokes: false
 		});
+	});
+});
+
+describe('setClosedTopics', () => {
+	it('starts with every section open and keeps each closed topic once', () => {
+		const data = emptyPractice();
+		expect(data.settings.closedTopics).toEqual([]);
+		const closed = setClosedTopics(data, ['rhythm', 'form', 'rhythm']);
+		expect(closed.settings).toEqual({ ...data.settings, closedTopics: ['rhythm', 'form'] });
+		expect(setClosedTopics(closed, []).settings.closedTopics).toEqual([]);
 	});
 });

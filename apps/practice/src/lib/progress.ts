@@ -7,6 +7,8 @@
  * A drill can be saved, and that is all: nothing is due, and playing a drill never saves or removes it.
  */
 
+import type { Tag } from './concepts/types';
+
 /** A calendar day in the person's own time zone, as `YYYY-MM-DD`. */
 export type Day = string;
 
@@ -15,7 +17,9 @@ export type Instrument = 'keys' | 'pad' | 'guitar' | 'ukulele';
 /** One play-through of a drill. */
 export type Take = {
 	drillId: string;
+	/** The instrument it was played on. For an ear drill, the one its questions sounded on. */
 	instrument: Instrument;
+	/** 0 for an ear drill, which has no tempo. */
 	bpm: number;
 	/** When it finished, in milliseconds since 1970. */
 	time: number;
@@ -31,6 +35,8 @@ export type PracticeSettings = {
 	/** Draw a treble staff above guitar tab. Off until the person switches it on. */
 	staffAboveTab: boolean;
 	guitar: GuitarSettings;
+	/** The Library's topic sections the person closed. Every section starts open. */
+	closedTopics: Tag[];
 };
 
 /** How the guitar view draws a drill. */
@@ -85,7 +91,19 @@ export const emptyPractice = (): PracticeData => ({
 	version: 3,
 	saved: [],
 	takes: [],
-	settings: { instrument: 'keys', timingOffset: 0, staffAboveTab: false, guitar: { ...DEFAULT_GUITAR } }
+	settings: {
+		instrument: 'keys',
+		timingOffset: 0,
+		staffAboveTab: false,
+		guitar: { ...DEFAULT_GUITAR },
+		closedTopics: []
+	}
+});
+
+/** Close or open the Library's sections. Topics are kept in no order and once each. */
+export const setClosedTopics = (data: PracticeData, closedTopics: readonly Tag[]): PracticeData => ({
+	...data,
+	settings: { ...data.settings, closedTopics: [...new Set(closedTopics)] }
 });
 
 /** Switch the treble staff above guitar tab on or off. */

@@ -1,14 +1,41 @@
 import { describe, expect, it } from 'vitest';
-import { hitSteps, otherHand, RHYTHMS, rhythmSteps, usesSixteenths } from './rhythms';
+import { hitSteps, METERS, otherHand, RHYTHMS, rhythmMeter, rhythmSteps, usesSixteenths } from './rhythms';
 
 describe('RHYTHMS', () => {
 	const all = Object.entries(RHYTHMS);
 
-	it('writes every pattern as whole bars of 16 or 12 steps', () => {
+	it('writes every pattern as whole bars of its meter', () => {
 		for (const [name, rhythm] of all) {
 			expect(rhythm.pattern, name).toMatch(/^[x.]+$/);
-			expect(rhythm.pattern.length % (rhythm.stepsPerBar ?? 16), name).toBe(0);
+			expect(rhythm.pattern.length % rhythmMeter(rhythm).stepsPerBar, name).toBe(0);
 		}
+	});
+
+	it('groups every bar into beats that add up to it', () => {
+		for (const [name, rhythm] of all) {
+			const { beats, groups } = rhythmMeter(rhythm);
+			expect(
+				groups.reduce((sum, group) => sum + group, 0),
+				name
+			).toBe(beats);
+		}
+	});
+
+	it('gives a polyrhythm an even division of the bar in each hand, starting together', () => {
+		for (const [name, rhythm] of all) {
+			expect(rhythm.left !== undefined, name).toBe(rhythm.family === 'polyrhythm');
+			if (!rhythm.left) continue;
+			expect(rhythm.left, name).toHaveLength(rhythm.pattern.length);
+			for (const pattern of [rhythm.pattern, rhythm.left]) {
+				const steps = hitSteps(pattern);
+				const gap = steps[1] - steps[0];
+				expect(steps[0], name).toBe(0);
+				expect(pattern.length % gap, name).toBe(0);
+				expect(steps, name).toEqual(Array.from({ length: pattern.length / gap }, (_, i) => i * gap));
+			}
+		}
+		expect(hitSteps(RHYTHMS.threeAgainstTwo.pattern)).toHaveLength(3);
+		expect(hitSteps(RHYTHMS.threeAgainstTwo.left!)).toHaveLength(2);
 	});
 
 	it('lines sticking, accents and grace notes up with the hits', () => {
@@ -70,6 +97,21 @@ describe('RHYTHMS', () => {
 		expect(RHYTHMS.doubleParadiddle.sticking).toBe('RLRLRR' + 'LRLRLL');
 		expect(RHYTHMS.paradiddleDiddle.sticking).toBe('RLRRLL' + 'RLRRLL');
 		expect(RHYTHMS.fiveStroke.sticking).toBe('RRLLR...' + 'LLRRL...');
+	});
+});
+
+describe('rhythmMeter', () => {
+	it('counts sixteenths in x/4 and eighths in x/8 unless a rhythm splits its beats', () => {
+		expect(rhythmMeter(RHYTHMS.quarters)).toEqual({ meter: '4/4', beats: 4, split: 4, stepsPerBar: 16, groups: [4] });
+		expect(rhythmMeter(RHYTHMS.doubleParadiddle).stepsPerBar).toBe(12);
+		expect(rhythmMeter(RHYTHMS.waltz)).toMatchObject({ beats: 3, split: 2, stepsPerBar: 6 });
+		expect(rhythmMeter(RHYTHMS.sixEight)).toMatchObject({ beats: 6, split: 1, groups: [3, 3] });
+	});
+
+	it("takes a rhythm's own grouping over its meter's", () => {
+		expect(rhythmMeter(RHYTHMS.sevenEight).groups).toEqual(METERS['7/8'].groups);
+		expect(rhythmMeter(RHYTHMS.sevenEightThreeTwoTwo).groups).toEqual([3, 2, 2]);
+		expect(rhythmMeter(RHYTHMS.fiveFourTwoThree).groups).toEqual([2, 3]);
 	});
 });
 

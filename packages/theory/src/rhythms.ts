@@ -1,5 +1,20 @@
 /** What kind of exercise a rhythm is. Rudiment families follow the Percussive Arts Society's four groups. */
-export type RhythmFamily = 'pattern' | 'warmup' | 'roll' | 'diddle' | 'flam' | 'drag';
+export type RhythmFamily = 'pattern' | 'warmup' | 'roll' | 'diddle' | 'flam' | 'drag' | 'polyrhythm';
+
+/** A time signature a rhythm can be in. */
+export type Meter = '4/4' | '3/4' | '5/4' | '6/8' | '7/8';
+
+/**
+ * How each meter is counted. `beats` are the counted beats of a bar: quarter notes in x/4 and eighth notes in x/8.
+ * `groups` are how the beats bunch when a rhythm does not say: 6/8 is felt as two groups of three.
+ */
+export const METERS: Readonly<Record<Meter, { beats: number; eighths: boolean; groups: readonly number[] }>> = {
+	'4/4': { beats: 4, eighths: false, groups: [4] },
+	'3/4': { beats: 3, eighths: false, groups: [3] },
+	'5/4': { beats: 5, eighths: false, groups: [3, 2] },
+	'6/8': { beats: 6, eighths: true, groups: [3, 3] },
+	'7/8': { beats: 7, eighths: true, groups: [2, 2, 3] }
+};
 
 export type Rhythm = {
 	/** Display name. Rudiments use the Percussive Arts Society's names. */
@@ -12,10 +27,22 @@ export type Rhythm = {
 	 * as long.
 	 */
 	pattern: string;
-	/** Steps in a bar: 16 for sixteenth notes, 12 for triplets. Defaults to 16. */
-	stepsPerBar?: 12 | 16;
+	/** Defaults to 4/4. */
+	meter?: Meter;
+	/**
+	 * Steps in each counted beat: 4 for sixteenths and 3 for triplets in x/4, 1 for the eighths themselves in x/8.
+	 * Defaults to 4 in x/4 and 1 in x/8.
+	 */
+	split?: number;
+	/** Counted beats in each group, adding up to a bar, such as `[2, 2, 3]` in 7/8. Defaults to the meter's. */
+	groups?: readonly number[];
 	/** Which hand plays each step, `R` or `L`, with `.` on rests. Without it the hands alternate. */
 	sticking?: string;
+	/**
+	 * The left hand's own pattern, played at the same time as `pattern`, which is then the right hand's. A polyrhythm
+	 * gives each hand an even division of the bar.
+	 */
+	left?: string;
 	/** `>` on each accented step, `.` elsewhere. */
 	accents?: string;
 	/** Grace notes played just before a step by the other hand: `f` for a flam (one), `d` for a drag (two). */
@@ -43,7 +70,20 @@ export type RhythmName =
 	| 'flamAccent'
 	| 'flamTap'
 	| 'drag'
-	| 'singleDragTap';
+	| 'singleDragTap'
+	| 'waltz'
+	| 'threeFourEighths'
+	| 'sixEight'
+	| 'sixEightLongShort'
+	| 'fiveFour'
+	| 'fiveFourTwoThree'
+	| 'sevenEight'
+	| 'sevenEightThreeTwoTwo'
+	| 'eighthTriplets'
+	| 'quarterTriplets'
+	| 'shuffle'
+	| 'threeAgainstTwo'
+	| 'fourAgainstThree';
 
 const SIXTEENTHS = 'xxxxxxxxxxxxxxxx';
 const TRIPLETS = 'xxxxxxxxxxxx';
@@ -110,7 +150,7 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		family: 'diddle',
 		pas: 17,
 		pattern: TRIPLETS,
-		stepsPerBar: 12,
+		split: 3,
 		sticking: 'RLRLRRLRLRLL',
 		accents: '>.....>.....'
 	},
@@ -119,7 +159,7 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		family: 'diddle',
 		pas: 19,
 		pattern: TRIPLETS,
-		stepsPerBar: 12,
+		split: 3,
 		sticking: 'RLRRLLRLRRLL',
 		accents: '>.....>.....'
 	},
@@ -137,7 +177,7 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		family: 'flam',
 		pas: 21,
 		pattern: TRIPLETS,
-		stepsPerBar: 12,
+		split: 3,
 		sticking: 'RLRLRLRLRLRL',
 		accents: '>..>..>..>..',
 		grace: 'f..f..f..f..'
@@ -168,7 +208,92 @@ export const RHYTHMS: Readonly<Record<RhythmName, Rhythm>> = {
 		sticking: 'R.L.L.R.R.L.L.R.',
 		accents: '..>...>...>...>.',
 		grace: 'd...d...d...d...'
+	},
+
+	waltz: { name: 'Waltz, 3/4', family: 'pattern', meter: '3/4', split: 2, pattern: 'x.x.x.', accents: '>.....' },
+	threeFourEighths: {
+		name: 'Eighth notes in 3/4',
+		family: 'pattern',
+		meter: '3/4',
+		split: 2,
+		pattern: 'xxxxxx',
+		accents: '>.....'
+	},
+	sixEight: { name: 'Eighth notes in 6/8', family: 'pattern', meter: '6/8', pattern: 'xxxxxx', accents: '>..>..' },
+	sixEightLongShort: {
+		name: 'Long short in 6/8',
+		family: 'pattern',
+		meter: '6/8',
+		pattern: 'x.xx.x',
+		accents: '>..>..'
+	},
+	fiveFour: {
+		name: '5/4, 3+2',
+		family: 'pattern',
+		meter: '5/4',
+		split: 2,
+		pattern: 'x.x.x.x.x.',
+		accents: '>.....>...'
+	},
+	fiveFourTwoThree: {
+		name: '5/4, 2+3',
+		family: 'pattern',
+		meter: '5/4',
+		split: 2,
+		groups: [2, 3],
+		pattern: 'x.x.x.x.x.',
+		accents: '>...>.....'
+	},
+	sevenEight: { name: '7/8, 2+2+3', family: 'pattern', meter: '7/8', pattern: 'xxxxxxx', accents: '>.>.>..' },
+	sevenEightThreeTwoTwo: {
+		name: '7/8, 3+2+2',
+		family: 'pattern',
+		meter: '7/8',
+		groups: [3, 2, 2],
+		pattern: 'xxxxxxx',
+		accents: '>..>.>.'
+	},
+
+	eighthTriplets: {
+		name: 'Eighth-note triplets',
+		family: 'pattern',
+		split: 3,
+		pattern: TRIPLETS,
+		accents: '>..>..>..>..'
+	},
+	quarterTriplets: {
+		name: 'Quarter-note triplets',
+		family: 'pattern',
+		split: 3,
+		pattern: 'x.x.x.x.x.x.',
+		accents: '>.....>.....'
+	},
+	shuffle: { name: 'Shuffle, long short', family: 'pattern', split: 3, pattern: 'x.xx.xx.xx.x' },
+
+	threeAgainstTwo: {
+		name: '3 against 2',
+		family: 'polyrhythm',
+		split: 3,
+		pattern: 'x...x...x...',
+		left: 'x.....x.....'
+	},
+	fourAgainstThree: {
+		name: '4 against 3',
+		family: 'polyrhythm',
+		split: 3,
+		pattern: 'x..x..x..x..',
+		left: 'x...x...x...'
 	}
+};
+
+/** A rhythm's meter, its steps in each counted beat and in a bar, and how its beats group. */
+export const rhythmMeter = (
+	rhythm: Rhythm
+): { meter: Meter; beats: number; split: number; stepsPerBar: number; groups: readonly number[] } => {
+	const meter = rhythm.meter ?? '4/4';
+	const { beats, eighths, groups } = METERS[meter];
+	const split = rhythm.split ?? (eighths ? 1 : 4);
+	return { meter, beats, split, stepsPerBar: beats * split, groups: rhythm.groups ?? groups };
 };
 
 /**

@@ -17,13 +17,13 @@
 	const saved = $derived(drillsOf(practice.data.saved));
 	const recent = $derived(drillsOf(recentDrills(practice.data)));
 
-	/** What a row says about a drill's tempo and scores. */
+	/** What a row says about a drill's tempo and scores. An ear drill has no tempo. */
 	const row = (drill: LessonDrill) => {
 		const take = lastTake(practice.data, drill.id);
 		const best = bestScore(practice.data, drill.id);
 		return {
 			concept: conceptOfDrill(drill.id),
-			bpm: take?.bpm ?? drill.bpm,
+			bpm: drill.settings.type === 'ear' ? null : (take?.bpm ?? drill.bpm),
 			last: take ? (take.score === null ? 'Played' : formatScore(take.score)) : 'Not played',
 			best: best === null ? (take ? 'Not graded' : 'None') : formatScore(best)
 		};
@@ -77,7 +77,12 @@
 				</span>
 			{/if}
 		</div>
-		<span class="cell"><span class="visually-hidden">Tempo</span> {about.bpm} bpm</span>
+		<span class="cell">
+			{#if about.bpm === null}<span class="visually-hidden">No tempo</span>{:else}<span class="visually-hidden">
+					Tempo
+				</span>
+				{about.bpm} bpm{/if}
+		</span>
 		<span class="cell"><span class="visually-hidden">Last</span> {about.last}</span>
 		<span class="cell"><span class="visually-hidden">Best</span> {about.best}</span>
 		<span class="actions">
