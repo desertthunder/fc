@@ -30,6 +30,7 @@
 	"devDependencies": {
 		"@fc/audio": "workspace:*",
 		"@fc/config": "workspace:*",
+		"@iconify-json/game-icons": "^1.2.4",
 		"@storybook/addon-a11y": "^10.6.9",
 		"@storybook/addon-svelte-csf": "^5.1.6",
 		"@storybook/svelte-vite": "^10.6.9",

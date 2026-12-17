@@ -17,7 +17,7 @@
 <script lang="ts">
 	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
 	import { beamGroups, BOTTOM_LINE, describeStaff, MIDDLE_LINE, type StaffEvent, staffBar } from './staff';
-	import { accidentalPath, TREBLE_CLEF } from './staff-marks';
+	import { accidentalPath, clefTransform, G_CLEF } from './staff-marks';
 	import type { TabBar, TabPosition, TabView } from './tab';
 
 	type Props = {
@@ -200,8 +200,7 @@
 				x2={left + i * barWidth}
 				y2={4 * GAP} />
 		{/each}
-		<path class="clef" d={TREBLE_CLEF} transform="translate({left / 2 - 12} 0)" />
-		<circle class="clef-dot" cx={left / 2 - 12 + 8.5} cy="46.5" r="2.6" />
+		<path class="clef" d={G_CLEF.d} transform={clefTransform(G_CLEF, left / 2, 3 * GAP)} />
 
 		{#each shownBars as { drawn, groups, bar }, onScreen (bar)}
 			{#each drawn as event, e (e)}
@@ -284,13 +283,6 @@
 	}
 
 	.clef {
-		fill: none;
-		stroke: var(--fc-muted);
-		stroke-width: 2.2;
-		stroke-linecap: round;
-	}
-
-	.clef-dot {
 		fill: var(--fc-muted);
 	}
 
