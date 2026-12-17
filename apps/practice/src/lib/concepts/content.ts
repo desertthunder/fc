@@ -215,4 +215,6 @@ export type LessonDrill = {
 	/** Suggested tempo. An ear drill has none, and nothing reads this for one. */
 	bpm: number;
 	settings: DrillSettings;
+	/** The staff a keys drill opens with switched on, to be read from. Left out, the staff starts switched off. */
+	staff?: 'treble' | 'bass';
 };
