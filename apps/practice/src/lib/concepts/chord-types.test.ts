@@ -1,6 +1,7 @@
 import { buildDrill } from '@fc/drills';
 import { chordIntervals, parseChordSymbol, pitchClass, shapeNotes, TUNINGS } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
+import { isTwoHand } from './two-hands';
 import { figuresOf } from '../figures';
 import { guitarChordShape } from '../guitar';
 import { textParts } from '../lesson-text';
@@ -64,7 +65,7 @@ describe('the four chord type concepts', () => {
 	});
 
 	it.each(FOUR)('gives $title two to four drills, other names and the Chords tag first', (concept) => {
-		const count = conceptDrills(concept).length;
+		const count = conceptDrills(concept).filter((drill) => !isTwoHand(drill)).length;
 		expect(count).toBeGreaterThanOrEqual(2);
 		expect(count).toBeLessThanOrEqual(4);
 		expect(concept.aka.length).toBeGreaterThan(0);

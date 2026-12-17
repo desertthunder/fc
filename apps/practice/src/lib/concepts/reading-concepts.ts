@@ -1,5 +1,6 @@
 import type { ScaleName } from '@fc/theory';
 import { SOURCES } from './sources';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 import type { ExampleStep, LessonDrill, StaffFigure } from './content';
 import type { Concept } from './types';
@@ -235,7 +236,17 @@ export const bassClef: Concept = written({
 				},
 				{
 					text: 'F major needs one flat. Each B is written with a ♭ in front of it, and you play the black key just below B.'
-				}
+				},
+				{
+					text: 'The last drill is for the left hand alone: C major from the C below middle C up to middle C and back, the same notes as the first drill, read from the same staff. Only the left hand counts.'
+				},
+				handsFigure(
+					48,
+					60,
+					[[48, 'C', 'L']],
+					'The left hand starts on the C below middle C, the C in the second space of the bass staff.',
+					'One octave of keys from the C below middle C up to middle C, with the low C marked for the left hand'
+				)
 			]
 		}
 	],
@@ -256,7 +267,14 @@ export const bassClef: Concept = written({
 			F,
 			'major',
 			'bass'
-		)
+		),
+		bothHands(staffScale('', '', '', C, 'major', 'bass'), {
+			id: 'bass-clef/c-major-left-hand',
+			title: 'C major, left hand alone',
+			note: 'Read it from the bass staff and play it with the left hand: thumb on G going up, third finger crossing over to A.',
+			left: 'alone',
+			octave: 1
+		})
 	]
 });
 
@@ -324,10 +342,31 @@ export const grandStaff: Concept = written({
 				{
 					text: 'On the keyboard the treble staff is mostly the right hand’s and the bass staff the left’s. Middle C, between them, is where the two hands meet.',
 					cites: [1]
-				}
+				},
+				{
+					text: 'In the drill the left hand reads C major from the bass staff, from the C below middle C, while the right hand reads it from the treble staff, from middle C. The hands play together, an octave apart.'
+				},
+				handsFigure(
+					48,
+					72,
+					[
+						[48, 'C', 'L'],
+						[60, 'C', 'R']
+					],
+					'The left hand starts on C in the bass staff and the right hand on middle C.',
+					'Two octaves of keys from the C below middle C. The left hand starts on the low C and the right hand on middle C'
+				)
 			]
 		}
 	],
 	sources: [SOURCES.keyboardAndGrandStaff, SOURCES.staff],
-	drills: []
+	drills: [
+		bothHands(staffScale('', '', '', C, 'major', 'treble'), {
+			id: 'grand-staff/c-major-hands-together',
+			title: 'C major, hands together',
+			note: 'Read both staves at once: the bass staff for the left hand and the treble for the right.',
+			left: 'together',
+			staff: 'grand'
+		})
+	]
 });

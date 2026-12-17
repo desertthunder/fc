@@ -2,6 +2,7 @@ import type { TabNote } from '@fc/drills';
 import { keysChanges, played } from './outside-the-key';
 import { positionTab } from './guitar-concepts';
 import { SOURCES } from './sources';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 import type { ExampleFigure, KeyboardFigure, TableFigure } from './content';
 import type { Concept } from './types';
@@ -178,6 +179,27 @@ export const pedalPointsAndDrones: Concept = written({
 			]
 		}
 	],
+	keys: [
+		{
+			blocks: [
+				{
+					text: 'In the last drill the left hand holds C, the C below middle C, for the whole drill, while the right hand plays C, F, G and C above it. Keep the key down and listen for G to clash with it.'
+				},
+				handsFigure(
+					48,
+					72,
+					[
+						[48, 'C', 'L'],
+						[59, 'B', 'R'],
+						[62, 'D', 'R'],
+						[67, 'G', 'R']
+					],
+					'G over a pedal on C: C held in the left hand, B, D and G in the right.',
+					'Two octaves of keys from the C below middle C. The left hand holds the low C, and the right hand has B, D and G'
+				)
+			]
+		}
+	],
 	sources: [SOURCES.pedalPoint, SOURCES.drone],
 	drills: [
 		keysChanges('pedal-points/tonic-in-c', 'Tonic pedal in C', 'C, F/C, G/C, C. The bass stays on C.', 72, [
@@ -193,6 +215,12 @@ export const pedalPointsAndDrones: Concept = written({
 			72,
 			['C/G', 'Dm/G', 'G7', 'C']
 		),
+		bothHands(keysChanges('', '', '', 60, ['C', 'F', 'G', 'C']), {
+			id: 'pedal-points/c-over-a-pedal',
+			title: 'C, F, G, C over a pedal on C',
+			note: 'The left hand holds C from the first beat to the last. Only the right hand moves.',
+			left: { pedal: 'C' }
+		}),
 		positionTab(
 			'pedal-points/open-a-drone',
 			'Open A drone',

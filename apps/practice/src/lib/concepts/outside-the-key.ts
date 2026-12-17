@@ -1,6 +1,7 @@
 import type { StrumPatternName } from '@fc/drills';
 import { chordIntervals, parseChordSymbol } from '@fc/theory';
 import { SOURCES } from './sources';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 import type { ExampleFigure, KeyboardFigure, LessonDrill, TableFigure } from './content';
 import type { Concept } from './types';
@@ -9,6 +10,7 @@ const C = 0;
 const F = 5;
 const A = 9;
 const E = 4;
+const G = 7;
 
 /** The lowest root a chord here starts on: F below middle C. */
 const LOWEST_ROOT = 53;
@@ -150,10 +152,44 @@ export const twelveBarBlues: Concept = written({
 			]
 		}
 	],
+	keys: [
+		{
+			blocks: [
+				{
+					text: 'The last two drills give the left hand the root of each bar: C, F and G in C, then G, C and D in G. Counting the bars is easier when the left hand marks each change.'
+				},
+				handsFigure(
+					36,
+					60,
+					[
+						[36, 'C', 'L'],
+						[48, 'C', 'R'],
+						[52, 'E', 'R'],
+						[55, 'G', 'R'],
+						[58, 'B♭', 'R']
+					],
+					'C7 over its root: C in the left hand, C, E, G and B♭ in the right.',
+					'Two octaves of keys from the C two octaves below middle C. The left hand has the low C, and the right hand C, E, G and B flat an octave above'
+				)
+			]
+		}
+	],
 	sources: [SOURCES.twelveBarBlues, SOURCES.turnaround],
 	drills: [
 		blues('twelve-bar-blues/c', 'Twelve-bar blues in C', 'C7, F7 and G7. Count the bars in lines of four.', 96, C),
 		blues('twelve-bar-blues/f', 'Twelve-bar blues in F', 'F7, B♭7 and C7. The same numerals in a new key.', 96, F),
+		bothHands(blues('', '', '', 72, C), {
+			id: 'twelve-bar-blues/c-over-roots',
+			title: 'Twelve-bar blues in C, over roots',
+			note: 'C, F and G in the left hand, one a bar. Count the bars in lines of four.',
+			left: 'roots'
+		}),
+		bothHands(blues('', '', '', 72, G), {
+			id: 'twelve-bar-blues/g-over-roots',
+			title: 'Twelve-bar blues in G, over roots',
+			note: 'G, C and D in the left hand. The same numerals in a new key.',
+			left: 'roots'
+		}),
 		blues(
 			'twelve-bar-blues/a-shuffle',
 			'Twelve-bar blues in A, shuffled',

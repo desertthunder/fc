@@ -397,7 +397,7 @@ export const INVERSIONS_KEYS: Part = {
 			heading: 'The drills',
 			blocks: [
 				{
-					text: 'Both drills play each chord on the notes closest to the one before. Before each change, look for the note the next chord keeps and leave that finger down.'
+					text: 'Each drill plays each chord on the notes closest to the one before. Before each change, look for the note the next chord keeps and leave that finger down.'
 				}
 			]
 		}

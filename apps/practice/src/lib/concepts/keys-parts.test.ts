@@ -7,6 +7,7 @@ import type { ChordsFigure, KeyboardFigure } from './content';
 import { findConcept } from './index';
 import { SEVENTH_CHORD_SHAPES } from './guitar-concepts';
 import { TRIADS_KEYS } from './keys-parts';
+import { isTwoHand } from './two-hands';
 
 const KEYS_PARTS = ['note-names', 'intervals', 'triads', 'inversions'];
 
@@ -56,7 +57,7 @@ describe('keys parts of note names, intervals, triads and inversions', () => {
 		for (const drill of conceptOf('triads').parts.keys!.drills)
 			for (const event of buildDrill(drill.settings).events)
 				expect(event.midi[0] % 12, drill.id).toBe(event.chord!.root);
-		for (const drill of conceptOf('inversions').parts.keys!.drills)
+		for (const drill of conceptOf('inversions').parts.keys!.drills.filter((drill) => !isTwoHand(drill)))
 			expect(
 				buildDrill(drill.settings).events.some((event) => event.midi[0] % 12 !== event.chord!.root),
 				drill.id

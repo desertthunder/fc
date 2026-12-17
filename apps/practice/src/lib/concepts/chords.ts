@@ -1,6 +1,7 @@
 import { CHORD_IN_KEY_EAR_DRILLS, SEVENTH_CHORD_EAR_DRILLS } from './ear-drills';
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
+import { bothHands, handsFigure } from './two-hands';
 import { written } from './written';
 import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS, SEVENTH_CHORD_SHAPES } from './guitar-concepts';
 import type { LessonDrill } from './content';
@@ -81,6 +82,27 @@ export const chordsInAKey: Concept = written({
 			]
 		}
 	],
+	keys: [
+		{
+			blocks: [
+				{
+					text: 'In the last drill the left hand plays the root of each chord an octave below it, while the right hand plays the chord. The root is the note the numeral names, so the left hand walks up the scale: C, D, E, F, G, A, B.'
+				},
+				handsFigure(
+					36,
+					60,
+					[
+						[36, 'C', 'L'],
+						[48, 'C', 'R'],
+						[52, 'E', 'R'],
+						[55, 'G', 'R']
+					],
+					'I in C over its root: C alone in the left hand, C, E and G in the right.',
+					'Two octaves of keys from the C two octaves below middle C. The left hand has the low C, and the right hand C, E and G an octave above'
+				)
+			]
+		}
+	],
 	guitar: [...OPEN_KEY_CHORDS.sections, ...KEY_CHORDS_UP_THE_NECK.sections],
 	sources: [
 		SOURCES.romanNumerals,
@@ -133,6 +155,12 @@ export const chordsInAKey: Concept = written({
 			'circle',
 			'led'
 		),
+		bothHands(chords('', '', '', 60, C, 'major', 'up', 'root'), {
+			id: 'chords-in-a-key/c-up-over-roots',
+			title: 'C major triads, up the scale, over roots',
+			note: 'The left hand plays each root an octave below the chord. Say the numeral as both hands land.',
+			left: 'roots'
+		}),
 		...OPEN_KEY_CHORDS.drills,
 		...KEY_CHORDS_UP_THE_NECK.drills
 	]

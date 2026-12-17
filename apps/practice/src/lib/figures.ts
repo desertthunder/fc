@@ -2,6 +2,8 @@ import { circleIndex, isKey, ledgerLines, parsePitch, staffFor, type TabBar, tab
 import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './concepts/content';
 import { rhythmProblems } from './rhythm-figure';
 
+/** What a screen reader hears after a note of one hand in a figure of both. */
+const HAND_WORDS = { L: 'left hand', R: 'right hand' } as const;
 /** Guitar strings a figure draws. */
 const STRINGS = 6;
 /** The most ledger lines a staff figure draws for one note, past which it is easier read on the other clef. */
@@ -33,7 +35,7 @@ export const tabLines = (width: number, bars: readonly TabBar[], slots: number):
 export const describeKeyboard = (figure: KeyboardFigure): string => {
 	const notes = [...figure.notes].sort((a, b) => a.midi - b.midi);
 	const named = notes.map((note) => {
-		const says = note.says ?? (note.root ? 'the root' : undefined);
+		const says = note.says ?? (note.hand ? HAND_WORDS[note.hand] : note.root ? 'the root' : undefined);
 		return says ? `${note.name}, ${says}` : note.name;
 	});
 	return `${figure.description}. Marked: ${named.join('; ')}.`;

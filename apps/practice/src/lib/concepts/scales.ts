@@ -32,10 +32,12 @@ import {
 	tab
 } from './guitar-playing';
 import { scale } from './melody-and-scales';
+import { bothHands, handsFigure } from './two-hands';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
 
 const C = 0;
+const F = 5;
 const G = 7;
 const A = 9;
 const E = 4;
@@ -101,7 +103,20 @@ export const majorScale: Concept = {
 						{
 							text: 'The drills print the degree under every note, because the numbers stay the same in every key while the note names change.',
 							cites: [1]
-						}
+						},
+						{
+							text: 'In the last three drills the left hand plays the same scale an octave lower, note for note. The hands change fingers at different places: going up from C, the right thumb tucks under after E, and the left third finger crosses over after G.'
+						},
+						handsFigure(
+							48,
+							72,
+							[
+								[48, 'C', 'L'],
+								[60, 'C', 'R']
+							],
+							'C major, hands together: both hands start on C, an octave apart.',
+							'Two octaves of keys from the C below middle C. The left hand starts on the low C and the right hand on middle C'
+						)
 					]
 				}
 			],
@@ -141,6 +156,26 @@ export const majorScale: Concept = {
 					G,
 					'major',
 					'upDown1'
+				),
+				...(
+					[
+						[C, 'c', 'C', 'Both hands play the same notes an octave apart. Keep them landing exactly together.'],
+						[G, 'g', 'G', 'Each hand plays one F sharp. Keep it as even as the white keys around it.'],
+						[
+							F,
+							'f',
+							'F',
+							'Each hand plays one B flat. In the right hand the thumb tucks under after B flat, not after A.'
+						]
+					] as const
+				).map(([key, id, name, note]) =>
+					bothHands(scale('', '', '', 60, key, 'major', 'upDown1'), {
+						id: `major-scale/${id}-hands-together`,
+						title: `${name} major, hands together`,
+						note,
+						left: 'together',
+						octave: 1
+					})
 				)
 			]
 		},
@@ -286,7 +321,25 @@ export const naturalMinor: Concept = {
 	],
 	parts: {
 		keys: {
-			sections: [],
+			sections: [
+				{
+					blocks: [
+						{
+							text: 'The last drill adds the left hand an octave lower, playing the same A minor scale note for note. Both hands start on A and land together on every beat.'
+						},
+						handsFigure(
+							45,
+							69,
+							[
+								[45, 'A', 'L'],
+								[57, 'A', 'R']
+							],
+							'A minor, hands together: both hands start on A, an octave apart.',
+							'Two octaves of keys from the A below the A below middle C. The left hand starts on the low A and the right hand on the A below middle C'
+						)
+					]
+				}
+			],
 			drills: [
 				scale(
 					'minor-scales/natural',
@@ -305,7 +358,13 @@ export const naturalMinor: Concept = {
 					A,
 					'minor',
 					'thirds'
-				)
+				),
+				bothHands(scale('', '', '', 60, A, 'minor', 'upDown1'), {
+					id: 'minor-scales/natural-hands-together',
+					title: 'A natural minor, hands together',
+					note: 'The left hand plays the same scale an octave lower. Both stay on the white keys.',
+					left: 'together'
+				})
 			]
 		},
 		guitar: {
