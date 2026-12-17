@@ -99,15 +99,18 @@
 			</h2>
 			<ul class="rows" id="rows-{topic.tag}" hidden={!open}>
 				{#each topic.concepts as concept (concept.id)}
+					{@const drills = conceptDrills(concept).length}
 					<li>
-						<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
-						<span class="summary">{concept.summary}</span>
+						<span class="text">
+							<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
+							<span class="summary">{concept.summary}</span>
+						</span>
 						<span class="instruments">
 							{#each partsOf(concept) as instrument (instrument)}
 								<span class="instrument">{PART_NAMES[instrument]}</span>
 							{/each}
 						</span>
-						<span class="drills">{countDrills(conceptDrills(concept).length)}</span>
+						<span class="drills" class:none={drills === 0}>{drills ? countDrills(drills) : 'No drills'}</span>
 					</li>
 				{/each}
 			</ul>
@@ -263,9 +266,13 @@
 		flex-direction: column;
 	}
 
+	section + section {
+		margin-top: var(--fc-space-6);
+	}
+
 	h2 {
 		margin: 0;
-		border-bottom: 1px solid var(--fc-line);
+		border-bottom: 1px solid var(--fc-edge);
 	}
 
 	h2 button {
@@ -304,6 +311,7 @@
 	.count {
 		color: var(--fc-muted);
 		font-size: var(--fc-text-sm);
+		font-weight: 400;
 		white-space: nowrap;
 	}
 
@@ -317,42 +325,104 @@
 		display: none;
 	}
 
+	.rows {
+		margin-inline: calc(-1 * var(--fc-space-3));
+	}
+
+	/** The title's link covers the whole row, so the row is one target. */
 	.rows li {
+		position: relative;
 		display: grid;
-		grid-template-columns: minmax(12rem, 18rem) 1fr 9rem 5rem;
-		align-items: baseline;
-		gap: var(--fc-space-1) var(--fc-space-4);
-		padding: var(--fc-space-3) 0;
-		border-bottom: 1px solid var(--fc-line);
+		grid-template-columns: 1fr 9rem 5rem;
+		align-items: start;
+		gap: var(--fc-space-2) var(--fc-space-6);
+		padding: var(--fc-space-3);
+		transition: background-color var(--fc-fast) var(--fc-ease);
+	}
+
+	/** The rule between rows lines up with the topic's, inside the row's hover fill. */
+	.rows li + li::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		right: var(--fc-space-3);
+		left: var(--fc-space-3);
+		border-top: 1px solid var(--fc-line);
+	}
+
+	.rows li:hover {
+		background: var(--fc-raised);
+	}
+
+	.rows li:has(a:focus-visible) {
+		outline: 2px solid var(--fc-accent);
+		outline-offset: -2px;
+	}
+
+	.text {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-1);
+		min-width: 0;
 	}
 
 	.rows a {
-		color: var(--fc-accent);
-		font-weight: 500;
+		color: var(--fc-fg);
+		font-size: var(--fc-text-lg);
+		font-weight: 600;
+		line-height: 1.4;
+		text-decoration: none;
 	}
 
-	.summary,
-	.drills {
+	.rows a::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+	}
+
+	.rows a:focus-visible {
+		outline: none;
+	}
+
+	.rows li:hover a {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.summary {
+		max-width: 60ch;
 		color: var(--fc-muted);
+		font-size: var(--fc-text-sm);
+		line-height: 1.5;
 	}
 
 	.drills {
+		padding-top: 0.125rem;
 		font-size: var(--fc-text-sm);
+		font-variant-numeric: tabular-nums;
+		line-height: 1.5rem;
 		text-align: right;
+		white-space: nowrap;
+	}
+
+	.drills.none {
+		color: var(--fc-muted);
 	}
 
 	.instruments {
 		display: flex;
+		flex-wrap: wrap;
 		gap: var(--fc-space-1);
+		padding-top: 0.125rem;
 	}
 
 	.instrument {
 		padding: 0 0.375rem;
-		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius-sm);
-		color: var(--fc-muted);
+		background: var(--fc-line);
+		color: var(--fc-fg);
 		font-size: var(--fc-text-xs);
-		line-height: 1.25rem;
+		line-height: 1.5rem;
 	}
 
 	.results li {
@@ -382,14 +452,18 @@
 			grid-template-columns: 1fr auto;
 		}
 
-		.summary {
+		.text {
 			grid-column: 1 / -1;
-			grid-row: 2;
+		}
+
+		.instruments {
+			padding-top: 0;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.chevron {
+		.chevron,
+		.rows li {
 			transition: none;
 		}
 	}
