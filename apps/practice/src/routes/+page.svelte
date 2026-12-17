@@ -7,6 +7,7 @@
 	import TryADrill from '#lib/components/TryADrill.svelte';
 	import { CONCEPTS, conceptDrills, conceptOfDrill, findDrill } from '#lib/concepts/index.js';
 	import { countDrills } from '#lib/describe.js';
+	import { BOOK_HREF } from '#lib/print.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
 	const first = conceptOfDrill(drill.id)!;
@@ -21,7 +22,7 @@
 	const steps = [
 		{
 			title: 'Find a concept',
-			text: 'Search the library or browse it by topic. Each concept is explained in a few paragraphs with its sources.'
+			text: 'Search the library or browse it by topic. Each concept is explained in a few paragraphs with its sources, and prints as a PDF.'
 		},
 		{
 			title: 'Play it a little, daily',
@@ -89,6 +90,12 @@
 				<a class="action" href={firstHref}>Start with {first.title}</a>
 				<a class="action plain" href={library}>See all {CONCEPTS.length} concepts</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+				<!-- External so the prerender does not crawl it: the PDF is printed after the pages are built. -->
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a file, not a page -->
+				<a class="action plain" href={BOOK_HREF} download="functional-music-theory.pdf" rel="external">
+					<span class="i-bi-file-earmark-arrow-down" aria-hidden="true"></span>
+					Printable notes (PDF)
+				</a>
 			</div>
 		</div>
 		<div class="try"><TryADrill {drill} /></div>
@@ -172,6 +179,7 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+		gap: var(--fc-space-2);
 		height: 2.75rem;
 		padding: 0 1.25rem;
 		border: 1px solid var(--fc-accent);
