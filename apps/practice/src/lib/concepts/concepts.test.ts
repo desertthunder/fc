@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { SOURCES } from '../lessons/sources';
 import type { Lesson, LessonDrill, Paragraph, Section } from '../lessons/types';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
-import { findDrill, LESSONS } from '../lessons';
+import { LESSONS } from '../lessons';
+import { figureName, figureProblems, figuresOf } from '../figures';
 import { compose } from './compose';
 import {
 	conceptDrills,
 	conceptOfDrill,
 	CONCEPTS,
 	findConcept,
+	findDrill,
 	leadsTo,
 	linkProblems,
 	linkTarget,
@@ -19,6 +21,7 @@ import {
 	tagName,
 	tagProblems
 } from '.';
+import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type Tag, TAGS } from './types';
 
 /** Every drill id on main when concepts were added. Saved takes name drills by these, so each must keep working. */
@@ -217,6 +220,9 @@ const sectionsOf = (concept: Concept): Section[] => [
 const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
+/** The concepts written whole, with no lesson behind them. */
+const WRITTEN = [majorScale, naturalMinor, harmonicAndMelodicMinor, pentatonicScales, bluesScale];
+
 describe('the registry', () => {
 	it('holds the 35 concepts made from the lessons, each id once', () => {
 		expect(CONCEPTS).toHaveLength(35);
@@ -259,13 +265,17 @@ describe('the registry', () => {
 					sections.filter((other) => other === words(section)),
 					`${lesson.id}: ${section.heading ?? 'opening'}`
 				).toHaveLength(1);
-		expect(sections).toHaveLength(LESSONS.flatMap((lesson) => lesson.sections).length);
+		expect(sections).toHaveLength(
+			LESSONS.flatMap((lesson) => lesson.sections).length + WRITTEN.flatMap(sectionsOf).length
+		);
 	});
 
 	it('keeps every drill of every lesson, each in one concept, in the part of the instrument it is played on', () => {
 		const drills = CONCEPTS.flatMap(conceptDrills);
 		expect(drills.toSorted((a, b) => a.id.localeCompare(b.id))).toEqual(
-			LESSONS.flatMap((lesson) => lesson.drills).toSorted((a, b) => a.id.localeCompare(b.id))
+			[...LESSONS.flatMap((lesson) => lesson.drills), ...WRITTEN.flatMap(conceptDrills)].toSorted((a, b) =>
+				a.id.localeCompare(b.id)
+			)
 		);
 		for (const concept of CONCEPTS)
 			for (const instrument of PART_INSTRUMENTS)
@@ -284,11 +294,59 @@ describe('the registry', () => {
 		const lessons = new Map(LESSONS.flatMap((lesson) => [...cited(lesson)]));
 		for (const concept of CONCEPTS) {
 			expect(new Set(concept.sources.map((source) => source.url)).size, concept.id).toBe(concept.sources.length);
+			if (WRITTEN.includes(concept)) continue;
 			for (const paragraph of paragraphs(sectionsOf(concept))) {
 				const urls = (paragraph.cites ?? []).map((n) => concept.sources[n - 1]?.url);
 				expect(urls, `${concept.id}: ${paragraph.text}`).toEqual(lessons.get(paragraph.text));
 			}
 		}
+	});
+
+	it('cites at least one source in every concept, and uses every source it lists', () => {
+		for (const concept of CONCEPTS) {
+			const cited = new Set(paragraphs(sectionsOf(concept)).flatMap((paragraph) => paragraph.cites ?? []));
+			expect(
+				[...cited].toSorted((a, b) => a - b),
+				concept.id
+			).toEqual(concept.sources.map((_, i) => i + 1));
+		}
+	});
+
+	it('draws every figure of every concept as written', () => {
+		for (const concept of CONCEPTS)
+			for (const figure of sectionsOf(concept).flatMap(figuresOf))
+				expect(figureProblems(figure), `${concept.id}: ${figureName(figure)}`).toEqual([]);
+	});
+});
+
+describe('the scale concepts', () => {
+	it('names no instrument in the idea', () => {
+		for (const concept of WRITTEN)
+			for (const paragraph of paragraphs(concept.sections))
+				expect(paragraph.text, concept.id).not.toMatch(
+					/\b(keyboard|piano|guitar|neck|strings?|frets?|white keys?|black keys?)\b/i
+				);
+	});
+
+	it('links to concepts, never to a lesson', () => {
+		for (const concept of WRITTEN)
+			for (const paragraph of paragraphs(sectionsOf(concept)))
+				for (const id of linkedLessons(paragraph.text))
+					expect(findConcept(id), `${concept.id} links to ${id}`).toBeDefined();
+	});
+
+	it('leaves no lesson behind', () => {
+		const ids = LESSONS.map((lesson) => lesson.id);
+		for (const id of [
+			'major-scale',
+			'major-scale-positions',
+			'minor-scales',
+			'minor-scale-and-relative-minor',
+			'pentatonic-blues',
+			'minor-pentatonic',
+			'five-positions-of-the-pentatonic'
+		])
+			expect(ids, id).not.toContain(id);
 	});
 });
 
@@ -402,17 +460,13 @@ describe('links in the text', () => {
 		expect(linkTarget('chords-in-a-key')).toEqual({ concept: findConcept('chords-in-a-key') });
 		expect(linkTarget('chords-in-a-key-on-guitar')).toEqual({ concept: findConcept('chords-in-a-key'), on: 'guitar' });
 		expect(linkTarget('intervals-on-the-neck')).toEqual({ concept: findConcept('intervals') });
+		expect(linkTarget('major-scale-positions')).toBeUndefined();
 		expect(linkTarget('first-chords')).toEqual({ concept: findConcept('open-chords') });
 	});
 
 	it('leads a heading to the concept and the part that hold it, and to the page when no part does', () => {
 		const major = findConcept('major-scale')!;
 		const heading = major.parts.guitar!.sections.find((section) => section.heading)!.heading!;
-		expect(linkTarget('major-scale-positions', headingSlug(heading))).toEqual({
-			concept: major,
-			on: 'guitar',
-			heading: headingSlug(heading)
-		});
 		expect(linkTarget('major-scale', headingSlug(heading))).toEqual({
 			concept: major,
 			on: 'guitar',

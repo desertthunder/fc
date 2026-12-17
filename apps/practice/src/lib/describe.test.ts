@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { countDrills, drillMeta, formatScore } from './describe';
-import { findDrill, type LessonDrill } from './lessons';
+import { findDrill } from './concepts';
+import type { LessonDrill } from './lessons';
 
 const drill = (id: string) => findDrill(id)!;
 
