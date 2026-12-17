@@ -1,9 +1,5 @@
-import type { Drill, DrillEvent, EventResult, TakeResult } from '@fc/drills';
+import type { Drill, DrillEvent, EventResult, Hand, TakeResult } from '@fc/drills';
 import { CLEAN_FROM, ROUGH_BELOW } from './progress';
-
-const BEATS_PER_BAR = 4;
-/** The foot's steps are written in sixteenths, whatever the drill's own grid is. */
-const FOOT_STEPS_PER_BAR = 16;
 /** The next note lights up this many beats early, so the eye gets there before the click does. */
 const LOOK_AHEAD = 0.12;
 /** Average timing this far from the click, in milliseconds, is worth pointing out. */
@@ -15,10 +11,10 @@ const UNEVEN_FROM = 60;
 export type Placed = { index: number; event: DrillEvent };
 
 /** How many bars the drill lasts. */
-export const barCount = (drill: Drill): number => Math.ceil(drill.totalBeats / BEATS_PER_BAR);
+export const barCount = (drill: Drill): number => Math.ceil(drill.totalBeats / drill.beatsPerBar);
 
 /** Which bar an event starts in, from 0. */
-const barOf = (event: DrillEvent): number => Math.floor(event.beat / BEATS_PER_BAR + 1e-9);
+const barOf = (drill: Drill, event: DrillEvent): number => Math.floor(event.beat / drill.beatsPerBar + 1e-9);
 
 /**
  * The drill's events grouped by the bar they start in, for the note strip.
@@ -27,39 +23,53 @@ const barOf = (event: DrillEvent): number => Math.floor(event.beat / BEATS_PER_B
  */
 export const barsOf = (drill: Drill): Placed[][] => {
 	const bars: Placed[][] = Array.from({ length: barCount(drill) }, () => []);
-	drill.events.forEach((event, index) => bars[barOf(event)]?.push({ index, event }));
+	drill.events.forEach((event, index) => bars[barOf(drill, event)]?.push({ index, event }));
 	return bars;
 };
 
 /** One step of a bar, in the shape the beat grid from `@fc/ui` takes. */
 export type GridStep = { hit: boolean; hand?: 'R' | 'L'; accent?: boolean; grace?: 'flam' | 'drag' };
 
-/** One bar of a rhythm drill, ready for the beat grid. */
-export type GridBar = {
+/** One row of a rhythm drill's bar, ready for the beat grid. */
+export type GridRow = {
+	/** The hand the row is for, in a polyrhythm. Unset when one row holds both hands. */
+	hand?: Hand;
 	steps: GridStep[];
 	/** The drill event played on each step that has a hit. */
 	eventAt: Record<number, number>;
 };
 
-/** A rhythm drill as one grid per bar. Steps with no hit are rests. */
+/** One bar of a rhythm drill: one row, or a row for each hand in a polyrhythm, left first. */
+export type GridBar = { rows: GridRow[] };
+
+/** Whether a rhythm drill has both hands hitting at once somewhere, as a polyrhythm does. */
+const handsTogether = (drill: Drill): boolean =>
+	drill.events.some((event, i) => i > 0 && event.hit && event.beat === drill.events[i - 1].beat);
+
+/** A rhythm drill as one grid per bar, with a row for each hand when both play at once. Steps with no hit are rests. */
 export const gridBars = (drill: Drill): GridBar[] => {
+	const hands: (Hand | undefined)[] = handsTogether(drill) ? ['L', 'R'] : [undefined];
 	const bars: GridBar[] = Array.from({ length: barCount(drill) }, () => ({
-		steps: Array.from({ length: drill.stepsPerBar }, (): GridStep => ({ hit: false })),
-		eventAt: {}
+		rows: hands.map((hand) => ({
+			...(hand ? { hand } : {}),
+			steps: Array.from({ length: drill.stepsPerBar }, (): GridStep => ({ hit: false })),
+			eventAt: {}
+		}))
 	}));
 	drill.events.forEach((event, index) => {
-		const bar = bars[barOf(event)];
+		const bar = bars[barOf(drill, event)];
 		if (!event.hit || !bar) return;
 		const { step, hand, accent, grace } = event.hit;
-		bar.steps[step] = { hit: true, hand, accent, grace };
-		bar.eventAt[step] = index;
+		const row = bar.rows.find((one) => one.hand === undefined || one.hand === hand)!;
+		row.steps[step] = { hit: true, hand, accent, grace };
+		row.eventAt[step] = index;
 	});
 	return bars;
 };
 
-/** The foot's steps on the drill's own grid, so they line up under a triplet bar too. */
+/** The foot's steps on the drill's own grid. */
 export const footSteps = (drill: Drill): number[] =>
-	drill.foot.map((step) => Math.round((step * drill.stepsPerBar) / FOOT_STEPS_PER_BAR));
+	drill.foot.map((beat) => (beat * drill.stepsPerBar) / drill.beatsPerBar);
 
 /**
  * The event to play at this beat: the latest one that has started, or is about to. `null` before the first.
@@ -76,8 +86,9 @@ export const eventAtBeat = (drill: Drill, beat: number): number | null => {
 /** The step of the grid the beat is on, and its bar. `null` outside the drill. */
 export const stepAtBeat = (drill: Drill, beat: number): { bar: number; step: number } | null => {
 	if (beat < 0 || beat >= drill.totalBeats) return null;
-	const bar = Math.floor(beat / BEATS_PER_BAR);
-	return { bar, step: Math.floor(((beat - bar * BEATS_PER_BAR) / BEATS_PER_BAR) * drill.stepsPerBar) };
+	const perBar = drill.beatsPerBar;
+	const bar = Math.floor(beat / perBar);
+	return { bar, step: Math.floor(((beat - bar * perBar) / perBar) * drill.stepsPerBar) };
 };
 
 /**
@@ -103,7 +114,7 @@ export const biasLabel = (bias: number | null): string => {
 const worstBar = (drill: Drill, result: TakeResult): number | null => {
 	const slips = Array.from({ length: barCount(drill) }, () => 0);
 	result.events.forEach((event, i) => {
-		if (event.status !== 'right') slips[barOf(drill.events[i])]++;
+		if (event.status !== 'right') slips[barOf(drill, drill.events[i])]++;
 	});
 	const most = Math.max(...slips);
 	return most > 0 ? slips.indexOf(most) : null;

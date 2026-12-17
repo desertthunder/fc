@@ -172,10 +172,84 @@ describe('buildDrill: rhythms', () => {
 	});
 
 	it('puts the foot on the chosen beats', () => {
-		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths' }).foot).toEqual([0, 4, 8, 12]);
-		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths', foot: 'twoAndFour' }).foot).toEqual([4, 12]);
+		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths' }).foot).toEqual([0, 1, 2, 3]);
+		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths', foot: 'twoAndFour' }).foot).toEqual([1, 3]);
 		expect(buildDrill({ type: 'rhythm', rhythm: 'eighths', foot: 'none' }).foot).toEqual([]);
 		expect(buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'thirds' }).foot).toEqual([]);
+	});
+});
+
+describe('buildDrill: meters', () => {
+	it('counts a 4/4 bar of four beats for every drill but a rhythm in another meter', () => {
+		for (const drill of [
+			buildDrill({ type: 'rhythm', rhythm: 'eighths' }),
+			buildDrill({ type: 'scale', key: 0, scale: 'major', pattern: 'thirds' })
+		])
+			expect(drill).toMatchObject({ meter: '4/4', beatsPerBar: 4, groups: [4], stepsPerBar: 16 });
+	});
+
+	it('lays 3/4 out in three beats a bar', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'waltz' });
+		expect(drill).toMatchObject({ meter: '3/4', beatsPerBar: 3, groups: [3], stepsPerBar: 6, totalBeats: 12 });
+		expect(drill.events.map((event) => event.beat).slice(0, 4)).toEqual([0, 1, 2, 3]);
+		expect(drill.events[3].hit).toMatchObject({ step: 0, accent: true });
+		expect(drill.foot).toEqual([0, 1, 2]);
+	});
+
+	it('counts 6/8 in eighth notes, grouped and footed as two beats of three', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'sixEight' });
+		expect(drill).toMatchObject({ meter: '6/8', beatsPerBar: 6, groups: [3, 3], stepsPerBar: 6, totalBeats: 24 });
+		expect(drill.events).toHaveLength(24);
+		expect(drill.events.slice(0, 6).map((event) => event.hit?.accent)).toEqual([
+			true,
+			false,
+			false,
+			true,
+			false,
+			false
+		]);
+		expect(drill.foot).toEqual([0, 3]);
+		expect(drill.minGap).toBe(1);
+	});
+
+	it('takes the grouping a 5/4 or 7/8 rhythm is written in', () => {
+		expect(buildDrill({ type: 'rhythm', rhythm: 'fiveFour' })).toMatchObject({ groups: [3, 2], totalBeats: 20 });
+		expect(buildDrill({ type: 'rhythm', rhythm: 'fiveFourTwoThree' }).groups).toEqual([2, 3]);
+		const seven = buildDrill({ type: 'rhythm', rhythm: 'sevenEightThreeTwoTwo' });
+		expect(seven).toMatchObject({ beatsPerBar: 7, groups: [3, 2, 2], stepsPerBar: 7, totalBeats: 28 });
+		expect(seven.foot).toEqual([0, 3, 5]);
+		expect(buildDrill({ type: 'rhythm', rhythm: 'sevenEight' }).foot).toEqual([0, 2, 4]);
+	});
+
+	it('refuses a 4/4 foot in another meter', () => {
+		expect(() => buildDrill({ type: 'rhythm', rhythm: 'waltz', foot: 'twoAndFour' })).toThrow(/only in 4\/4/);
+		expect(buildDrill({ type: 'rhythm', rhythm: 'sixEight', foot: 'none' }).foot).toEqual([]);
+	});
+
+	it('plays eighth-note and quarter-note triplets on a twelve-step bar', () => {
+		const eighths = buildDrill({ type: 'rhythm', rhythm: 'eighthTriplets' });
+		expect(eighths.stepsPerBar).toBe(12);
+		expect(eighths.events.slice(0, 4).map((event) => event.beat)).toEqual([0, 1 / 3, 2 / 3, 1]);
+		const quarters = buildDrill({ type: 'rhythm', rhythm: 'quarterTriplets' });
+		expect(quarters.events.slice(0, 4).map((event) => event.beat)).toEqual([0, 2 / 3, 4 / 3, 2]);
+		expect(quarters.minGap).toBeCloseTo(2 / 3);
+	});
+
+	it('gives each hand of a polyrhythm its own even division, the left first when they play together', () => {
+		const drill = buildDrill({ type: 'rhythm', rhythm: 'threeAgainstTwo' });
+		expect(drill.events.slice(0, 4).map((event) => [event.beat, event.hit?.hand])).toEqual([
+			[0, 'L'],
+			[0, 'R'],
+			[4 / 3, 'R'],
+			[2, 'L']
+		]);
+		expect(drill.events).toHaveLength(20);
+		expect(drill.minGap).toBeCloseTo(2 / 3);
+		expect(drill.events.every((event) => event.hand === undefined)).toBe(true);
+		const four = buildDrill({ type: 'rhythm', rhythm: 'fourAgainstThree' });
+		const bar = four.events.filter((event) => event.beat < 4);
+		expect(bar.filter((event) => event.hit?.hand === 'R').map((event) => event.beat)).toEqual([0, 1, 2, 3]);
+		expect(bar.filter((event) => event.hit?.hand === 'L').map((event) => event.beat)).toEqual([0, 4 / 3, 8 / 3]);
 	});
 });
 
@@ -242,13 +316,13 @@ describe('buildDrill: rudiments and warm-ups', () => {
 	it('builds every rhythm to four bars with strokes in time order', () => {
 		for (const rhythm of Object.keys(RHYTHMS) as RhythmName[]) {
 			const drill = buildDrill({ type: 'rhythm', rhythm });
-			expect(drill.totalBeats, rhythm).toBe(16);
+			expect(drill.totalBeats, rhythm).toBe(4 * drill.beatsPerBar);
 			const beats = drill.events.map((event) => event.beat);
 			expect(
 				[...beats].sort((a, b) => a - b),
 				rhythm
 			).toEqual(beats);
-			expect(Math.max(...beats), rhythm).toBeLessThan(16);
+			expect(Math.max(...beats), rhythm).toBeLessThan(drill.totalBeats);
 		}
 	});
 });

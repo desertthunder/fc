@@ -5,6 +5,7 @@ import type {
 	ChordOrderName,
 	ChordShape,
 	GuitarTuningName,
+	Meter,
 	NoteNames,
 	PatternName,
 	ProgressionName,
@@ -15,7 +16,10 @@ import type {
 } from '@fc/theory';
 import type { Stroke, StrumPatternName } from './strum';
 
-/** Which beats the foot taps in a rhythm drill. */
+/**
+ * Which beats the foot taps in a rhythm drill. `all` is every beat in x/4 and the first beat of each group in x/8, so
+ * the foot taps two beats in a bar of 6/8. `oneAndThree` and `twoAndFour` are only for 4/4.
+ */
 export type FootName = 'all' | 'oneAndThree' | 'twoAndFour' | 'none';
 
 /** How the guitar is tuned for a drill. Without it the guitar is in standard tuning. */
@@ -317,7 +321,7 @@ export type DrillEvent = {
 	find?: { string: number; frets: number[]; from?: { string: number; fret: number }; interval?: number };
 	/** Set for rhythm drills, where any key or pad counts. */
 	hit?: {
-		/** Step in the bar, from 0: sixteenths in a 16-step bar, triplet eighths in a 12-step bar. */
+		/** Step in the bar, from 0, on the drill's grid of `stepsPerBar` steps. */
 		step: number;
 		/** Which hand plays it. */
 		hand: Hand;
@@ -340,8 +344,17 @@ export type Drill = {
 	totalBeats: number;
 	/** Smallest gap between two events of one hand, in beats. Grading uses it to size the window around each note. */
 	minGap: number;
-	/** Sixteenth-note steps in each bar where the foot taps: 0, 4, 8 and 12 are the four beats. Empty unless it is a rhythm drill. */
+	/** Counted beats in each bar where the foot taps, from 0. Empty unless it is a rhythm drill. */
 	foot: number[];
-	/** Steps in a bar of a rhythm drill's grid: 16, or 12 for triplets. */
-	stepsPerBar: 12 | 16;
+	/** 4/4 for every drill but a rhythm drill in another meter. */
+	meter: Meter;
+	/**
+	 * Counted beats in a bar, which is what `beat` counts and the click clicks: quarter notes in x/4 and eighth notes in
+	 * x/8, so a bar of 6/8 is six beats long.
+	 */
+	beatsPerBar: number;
+	/** Beats in each group of the bar, such as `[3, 3]` in 6/8. The click accents the first beat of each. */
+	groups: number[];
+	/** Steps in a bar of a rhythm drill's grid: 16 for sixteenths and 12 for triplets in 4/4. */
+	stepsPerBar: number;
 };
