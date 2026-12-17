@@ -436,9 +436,6 @@ export const iiVI: Concept = written({
 						{ beats: 2, notes: [57, 60, 64, 67] }
 					]
 				},
-				{
-					text: 'The minor drill takes every chord from harmonic minor, so V gets its major third. Its i then has a major seventh, G♯, where the example plays G. Both are heard as the minor home chord.'
-				},
 				{ text: 'See it in any key on the Progressions page: [[progressions?key=C&scale=major&progression=251]].' }
 			]
 		}
@@ -465,16 +462,18 @@ export const iiVI: Concept = written({
 			'251',
 			true
 		),
-		progression(
-			'ii-v-i/a-minor',
-			'ii V i in A minor, with sevenths',
-			'Bø7, E7, then A minor with a major seventh.',
-			72,
-			A,
-			'harmonicMinor',
-			'251',
-			true
-		),
+		{
+			id: 'ii-v-i/a-minor',
+			title: 'ii V i in A minor, with sevenths',
+			note: 'Bø7, E7, Am7, and Am7 again. Only V has G♯.',
+			instrument: 'keys',
+			bpm: 72,
+			settings: {
+				type: 'changes',
+				instrument: 'keys',
+				chords: ['Bm7b5', 'E7', 'Am7', 'Am7'].map((chord) => ({ chord }))
+			}
+		},
 		guitarProgression('ii-v-i/c-major-guitar', 'ii V I in C', 'Dm7, G7, Cmaj7. One strum on each beat.', 72, C, '251'),
 		guitarProgression(
 			'ii-v-i/d-major-guitar',
