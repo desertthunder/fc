@@ -192,17 +192,12 @@ describe('coverage: everything Practice Room could do', () => {
 		// TODO: drop the rhythms in other meters, the triplets and the polyrhythms from this list once their concepts have drills.
 		const waiting: RhythmName[] = [
 			'strum',
-			'waltz',
-			'threeFourEighths',
-			'sixEight',
-			'sixEightLongShort',
 			'fiveFour',
 			'fiveFourTwoThree',
 			'sevenEight',
 			'sevenEightThreeTwoTwo',
 			'eighthTriplets',
 			'quarterTriplets',
-			'shuffle',
 			'threeAgainstTwo',
 			'fourAgainstThree'
 		];
@@ -253,7 +248,7 @@ describe('looking things up', () => {
 describe('the list of lessons', () => {
 	it('holds every lesson once, with the guitar lessons last', () => {
 		expect(new Set(LESSONS).size).toBe(LESSONS.length);
-		expect(LESSONS).toHaveLength(32);
+		expect(LESSONS).toHaveLength(36);
 		expect(GUITAR).toHaveLength(22);
 		expect(GUITAR.slice(14)).toEqual(GUITAR_CONCEPTS);
 	});

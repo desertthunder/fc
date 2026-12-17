@@ -27,6 +27,7 @@ import {
 } from '../lessons/guitar-playing';
 import { melodyMoves, modes } from '../lessons/melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from '../lessons/rhythm';
+import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from '../lessons/rhythm-concepts';
 import type { Lesson, LessonDrill } from '../lessons/types';
 import { compose, type ConceptEntry, type Piece } from './compose';
 import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
@@ -43,6 +44,28 @@ const fromLesson = (
 	entry: Pick<ConceptEntry, 'id' | 'tags' | 'buildsOn'> & Partial<ConceptEntry>
 ): ConceptEntry => ({ title: lesson.title, aka: [], summary: lesson.summary, from: [{ lesson, text }], ...entry });
 
+/**
+ * A concept written as one lesson: every section but the last is the idea, and the last is the text of one
+ * instrument's part. Each drill goes to the part of the instrument it is played on.
+ */
+const writtenConcept = (
+	lesson: Lesson,
+	part: PartInstrument,
+	entry: Pick<ConceptEntry, 'aka' | 'tags' | 'buildsOn'>
+): ConceptEntry => {
+	const ideas = lesson.sections.slice(0, -1).map((_, index) => index);
+	return {
+		id: lesson.id,
+		title: lesson.title,
+		summary: lesson.summary,
+		...entry,
+		from: [
+			{ lesson, text: 'idea', sections: ideas },
+			{ lesson, text: part, sections: [ideas.length], drills: [] }
+		]
+	};
+};
+
 const guitarTechnique = (lesson: Lesson, buildsOn: string[], tags: Tag[] = ['technique']): ConceptEntry =>
 	fromLesson(lesson, 'guitar', { id: lesson.id, tags, buildsOn });
 
@@ -54,11 +77,31 @@ const guitarTechnique = (lesson: Lesson, buildsOn: string[], tags: Tag[] = ['tec
  * lesson's text is the idea, and a guitar or pad lesson's text is that instrument's part.
  */
 const ENTRIES: readonly (Concept | ConceptEntry)[] = [
+	writtenConcept(noteValuesAndRests, 'pad', {
+		aka: ['Rhythmic values', 'Durations', 'Dotted notes', 'Ties'],
+		tags: ['rhythm', 'reading'],
+		buildsOn: []
+	}),
+	writtenConcept(timeSignatures, 'pad', {
+		aka: ['Meter', 'Simple and compound meter'],
+		tags: ['rhythm', 'reading'],
+		buildsOn: ['note-values-and-rests']
+	}),
 	fromLesson(feelingTheGrid, 'idea', {
 		id: 'sixteenth-note-grid',
 		title: 'Sixteenth-note grid',
 		tags: ['rhythm'],
 		buildsOn: []
+	}),
+	writtenConcept(syncopation, 'guitar', {
+		aka: ['Offbeat accents', 'Anticipation', 'Push'],
+		tags: ['rhythm'],
+		buildsOn: ['note-values-and-rests', 'sixteenth-note-grid']
+	}),
+	writtenConcept(swingAndShuffle, 'guitar', {
+		aka: ['Swing', 'Swung eighths', 'Shuffle', 'Triplet feel'],
+		tags: ['rhythm'],
+		buildsOn: ['note-values-and-rests']
 	}),
 
 	fromLesson(notesOnTheNeck, 'guitar', {

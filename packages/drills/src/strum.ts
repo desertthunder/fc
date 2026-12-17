@@ -7,7 +7,14 @@ import { RHYTHMS } from '@fc/theory';
 export type Stroke = 'down' | 'up' | 'miss' | 'muted';
 
 export type StrumPatternName =
-	'eightStep' | 'onTheBeat' | 'downDownUp' | 'shuffle' | 'mutedTwoAndFour' | 'sixteenths' | 'sixteenthsMuted';
+	| 'eightStep'
+	| 'onTheBeat'
+	| 'downDownUp'
+	| 'syncopated'
+	| 'shuffle'
+	| 'mutedTwoAndFour'
+	| 'sixteenths'
+	| 'sixteenthsMuted';
 
 export type StrumPattern = {
 	/** Display name. */
@@ -59,6 +66,7 @@ export const STRUM_PATTERNS: Readonly<Record<StrumPatternName, StrumPattern>> = 
 	eightStep: { name: RHYTHMS.strum.name, strokes: fromRhythm(RHYTHMS.strum.pattern) },
 	onTheBeat: { name: 'Down on the beat', strokes: written('D.D.D.D.') },
 	downDownUp: { name: 'Down, down up', strokes: written('D.DUD.DU') },
+	syncopated: { name: 'Down, up, up, down up', strokes: written('D..U.UDU') },
 	shuffle: { name: 'Shuffle', strokes: written('DUDUDUDU'), swing: true },
 	mutedTwoAndFour: { name: 'Muted on 2 and 4', strokes: written('DUXUDUXU') },
 	sixteenths: { name: 'Sixteenths', strokes: written('DUDU DUDU DUDU DUDU') },
