@@ -10,8 +10,7 @@ import { readScale, scaleSearch, scaleTitle } from './scale-reference';
 export const UNWRITTEN: Readonly<Record<string, string>> = {
 	'diminished-and-augmented-chords': 'Diminished and augmented chords',
 	'sus-and-add-chords': 'Sus and add chords',
-	'extended-chords': 'Extended chords',
-	'twelve-bar-blues': 'Twelve-bar blues'
+	'extended-chords': 'Extended chords'
 };
 
 /** The concept that explains each chord type on the Chords page. */

@@ -1,4 +1,5 @@
 import { capoAndMovableShapes } from './capo';
+import { borrowedChords, modulation, secondaryDominants, twelveBarBlues } from './outside-the-key';
 import { cadences, harmonicFunction, iiVI, romanNumerals } from './harmony';
 import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import { cagedShapes, intervals, inversions, noteNames, thirdsAndSixths, triads } from './guitar-concepts';
@@ -23,6 +24,7 @@ import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, six
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
 import { modesOfHarmonicAndMelodicMinor, symmetricScales } from './more-scales';
+import { bassClef, grandStaff, staffAndTrebleClef } from './reading-concepts';
 import { songSections, tensionAndRelease } from './form';
 import { chordCharts, readingTab } from './reading';
 import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
@@ -81,6 +83,10 @@ const ENTRIES: readonly Concept[] = [
 	fourChordProgressions,
 	cadences,
 	iiVI,
+	twelveBarBlues,
+	secondaryDominants,
+	borrowedChords,
+	modulation,
 	voiceLeading,
 
 	stepsSkipsAndLeaps,
@@ -93,6 +99,9 @@ const ENTRIES: readonly Concept[] = [
 	songSections,
 	tensionAndRelease,
 
+	staffAndTrebleClef,
+	bassClef,
+	grandStaff,
 	chordCharts,
 	readingTab,
 

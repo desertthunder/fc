@@ -35,6 +35,12 @@ export const SOURCES = {
 	intervals: omt('Intervals', 'Chelsey Hamm and Bryn Hughes', 'chapter/intervals'),
 	romanNumerals: omt('Roman Numerals', undefined, 'chapter/roman-numerals'),
 	seventhChords: omt('Seventh Chords', undefined, 'chapter/seventh-chords'),
+	readingClefs: omt('Reading Clefs', 'Chelsey Hamm', 'chapter/clefs'),
+	keyboardAndGrandStaff: omt(
+		'The Keyboard and the Grand Staff',
+		'Chelsey Hamm',
+		'chapter/the-keyboard-and-grand-staff'
+	),
 	halfAndWholeSteps: omt('Half Steps, Whole Steps, and Accidentals', 'Chelsey Hamm', 'chapter/half-and-whole-steps'),
 	triads: omt('Triads', 'Chelsey Hamm', 'chapter/triads'),
 	fourChordSchemas: omt('Four-Chord Schemas', 'Bryn Hughes and Megan Lavengood', 'chapter/4-chord-schemas'),
@@ -465,6 +471,7 @@ export const SOURCES = {
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Mixolydian_mode'
 	},
+	staff: { title: 'Staff (music)', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Staff_(music)' },
 	circleOfFifths: {
 		title: 'Circle of fifths',
 		publisher: 'Wikipedia',
@@ -498,6 +505,27 @@ export const SOURCES = {
 		title: 'ii–V–I progression',
 		publisher: 'Wikipedia',
 		url: 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression'
+	},
+	modalMixture: omt('Modal Mixture', 'Brian Jarvis', 'chapter/modal-mixture'),
+	twelveBarBlues: {
+		title: 'Twelve-bar blues',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Twelve-bar_blues'
+	},
+	turnaround: {
+		title: 'Turnaround (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Turnaround_(music)'
+	},
+	secondaryChord: {
+		title: 'Secondary chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Secondary_chord'
+	},
+	modulation: {
+		title: 'Modulation (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Modulation_(music)'
 	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',

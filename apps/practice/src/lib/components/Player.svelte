@@ -2,7 +2,7 @@
 	import { clampTempo, TEMPO_MAX, TEMPO_MIN } from '@fc/audio';
 	import { buildDrill, drillTuning, gradeTake, isChordDrill, type PlayedNote, type TakeResult } from '@fc/drills';
 	import { createNoteInput, type MidiStatus, type NoteEvent, type NoteInput } from '@fc/input';
-	import { BeatGrid, Button, DrumPads, PianoKeys, Toggle } from '@fc/ui';
+	import { BeatGrid, Button, DrumPads, PianoKeys, Staff, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
@@ -12,6 +12,7 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
+	import { clefFor, staffBars } from '#lib/keys-staff.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
 	import type { Concept } from '#lib/concepts/types.js';
 	import type { LessonDrill } from '#lib/concepts/content.js';
@@ -73,6 +74,12 @@
 	/** What to retune before a drill in another tuning. Empty in standard tuning. */
 	const retune = $derived(guitar ? retuneText(tuning, built.names) : '');
 	const tabbed = settings.type === 'tab' || settings.type === 'scale';
+	/** A keys drill can be read from a staff over each bar. Only a drill written to be read opens with it on. */
+	const staffable = !isRhythm && !guitar && !isFind;
+	// svelte-ignore state_referenced_locally
+	let showStaff = $state(staffable && drill.staff !== undefined);
+	const clef = $derived(drill.staff ?? clefFor(built));
+	const staves = $derived(showStaff ? staffBars(built, bars) : []);
 
 	/** The keys shown: from the C at or below the lowest note, and at least as far as the computer keyboard reaches. */
 	const pitches = $derived(built.events.flatMap((event) => event.midi));
@@ -348,6 +355,7 @@
 			<Toggle bind:checked={countIn} disabled={playing}>Count-in</Toggle>
 			<Toggle bind:checked={guide} disabled={playing}>Play it for me</Toggle>
 			{#if !part}<Toggle bind:checked={grade} disabled={playing}>Grade</Toggle>{/if}
+			{#if staffable}<Toggle bind:checked={showStaff}>Staff</Toggle>{/if}
 		</div>
 	</div>
 	{#if noAudio}
@@ -399,6 +407,7 @@
 				{#each bars as bar, b (b)}
 					<div class="bar">
 						<span class="bar-name">Bar {b + 1}</span>
+						{#if showStaff}<Staff label={`Bar ${b + 1}`} {clef} chords={staves[b]} />{/if}
 						<ol>
 							{#each bar as { index, event } (index)}
 								{@const graded = shown(index)}
