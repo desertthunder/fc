@@ -199,13 +199,13 @@ describe('coverage: everything Practice Room could do', () => {
 		);
 	});
 
-	it('uses every progression except the twelve-bar blues, which waits for its guitar part, and both chord orders', () => {
+	it('uses every progression except the twelve-bar blues, which waits for its guitar part, and both named chord orders', () => {
 		expect(used(settings.map((s) => (s.type === 'progression' ? s.progression : undefined)))).toEqual(
 			new Set(Object.keys(PROGRESSIONS).filter((name) => name !== 'blues'))
 		);
-		expect(used(settings.map((s) => (s.type === 'chords' ? s.order : undefined)))).toEqual(
-			new Set(Object.keys(CHORD_ORDERS))
-		);
+		expect(
+			used(settings.map((s) => (s.type === 'chords' && typeof s.order === 'string' ? s.order : undefined)))
+		).toEqual(new Set(Object.keys(CHORD_ORDERS)));
 	});
 
 	it('uses every rhythm except the guitar strum', () => {

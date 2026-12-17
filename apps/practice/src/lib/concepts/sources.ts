@@ -414,6 +414,23 @@ export const SOURCES = {
 		publisher: 'JustinGuitar',
 		url: 'https://justinguitar.com/guitar-lessons/using-a-capo-bc-163'
 	},
+	introToHarmony: omt(
+		'Introduction to Harmony, Cadences, and Phrase Endings',
+		'John Peterson',
+		'chapter/intro-to-harmony'
+	),
+	iiVIOpen: omt('ii–V–I', 'Megan Lavengood', 'chapter/ii-v-i'),
+	harmonicFunction: {
+		title: 'Function (music)',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Function_(music)'
+	},
+	cadence: { title: 'Cadence', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Cadence' },
+	iiVI: {
+		title: 'ii–V–I progression',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Ii%E2%80%93V%E2%80%93I_progression'
+	},
 	warmups: {
 		title: '3 Drumline-Inspired Warm-ups',
 		publisher: 'Drumeo',
