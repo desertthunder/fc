@@ -4,7 +4,7 @@ import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 
 /** A chord changes drill, one bar a chord. */
 const changes = (
@@ -156,6 +156,28 @@ export const diminishedAndAugmentedChords: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'fifth',
+			'What sets diminished and augmented triads apart from major and minor?',
+			"The fifth. A diminished triad's fifth is a half step smaller than perfect, and an augmented triad's is a half step larger."
+		),
+		textCard(
+			'thirds',
+			'Which thirds stack to make a diminished triad, and which an augmented one?',
+			'Two minor thirds make a diminished triad. Two major thirds make an augmented one.'
+		),
+		textCard(
+			'no-root',
+			'Why does an augmented triad sound unsettled?',
+			'It splits the octave into three equal parts, so no note sounds like the root. C+, E+ and G♯+ are the same three notes.'
+		),
+		textCard(
+			'passing',
+			'How does an augmented triad usually turn up in a song?',
+			'As a passing chord: the fifth of the home chord rises a half step, then another, as in C, C+, Am.'
+		)
 	],
 	sources: [SOURCES.triads, SOURCES.chordSymbols, SOURCES.diminishedTriad, SOURCES.augmentedTriad],
 	drills: [
@@ -336,6 +358,24 @@ export const susAndAddChords: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'no-third',
+			'What does a sus chord leave out?',
+			'The third. A fourth takes its place in sus4 and a second in sus2, so the chord is neither major nor minor.'
+		),
+		textCard(
+			'suspended',
+			'Where does the name sus come from?',
+			'Older music held the fourth over from the chord before, then let it fall to the third.'
+		),
+		textCard(
+			'add9-or-9',
+			'What sets Cadd9 apart from C9?',
+			'Cadd9 has no seventh. It is a C triad with D on top. C9 has the seventh too.'
+		),
+		textCard('six-chord', 'Which seventh chord has the same four notes as C6?', 'Am7: A, C, E and G.')
+	],
 	sources: [SOURCES.chordSymbols, SOURCES.suspendedChord, SOURCES.addedToneChord],
 	drills: [
 		changes(
@@ -440,6 +480,24 @@ export const extendedChords: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'thirds-below',
+			'What does the 9 in G9 say besides the ninth?',
+			'Every third below it, seventh included. G9 is G7 with A on top.'
+		),
+		textCard(
+			'fifth-first',
+			'Which note do players leave out of an extended chord first, and why?',
+			'The fifth. The root, third and seventh already say what kind of chord it is.'
+		),
+		textCard(
+			'eleventh',
+			'Why does G11 usually drop its third?',
+			'The third, B, sits a half step under the eleventh, C, and the two clash.'
+		),
+		textCard('thirteenth', 'How many notes are in a full thirteenth chord?', 'Seven: every note of the scale.')
 	],
 	sources: [SOURCES.extendedChord, SOURCES.chordSymbols],
 	drills: [
@@ -592,6 +650,24 @@ export const slashChords: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'bass-note',
+			'What does the note after the slash mean?',
+			'The bass note. C/E is a C chord with E as its lowest note. The slash does not mean or.'
+		),
+		textCard(
+			'inversion',
+			'When is a slash chord an inversion?',
+			'When the bass note is a note of the chord. C/E is C in first inversion and C/G is C in second.'
+		),
+		textCard(
+			'walking-bass',
+			'What does the bass do in C, G/B, Am, C/G?',
+			'It walks down by step, C, B, A, G, while the chords above it barely move.'
+		),
+		textCard('color', 'Why write F/G and not G11?', 'F/G holds most of a G11 and is easier to read.')
 	],
 	sources: [SOURCES.slashChord, SOURCES.chordSymbols],
 	drills: [
