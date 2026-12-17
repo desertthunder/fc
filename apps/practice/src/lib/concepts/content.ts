@@ -62,6 +62,8 @@ export type FretboardFigure = FigureText & {
 	harmonics?: readonly FretHarmonic[];
 	/** Brackets under the board, in order up the neck, such as the five forms of a chord. */
 	spans?: readonly FretSpan[];
+	/** Asks which note a dot is: the string names are left off and a screen reader hears no note names. */
+	quiz?: boolean;
 };
 
 /** A line of tab. Bars that do not fit across the page wrap onto the next line. */

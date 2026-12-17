@@ -1,3 +1,4 @@
+import { FRET_NOTE_DECK, KEY_CHORD_DECK, SEVENTH_DECK, TRIAD_DECK } from './chord-decks';
 import type { Card } from './types';
 
 /** A deck of cards made from `@fc/theory` rather than written by hand, so each card is right by construction. */
@@ -8,9 +9,5 @@ export type Deck = {
 	cards: () => Card[];
 };
 
-/** The id of a generated card: its deck, then the inputs it was made from, such as `gen:interval:m3:E`. */
-export const generatedId = (deck: string, ...inputs: readonly (string | number)[]): string =>
-	['gen', deck, ...inputs].join(':');
-
 /** Every generated deck. A new deck is one line here. */
-export const DECKS: readonly Deck[] = [];
+export const DECKS: readonly Deck[] = [TRIAD_DECK, SEVENTH_DECK, KEY_CHORD_DECK, FRET_NOTE_DECK];
