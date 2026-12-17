@@ -28,10 +28,26 @@
 	const split = $derived(splitOf(figure));
 	const counts = $derived(countWords(split));
 	const maxSteps = $derived(width > 0 ? Math.floor(width / STEP_ROOM) : PHONE_STEPS);
-	const bars = $derived((figure.bars ?? []).map((bar) => barRows(barGroups(figure, bar), split, maxSteps)));
+	const rowsOf = (bar: string) => barRows(barGroups(figure, bar), split, maxSteps);
+	/**
+	 * Each bar's rows. With a left hand, every row of the bar is a pair of lines, left above right, so the steps where
+	 * both hands play sit one above the other.
+	 */
+	const bars = $derived(
+		(figure.bars ?? []).map((bar, b) => {
+			const right = rowsOf(bar);
+			const left = figure.left?.[b];
+			if (left === undefined) return right.map((runs) => [{ hand: undefined, runs }]);
+			const leftRows = rowsOf(left);
+			return right.map((runs, r) => [
+				{ hand: 'L', runs: leftRows[r] ?? [] },
+				{ hand: 'R', runs }
+			]);
+		})
+	);
 	/** Every row is measured against the longest, so a step is the same width in every bar. */
 	const widest = $derived(
-		Math.max(1, ...bars.flat().map((runs) => runs.reduce((sum, run) => sum + run.steps.length, 0)))
+		Math.max(1, ...bars.flat(2).map((line) => line.runs.reduce((sum, run) => sum + run.steps.length, 0)))
 	);
 	const capitalized = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 </script>
@@ -42,11 +58,18 @@
 		<div class="bars" role="img" aria-label={describeRhythm(figure)} bind:clientWidth={width}>
 			{#each bars as rows, b (b)}
 				<div class="bar" aria-hidden="true">
-					{#each rows as runs, r (r)}
-						<div class="row" style:--row-steps={widest}>
-							{#each runs as run (run.firstBeat)}
-								<div class="group" style:--run-steps={run.steps.length}>
-									<BeatGrid steps={run.steps} beats={run.beats} firstBeat={run.firstBeat} {counts} />
+					{#each rows as lines, r (r)}
+						<div class="lines">
+							{#each lines as line (line.hand)}
+								<div class="row" class:hand={line.hand} style:--row-steps={widest}>
+									{#if line.hand}
+										<span class="hand-name">{line.hand}</span>
+									{/if}
+									{#each line.runs as run (run.firstBeat)}
+										<div class="group" style:--run-steps={run.steps.length}>
+											<BeatGrid steps={run.steps} beats={run.beats} firstBeat={run.firstBeat} {counts} />
+										</div>
+									{/each}
 								</div>
 							{/each}
 						</div>
@@ -88,9 +111,25 @@
 		--fc-step-height: 2.25rem;
 	}
 
+	.lines {
+		display: flex;
+		flex-direction: column;
+		gap: var(--fc-space-1);
+	}
+
 	.row {
 		display: flex;
 		gap: var(--fc-space-4);
+	}
+
+	/* A hand's name takes a narrow column of its own, so both lines start their steps at the same place. */
+	.hand-name {
+		flex: 0 0 1rem;
+		align-self: end;
+		line-height: var(--fc-step-height);
+		font-size: var(--fc-text-sm);
+		font-weight: 600;
+		color: var(--fc-muted);
 	}
 
 	.bar + .bar {
@@ -114,6 +153,20 @@
 	/* No timing notes and no foot here, so their rows go. */
 	.group :global(.step) {
 		grid-template-rows: 1rem 0.75rem var(--fc-step-height);
+	}
+
+	/* The right hand's line sits under the left's counts and group lines, so the two read as one bar. */
+	.row.hand + .row.hand .group {
+		padding-top: 0;
+		border-top: none;
+	}
+
+	.row.hand + .row.hand .group :global(.step) {
+		grid-template-rows: 0.75rem var(--fc-step-height);
+	}
+
+	.row.hand + .row.hand .group :global(.count) {
+		display: none;
 	}
 
 	.group :global(.note),
