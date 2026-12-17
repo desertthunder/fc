@@ -93,10 +93,16 @@ export type ChordChange = {
 	form?: CagedForm;
 };
 
-/** A written list of chords, not tied to a key, voiced as guitar chord shapes. */
+/**
+ * A written list of chords, not tied to a key. On guitar, the default, each is voiced as a guitar chord shape. On keys
+ * each is voiced near middle C, every note moving the shortest way from the chord before, and a slash chord's bass
+ * note sits at the bottom unless a left hand plays it.
+ */
 export type ChordChangesDrillSettings = Tuned & {
 	type: 'changes';
 	chords: readonly ChordChange[];
+	/** Defaults to guitar. A keys drill takes no strum, form or tuning. */
+	instrument?: 'guitar' | 'keys';
 	strum?: StrumPatternName;
 	left?: ChordLeftHand;
 };
