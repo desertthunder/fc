@@ -6,6 +6,7 @@ import {
 	chordShapes,
 	fingerShape,
 	shapeNotes,
+	slashShape,
 	solveShape,
 	type StringedInstrument,
 	TUNINGS
@@ -304,5 +305,39 @@ describe('solveShape', () => {
 
 	it('returns nothing when the chord has more notes than there are strings', () => {
 		expect(solveShape({ name: 'Two strings', strings: [60, 67] }, [0, 4, 7])).toBeNull();
+	});
+});
+
+describe('slashShape', () => {
+	const slash = (root: number, quality: ChordQuality, bass: number) =>
+		slashShape(TUNINGS.guitar, chordShape('guitar', root, quality), bass)?.frets;
+
+	it('frets the bass on a string below the shape and leaves out the strings under it', () => {
+		expect(slash(2, '', 6)).toEqual([2, X, 0, 2, 3, 2]);
+		expect(slash(0, '', 7)).toEqual([3, 3, 2, 0, 1, 0]);
+		expect(slash(0, '', 4)).toEqual([0, 3, 2, 0, 1, 0]);
+	});
+
+	it('lets a string the shape plays become the bass when its note is the one asked for', () => {
+		expect(slash(7, '', 11)).toEqual([X, 2, 0, 0, 0, 3]);
+	});
+
+	it('puts the bass lowest and keeps every note of the chord', () => {
+		for (const [root, quality, bass] of [
+			[2, '', 6],
+			[7, '', 11],
+			[0, '', 7],
+			[9, 'm', 7]
+		] as const) {
+			const shape = slashShape(TUNINGS.guitar, chordShape('guitar', root, quality), bass)!;
+			const notes = shapeNotes(TUNINGS.guitar, shape);
+			expect(pitchClass(notes[0])).toBe(bass);
+			for (const interval of chordIntervals(quality))
+				expect(notes.map(pitchClass)).toContain(pitchClass(root + interval));
+		}
+	});
+
+	it('finds nothing when no string in reach has the bass, or it takes a fifth finger', () => {
+		expect(slashShape(TUNINGS.guitar, fingerShape([X, 3, 5, 5, 5, 3]), 10)).toBeNull();
 	});
 });

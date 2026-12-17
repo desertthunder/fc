@@ -37,6 +37,7 @@ export const SOURCES = {
 	seventhChords: omt('Seventh Chords', undefined, 'chapter/seventh-chords'),
 	halfAndWholeSteps: omt('Half Steps, Whole Steps, and Accidentals', 'Chelsey Hamm', 'chapter/half-and-whole-steps'),
 	triads: omt('Triads', 'Chelsey Hamm', 'chapter/triads'),
+	chordSymbols: omt('Chord Symbols', 'Megan Lavengood', 'chapter/chord-symbols'),
 	fourChordSchemas: omt('Four-Chord Schemas', 'Bryn Hughes and Megan Lavengood', 'chapter/4-chord-schemas'),
 	glossary: omt('Glossary', undefined, 'back-matter/glossary'),
 	popRhythm: omt(
@@ -338,6 +339,32 @@ export const SOURCES = {
 		url: 'https://en.wikipedia.org/wiki/Call_and_response_(music)'
 	},
 	harmonization: { title: 'Harmonization', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Harmonization' },
+	diminishedTriad: {
+		title: 'Diminished triad',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Diminished_triad'
+	},
+	augmentedTriad: {
+		title: 'Augmented triad',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Augmented_triad'
+	},
+	suspendedChord: {
+		title: 'Suspended chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Suspended_chord'
+	},
+	addedToneChord: {
+		title: 'Added tone chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Added_tone_chord'
+	},
+	extendedChord: {
+		title: 'Extended chord',
+		publisher: 'Wikipedia',
+		url: 'https://en.wikipedia.org/wiki/Extended_chord'
+	},
+	slashChord: { title: 'Slash chord', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Slash_chord' },
 	nonchordTone: { title: 'Nonchord tone', publisher: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonchord_tone' },
 	fingerstyle: {
 		title: 'Fingerstyle guitar',

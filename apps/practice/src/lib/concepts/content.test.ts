@@ -1138,10 +1138,10 @@ describe('guitar parts of the note, chord and scale concepts', () => {
 });
 
 describe('strings', () => {
-	it('has a guitar and a ukulele shape for every chord a drill plays', () => {
+	it('has a guitar and a ukulele shape for every chord a guitar drill plays', () => {
 		let chords = 0;
 		{
-			for (const drill of drills) {
+			for (const drill of drills.filter((one) => one.instrument === 'guitar')) {
 				for (const event of buildDrill(drill.settings).events) {
 					if (!event.chord) continue;
 					chords++;

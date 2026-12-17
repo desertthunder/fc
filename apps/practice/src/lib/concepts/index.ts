@@ -21,6 +21,7 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
 import { callAndResponse, chordTonesAndPassingTones, harmonizingAMelody, motifsAndPhrases } from './melody-concepts';
 import { oddMeters, polyrhythm, triplets } from './triplets-and-meters';
 import type { LessonDrill } from './content';
@@ -60,8 +61,12 @@ const ENTRIES: readonly Concept[] = [
 	triads,
 	powerChords,
 	barreChords,
+	diminishedAndAugmentedChords,
+	susAndAddChords,
 	seventhChords,
+	extendedChords,
 	inversions,
+	slashChords,
 	cagedShapes,
 
 	chordsInAKey,
