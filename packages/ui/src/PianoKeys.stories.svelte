@@ -84,6 +84,33 @@
 	{/snippet}
 </Story>
 
+<Story name="Two hands">
+	{#snippet template()}
+		<div class="box">
+			<PianoKeys
+				label="E3 with the left hand, E4 with the right"
+				from={36}
+				to={84}
+				marks={{ 52: 'leftHand', 64: 'rightHand', 66: 'rightHand' }}
+				labels={{ 52: 'L', 64: 'R', 66: 'R' }} />
+			<p>Four octaves. The left hand's key is purple with a square badge, the right hand's blue with a circle.</p>
+		</div>
+	{/snippet}
+</Story>
+
+<Story name="Follows notes when narrow">
+	{#snippet template()}
+		<div class="narrow">
+			<PianoKeys
+				from={36}
+				to={84}
+				marks={{ 76: 'rightHand', 64: 'leftHand' }}
+				labels={{ 76: 'R', 64: 'L' }}
+				follow={[64, 76]} />
+		</div>
+	{/snippet}
+</Story>
+
 <Story name="Reports presses">
 	{#snippet template()}
 		<div class="box">
