@@ -7,18 +7,20 @@
 	type Props = {
 		/** A paragraph's text, whose `[[id]]`, lookup and web links are drawn as links. */
 		text: string;
+		/** Put before every link to this site, as on paper, where a link has to name the whole address. */
+		origin?: string;
 	};
 
-	let { text }: Props = $props();
+	let { text, origin = '' }: Props = $props();
 
 	const LOOKUP_PATHS: Readonly<Record<LookupPage, string>> = {
 		chords: resolve('/(app)/reference/chords'),
 		progressions: resolve('/(app)/reference/progressions'),
 		scales: resolve('/(app)/reference/scales')
 	};
-	const lookupHref = (link: LookupLink) => `${LOOKUP_PATHS[link.page]}${link.search}`;
+	const lookupHref = (link: LookupLink) => `${origin}${LOOKUP_PATHS[link.page]}${link.search}`;
 	const linkHref = (link: ConceptLink) =>
-		`${resolve('/(app)/concepts/[id]', { id: link.concept.id })}${link.on ? `?on=${link.on}` : ''}${link.heading ? `#${link.heading}` : ''}`;
+		`${origin}${resolve('/(app)/concepts/[id]', { id: link.concept.id })}${link.on ? `?on=${link.on}` : ''}${link.heading ? `#${link.heading}` : ''}`;
 </script>
 
 {#each textParts(text) as part, p (p)}{#if 'href' in part}<a href={part.href} rel="external">

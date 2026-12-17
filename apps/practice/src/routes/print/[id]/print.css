@@ -1,0 +1,92 @@
+/*
+ * The printed page. Chromium draws the margin boxes: "practice" top left, the part a page is in top right (a part
+ * is a named page, see `page` on each part), and the concept title and page count at the foot. The page adds the
+ * title itself, since it changes with the concept. Chromium drops an `@page` rule that lists several page names,
+ * so each part has its own.
+ */
+@page {
+	size: letter;
+	margin: 0.6in 0.6in 0.75in;
+
+	@top-left {
+		content: 'practice';
+		vertical-align: bottom;
+		padding-bottom: 0.15in;
+		font:
+			500 10.5pt 'Geist Pixel',
+			'Geist Mono',
+			monospace;
+		color: #161616;
+	}
+
+	@bottom-left {
+		vertical-align: top;
+		padding-top: 6pt;
+		border-top: 1px solid #dde1e6;
+		font:
+			9pt 'Geist',
+			sans-serif;
+		color: #4d5358;
+	}
+
+	@bottom-right {
+		content: 'Page ' counter(page) ' of ' counter(pages);
+		vertical-align: top;
+		padding-top: 6pt;
+		border-top: 1px solid #dde1e6;
+		font:
+			9pt 'Geist',
+			sans-serif;
+		color: #4d5358;
+	}
+}
+
+/* The title is under the heading on the first page, so its foot carries the rule and the count alone. */
+@page :first {
+	@bottom-left {
+		content: '';
+	}
+}
+
+@page keys {
+	@top-right {
+		content: 'Keys';
+		vertical-align: bottom;
+		padding-bottom: 0.15in;
+		font:
+			500 9pt 'Geist',
+			sans-serif;
+		color: #161616;
+	}
+}
+
+@page guitar {
+	@top-right {
+		content: 'Guitar';
+		vertical-align: bottom;
+		padding-bottom: 0.15in;
+		font:
+			500 9pt 'Geist',
+			sans-serif;
+		color: #161616;
+	}
+}
+
+@page pad {
+	@top-right {
+		content: 'Pad';
+		vertical-align: bottom;
+		padding-bottom: 0.15in;
+		font:
+			500 9pt 'Geist',
+			sans-serif;
+		color: #161616;
+	}
+}
+
+/* Chromium paints the page margins in the root's color scheme, so a dark root prints a dark frame round each page. */
+:root,
+body {
+	background: #ffffff;
+	color-scheme: light;
+}

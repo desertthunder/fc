@@ -1,0 +1,125 @@
+import type { Block, ExampleFigure, ExampleStep, Figure, Paragraph } from './concepts/content';
+import { isFigure } from './figures';
+
+/** The address of the site, which a printed page names and links to. */
+export const SITE = 'https://practice.functionalcomposer.dev';
+
+/** The width of the printed column: a US Letter page less 0.6 in each side, at 96 CSS pixels to the inch. */
+export const PRINT_COLUMN = 7.3 * 96;
+
+/** The most figures a printed row packs side by side. */
+const MOST_ACROSS = 4;
+
+/** A run of the same small figure, printed side by side. */
+export type FigurePack = { kind: 'pack'; figures: Figure[]; across: number };
+
+/** What a printed section is made of, in reading order. */
+export type PrintBlock = Paragraph | Figure | FigurePack;
+
+/** Staffs and chord diagrams are small enough to share a row with others of their kind. */
+const packs = (block: Block): block is Figure => isFigure(block) && (block.kind === 'staff' || block.kind === 'chords');
+
+/**
+ * A section's blocks for print: staff figures that follow each other, or chord figures that follow each other, become
+ * one row of two to four across, so a page is not one small figure a box.
+ */
+export const printBlocks = (blocks: readonly Block[]): PrintBlock[] => {
+	const out: PrintBlock[] = [];
+	let run: Figure[] = [];
+	const flush = () => {
+		if (run.length > 1) out.push({ kind: 'pack', figures: run, across: Math.min(MOST_ACROSS, run.length) });
+		else out.push(...run);
+		run = [];
+	};
+	for (const block of blocks) {
+		if (packs(block) && (run.length === 0 || run[0].kind === block.kind)) {
+			run.push(block);
+			continue;
+		}
+		flush();
+		if (packs(block)) run.push(block);
+		else out.push(block);
+	}
+	flush();
+	return out;
+};
+
+const SHARPS = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+const FLATS = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+
+/** How many letters a spelling uses twice for these pitch classes, as A♯ and A in one scale. */
+const clashes = (names: readonly string[], classes: ReadonlySet<number>): number => {
+	const letters = [...classes].map((pc) => names[pc][0]);
+	return letters.length - new Set(letters).size;
+};
+
+/**
+ * Sharps or flats for an example's notes: whichever spells its notes with fewer repeated letters, so B♭ major reads
+ * B♭ C D E♭ and not A♯ C D D♯. On a tie, flats when the title has a flat in it.
+ */
+const spellingFor = (example: ExampleFigure): readonly string[] => {
+	const classes = new Set(example.steps.flatMap((step) => step.notes ?? []).map((midi) => midi % 12));
+	const sharp = clashes(SHARPS, classes);
+	const flat = clashes(FLATS, classes);
+	if (flat !== sharp) return flat < sharp ? FLATS : SHARPS;
+	return example.title.includes('♭') ? FLATS : SHARPS;
+};
+
+const FRACTIONS: readonly [number, string][] = [
+	[1 / 4, '¼'],
+	[1 / 3, '⅓'],
+	[1 / 2, '½'],
+	[2 / 3, '⅔'],
+	[3 / 4, '¾']
+];
+
+/** A length in beats as a musician writes it, such as 1½ or ⅔. */
+export const beatsText = (beats: number): string => {
+	const whole = Math.floor(beats + 1e-6);
+	const rest = beats - whole;
+	if (rest < 1e-6) return String(whole);
+	const fraction = FRACTIONS.find(([value]) => Math.abs(value - rest) < 1e-6)?.[1];
+	if (!fraction) return String(Math.round(beats * 100) / 100);
+	return whole > 0 ? `${whole}${fraction}` : fraction;
+};
+
+/** One step of a drum example: its length, or "rest" and its length. */
+const hitText = (step: ExampleStep): string => (step.hit ? beatsText(step.beats) : `rest ${beatsText(step.beats)}`);
+
+/** Steps that repeat at least this many times in a row are written once with a count, as "8 × ½". */
+const SHORTEST_RUN = 3;
+
+/**
+ * What an example plays, written out for paper in place of its Play button: note names, chords split by arrows, as
+ * "C4 E4 G4 → C4 F4 A4", or for a drum example the length of each hit in beats.
+ */
+export const exampleText = (example: ExampleFigure): string => {
+	if (example.steps.some((step) => step.hit)) {
+		const parts: string[] = [];
+		for (let i = 0; i < example.steps.length;) {
+			const text = hitText(example.steps[i]);
+			let end = i + 1;
+			while (end < example.steps.length && hitText(example.steps[end]) === text) end += 1;
+			const count = end - i;
+			parts.push(...(count >= SHORTEST_RUN ? [`${count} × ${text}`] : Array.from({ length: count }, () => text)));
+			i = end;
+		}
+		return `Hits, in beats: ${parts.join(', ')}`;
+	}
+	const names = spellingFor(example);
+	const name = (midi: number) => `${names[midi % 12]}${Math.floor(midi / 12) - 1}`;
+	const steps = example.steps.map((step) =>
+		step.notes?.length
+			? [...step.notes]
+					.sort((a, b) => a - b)
+					.map(name)
+					.join(' ')
+			: 'rest'
+	);
+	const chords = example.steps.some((step) => (step.notes?.length ?? 0) > 1);
+	return steps.join(chords ? ' → ' : ' ');
+};
+
+/** A string for a CSS `content` value, safe to put inside a `<style>` element. */
+export const cssString = (text: string): string =>
+	`"${text.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('<', '\\3c ').replaceAll('\n', ' ')}"`;
