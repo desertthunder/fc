@@ -27,7 +27,12 @@
 		{ name: 'Oblique', href: resolve('/(app)/oblique') }
 	];
 	const about = resolve('/');
-	const isCurrent = (href: string) => page.url.pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
+	/** A page is current on its own address and on the pages under it, such as a card session under Cards. */
+	const isCurrent = (href: string) => {
+		const path = page.url.pathname.replace(/\/$/, '');
+		const own = href.replace(/\/$/, '');
+		return path === own || (own !== '' && path.startsWith(`${own}/`));
+	};
 
 	let menuOpen = $state(false);
 	afterNavigate(() => (menuOpen = false));

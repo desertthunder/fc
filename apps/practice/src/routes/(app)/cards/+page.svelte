@@ -41,9 +41,7 @@
 	/** The width of one part of a bar, as a share of the topic's cards. */
 	const share = (part: number, total: number) => (total ? `${(100 * part) / total}%` : '0%');
 
-	// TODO: link to the session page as a resolved route once it exists.
-	// eslint-disable-next-line svelte/no-navigation-without-resolve -- built from a resolved path
-	const start = () => goto(`${resolve('/(app)/cards')}/session`);
+	const start = () => goto(resolve('/(app)/cards/session'));
 </script>
 
 <svelte:head>

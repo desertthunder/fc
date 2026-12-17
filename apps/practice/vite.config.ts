@@ -21,7 +21,13 @@ export default defineConfig({
 			{ extends: true, test: { name: 'unit', exclude: [...configDefaults.exclude, '**/*.e2e.test.ts'] } },
 			{
 				// Builds the site and drives it in Chromium, so a page is tested the way it is served.
-				test: { name: 'e2e', include: ['src/**/*.e2e.test.ts'], testTimeout: 15_000, hookTimeout: 90_000 }
+				test: {
+					name: 'e2e',
+					include: ['src/**/*.e2e.test.ts'],
+					globalSetup: ['src/lib/testing/build-site.ts'],
+					testTimeout: 15_000,
+					hookTimeout: 90_000
+				}
 			}
 		]
 	}

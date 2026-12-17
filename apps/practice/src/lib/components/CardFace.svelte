@@ -39,4 +39,12 @@
 		line-height: 1.3;
 		text-wrap: balance;
 	}
+
+	/* The first line is the question or the answer; a line after it explains, so it reads quieter. */
+	p ~ p {
+		font-size: var(--fc-text-md);
+		font-weight: 400;
+		line-height: 1.5;
+		color: var(--fc-muted);
+	}
 </style>
