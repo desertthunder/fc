@@ -116,7 +116,7 @@
 				{/each}
 			</div>
 		{/if}
-		<figcaption>{figure.caption}</figcaption>
+		{#if figure.caption}<figcaption>{figure.caption}</figcaption>{/if}
 	</figure>
 {/if}
 

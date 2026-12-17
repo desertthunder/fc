@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { allCards, cardProblems, cardShows, conceptCards } from './cards';
-import { generatedId } from './decks';
 import { CONCEPTS } from '.';
+import { generatedId } from './card-ids';
 import type { Card, Concept } from './types';
 import { written } from './written';
 
