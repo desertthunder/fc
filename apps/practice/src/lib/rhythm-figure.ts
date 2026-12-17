@@ -1,4 +1,4 @@
-import type { Meter, NoteValueName, RhythmFigure, RhythmValue } from './lessons/types';
+import type { Meter, NoteValueName, RhythmFigure, RhythmValue } from './concepts/content';
 
 /** The meters a rhythm figure draws, with how their counted beats group when a figure does not say. */
 export const METERS: Record<Meter, { beats: number; eighths: boolean; groups: readonly number[] }> = {

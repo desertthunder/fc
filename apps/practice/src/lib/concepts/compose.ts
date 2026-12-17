@@ -1,4 +1,4 @@
-import type { Block, Lesson, LessonDrill, Section, Source } from '../lessons/types';
+import type { Block, Lesson, LessonDrill, Section, Source } from './content';
 import { type Concept, PART_INSTRUMENTS, type Part, type PartInstrument } from './types';
 
 /** What a concept takes from one lesson. */
@@ -17,6 +17,18 @@ export type ConceptEntry = Omit<Concept, 'sections' | 'parts' | 'ear' | 'sources
 
 const isPartInstrument = (instrument: string): instrument is PartInstrument =>
 	(PART_INSTRUMENTS as readonly string[]).includes(instrument);
+
+/** Put each drill into the part of the instrument it is played on, and each ear drill among the ear drills. */
+const sortDrills = (drills: readonly LessonDrill[], part: (instrument: PartInstrument) => Part, ear: LessonDrill[]) => {
+	for (const drill of drills) {
+		if (drill.settings.type === 'ear') {
+			ear.push(drill);
+			continue;
+		}
+		if (!isPartInstrument(drill.instrument)) throw new Error(`${drill.id} is played on ${drill.instrument}`);
+		part(drill.instrument).drills.push(drill);
+	}
+};
 
 /** A section whose paragraphs cite by the numbers given in `renumber`, which maps a lesson's numbers to the concept's. */
 const recite = (section: Section, renumber: (cite: number) => number): Section => ({
@@ -52,14 +64,38 @@ export const compose = ({ from, ...entry }: ConceptEntry): Concept => {
 		const drills = piece.drills
 			? piece.lesson.drills.filter((drill) => piece.drills?.includes(drill.id))
 			: piece.lesson.drills;
-		for (const drill of drills) {
-			if (drill.settings.type === 'ear') {
-				ear.push(drill);
-				continue;
-			}
-			if (!isPartInstrument(drill.instrument)) throw new Error(`${drill.id} is played on ${drill.instrument}`);
-			part(drill.instrument).drills.push(drill);
-		}
+		sortDrills(drills, part, ear);
 	}
 	return { ...entry, sections, parts, ear, sources };
+};
+
+/** A concept written whole: the idea, the text of each part it has, and every drill in one list. */
+export type WrittenConcept = Omit<Concept, 'aka' | 'sections' | 'parts' | 'ear'> &
+	Partial<Record<PartInstrument, Section[]>> & {
+		aka?: string[];
+		/** The idea: text and figures that are true on any instrument. */
+		sections?: Section[];
+		drills: LessonDrill[];
+	};
+
+/**
+ * A concept from its idea, the text of its parts and its drills. Each drill goes into the part of the instrument it
+ * is played on, and each ear drill into the concept's ear drills. A part with drills and no text of its own is kept.
+ */
+export const written = ({
+	aka = [],
+	sections = [],
+	drills,
+	keys,
+	guitar,
+	pad,
+	...concept
+}: WrittenConcept): Concept => {
+	const parts: Partial<Record<PartInstrument, Part>> = {};
+	const ear: LessonDrill[] = [];
+	const part = (instrument: PartInstrument): Part => (parts[instrument] ??= { sections: [], drills: [] });
+	for (const [instrument, text] of Object.entries({ keys, guitar, pad }) as [PartInstrument, Section[] | undefined][])
+		if (text) part(instrument).sections.push(...text);
+	sortDrills(drills, part, ear);
+	return { ...concept, aka, sections, parts, ear };
 };

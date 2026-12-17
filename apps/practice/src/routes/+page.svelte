@@ -7,7 +7,7 @@
 	import TryADrill from '#lib/components/TryADrill.svelte';
 	import { CONCEPTS, conceptDrills, conceptOfDrill } from '#lib/concepts/index.js';
 	import { countDrills } from '#lib/describe.js';
-	import { findDrill } from '#lib/lessons/index.js';
+	import { findDrill } from '#lib/concepts/index.js';
 
 	const drill = findDrill('melody-moves/sequence-down')!;
 	const first = conceptOfDrill(drill.id)!;

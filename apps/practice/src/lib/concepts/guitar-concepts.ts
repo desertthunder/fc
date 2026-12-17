@@ -28,17 +28,19 @@ import {
 import type { FretDot, FretPlace } from '@fc/ui';
 import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
-import type { ChordShape, Figure, FretboardFigure, Lesson, LessonDrill } from './types';
+import { written } from './compose';
+import type { ChordShape, Figure, FretboardFigure, Lesson, LessonDrill } from './content';
+import type { Concept, Part } from './types';
 
-/** Every guitar lesson starts its drills here. */
+/** Every guitar drill list starts here. */
 const START_BPM = 60;
-/** The last drill of a lesson is its first one again, at this tempo. */
+/** The last guitar drill of a concept is its first one again, at this tempo. */
 const FASTER_BPM = 80;
 
 const G = 7;
 const C = 0;
 
-/** Every progression drill of lesson 1 strums the pattern of playing lesson 4 that has an up stroke. */
+/** Every progression drill of the open key chords strums the strumming pattern that has an up stroke. */
 const STRUM: StrumPatternName = 'downDownUp';
 
 const progression = (
@@ -68,22 +70,16 @@ export const SMALL_F = {
 	barre: { fret: 1, from: 4, to: 5 }
 } as const satisfies ChordShape;
 
-export const chordsInAKeyOnGuitar: Lesson = {
-	id: 'chords-in-a-key-on-guitar',
-	title: 'Chords in a key on guitar',
-	summary: 'I, IV, V and vi in G and in C, named by roman numeral.',
+/**
+ * The guitar part of chords in a key, first half: I, IV, V and vi as open chords in G and in C. Its cites count in the
+ * sources of the concept, in `chords.ts`.
+ */
+export const OPEN_KEY_CHORDS: Part = {
 	sections: [
 		{
 			blocks: [
 				{
 					text: 'The first open chords are not a random set. G, C, D and Em are four chords of G major. C, G and Am are three of the same four chords in C major. Here each one is named by its roman numeral, so one progression can be played in either key.'
-				},
-				{
-					text: 'A roman numeral names a chord by the scale degree of its root. A capital numeral is a chord with a major third above its root, and a lower-case one a chord with a minor third. In every major key, I, IV and V are major and vi is minor.',
-					cites: [1]
-				},
-				{
-					text: 'Why each chord of a key comes out major or minor is in [[chords-in-a-key]]. Here the chords are only found on the neck.'
 				}
 			]
 		},
@@ -142,7 +138,6 @@ export const chordsInAKeyOnGuitar: Lesson = {
 			]
 		}
 	],
-	sources: [SOURCES.romanNumerals, SOURCES.fourChordSchemas, SOURCES.fChord],
 	drills: [
 		progression(
 			'chords-in-a-key-on-guitar/one-four-five-in-g',
@@ -187,10 +182,10 @@ export const chordsInAKeyOnGuitar: Lesson = {
 	]
 };
 
-/** One of the intervals lesson 2 draws, in half steps. */
+/** One of the intervals the Intervals guitar part draws, in half steps. */
 export type NeckInterval = { name: string; semitones: number };
 
-/** The five intervals of lesson 2, widest first. */
+/** The five intervals of the Intervals guitar part, widest first. */
 export const NECK_INTERVALS: readonly NeckInterval[] = [
 	{ name: 'octave', semitones: 12 },
 	{ name: 'fifth', semitones: 7 },
@@ -286,20 +281,32 @@ const FIFTHS_AND_FOURTHS = questions(6, 5, [
 	[10, 5]
 ]);
 
-export const intervalsOnTheNeck: Lesson = {
-	id: 'intervals-on-the-neck',
-	title: 'Intervals on the neck',
-	summary: 'One fret is a half step. Five interval shapes on two strings, and how each moves at the B string.',
+export const intervals: Concept = written({
+	id: 'intervals',
+	title: 'Intervals',
+	summary: 'The distance between two notes in half steps, and five interval shapes on two strings of the neck.',
+	tags: ['notes'],
+	buildsOn: ['note-names', 'picking-down-and-up'],
 	sections: [
 		{
 			blocks: [
 				{
-					text: 'An interval is the distance between two notes. On the guitar one fret is one half step, so an interval is a number of frets: a major third is four half steps, four frets along one string.',
-					cites: [1, 2]
+					text: 'An interval is the distance between two notes, counted in half steps. A major third is four half steps.',
+					cites: [1]
 				},
 				{
 					text: 'The five intervals here, in half steps: a minor third is 3, a major third 4, a fourth 5, a fifth 7 and an octave 12.',
 					cites: [1]
+				}
+			]
+		}
+	],
+	guitar: [
+		{
+			blocks: [
+				{
+					text: 'On the guitar one fret is one half step, so an interval is a number of frets: a major third is four frets along one string.',
+					cites: [2]
 				},
 				{
 					text: 'Along one string these are easy to count but far apart: an octave is twelve frets. Across two strings they sit under the hand. Each string is a fourth above the one below it, so the next string up already starts five half steps higher.',
@@ -423,7 +430,7 @@ export const intervalsOnTheNeck: Lesson = {
 			FIFTHS_AND_FOURTHS
 		)
 	]
-};
+});
 
 /** The natural notes, as the find the note drill writes them. */
 type Natural = 'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G';
@@ -487,11 +494,28 @@ export const HIGH_OCTAVES = octaveFigure(2, [3, 2], 'From string 4 or 3: skip a 
 
 const STRING_6_NOTES = notesOn(6, ['G', 'A', 'C', 'F', 'B', 'D', 'E', 'G']);
 
-export const notesOnTheNeck: Lesson = {
-	id: 'notes-on-the-neck',
-	title: 'Notes on the neck',
-	summary: 'The natural notes on strings 6 and 5, and octave shapes that carry them to the other strings.',
+export const noteNames: Concept = written({
+	id: 'note-names',
+	title: 'Note names',
+	summary:
+		'The seven natural notes, where they are on strings 6 and 5, and octave shapes that carry them to the other strings.',
+	tags: ['notes'],
+	buildsOn: ['picking-down-and-up'],
 	sections: [
+		{
+			blocks: [
+				{
+					text: 'There are seven natural notes: A, B, C, D, E, F and G. After G the alphabet starts again at A.',
+					cites: [2]
+				},
+				{
+					text: 'Most neighbors are a whole step apart. E to F and B to C are only a half step. Every other pair has a sharp or flat between them.',
+					cites: [1]
+				}
+			]
+		}
+	],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -501,22 +525,10 @@ export const notesOnTheNeck: Lesson = {
 				{
 					text: 'Octave shapes then carry each note to the other four strings. With both, you can find any natural note on the neck.',
 					cites: [3]
-				}
-			]
-		},
-		{
-			heading: 'The musical alphabet',
-			blocks: [
-				{
-					text: 'There are seven natural notes: A, B, C, D, E, F and G. After G the alphabet starts again at A.',
-					cites: [2]
 				},
 				{
-					text: 'Most neighbors are a whole step apart, which is two frets. E to F and B to C are only a half step, one fret. Every other pair has a sharp or flat between them, on the fret in the middle.',
+					text: 'A whole step is two frets and a half step one fret, so each sharp or flat sits on the fret between two natural notes. The drills leave them out: once you know the naturals you know where they are.',
 					cites: [1]
-				},
-				{
-					text: 'The drills leave out the sharps and flats. Each one sits on the fret between two natural notes, so once you know the naturals you know where they are.'
 				}
 			]
 		},
@@ -557,7 +569,7 @@ export const notesOnTheNeck: Lesson = {
 				},
 				LOW_OCTAVES,
 				{
-					text: 'From string 4 or 3 the shape crosses the B string, so it needs one more fret: skip a string and go three frets higher. This is the same B string shift as in [[intervals-on-the-neck]].',
+					text: 'From string 4 or 3 the shape crosses the B string, so it needs one more fret: skip a string and go three frets higher. This is the same B string shift as in [[intervals]].',
 					cites: [3]
 				},
 				HIGH_OCTAVES,
@@ -617,7 +629,7 @@ export const notesOnTheNeck: Lesson = {
 			STRING_6_NOTES
 		)
 	]
-};
+});
 
 /** What a chord note is to its chord. */
 export type ChordTone = 'root' | 'third' | 'fifth';
@@ -691,10 +703,12 @@ const changes = (id: string, title: string, note: string, bpm: number, chords: r
 
 const E_TO_EM = ['E', 'Em', 'E', 'Em', 'E', 'Em', 'E', 'Em'];
 
-export const howAChordIsBuilt: Lesson = {
-	id: 'how-a-chord-is-built',
-	title: 'How a chord is built',
-	summary: 'Root, third and fifth inside the open chords, and the one note that turns major into minor.',
+export const triads: Concept = written({
+	id: 'triads',
+	title: 'Triads',
+	summary: 'Root, third and fifth, and the one note that turns major into minor.',
+	tags: ['chords'],
+	buildsOn: ['intervals', 'open-chords'],
 	sections: [
 		{
 			blocks: [
@@ -705,9 +719,15 @@ export const howAChordIsBuilt: Lesson = {
 				{
 					text: 'In a major chord the third is four half steps above the root. In a minor chord it is three. The fifth is seven half steps above the root in both. So the third alone decides major or minor.',
 					cites: [1, 2, 3]
-				},
+				}
+			]
+		}
+	],
+	guitar: [
+		{
+			blocks: [
 				{
-					text: 'A guitar chord rings up to six strings but has only three note names. The extra strings repeat the root, third or fifth in another octave. Each of them is found here in the open chords of [[first-chords]].'
+					text: 'A guitar chord rings up to six strings but has only three note names. The extra strings repeat the root, third or fifth in another octave. Each of them is found here in the open chords of [[open-chords]].'
 				}
 			]
 		},
@@ -722,7 +742,7 @@ export const howAChordIsBuilt: Lesson = {
 					text: 'Lift finger 1 off the G string and the third drops one fret, from G♯ to the open G. That is Em: E, G and B. Nothing else moves.'
 				},
 				{
-					text: 'Fender fingers Em with fingers 2 and 3, the same two fingers as in E, so the change is only finger 1. The player draws Em with fingers 1 and 2, as [[first-chords]] does. Either works.',
+					text: 'Fender fingers Em with fingers 2 and 3, the same two fingers as in E, so the change is only finger 1. The player draws Em with fingers 1 and 2, as [[open-chords]] does. Either works.',
 					cites: [3]
 				},
 				toneFigure(OPEN_CHORDS.Em, 'Em: the third is now the open G string, one fret lower.')
@@ -805,7 +825,7 @@ export const howAChordIsBuilt: Lesson = {
 			E_TO_EM
 		)
 	]
-};
+});
 
 const A = 9;
 
@@ -902,11 +922,14 @@ const formChanges = (
 
 const C_UP = C_FORMS.map(({ form }) => form);
 
-export const fiveShapesOfOneChord: Lesson = {
-	id: 'five-shapes-of-one-chord',
-	title: 'Five shapes of one chord',
+export const cagedShapes: Concept = written({
+	id: 'caged-shapes',
+	title: 'CAGED shapes',
+	aka: ['CAGED system'],
 	summary: 'CAGED: the C, A, G, E and D forms of one chord, in order up the neck, and the notes neighbors share.',
-	sections: [
+	tags: ['chords'],
+	buildsOn: ['triads', 'barre-chords'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -972,7 +995,7 @@ export const fiveShapesOfOneChord: Lesson = {
 			heading: 'Any chord, any form',
 			blocks: [
 				{
-					text: 'To play a chord in a form, put the form root on the chord root. For C in the E form, find C on string 6 at fret 8, the same as in [[notes-on-the-neck]]. For C in the A form, find C on string 5 at fret 3.'
+					text: 'To play a chord in a form, put the form root on the chord root. For C in the E form, find C on string 6 at fret 8, the same as in [[note-names]]. For C in the A form, find C on string 5 at fret 3.'
 				},
 				{
 					text: 'Minor chords have the same five forms, each one built from an open minor shape. The A minor drill plays them: the open Am, then the G form from fret 2, the E form at fret 5, the D form from fret 7 and the C form from fret 9.'
@@ -1023,7 +1046,7 @@ export const fiveShapesOfOneChord: Lesson = {
 			C_UP
 		)
 	]
-};
+});
 
 /**
  * The places of a chord form inside a scale position: the form's shape moved by octaves until every note it plays
@@ -1143,7 +1166,7 @@ export const fivePositionsOfThePentatonic: Lesson = {
 					cites: [2]
 				},
 				{
-					text: 'A minor pentatonic is A, C, D, E and G. A, C and E are the A minor chord, so every position holds one of the five forms of Am from [[five-shapes-of-one-chord]]. D and G sit around it.',
+					text: 'A minor pentatonic is A, C, D, E and G. A, C and E are the A minor chord, so every position holds one of the five forms of Am from [[caged-shapes]]. D and G sit around it.',
 					cites: [1]
 				}
 			]
@@ -1648,19 +1671,17 @@ const keyChanges = (
 	}
 });
 
-export const sevenChordsUpTheNeck: Lesson = {
-	id: 'seven-chords-up-the-neck',
-	title: 'The seven chords of a key, up the neck',
-	summary: 'The chords of a major key as barre chords on strings 6 and 5, and where IV and V sit next to I.',
+/**
+ * The guitar part of chords in a key, second half: all seven chords up the neck as barre chords. Its cites count in the
+ * sources of the concept, in `chords.ts`.
+ */
+export const KEY_CHORDS_UP_THE_NECK: Part = {
 	sections: [
 		{
+			heading: 'All seven up the neck',
 			blocks: [
 				{
-					text: 'A major key has seven chords, one on each note of its scale. I, IV and V are major, ii, iii and vi are minor, and vii° is diminished. Why is in [[chords-in-a-key]]. Here all seven are found on the neck.',
-					cites: [1, 2]
-				},
-				{
-					text: '[[chords-in-a-key-on-guitar]] played four of them as open chords. Barre chords from [[barre-chords]] reach all seven, and the same pattern of frets works in every key.'
+					text: 'The open chords above are four of the seven. Barre chords from [[barre-chords]] reach all seven, and the same pattern of frets works in every key.'
 				}
 			]
 		},
@@ -1669,7 +1690,7 @@ export const sevenChordsUpTheNeck: Lesson = {
 			blocks: [
 				{
 					text: 'Put the root of I on string 6. The roots of ii and iii are two and four frets up the same string. Cross to string 5 at the same three frets and you have IV, V and vi.',
-					cites: [3]
+					cites: [6]
 				},
 				rootsFigure(
 					G_CHORDS,
@@ -1681,7 +1702,7 @@ export const sevenChordsUpTheNeck: Lesson = {
 				},
 				{
 					text: 'Each root takes a barre shape. A chord with its root on string 6 is in the E form, and one with its root on string 5 in the A form, major or minor as its numeral says. The diminished chord is the E form of a diminished triad on the four low strings.',
-					cites: [2, 4]
+					cites: [5, 7]
 				},
 				{
 					kind: 'chords',
@@ -1710,10 +1731,10 @@ export const sevenChordsUpTheNeck: Lesson = {
 			blocks: [
 				{
 					text: 'In both layouts, IV and V are on the next string over, within two frets of I. The hand reaches I, IV and V without moving more than two frets.',
-					cites: [3]
+					cites: [6]
 				},
 				{
-					text: 'Around the circle is the other order from [[chords-in-a-key]]: I, IV, vii°, iii, vi, ii, V and back to I. Each root is a fourth above the last, except C to F♯ in G, which is a half step wider.'
+					text: 'Around the circle is the second of the two orders: I, IV, vii°, iii, vi, ii, V and back to I. Each root is a fourth above the last, except C to F♯ in G, which is a half step wider.'
 				}
 			]
 		},
@@ -1726,7 +1747,6 @@ export const sevenChordsUpTheNeck: Lesson = {
 			]
 		}
 	],
-	sources: [SOURCES.romanNumeralAnalysis, SOURCES.majorScaleChords, SOURCES.fretboardProgressions, SOURCES.barChord],
 	drills: [
 		keyChanges(
 			'seven-chords-up-the-neck/up-the-scale-in-g',
@@ -1765,10 +1785,10 @@ export const sevenChordsUpTheNeck: Lesson = {
 
 /** Strings 3, 2 and 1, by fretboard index, lowest first. */
 const TOP_THREE = [3, 4, 5] as const;
-/** The highest fret a triad shape of lesson 10 reaches, so every shape fits on a neck with a cutaway or without. */
+/** The highest fret a triad shape of Inversions reaches, so every shape fits on a neck with a cutaway or without. */
 const TRIAD_FRETS = 15;
 
-/** How lesson 10 names each triad shape: by the chord note on string 1. */
+/** How Inversions names each triad shape: by the chord note on string 1. */
 export const TOP_NAMES: Readonly<Record<TriadTop, string>> = {
 	root: 'Root on top',
 	third: 'Third on top',
@@ -1896,20 +1916,29 @@ const shapeOf = (top: TriadTop) => {
 	return shape;
 };
 
-export const triadsOnTheTopThreeStrings: Lesson = {
-	id: 'triads-on-the-top-three-strings',
-	title: 'Triads on the top three strings',
-	summary: 'Three shapes of each triad on strings 3, 2 and 1, and moving to the closest shape of the next chord.',
+export const inversions: Concept = written({
+	id: 'inversions',
+	title: 'Inversions',
+	summary:
+		'The three orders of a triad, its three shapes on strings 3, 2 and 1, and moving to the closest shape of the next chord.',
+	tags: ['chords'],
+	buildsOn: ['triads', 'barre-chords'],
 	sections: [
 		{
 			blocks: [
 				{
-					text: 'A triad is three notes: root, third and fifth. [[how-a-chord-is-built]] found them inside open chords, where most notes ring twice. On strings 3, 2 and 1 each note sounds once, so a triad there is a small shape that fits over a band or another guitar.',
-					cites: [1, 4]
-				},
-				{
-					text: 'The three notes can be stacked in three orders. With the root at the bottom the triad is in root position, with the third at the bottom it is in first inversion, and with the fifth at the bottom in second inversion.',
+					text: 'A triad is three notes: root, third and fifth. They can be stacked in three orders. With the root at the bottom the triad is in root position, with the third at the bottom it is in first inversion, and with the fifth at the bottom in second inversion.',
 					cites: [1, 2]
+				}
+			]
+		}
+	],
+	guitar: [
+		{
+			blocks: [
+				{
+					text: 'Open chords ring most notes of a triad twice, as [[triads]] shows. On strings 3, 2 and 1 each note sounds once, so a triad there is a small shape that fits over a band or another guitar.',
+					cites: [1, 4]
 				},
 				{
 					text: 'Each shape here is named by the note on top, on string 1: root on top, third on top or fifth on top. The top note is the one a listener hears first, and the one to follow when chords change.'
@@ -1932,7 +1961,7 @@ export const triadsOnTheTopThreeStrings: Lesson = {
 				},
 				gTriadsFigure(),
 				{
-					text: 'The order goes root, third, fifth on top as you climb, then starts again 12 frets higher. Each shape shares its top note with the next shape’s middle string, so you can find one from the other. [[five-shapes-of-one-chord]] showed the same chord in five barre forms; these are their top three strings.'
+					text: 'The order goes root, third, fifth on top as you climb, then starts again 12 frets higher. Each shape shares its top note with the next shape’s middle string, so you can find one from the other. [[caged-shapes]] showed the same chord in five barre forms; these are their top three strings.'
 				},
 				{
 					text: 'Every major triad has these three shapes in the same order. For a minor triad, find the 3 in each shape and lower it one fret.',
@@ -2006,7 +2035,7 @@ export const triadsOnTheTopThreeStrings: Lesson = {
 			G_IN_THREE_PLACES
 		)
 	]
-};
+});
 
 /** G major in thirds on strings 2 and 1, from the G at fret 8 of string 2. */
 export const G_THIRDS = scaleInPairs(TUNINGS.guitar, G, 'major', 'thirds', [4, 5]);
@@ -2077,11 +2106,13 @@ const pairsFigure = (pairs: readonly IntervalPair[], caption: string, words: str
 const SIXTHS_TOGETHER = pairsTogether(G_SIXTHS);
 const THIRDS_TOGETHER = pairsTogether(G_THIRDS);
 
-export const thirdsAndSixths: Lesson = {
+export const thirdsAndSixths: Concept = written({
 	id: 'thirds-and-sixths',
-	title: 'Thirds and sixths along a string pair',
+	title: 'Thirds and sixths',
 	summary: 'The major scale in two-note shapes, and which thirds and sixths are major and which minor.',
-	sections: [
+	tags: ['notes', 'scales'],
+	buildsOn: ['intervals', 'major-scale', 'pentatonic-scales'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -2089,7 +2120,7 @@ export const thirdsAndSixths: Lesson = {
 					cites: [1, 4]
 				},
 				{
-					text: '[[intervals-on-the-neck]] found thirds from any note. Here the drills keep to the notes of one key, G major, and plays the whole scale in thirds along one pair of strings.',
+					text: '[[intervals]] found thirds from any note. Here the drills keep to the notes of one key, G major, and plays the whole scale in thirds along one pair of strings.',
 					cites: [4]
 				}
 			]
@@ -2214,4 +2245,4 @@ export const thirdsAndSixths: Lesson = {
 			THIRDS_TOGETHER
 		)
 	]
-};
+});

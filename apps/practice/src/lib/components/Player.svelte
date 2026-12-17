@@ -14,7 +14,7 @@
 	import { formatScore } from '#lib/describe.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
 	import type { Concept } from '#lib/concepts/types.js';
-	import type { LessonDrill } from '#lib/lessons/index.js';
+	import type { LessonDrill } from '#lib/concepts/content.js';
 	import { type Playback, startPlayback } from '#lib/playback.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { bestScore, lastTake, recordTake } from '#lib/progress.js';

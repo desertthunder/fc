@@ -9,11 +9,13 @@ import {
 import { type CagedForm, harmonicNote, NOTE_NAMES_SHARP, pitchClass, TUNINGS } from '@fc/theory';
 import type { FretDot, FretHarmonic, TabBar } from '@fc/ui';
 import { SOURCES } from './sources';
-import type { ChordShape, Lesson, LessonDrill } from './types';
+import { written } from './compose';
+import type { ChordShape, Lesson, LessonDrill } from './content';
+import type { Concept } from './types';
 
-/** Every guitar lesson starts its drills here. */
+/** Every guitar drill list starts here. */
 const START_BPM = 60;
-/** The last drill of a lesson is its first one again, at this tempo. */
+/** The last guitar drill of a concept is its first one again, at this tempo. */
 const FASTER_BPM = 80;
 
 const tab = (
@@ -103,11 +105,13 @@ const NATURAL_DOTS: FretDot[] = [
 	return names.map((label, i) => ({ string, fret: frets[i], role: 'tone' as const, label }));
 });
 
-export const neckAndOpenStrings: Lesson = {
+export const neckAndOpenStrings: Concept = written({
 	id: 'neck-and-open-strings',
 	title: 'The neck and the open strings',
 	summary: 'String names and numbers, frets, tuning, and how to read a chord diagram and tab.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: [],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -236,7 +240,7 @@ export const neckAndOpenStrings: Lesson = {
 			OPEN_STRINGS
 		)
 	]
-};
+});
 
 /** One bar of quarter-note downstrokes on each open string, low E to high E. */
 const QUARTER_DOWNS: TabNote[] = [6, 5, 4, 3, 2, 1].flatMap((string) =>
@@ -289,11 +293,13 @@ const FIFTH_POSITION = alternate(
 	)
 );
 
-export const pickingDownAndUp: Lesson = {
+export const pickingDownAndUp: Concept = written({
 	id: 'picking-down-and-up',
 	title: 'Picking: down and up',
 	summary: 'Downstrokes, alternate picking and crossing strings, before any chord.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['neck-and-open-strings'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -393,7 +399,7 @@ export const pickingDownAndUp: Lesson = {
 			QUARTER_DOWNS
 		)
 	]
-};
+});
 
 const changes = (
 	id: string,
@@ -411,7 +417,7 @@ const changes = (
 	settings: { type: 'changes', chords: chords.map((chord) => ({ chord })), ...(strum ? { strum } : {}) }
 });
 
-/** The open shapes of lessons 3 and 4, fingered as the player's chord diagrams finger them. */
+/** The open shapes of Open chords and Strumming, fingered as the player's chord diagrams finger them. */
 export const OPEN_CHORDS = {
 	Em: { name: 'Em', frets: [0, 2, 2, 0, 0, 0], fingers: [0, 1, 2, 0, 0, 0] },
 	Am: { name: 'Am', frets: [null, 0, 2, 2, 1, 0], fingers: [0, 0, 2, 3, 1, 0] },
@@ -422,14 +428,16 @@ export const OPEN_CHORDS = {
 	C: { name: 'C', frets: [null, 3, 2, 0, 1, 0], fingers: [0, 3, 2, 0, 1, 0] }
 } as const satisfies Record<string, ChordShape>;
 
-/** Every chord of lesson 3, one bar each. */
+/** Every chord of Open chords, one bar each. */
 const SEVEN_CHORDS = ['Em', 'Am', 'E', 'A', 'D', 'G', 'C'];
 
-export const firstChords: Lesson = {
-	id: 'first-chords',
-	title: 'First chords',
+export const openChords: Concept = written({
+	id: 'open-chords',
+	title: 'Open chords',
 	summary: 'Em, Am, E, A, D, G and C, and the moves between them.',
-	sections: [
+	tags: ['chords', 'technique'],
+	buildsOn: ['neck-and-open-strings'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -567,13 +575,15 @@ export const firstChords: Lesson = {
 			SEVEN_CHORDS
 		)
 	]
-};
+});
 
-export const strumming: Lesson = {
+export const strumming: Concept = written({
 	id: 'strumming',
 	title: 'Strumming',
 	summary: 'The hand swings down and up on every eighth and misses the strings on some.',
-	sections: [
+	tags: ['technique', 'rhythm'],
+	buildsOn: ['open-chords'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -666,13 +676,15 @@ export const strumming: Lesson = {
 			'onTheBeat'
 		)
 	]
-};
+});
 
-export const sixteenthStrums: Lesson = {
+export const sixteenthStrums: Concept = written({
 	id: 'sixteenth-strums',
 	title: 'Sixteenth strums and muted strums',
 	summary: 'The same swing at twice the speed, and a strum that clicks instead of ringing.',
-	sections: [
+	tags: ['technique', 'rhythm'],
+	buildsOn: ['strumming', 'sixteenth-note-grid'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -764,9 +776,9 @@ export const sixteenthStrums: Lesson = {
 			'sixteenths'
 		)
 	]
-};
+});
 
-/** The power chords of lesson 6 in standard tuning, fingered as the player's chord diagrams finger them. */
+/** The power chords in standard tuning, fingered as the player's chord diagrams finger them. */
 export const POWER_CHORDS = {
 	E5: { name: 'E5', frets: [0, 2, null, null, null, null], fingers: [0, 1, 0, 0, 0, 0] },
 	F5: { name: 'F5', frets: [1, 3, null, null, null, null], fingers: [1, 3, 0, 0, 0, 0] },
@@ -812,11 +824,14 @@ const PALM_MUTED_RIFF: TabNote[] = (
 	return [chug(), chug(), chug(), chug(), { string, fret, length: 1, stroke: 'down' }, chug(), chug()];
 });
 
-export const powerChords: Lesson = {
+export const powerChords: Concept = written({
 	id: 'power-chords',
-	title: 'Power chords, palm muting and drop D',
+	title: 'Power chords',
+	aka: ['Fifth chords'],
 	summary: 'Root and fifth in one movable shape, the picking hand muting the strings, and string 6 tuned down to D.',
-	sections: [
+	tags: ['chords', 'technique'],
+	buildsOn: ['open-chords'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -981,7 +996,7 @@ export const powerChords: Lesson = {
 			MOVING_SHAPE
 		)
 	]
-};
+});
 
 /** A minor pentatonic at fret 5, `[string, fret]` each, from the low A on string 6 to C on string 1. */
 export const PENTATONIC_POSITION: readonly (readonly [number, number])[] = [
@@ -1170,11 +1185,13 @@ const LEGATO_POSITION: TabNote[] = Array.from({ length: 2 }, () => [
 	})
 ]).flat();
 
-export const hammerOnsPullOffsAndSlides: Lesson = {
+export const hammerOnsPullOffsAndSlides: Concept = written({
 	id: 'hammer-ons-pull-offs-and-slides',
 	title: 'Hammer-ons, pull-offs and slides',
 	summary: 'Sounding a note with the fretting hand alone, so one pick stroke plays two notes.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['picking-down-and-up', 'pentatonic-scales'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -1298,7 +1315,7 @@ export const hammerOnsPullOffsAndSlides: Lesson = {
 			HAMMER_ONS
 		)
 	]
-};
+});
 
 /** A bar that plays the target fretted for a beat, then bends up to it for two, then rests. */
 const bendBar = (string: number, fret: number, bend: 'half' | 'full', vibrato = false): (TabNote | TabRest)[] => [
@@ -1335,11 +1352,13 @@ const VIBRATO: (TabNote | TabRest)[] = [
 	...bendBar(3, 7, 'full', true)
 ];
 
-export const bendsAndVibrato: Lesson = {
+export const bendsAndVibrato: Concept = written({
 	id: 'bends-and-vibrato',
 	title: 'Bends and vibrato',
 	summary: 'Pushing a string up to a note you have just heard, and a steady wobble on a held note.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['pentatonic-scales'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -1467,9 +1486,9 @@ export const bendsAndVibrato: Lesson = {
 			HALF_BENDS
 		)
 	]
-};
+});
 
-/** The barre shapes of lesson 10, fingered as the player's chord diagrams finger them. */
+/** The barre shapes of Barre chords, fingered as the player's chord diagrams finger them. */
 export const BARRE_CHORDS = {
 	F: { name: 'F', frets: [1, 3, 3, 2, 1, 1], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 1, from: 0, to: 5 } },
 	Fm: { name: 'Fm', frets: [1, 3, 3, 1, 1, 1], fingers: [1, 2, 3, 1, 1, 1], barre: { fret: 1, from: 0, to: 5 } },
@@ -1512,11 +1531,13 @@ const barres = (
 /** F in the E form for four bars. */
 const F_ALONE = Array.from({ length: 4 }, () => ['F', 'E'] as const);
 
-export const barreChords: Lesson = {
+export const barreChords: Concept = written({
 	id: 'barre-chords',
 	title: 'Barre chords',
 	summary: 'The open E and A shapes moved up the neck, with the index finger as the nut.',
-	sections: [
+	tags: ['chords', 'technique'],
+	buildsOn: ['open-chords'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -1549,7 +1570,7 @@ export const barreChords: Lesson = {
 					cites: [2, 3]
 				},
 				{
-					text: 'After you fret a barre chord, pick it one string at a time, as in [[first-chords]]. A string that buzzes is the one to fix.',
+					text: 'After you fret a barre chord, pick it one string at a time, as in [[open-chords]]. A string that buzzes is the one to fix.',
 					cites: [2]
 				},
 				{
@@ -1678,7 +1699,7 @@ export const barreChords: Lesson = {
 			'onTheBeat'
 		)
 	]
-};
+});
 
 /** An octave with its root on string 6 or 5: finger 1 on the root, the top note two strings over and two frets up. */
 const octave = (string: 6 | 5, fret: number, length = 1): TabNote => ({
@@ -1729,17 +1750,19 @@ const TREMOLO_ONE_NOTE = [5, 5, 5, 5].flatMap((fret) => tremoloBar(2, fret));
 /** A bar of sixteenths on each of E, D, C and D on string 2. */
 const TREMOLO_LINE = [5, 3, 1, 3].flatMap((fret) => tremoloBar(2, fret));
 
-/** The octave shapes of lesson 11, with the strings between and above marked as not played. */
+/** The octave shapes, with the strings between and above marked as not played. */
 export const OCTAVE_SHAPES = {
 	G: { name: 'G', frets: [3, null, 5, null, null, null], fingers: [1, 0, 3, 0, 0, 0], base: 3 },
 	C: { name: 'C', frets: [null, 3, null, 5, null, null], fingers: [0, 1, 0, 3, 0, 0], base: 3 }
 } as const satisfies Record<string, ChordShape>;
 
-export const octavesAndTremoloPicking: Lesson = {
+export const octavesAndTremoloPicking: Concept = written({
 	id: 'octaves-and-tremolo-picking',
 	title: 'Octaves and tremolo picking',
 	summary: 'One note on two strings at once, and one note picked down and up as fast as it stays even.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['picking-down-and-up'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -1837,7 +1860,7 @@ export const octavesAndTremoloPicking: Lesson = {
 			OCTAVES_ALONG
 		)
 	]
-};
+});
 
 /** A minor, one octave up from fret 5 on string 6 and back down, three notes on strings 6 and 5. */
 const MINOR_SCALE_LINE = line(
@@ -1894,7 +1917,7 @@ const ECONOMY_LINE = [...MINOR_SCALE_LINE, ...MINOR_SCALE_LINE].map((note, i) =>
 	stroke: ECONOMY_STROKES[i % ECONOMY_STROKES.length]
 }));
 
-/** The pentatonic position of lesson 7 as pairs of strings with one between: up strings 6 to 1, then back down. */
+/** The pentatonic position at fret 5 as pairs of strings with one between: up strings 6 to 1, then back down. */
 const SKIPPING_UP: readonly (readonly [number, number])[] = [
 	[6, 5],
 	[4, 5],
@@ -1940,11 +1963,13 @@ const C_ARPEGGIO: readonly (readonly [number, number])[] = [
 ];
 const ARPEGGIOS = alternate(line([...EM_ARPEGGIO, ...C_ARPEGGIO, ...EM_ARPEGGIO, ...C_ARPEGGIO], 0.5));
 
-export const pickingAcrossStrings: Lesson = {
+export const pickingAcrossStrings: Concept = written({
 	id: 'picking-across-strings',
 	title: 'Picking across strings',
 	summary: 'Two ways to pick a line that crosses strings, jumps over a string, and picks through a held chord.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['picking-down-and-up'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -2067,7 +2092,7 @@ export const pickingAcrossStrings: Lesson = {
 			ALTERNATE_LINE
 		)
 	]
-};
+});
 
 /** A fingerpicked note: `[string, fret, finger]`, an eighth note long. */
 type Plucked = readonly [number, number, TabFinger];
@@ -2125,11 +2150,13 @@ const C_THUMB = alternatingThumb([5, 3], [4, 2], [0, 1]);
 const AM_THUMB = alternatingThumb([5, 0], [4, 2], [2, 1]);
 const STEADY_THUMB = plucked([...C_THUMB, ...AM_THUMB, ...C_THUMB, ...AM_THUMB]);
 
-export const fingerpickingPatterns: Lesson = {
+export const fingerpickingPatterns: Concept = written({
 	id: 'fingerpicking-patterns',
 	title: 'Fingerpicking patterns',
 	summary: 'The thumb on the low strings, one finger for each high string, and a thumb that keeps time.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['open-chords'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -2231,7 +2258,7 @@ export const fingerpickingPatterns: Lesson = {
 			PIMA
 		)
 	]
-};
+});
 
 /** A natural harmonic touched over `fret` of `string`, picked down. */
 const natural = (string: number, fret: number, length = 1): TabNote => ({
@@ -2242,7 +2269,7 @@ const natural = (string: number, fret: number, length = 1): TabNote => ({
 	harmonic: 'natural'
 });
 
-/** The nodes of lesson 14, from the easiest. */
+/** The natural harmonic nodes, from the easiest. */
 const EASY_NODES = [12, 7, 5] as const;
 
 /** Frets 12, 7 and 5 on each string from 6 to 1, a beat each, with a beat's rest before the next string. */
@@ -2281,11 +2308,13 @@ const NODE_DIAMONDS: FretHarmonic[] = TUNINGS.guitar.strings.flatMap((_, string)
 /** The harmonics at fret 12 on strings 3, 2 and 1, struck together. */
 export const E_MINOR_HARMONICS: TabBar = [3, 2, 1].map((string) => ({ string, fret: 12, at: 0, harmonic: 'natural' }));
 
-export const naturalHarmonics: Lesson = {
+export const naturalHarmonics: Concept = written({
 	id: 'natural-harmonics',
 	title: 'Natural harmonics',
 	summary: 'Touch a string over a fret wire without pressing it, and it rings high and clear.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['neck-and-open-strings'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -2416,9 +2445,9 @@ export const naturalHarmonics: Lesson = {
 			EACH_NODE
 		)
 	]
-};
+});
 
-/** The barre shapes lesson 15 plays as touch harmonics: G in the E form and C in the A form, both at fret 3. */
+/** The barre shapes played as touch harmonics: G in the E form and C in the A form, both at fret 3. */
 export const TOUCH_CHORDS = {
 	G: { name: 'G', frets: [3, 5, 5, 4, 3, 3], fingers: [1, 3, 4, 2, 1, 1], barre: { fret: 3, from: 0, to: 5 }, base: 3 },
 	C: {
@@ -2462,11 +2491,13 @@ const PINCH_ONE_NOTE: (TabNote | TabRest)[] = Array.from({ length: 4 }, (): (Tab
 	{ rest: 2 }
 ]).flat();
 
-export const artificialHarmonics: Lesson = {
+export const artificialHarmonics: Concept = written({
 	id: 'artificial-harmonics',
 	title: 'Artificial harmonics',
 	summary: 'Harmonics on fretted notes: touched twelve frets higher, pinched with the pick, or tapped.',
-	sections: [
+	tags: ['technique'],
+	buildsOn: ['natural-harmonics'],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -2578,4 +2609,4 @@ export const artificialHarmonics: Lesson = {
 			TOUCH_G_TO_C
 		)
 	]
-};
+});

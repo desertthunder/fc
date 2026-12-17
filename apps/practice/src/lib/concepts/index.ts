@@ -1,37 +1,35 @@
-import { chordsInAKey, fourChords, seventhChords, smoothChanges } from '../lessons/chords';
+import { chordsInAKey, fourChordProgressions, seventhChords, voiceLeading } from './chords';
 import {
-	chordsInAKeyOnGuitar,
+	cagedShapes,
 	fivePositionsOfThePentatonic,
-	fiveShapesOfOneChord,
-	howAChordIsBuilt,
-	intervalsOnTheNeck,
+	intervals,
+	inversions,
 	majorScalePositions,
 	minorScaleAndRelativeMinor,
-	notesOnTheNeck,
-	sevenChordsUpTheNeck,
+	noteNames,
 	thirdsAndSixths,
-	triadsOnTheTopThreeStrings
-} from '../lessons/guitar-concepts';
+	triads
+} from './guitar-concepts';
 import {
 	artificialHarmonics,
 	barreChords,
 	bendsAndVibrato,
 	fingerpickingPatterns,
-	firstChords,
 	hammerOnsPullOffsAndSlides,
 	minorPentatonic,
 	naturalHarmonics,
 	neckAndOpenStrings,
 	octavesAndTremoloPicking,
+	openChords,
 	pickingAcrossStrings,
 	pickingDownAndUp,
 	powerChords,
 	sixteenthStrums,
 	strumming
-} from '../lessons/guitar-playing';
-import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from '../lessons/melody-and-scales';
-import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from '../lessons/rhythm';
-import type { Lesson, LessonDrill } from '../lessons/types';
+} from './guitar-playing';
+import { majorScale, minorScales, modes, pentatonicAndBlues, stepsSkipsAndLeaps } from './melody-and-scales';
+import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
+import type { LessonDrill } from './content';
 import { compose, type ConceptEntry, type Piece } from './compose';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
 import { headingSlug } from '../lesson-text';
@@ -39,49 +37,18 @@ import type { Instrument } from '../progress';
 
 export type * from './types';
 
-/** A concept made from one lesson, with the lesson's title and summary. */
-const fromLesson = (
-	lesson: Lesson,
-	text: ConceptEntry['from'][number]['text'],
-	entry: Pick<ConceptEntry, 'id' | 'tags' | 'buildsOn'> & Partial<ConceptEntry>
-): ConceptEntry => ({ title: lesson.title, aka: [], summary: lesson.summary, from: [{ lesson, text }], ...entry });
-
-const guitarTechnique = (lesson: Lesson, buildsOn: string[], tags: Tag[] = ['technique']): ConceptEntry =>
-	fromLesson(lesson, 'guitar', { id: lesson.id, tags, buildsOn });
-
 /**
  * Every concept, grouped by main tag in the order of `TAGS`. Inside a main tag the order is simplest first, so a
  * concept never sits above one it builds on. Nothing is numbered and nothing says what comes next.
  *
- * The text still comes whole from the lessons: a keys or rhythm lesson's text is the idea, and a guitar or pad
- * lesson's text is that instrument's part.
+ * The scale concepts are still put together from their lessons by `compose`.
  */
-const ENTRIES: readonly ConceptEntry[] = [
-	fromLesson(feelingTheGrid, 'idea', {
-		id: 'sixteenth-note-grid',
-		title: 'Sixteenth-note grid',
-		tags: ['rhythm'],
-		buildsOn: []
-	}),
+const ENTRIES: readonly (Concept | ConceptEntry)[] = [
+	sixteenthNoteGrid,
 
-	fromLesson(notesOnTheNeck, 'guitar', {
-		id: 'note-names',
-		title: 'Note names',
-		tags: ['notes'],
-		buildsOn: ['picking-down-and-up']
-	}),
-	fromLesson(intervalsOnTheNeck, 'guitar', {
-		id: 'intervals',
-		title: 'Intervals',
-		tags: ['notes'],
-		buildsOn: ['note-names', 'picking-down-and-up']
-	}),
-	fromLesson(thirdsAndSixths, 'guitar', {
-		id: 'thirds-and-sixths',
-		title: 'Thirds and sixths',
-		tags: ['notes', 'scales'],
-		buildsOn: ['intervals', 'major-scale', 'pentatonic-scales']
-	}),
+	noteNames,
+	intervals,
+	thirdsAndSixths,
 
 	{
 		id: 'major-scale',
@@ -154,111 +121,44 @@ const ENTRIES: readonly ConceptEntry[] = [
 			{ lesson: minorScales, text: 'idea', sections: [1], drills: ['minor-scales/harmonic', 'minor-scales/melodic'] }
 		]
 	},
-	fromLesson(modes, 'idea', { id: 'modes', title: 'Modes', tags: ['scales'], buildsOn: ['major-scale'] }),
+	modes,
 
-	fromLesson(firstChords, 'guitar', {
-		id: 'open-chords',
-		title: 'Open chords',
-		tags: ['chords', 'technique'],
-		buildsOn: ['neck-and-open-strings']
-	}),
-	fromLesson(howAChordIsBuilt, 'guitar', {
-		id: 'triads',
-		title: 'Triads',
-		tags: ['chords'],
-		buildsOn: ['intervals', 'open-chords']
-	}),
-	fromLesson(powerChords, 'guitar', {
-		id: 'power-chords',
-		title: 'Power chords',
-		aka: ['Fifth chords'],
-		tags: ['chords', 'technique'],
-		buildsOn: ['open-chords']
-	}),
-	fromLesson(barreChords, 'guitar', { id: 'barre-chords', tags: ['chords', 'technique'], buildsOn: ['open-chords'] }),
-	fromLesson(seventhChords, 'idea', { id: 'seventh-chords', tags: ['chords', 'harmony'], buildsOn: ['triads'] }),
-	fromLesson(triadsOnTheTopThreeStrings, 'guitar', {
-		id: 'inversions',
-		title: 'Inversions',
-		tags: ['chords'],
-		buildsOn: ['triads', 'barre-chords']
-	}),
-	fromLesson(fiveShapesOfOneChord, 'guitar', {
-		id: 'caged-shapes',
-		title: 'CAGED shapes',
-		aka: ['CAGED system'],
-		tags: ['chords'],
-		buildsOn: ['triads', 'barre-chords']
-	}),
+	openChords,
+	triads,
+	powerChords,
+	barreChords,
+	seventhChords,
+	inversions,
+	cagedShapes,
 
-	{
-		id: 'chords-in-a-key',
-		title: 'Chords in a key',
-		aka: ['Diatonic chords'],
-		summary: 'The seven triads of a key and their roman numerals, at the keyboard and up the neck.',
-		tags: ['harmony', 'chords'],
-		buildsOn: ['major-scale', 'triads', 'strumming', 'barre-chords'],
-		from: [
-			{ lesson: chordsInAKey, text: 'idea' },
-			{ lesson: chordsInAKeyOnGuitar, text: 'guitar' },
-			{ lesson: sevenChordsUpTheNeck, text: 'guitar' }
-		]
-	},
-	fromLesson(fourChords, 'idea', {
-		id: 'four-chord-progressions',
-		title: 'Four-chord progressions',
-		tags: ['harmony', 'form'],
-		buildsOn: ['chords-in-a-key']
-	}),
-	fromLesson(smoothChanges, 'idea', {
-		id: 'voice-leading',
-		title: 'Voice leading',
-		tags: ['harmony'],
-		buildsOn: ['chords-in-a-key']
-	}),
+	chordsInAKey,
+	fourChordProgressions,
+	voiceLeading,
 
-	fromLesson(melodyMoves, 'idea', {
-		id: 'steps-skips-and-leaps',
-		title: 'Steps, skips and leaps',
-		tags: ['melody'],
-		buildsOn: ['natural-minor']
-	}),
+	stepsSkipsAndLeaps,
 
-	guitarTechnique(neckAndOpenStrings, []),
-	guitarTechnique(pickingDownAndUp, ['neck-and-open-strings']),
-	guitarTechnique(strumming, ['open-chords'], ['technique', 'rhythm']),
-	guitarTechnique(sixteenthStrums, ['strumming', 'sixteenth-note-grid'], ['technique', 'rhythm']),
-	guitarTechnique(hammerOnsPullOffsAndSlides, ['picking-down-and-up', 'pentatonic-scales']),
-	guitarTechnique(bendsAndVibrato, ['pentatonic-scales']),
-	guitarTechnique(octavesAndTremoloPicking, ['picking-down-and-up']),
-	guitarTechnique(pickingAcrossStrings, ['picking-down-and-up']),
-	guitarTechnique(fingerpickingPatterns, ['open-chords']),
-	guitarTechnique(naturalHarmonics, ['neck-and-open-strings']),
-	guitarTechnique(artificialHarmonics, ['natural-harmonics']),
-	fromLesson(sticksWarmUps, 'pad', {
-		id: 'single-strokes-doubles-and-paradiddles',
-		title: 'Single strokes, doubles and paradiddles',
-		tags: ['technique', 'rhythm'],
-		buildsOn: []
-	}),
-	fromLesson(diddlesAndRolls, 'pad', {
-		id: 'diddles-and-rolls',
-		tags: ['technique', 'rhythm'],
-		buildsOn: ['single-strokes-doubles-and-paradiddles']
-	}),
-	fromLesson(flamsAndDrags, 'pad', {
-		id: 'flams-and-drags',
-		tags: ['technique', 'rhythm'],
-		buildsOn: ['single-strokes-doubles-and-paradiddles']
-	})
+	neckAndOpenStrings,
+	pickingDownAndUp,
+	strumming,
+	sixteenthStrums,
+	hammerOnsPullOffsAndSlides,
+	bendsAndVibrato,
+	octavesAndTremoloPicking,
+	pickingAcrossStrings,
+	fingerpickingPatterns,
+	naturalHarmonics,
+	artificialHarmonics,
+	singleStrokesDoublesAndParadiddles,
+	diddlesAndRolls,
+	flamsAndDrags
 ];
 
 /** Every concept, in the registry's order. */
-export const CONCEPTS: readonly Concept[] = ENTRIES.map(compose);
+export const CONCEPTS: readonly Concept[] = ENTRIES.map((entry) => ('from' in entry ? compose(entry) : entry));
 
 /** For each lesson, the concepts its text went into, and whether it became the idea or one instrument's part. */
 const FROM_LESSON: ReadonlyMap<string, { concept: string; text: Piece['text'] }[]> = ENTRIES.reduce((map, entry) => {
-	for (const piece of entry.from)
+	for (const piece of 'from' in entry ? entry.from : [])
 		map.set(piece.lesson.id, [...(map.get(piece.lesson.id) ?? []), { concept: entry.id, text: piece.text }]);
 	return map;
 }, new Map<string, { concept: string; text: Piece['text'] }[]>());
@@ -285,6 +185,16 @@ export const conceptDrills = (concept: Concept): LessonDrill[] => [
 /** The concept a drill belongs to, by the drill's whole id. */
 export const conceptOfDrill = (drillId: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>
 	concepts.find((concept) => conceptDrills(concept).some((drill) => drill.id === drillId));
+
+const DRILLS: ReadonlyMap<string, LessonDrill> = new Map(
+	CONCEPTS.flatMap(conceptDrills).map((drill) => [drill.id, drill] as const)
+);
+
+/**
+ * Find a drill by its whole id, such as `melody-moves/sequence-down`. The part before the slash is only part of the
+ * id: it does not have to name the concept the drill is in.
+ */
+export const findDrill = (id: string): LessonDrill | undefined => DRILLS.get(id);
 
 const TAG_IDS: ReadonlySet<string> = new Set(TAGS.map((tag) => tag.id));
 
@@ -357,8 +267,9 @@ const headingPlace = (concept: Concept, heading: string): Piece['text'] | undefi
 };
 
 /**
- * Where a `[[id]]` or `[[id#heading]]` link in the text leads. The text still names lessons, so a lesson's id leads
- * to the concept its text went into, on the part it became. A heading that is not found leads to the page.
+ * Where a `[[id]]` or `[[id#heading]]` link in the text leads. The text of the scale lessons still names lessons, so a
+ * lesson's id leads to the concept its text went into, on the part it became. A heading that is not found leads to
+ * the page.
  *
  * @example linkTarget('major-scale-positions') // { concept: major-scale, on: 'guitar' }
  */

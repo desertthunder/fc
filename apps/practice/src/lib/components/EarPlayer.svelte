@@ -8,7 +8,7 @@
 	import { answerForKey, earPrompt, earRange } from '#lib/ear.js';
 	import { type ExamplePlayback, planEar, startExample } from '#lib/examples.js';
 	import type { Concept } from '#lib/concepts/types.js';
-	import type { LessonDrill } from '#lib/lessons/index.js';
+	import type { LessonDrill } from '#lib/concepts/content.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { recordTake } from '#lib/progress.js';
 

@@ -1,6 +1,6 @@
 import { type AudioEngine, GUITAR_HIGHEST, GUITAR_LOWEST, playGuitar, secondsPerBeat, STRUM_SPREAD } from '@fc/audio';
 import type { EarSound } from '@fc/drills';
-import type { ExampleFigure } from './lessons/types';
+import type { ExampleFigure } from './concepts/content';
 import { playPad } from './playback';
 import type { Instrument } from './progress';
 

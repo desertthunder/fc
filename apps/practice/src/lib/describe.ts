@@ -1,6 +1,6 @@
 import { buildDrill } from '@fc/drills';
 import { KEY_NAMES, SCALES } from '@fc/theory';
-import type { LessonDrill } from './lessons';
+import type { LessonDrill } from './concepts/content';
 
 const SHORT_SCALE: Partial<Record<keyof typeof SCALES, string>> = { major: 'major', minor: 'minor' };
 

@@ -19,7 +19,7 @@
 	import { formatScore } from '#lib/describe.js';
 	import { isFigure } from '#lib/figures.js';
 	import { headingSlug, textParts } from '#lib/lesson-text.js';
-	import type { LessonDrill, Section } from '#lib/lessons/types.js';
+	import type { LessonDrill, Section } from '#lib/concepts/content.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { libraryHref } from '#lib/search/hrefs.js';
 	import { bestScore, setInstrument } from '#lib/progress.js';

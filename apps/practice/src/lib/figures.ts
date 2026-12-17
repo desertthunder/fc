@@ -1,5 +1,5 @@
 import { isKey, ledgerLines, parsePitch, staffFor, type TabBar, tabView } from '@fc/ui';
-import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './lessons/types';
+import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './concepts/content';
 import { rhythmProblems } from './rhythm-figure';
 
 /** Guitar strings a figure draws. */

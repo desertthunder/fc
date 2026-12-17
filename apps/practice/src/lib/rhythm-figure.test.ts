@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { figureProblems } from './figures';
-import type { RhythmFigure } from './lessons/types';
+import type { RhythmFigure } from './concepts/content';
 import {
 	barGroups,
 	barRows,

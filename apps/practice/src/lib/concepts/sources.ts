@@ -1,4 +1,4 @@
-import type { Source } from './types';
+import type { Source } from './content';
 
 const OMT = 'Open Music Theory, version 2';
 const omt = (title: string, author: string | undefined, slug: string): Source => ({

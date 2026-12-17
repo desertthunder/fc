@@ -5,7 +5,7 @@
 	import EarPlayer from '#lib/components/EarPlayer.svelte';
 	import Player from '#lib/components/Player.svelte';
 	import { conceptOfDrill } from '#lib/concepts/index.js';
-	import { findDrill } from '#lib/lessons/index.js';
+	import { findDrill } from '#lib/concepts/index.js';
 
 	/**
 	 * The drill comes from the address, as `?drill=<whole drill id>`. It is read in the browser because this page is

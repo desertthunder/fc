@@ -1,9 +1,8 @@
 import MiniSearch, { type AsPlainObject, type Options } from 'minisearch';
-import { CONCEPTS, findConcept } from '../concepts';
+import { CONCEPTS, linkTarget } from '../concepts';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, type Tag } from '../concepts/types';
 import { textParts } from '../lesson-text';
-import { findLesson } from '../lessons';
-import type { Block, Section } from '../lessons/types';
+import type { Block, Section } from '../concepts/content';
 import { searchWords } from './text';
 
 /**
@@ -52,9 +51,7 @@ export const SEARCH_OPTIONS: Options<SearchDoc> = {
 /** A paragraph with each `[[id]]` link written as the title it shows. */
 const plainText = (text: string): string =>
 	textParts(text)
-		.map((part) =>
-			'text' in part ? part.text : (findConcept(part.lesson)?.title ?? findLesson(part.lesson)?.title ?? part.lesson)
-		)
+		.map((part) => ('text' in part ? part.text : (linkTarget(part.lesson)?.concept.title ?? part.lesson)))
 		.join('');
 
 /** The words a block puts on the page: a paragraph, or a figure's caption, title and note. */
