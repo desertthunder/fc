@@ -1,5 +1,17 @@
 # @fc/ui
 
+## 0.11.0
+
+### Minor Changes
+
+- b0d955a: Add the `.fc-paper` colors for printing on white, piano key color tokens, and Noto Music for ♯ ♭ ♮. Concept pages print on paper without the header, footer, instrument switch or drills.
+
+### Patch Changes
+
+- fdb1f84: Generate four card decks: triad and seventh chord spellings with a keyboard and Play, the chord on each degree of the major keys, and the note at a dot on the guitar neck. A fretboard that asks for the note leaves out its string names and the notes a screen reader hears.
+- Updated dependencies [221bce0]
+  - @fc/theory@0.7.0
+
 ## 0.10.0
 
 ### Minor Changes

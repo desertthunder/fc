@@ -1,6 +1,6 @@
 {
 	"name": "@fc/strudel",
-	"version": "0.0.1",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
 	"description": "Shared Strudel engine setup, playback in the browser, sample loading and export",

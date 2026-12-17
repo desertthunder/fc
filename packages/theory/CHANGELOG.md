@@ -1,5 +1,11 @@
 # @fc/theory
 
+## 0.7.0
+
+### Minor Changes
+
+- 221bce0: Add five generated card decks: intervals, key signatures, major keys by sharps and flats, major and natural minor scales, and notes on the treble and bass staves. `@fc/theory` gains letter-based spelling: `noteAbove`, `spellScale`, `majorKeyOf`, `relativeMinor`, `readNote`, `namePitchClass` and `nameOnLetter`.
+
 ## 0.6.0
 
 ### Minor Changes

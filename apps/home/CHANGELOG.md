@@ -1,5 +1,19 @@
 # @fc/home
 
+## 0.7.0
+
+### Minor Changes
+
+- 5c4bb94: Add the book's example pages: `/book/<chapter>-<n>` shows one Strudel example of _Functional Music_ to edit and play, and `/book` lists them by chapter. Addresses that are not pages now get a not-found page. `@fc/strudel/play` plays Strudel code in the browser with Strudel's own synths.
+
+### Patch Changes
+
+- Updated dependencies [5c4bb94]
+- Updated dependencies [fdb1f84]
+- Updated dependencies [b0d955a]
+  - @fc/strudel@0.1.0
+  - @fc/ui@0.11.0
+
 ## 0.6.5
 
 ### Patch Changes
