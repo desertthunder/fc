@@ -1,13 +1,15 @@
 <!--
 	@component
-	The header of every page: the name, which opens the Library, the search field, the pages and About. Under 720px
-	the pages move into a menu and the search field takes the full width.
+	The header of every page: the name, which opens the Library, the search field, the pages and About. A group of
+	pages, such as Reference, opens a menu of them. Under 720px the pages move into a menu, each group's pages listed
+	under its name, and the search field takes the full width.
 -->
 <script lang="ts">
 	import { RingMark } from '@fc/ui';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { isCurrent, SITE_ENTRIES } from '../site-pages';
 	import SearchBox from './SearchBox.svelte';
 
 	type Props = {
@@ -17,24 +19,44 @@
 
 	let { search = true }: Props = $props();
 
-	const pages = [
-		{ name: 'Library', href: resolve('/(app)/library') },
-		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
-		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
-		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
-		{ name: 'Cards', href: resolve('/(app)/cards') },
-		{ name: 'Saved', href: resolve('/(app)/saved') },
-		{ name: 'Oblique', href: resolve('/(app)/oblique') }
-	];
 	const about = resolve('/');
-	/** A page is current on its own address and on the pages under it, such as a card session under Cards. */
-	const isCurrent = (href: string) => {
-		const path = page.url.pathname.replace(/\/$/, '');
-		const own = href.replace(/\/$/, '');
-		return path === own || (own !== '' && path.startsWith(`${own}/`));
-	};
+	const current = (href: string) => isCurrent(page.url.pathname, href);
 
 	let menuOpen = $state(false);
+	/** The group whose menu is open, by name. */
+	let groupOpen = $state<string | undefined>();
+	afterNavigate(() => (groupOpen = undefined));
+
+	const items = (group: HTMLElement) => [...group.querySelectorAll<HTMLAnchorElement>('.group-pages a')];
+
+	/** Arrow keys, Home and End move through an open menu; Escape closes it and returns to its button. */
+	const onGroupKeydown = (event: KeyboardEvent, name: string) => {
+		const group = (event.currentTarget as HTMLElement).closest<HTMLElement>('.group');
+		if (!group) return;
+		const links = items(group);
+		const at = links.indexOf(document.activeElement as HTMLAnchorElement);
+		const go = (index: number) => {
+			event.preventDefault();
+			if (groupOpen !== name) groupOpen = name;
+			// The menu renders after the state change, so focus waits a frame.
+			requestAnimationFrame(() => items(group).at(index)?.focus());
+		};
+		if (event.key === 'Escape' && groupOpen === name) {
+			event.preventDefault();
+			groupOpen = undefined;
+			group.querySelector('button')?.focus();
+		} else if (event.key === 'ArrowDown') go(at === -1 ? 0 : (at + 1) % links.length);
+		else if (event.key === 'ArrowUp') go(at <= 0 ? -1 : at - 1);
+		else if (event.key === 'Home' && at !== -1) go(0);
+		else if (event.key === 'End' && at !== -1) go(-1);
+	};
+
+	/** A click or focus outside the open group closes its menu. */
+	const onOutside = (event: Event) => {
+		if (groupOpen && !(event.target as HTMLElement | null)?.closest(`[data-group="${groupOpen}"]`))
+			groupOpen = undefined;
+	};
+
 	afterNavigate(() => (menuOpen = false));
 
 	/** `/` moves to the search field on the page, unless it is being typed into a field. */
@@ -49,7 +71,7 @@
 	};
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onclick={onOutside} onfocusin={onOutside} />
 
 <header>
 	<a class="brand" href={resolve('/(app)/library')}>
@@ -67,11 +89,38 @@
 		Menu
 	</button>
 	<nav id="site-pages" aria-label="Pages" class:open={menuOpen}>
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- every href in `pages` is resolved above -->
-		{#each pages as each (each.href)}
-			<a href={each.href} aria-current={isCurrent(each.href) ? 'page' : undefined}>{each.name}</a>
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- every href in `SITE_ENTRIES` is resolved there -->
+		{#each SITE_ENTRIES as entry (entry.name)}
+			{#if entry.pages.length === 1}
+				<a href={entry.pages[0].href} aria-current={current(entry.pages[0].href) ? 'page' : undefined}>{entry.name}</a>
+			{:else}
+				{@const id = `site-group-${entry.name.toLowerCase()}`}
+				<div class="group" data-group={entry.name}>
+					<button
+						type="button"
+						class:current={entry.pages.some((each) => current(each.href))}
+						aria-expanded={groupOpen === entry.name}
+						aria-controls={id}
+						onkeydown={(event) => onGroupKeydown(event, entry.name)}
+						onclick={() => (groupOpen = groupOpen === entry.name ? undefined : entry.name)}>
+						{entry.name}
+						<span class="i-bi-chevron-down caret" aria-hidden="true"></span>
+					</button>
+					<span class="group-name">{entry.name}</span>
+					<div {id} class="group-pages" class:open={groupOpen === entry.name}>
+						{#each entry.pages as each (each.href)}
+							<a
+								href={each.href}
+								aria-current={current(each.href) ? 'page' : undefined}
+								onkeydown={(event) => onGroupKeydown(event, entry.name)}>
+								{each.name}
+							</a>
+						{/each}
+					</div>
+				</div>
+			{/if}
 		{/each}
-		<a class="about" href={about} aria-current={isCurrent(about) ? 'page' : undefined}>About</a>
+		<a class="about" href={about} aria-current={current(about) ? 'page' : undefined}>About</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</nav>
 </header>
@@ -115,7 +164,8 @@
 		gap: var(--fc-space-1);
 	}
 
-	nav a {
+	nav a,
+	.group button {
 		display: inline-flex;
 		align-items: center;
 		height: var(--fc-control);
@@ -130,11 +180,72 @@
 			border-color var(--fc-fast) var(--fc-ease);
 	}
 
-	nav a:hover {
+	.group button {
+		gap: var(--fc-space-1);
+		background: transparent;
+		font-family: var(--fc-font-ui);
+		cursor: pointer;
+	}
+
+	nav a:hover,
+	.group button:hover,
+	.group button[aria-expanded='true'] {
 		color: var(--fc-fg);
 	}
 
-	nav a[aria-current='page'] {
+	.caret {
+		font-size: 0.75em;
+		transition: rotate var(--fc-fast) var(--fc-ease);
+	}
+
+	button[aria-expanded='true'] .caret {
+		rotate: 180deg;
+	}
+
+	.group {
+		position: relative;
+	}
+
+	.group-name {
+		display: none;
+	}
+
+	.group-pages {
+		position: absolute;
+		top: calc(100% + var(--fc-space-1));
+		left: 0;
+		z-index: 10;
+		display: none;
+		flex-direction: column;
+		min-width: 12rem;
+		padding: var(--fc-space-1);
+		border: 1px solid var(--fc-edge);
+		border-radius: var(--fc-radius);
+		background: var(--fc-raised);
+	}
+
+	.group-pages.open {
+		display: flex;
+	}
+
+	.group-pages a {
+		height: auto;
+		padding: var(--fc-space-2) var(--fc-space-3);
+		border: 0;
+		color: var(--fc-fg);
+	}
+
+	.group-pages a:hover {
+		background: var(--fc-bg);
+	}
+
+	.group-pages a[aria-current='page'] {
+		background: var(--fc-bg);
+		box-shadow: inset 2px 0 0 var(--fc-accent);
+	}
+
+	nav a[aria-current='page'],
+	.group button.current {
 		border-color: var(--fc-accent);
 		background: var(--fc-raised);
 		color: var(--fc-fg);
@@ -187,10 +298,32 @@
 		.about {
 			margin-left: 0;
 		}
+
+		.group button {
+			display: none;
+		}
+
+		.group-name {
+			display: block;
+			padding: var(--fc-space-2) var(--fc-space-3) 0;
+			color: var(--fc-muted);
+			font-size: var(--fc-text-xs);
+		}
+
+		.group-pages,
+		.group-pages.open {
+			position: static;
+			display: flex;
+			padding: 0 0 0 var(--fc-space-3);
+			border: 0;
+			background: transparent;
+		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		nav a {
+		nav a,
+		.group button,
+		.caret {
 			transition: none;
 		}
 	}
