@@ -52,6 +52,8 @@ export type ScaleDrillSettings = Tuned & {
 	pattern: PatternName;
 	/** Beats per note. Defaults to 1. */
 	noteLength?: NoteLength;
+	/** Octaves to move the drill up: 1 starts it on middle C's octave, where it reads on the treble staff. Defaults to 0. */
+	octave?: 0 | 1;
 	left?: ScaleLeftHand;
 };
 

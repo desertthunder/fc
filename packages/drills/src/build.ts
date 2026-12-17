@@ -103,6 +103,9 @@ export const groupStarts = (groups: readonly number[]): number[] =>
 const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 	const { key, scale } = settings;
 	const noteLength = settings.noteLength ?? 1;
+	const octave = settings.octave ?? 0;
+	if (octave !== 0 && octave !== 1)
+		throw new RangeError(`A scale drill moves up 0 or 1 octaves, not ${String(octave)}`);
 	const size = SCALES[scale].intervals.length;
 	const names = noteNames(key, parentIntervals(scale));
 	let steps = PATTERNS[settings.pattern].steps(size);
@@ -111,7 +114,7 @@ const scaleEvents = (settings: ScaleDrillSettings): DrillEvent[] => {
 
 	return steps.map((step, i) => {
 		const semitones = stepToSemitones(scale, step);
-		const midi = KEYS_BASE + key + semitones;
+		const midi = KEYS_BASE + 12 * octave + key + semitones;
 		return {
 			beat: i * noteLength,
 			duration: noteLength,
