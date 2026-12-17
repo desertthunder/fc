@@ -2,9 +2,9 @@ import { parseChordSymbol, parseProgression, parseScale, SCALES } from '@fc/theo
 import { chordSearch, pickedSymbol, ROOT_NAMES } from '../chord-reference';
 import { keyName, progressionNumerals, progressionSearch } from '../progression-reference';
 
-/** A lookup page that what was typed opens on, shown above the concepts. */
+/** A page that what was typed opens on, shown above the concepts. */
 export type Shortcut = {
-	page: 'chords' | 'progressions' | 'scales';
+	page: 'cards' | 'chords' | 'progressions' | 'scales';
 	/** What is opened, such as "Am7", "ii V I" or "D Dorian". */
 	label: string;
 	/** The search part of the page's address. */
@@ -52,10 +52,19 @@ const scaleShortcut = (text: string): Shortcut | undefined => {
 	};
 };
 
-/** The chord, progression and scale shortcuts for what was typed, in that order. Most text has none. */
+/** The Cards page, for "cards", "flash cards" or the start of either, from three letters. */
+const cardsShortcut = (text: string): Shortcut | undefined => {
+	const typed = text.toLowerCase().replace(/\s+/g, ' ');
+	const names = ['cards', 'flash cards', 'flashcards'];
+	return typed.length >= 3 && names.some((name) => name.startsWith(typed))
+		? { page: 'cards', label: 'Cards', search: '' }
+		: undefined;
+};
+
+/** The Cards, chord, progression and scale shortcuts for what was typed, in that order. Most text has none. */
 export const searchShortcuts = (query: string): Shortcut[] => {
 	const text = query.trim();
-	return [chordShortcut(text), progressionShortcut(text), scaleShortcut(text)].filter(
+	return [cardsShortcut(text), chordShortcut(text), progressionShortcut(text), scaleShortcut(text)].filter(
 		(shortcut) => shortcut !== undefined
 	);
 };

@@ -4,8 +4,9 @@ import type { Shortcut } from './shortcuts';
 import { resultTail, type ResultRow } from './links';
 import { type LibraryAddress, librarySearch } from '../library';
 
-/** The lookup page each shortcut opens. */
+/** The page each shortcut opens. */
 const LOOKUP_PAGES: Readonly<Record<Shortcut['page'], string>> = {
+	cards: resolve('/(app)/cards'),
 	chords: resolve('/(app)/reference/chords'),
 	progressions: resolve('/(app)/reference/progressions'),
 	scales: resolve('/(app)/reference/scales')
