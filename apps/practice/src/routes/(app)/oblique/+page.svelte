@@ -202,7 +202,6 @@
 		transition: transform var(--fc-base) var(--fc-ease);
 	}
 
-	/* Safari hides both faces when a 3D card ends at `transform: none`, so face up is a turn of 0deg. */
 	.card.up {
 		transform: rotateY(0deg);
 	}
@@ -213,8 +212,20 @@
 		inset: 0;
 		box-sizing: border-box;
 		border-radius: var(--fc-radius-lg);
-		-webkit-backface-visibility: hidden;
-		backface-visibility: hidden;
+		transition: visibility 0s linear calc(var(--fc-base) / 10);
+	}
+
+	/*
+	 * Each side shows or hides as the turn passes edge-on, which the easing reaches about a tenth of the way through.
+	 * `backface-visibility` would do this, but Firefox hid the face of a card turned up with it.
+	 */
+	.face,
+	.card.up .back {
+		visibility: hidden;
+	}
+
+	.card.up .face {
+		visibility: visible;
 	}
 
 	.back {
@@ -304,7 +315,9 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.card {
+		.card,
+		.back,
+		.face {
 			transition: none;
 		}
 	}
