@@ -6,7 +6,7 @@
 	/** Room for the brace in front of a grand staff. */
 	const BRACE = 20;
 	/** Room for the clef, from the start of the staff lines. */
-	const CLEF_WIDTH = 40;
+	const CLEF_WIDTH = 44;
 	/** How far apart the signs of a key signature sit. */
 	const KEY_SPACING = 9;
 	/** Room above a treble staff for the top of its clef, and below it for the tail. */
@@ -43,7 +43,7 @@
 		staffFor,
 		stavesOf
 	} from './staff-figure';
-	import { accidentalPath, BASS_CLEF, TREBLE_CLEF } from './staff-marks';
+	import { accidentalPath, clefTransform, F_CLEF, G_CLEF } from './staff-marks';
 
 	type Props = {
 		/** What the figure shows, read out before the clef, the key signature and the notes. */
@@ -155,13 +155,9 @@
 				<line class="line" x1={left} y1={y0 + i * GAP} x2={lastX} y2={y0 + i * GAP} />
 			{/each}
 			{#if staff === 'treble'}
-				<path class="clef" d={TREBLE_CLEF} transform="translate({left + 8} {y0})" />
-				<circle class="clef-dot" cx={left + 8 + 8.5} cy={y0 + 46.5} r="2.6" />
+				<path class="clef" d={G_CLEF.d} transform={clefTransform(G_CLEF, left + 20, y0 + 3 * GAP)} />
 			{:else}
-				<path class="clef" d={BASS_CLEF} transform="translate({left + 6} {y0})" />
-				<circle class="clef-dot" cx={left + 6 + 4.5} cy={y0 + 10} r="3.4" />
-				<circle class="clef-dot" cx={left + 6 + 24} cy={y0 + 5} r="1.6" />
-				<circle class="clef-dot" cx={left + 6 + 24} cy={y0 + 15} r="1.6" />
+				<path class="clef" d={F_CLEF.d} transform={clefTransform(F_CLEF, left + 22, y0 + GAP)} />
 			{/if}
 			{#each keySteps(key, staff) as step, i (i)}
 				<path class="sign" d={accidentalPath(key > 0 ? '♯' : '♭', keyX + 5 + i * KEY_SPACING, lineY(step, staff))} />
@@ -213,21 +209,16 @@
 		stroke-width: 1.5;
 	}
 
-	.clef,
+	.clef {
+		fill: var(--fc-muted);
+	}
+
 	.brace {
 		fill: none;
 		stroke: var(--fc-muted);
-		stroke-width: 2.2;
-		stroke-linecap: round;
-	}
-
-	.brace {
 		stroke-width: 2.6;
+		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-
-	.clef-dot {
-		fill: var(--fc-muted);
 	}
 
 	.head {
