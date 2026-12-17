@@ -6,6 +6,10 @@ describe('pageDepth', () => {
 		expect(['/', '/saved', '/library', '/concepts/modes', '/play'].map(pageDepth)).toEqual([0, 1, 1, 2, 3]);
 	});
 
+	it('puts a card session one step past the Cards page', () => {
+		expect(navDirection('/cards', '/cards/session')).toBe('forward');
+	});
+
 	it('ignores a trailing slash', () => {
 		expect(pageDepth('/library/')).toBe(1);
 		expect(pageDepth('/concepts/modes/')).toBe(2);
