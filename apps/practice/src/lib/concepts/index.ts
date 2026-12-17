@@ -28,6 +28,7 @@ import {
 import { melodyMoves, modes } from '../lessons/melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from '../lessons/rhythm';
 import type { Lesson, LessonDrill } from '../lessons/types';
+import { arpeggios } from './arpeggios';
 import { compose, type ConceptEntry, type Piece } from './compose';
 import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
@@ -154,6 +155,7 @@ const ENTRIES: readonly (Concept | ConceptEntry)[] = [
 		tags: ['melody'],
 		buildsOn: ['natural-minor']
 	}),
+	arpeggios,
 
 	guitarTechnique(neckAndOpenStrings, []),
 	guitarTechnique(pickingDownAndUp, ['neck-and-open-strings']),

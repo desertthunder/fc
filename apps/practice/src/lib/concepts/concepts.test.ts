@@ -4,6 +4,7 @@ import type { Lesson, LessonDrill, Paragraph, Section } from '../lessons/types';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
 import { LESSONS } from '../lessons';
 import { figureName, figureProblems, figuresOf } from '../figures';
+import { arpeggios } from './arpeggios';
 import { compose } from './compose';
 import {
 	conceptDrills,
@@ -221,12 +222,12 @@ const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
 /** The concepts written whole, with no lesson behind them. */
-const WRITTEN = [majorScale, naturalMinor, harmonicAndMelodicMinor, pentatonicScales, bluesScale];
+const WRITTEN = [majorScale, naturalMinor, harmonicAndMelodicMinor, pentatonicScales, bluesScale, arpeggios];
 
 describe('the registry', () => {
-	it('holds the 35 concepts made from the lessons, each id once', () => {
-		expect(CONCEPTS).toHaveLength(35);
-		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(35);
+	it('holds the 35 concepts made from the lessons and the ones written since, each id once', () => {
+		expect(CONCEPTS).toHaveLength(36);
+		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(36);
 	});
 
 	it('gives every concept a title, a summary and a part or an idea', () => {
@@ -319,7 +320,7 @@ describe('the registry', () => {
 	});
 });
 
-describe('the scale concepts', () => {
+describe('the concepts written whole', () => {
 	it('names no instrument in the idea', () => {
 		for (const concept of WRITTEN)
 			for (const paragraph of paragraphs(concept.sections))
