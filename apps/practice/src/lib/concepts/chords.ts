@@ -2,7 +2,7 @@ import { CHORD_IN_KEY_EAR_DRILLS, SEVENTH_CHORD_EAR_DRILLS } from './ear-drills'
 import type { ChordOrderName, ProgressionName, ScaleName, VoicingMode } from '@fc/theory';
 import { SOURCES } from './sources';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import { KEY_CHORDS_UP_THE_NECK, OPEN_KEY_CHORDS, SEVENTH_CHORD_SHAPES } from './guitar-concepts';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
@@ -104,6 +104,23 @@ export const chordsInAKey: Concept = written({
 		}
 	],
 	guitar: [...OPEN_KEY_CHORDS.sections, ...KEY_CHORDS_UP_THE_NECK.sections],
+	cards: [
+		textCard(
+			'stacked',
+			'How do you build the chord on each note of a scale?',
+			'Stack every other note of the scale, three high. On C in C major that is C, E and G.'
+		),
+		textCard(
+			'same-pattern',
+			'Why do the chords of every major key have the same qualities in the same order?',
+			'Every major scale has the same steps, so stacking its notes gives the same chords: I, IV and V major, ii, iii and vi minor, and vii° diminished.'
+		),
+		textCard(
+			'circle-order',
+			'In the circle order, how far is each chord root from the last?',
+			'A fourth above it, a move you hear constantly in real music.'
+		)
+	],
 	sources: [
 		SOURCES.romanNumerals,
 		SOURCES.fourChordSchemas,
@@ -198,6 +215,18 @@ export const seventhChords: Concept = written({
 		}
 	],
 	guitar: SEVENTH_CHORD_SHAPES.sections,
+	cards: [
+		textCard(
+			'quality',
+			'What decides the quality of a seventh chord?',
+			'Both its triad and its seventh. A major triad with a major seventh is a major seventh chord, with a minor seventh a dominant seventh. A minor triad with a minor seventh is a minor seventh chord.'
+		),
+		textCard(
+			'one-dominant',
+			'Which seventh chord in a major key is the dominant seventh?',
+			'Only V7. I and IV are major sevenths, and ii, iii and vi are minor sevenths.'
+		)
+	],
 	sources: [
 		SOURCES.seventhChords,
 		SOURCES.romanNumerals,
@@ -284,6 +313,19 @@ export const fourChordProgressions: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'four-chords',
+			'Which four chords make most pop loops?',
+			'I, IV, V and vi. The loops sound alike because the chords are the same. Only the order changes.'
+		),
+		textCard('doo-wop', 'What is the doo-wop progression?', 'I, vi, IV, V, common in 1960s pop.'),
+		textCard(
+			'minor-loop',
+			'Start I, V, vi, IV on vi and hear vi as home. What does it become?',
+			'A minor-key loop: i, VI, III, VII.'
+		)
+	],
 	sources: [SOURCES.fourChordSchemas],
 	drills: [
 		progression(
@@ -355,6 +397,23 @@ export const voiceLeading: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'common-tone',
+			'What is a common tone?',
+			'A note two chords share. Keep it where it is when the chord changes.'
+		),
+		textCard(
+			'smallest-step',
+			'Once the common tone stays put, how do the other notes move?',
+			'By the smallest step you can find to a note of the next chord.'
+		),
+		textCard(
+			'upside-down',
+			'Voice leading leaves a chord upside down or inside out. Is it still the same chord?',
+			'Yes. The order of its notes does not change its name.'
+		)
 	],
 	sources: [SOURCES.glossary],
 	drills: [

@@ -32,7 +32,7 @@ import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import { handsFigure } from './two-hands';
 import { textCard, written } from './written';
-import type { ChordShape, Figure, FretboardFigure, LessonDrill } from './content';
+import type { ChordShape, ChordsFigure, Figure, FretboardFigure, LessonDrill } from './content';
 import { INTERVALS_KEYS, INVERSIONS_KEYS, NOTE_NAMES_KEYS, TRIADS_KEYS } from './keys-parts';
 import type { Concept, Part } from './types';
 
@@ -848,6 +848,23 @@ export const triads: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'third-decides',
+			'Which note of a triad decides whether it is major or minor?',
+			'The third. Four half steps above the root makes it major, three makes it minor. The fifth is seven half steps up in both.'
+		),
+		textCard('root', 'Which note names a triad?', 'The root, the lowest note when the triad is stacked in thirds.'),
+		{
+			slug: 'e-to-em',
+			instrument: 'guitar',
+			front: [{ text: 'Which note moves when E becomes Em?' }],
+			back: [
+				{ text: 'The third. G♯ on the G string at fret 1 drops to the open G, and nothing else moves.' },
+				toneFigure(OPEN_CHORDS.Em, 'Em: the third is now the open G string.')
+			]
+		}
+	],
 	sources: [SOURCES.triads, SOURCES.triad, SOURCES.eMinorChord],
 	drills: [
 		...TRIAD_EAR_DRILLS,
@@ -985,6 +1002,23 @@ const formChanges = (
 
 const C_UP = C_FORMS.map(({ form }) => form);
 
+/** C major in each CAGED form, up the neck. */
+const C_FORMS_CHORDS: ChordsFigure = {
+	kind: 'chords',
+	chords: C_FORMS.map(({ diagram }) => diagram),
+	caption: 'C major in the C, A, G, E and D forms, in order up the neck.',
+	description: `Five chord diagrams of C major. ${C_FORMS.map(
+		({ form, shape }) =>
+			`${form} form: ${shape.frets
+				.map((fret, string) =>
+					fret === null
+						? `${STRING_NAMES[string]} string silent`
+						: `${STRING_NAMES[string]} string ${fret === 0 ? 'open' : `at fret ${fret}`}`
+				)
+				.join(', ')}`
+	).join('. ')}`
+};
+
 export const cagedShapes: Concept = written({
 	id: 'caged-shapes',
 	title: 'CAGED shapes',
@@ -1016,22 +1050,7 @@ export const cagedShapes: Concept = written({
 					text: 'The open C chord is the C form. Going up the neck, the A form comes next at fret 3, then the G form from fret 5, the E form at fret 8 and the D form from fret 10. After the D form the C form comes back at fret 12, an octave higher.',
 					cites: [1, 2]
 				},
-				{
-					kind: 'chords',
-					chords: C_FORMS.map(({ diagram }) => diagram),
-					note: 'C major five times. The square dots in the fretboard below are the same C notes.',
-					caption: 'C major in the C, A, G, E and D forms, in order up the neck.',
-					description: `Five chord diagrams of C major. ${C_FORMS.map(
-						({ form, shape }) =>
-							`${form} form: ${shape.frets
-								.map((fret, string) =>
-									fret === null
-										? `${STRING_NAMES[string]} string silent`
-										: `${STRING_NAMES[string]} string ${fret === 0 ? 'open' : `at fret ${fret}`}`
-								)
-								.join(', ')}`
-					).join('. ')}`
-				},
+				{ ...C_FORMS_CHORDS, note: 'C major five times. The square dots in the fretboard below are the same C notes.' },
 				{
 					text: 'The order is the same for every chord: C, A, G, E, D, then C again. Only the form you start from changes. A minor starts on the open Am, which is the A form, so its order is A, G, E, D, C.',
 					cites: [2]
@@ -1071,6 +1090,37 @@ export const cagedShapes: Concept = written({
 				{
 					text: 'Each form gets one bar, strummed down on every beat, and the drill goes through the forms twice. Move to the next form during beat 4. Say the name of the form as you strum it.'
 				}
+			]
+		}
+	],
+	cards: [
+		{
+			slug: 'order',
+			instrument: 'guitar',
+			front: [{ text: 'In what order do the CAGED forms come up the neck?' }],
+			back: [
+				{
+					text: 'C, A, G, E, D, then C again an octave higher. Only the form you start from changes from chord to chord.'
+				},
+				C_FORMS_CHORDS
+			]
+		},
+		{
+			slug: 'root-strings',
+			instrument: 'guitar',
+			front: [{ text: 'Which string holds the root of each CAGED form?' }],
+			back: [
+				{ text: 'String 6 in the E and G forms, string 5 in the A and C forms, and string 4 in the D form.' },
+				C_FORMS_CHORDS
+			]
+		},
+		{
+			slug: 'shared-notes',
+			instrument: 'guitar',
+			front: [{ text: 'How do you find the next CAGED form up the neck?' }],
+			back: [
+				{ text: 'Find the note your form shares with it. One form ends on the fret where the next begins.' },
+				formsFigure()
 			]
 		}
 	],
@@ -1747,6 +1797,30 @@ export const inversions: Concept = written({
 					text: 'The progression drills strike each chord on beats 1 and 3 and go through twice. Move during beat 4, and keep a finger down when the next chord keeps its note.'
 				}
 			]
+		}
+	],
+	cards: [
+		textCard(
+			'first-inversion',
+			'Which note is at the bottom of a triad in first inversion?',
+			'The third. The root at the bottom is root position, and the fifth at the bottom is second inversion.'
+		),
+		textCard(
+			'nearest-notes',
+			'Why does a smooth chord change often land in another inversion?',
+			'You keep any note the next chord shares and move the other notes to its nearest notes, so the next chord ends up in another order.'
+		),
+		{
+			slug: 'top-note',
+			instrument: 'guitar',
+			front: [{ text: 'On strings 3, 2 and 1, what names each triad shape?' }],
+			back: [{ text: 'The note on top, on string 1: root on top, third on top or fifth on top.' }, gTriadsFigure()]
+		},
+		{
+			slug: 'minor-shape',
+			instrument: 'guitar',
+			front: [{ text: 'How do you turn a major triad shape on strings 3, 2 and 1 into minor?' }],
+			back: [{ text: 'Find the third in the shape and lower it one fret.' }, gTriadsFigure()]
 		}
 	],
 	sources: [SOURCES.triads, SOURCES.inversion, SOURCES.voiceLeading, SOURCES.whyTriads],

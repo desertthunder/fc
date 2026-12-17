@@ -3,7 +3,7 @@ import { keysChanges, played } from './outside-the-key';
 import { positionTab } from './guitar-concepts';
 import { SOURCES } from './sources';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ExampleFigure, KeyboardFigure, TableFigure } from './content';
 import type { Concept } from './types';
 
@@ -84,6 +84,28 @@ export const tritoneSubstitution: Concept = written({
 				played('With the tritone substitute', 'Dm7, D♭7, Cmaj7', ['Dm7', 'D♭7', 'Cmaj7', 'Cmaj7'])
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'pull',
+			'Why does G7 pull to C?',
+			'Its third and seventh, B and F, are a tritone apart, and that tritone pulls toward C.'
+		),
+		textCard(
+			'swap',
+			'Which chord can stand in for G7 before C?',
+			'D♭7, the dominant seventh whose root is a tritone away. As a numeral, V7 becomes ♭II7.'
+		),
+		textCard(
+			'shared-notes',
+			'Why can D♭7 replace G7?',
+			'They share their third and seventh. G7 has B and F. D♭7 has F and C♭, which sounds as B.'
+		),
+		textCard(
+			'bass',
+			'What does a tritone substitution do to the bass of Dm7, G7, Cmaj7?',
+			'The roots fall by half steps, D, D♭, C, in place of the leap down a fifth from G to C.'
+		)
 	],
 	sources: [SOURCES.tritoneSubstitution],
 	drills: [
@@ -200,6 +222,20 @@ export const pedalPointsAndDrones: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'clash',
+			'What happens to the chords above a pedal point?',
+			'They change, and some clash with the held note until the harmony comes back to a chord it fits.'
+		),
+		textCard('which-note', 'Which notes do most pedals sit on?', 'The tonic or the dominant: C or G in C major.'),
+		textCard('inverted', 'What is an inverted pedal?', 'A pedal in a higher part than the bass.'),
+		textCard(
+			'drone',
+			'How is a drone different from a pedal point?',
+			'It is longer. It sounds through most or all of a piece and does not have to resolve.'
+		)
+	],
 	sources: [SOURCES.pedalPoint, SOURCES.drone],
 	drills: [
 		keysChanges('pedal-points/tonic-in-c', 'Tonic pedal in C', 'C, F/C, G/C, C. The bass stays on C.', 72, [
@@ -303,6 +339,28 @@ export const tonnetzMoves: Concept = written({
 				])
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'one-note',
+			'What do the P, L and R moves have in common?',
+			'Each changes one note of a major or minor triad and keeps the other two.'
+		),
+		textCard(
+			'from-c',
+			'Where do P, L and R take C major?',
+			'P lowers E to E♭ for Cm. L lowers C to B for Em. R raises G to A for Am.'
+		),
+		textCard(
+			'twice',
+			'What happens when you do the same move twice?',
+			'You are back where you started. From a minor triad each move runs the other way.'
+		),
+		textCard(
+			'r-then-l',
+			'Where does R then L, again and again, go from C?',
+			'C, Am, F, Dm, B♭: down the circle of fifths, one note at a time.'
+		)
 	],
 	sources: [SOURCES.neoRiemannian],
 	drills: [

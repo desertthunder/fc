@@ -10,7 +10,7 @@ import {
 } from '@fc/theory';
 import { SOURCES } from './sources';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ExampleFigure, KeyboardFigure, LessonDrill } from './content';
 import type { Concept } from './types';
 
@@ -194,6 +194,28 @@ export const romanNumerals: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'any-key',
+			'Why write a progression in roman numerals and not letter names?',
+			'Numerals name each chord by the scale degree of its root, so the same numerals work in any key.'
+		),
+		textCard(
+			'case',
+			'What does the case of a numeral tell you?',
+			'Upper case is a major triad and lower case a minor one. A circle, as in vii°, marks diminished, and a plus, as in III+, augmented.'
+		),
+		textCard(
+			'minor-home',
+			'Why is the home chord of a minor key written i?',
+			'It is a minor chord, and lower case means minor.'
+		),
+		textCard(
+			'half-diminished',
+			'What does ø7 mean, as in iiø7?',
+			'A half-diminished seventh chord: a diminished triad with a minor seventh on top.'
+		)
+	],
 	sources: [SOURCES.romanNumerals],
 	drills: [
 		progression(
@@ -283,6 +305,24 @@ export const harmonicFunction: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'three-jobs',
+			'What are the three jobs a chord can have in a key?',
+			'Tonic is home and sounds at rest. Dominant is the least stable and wants to go home. Subdominant sits between them and most often sets up the dominant.'
+		),
+		textCard(
+			'subdominant',
+			'Which chords are subdominant in a major key?',
+			'IV and ii. They signal that a dominant is coming.'
+		),
+		textCard(
+			'dominant',
+			'Which chords are dominant in a major key?',
+			'V and vii°. They are the chords you least want to stop on.'
+		),
+		textCard('stand-in', 'Which chord can stand in for the tonic?', 'vi.')
+	],
 	sources: [SOURCES.introToHarmony, SOURCES.harmonicFunction],
 	drills: [
 		progression(
@@ -358,6 +398,24 @@ export const cadences: Concept = written({
 				played('Deceptive', 'I vi ii, then V vi', C, 'major', ended('deceptive'))
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'deceptive',
+			'What makes a cadence deceptive?',
+			'It goes V to something other than I, most often vi. You expect home and get a minor chord instead.'
+		),
+		textCard(
+			'half',
+			'Which cadence sounds unfinished, and why?',
+			'The half cadence. It ends on V, like a comma, and calls for the next phrase.'
+		),
+		textCard(
+			'plagal',
+			'What is a plagal cadence?',
+			'IV to I, the Amen at the end of a hymn. It is softer than V to I.'
+		),
+		textCard('authentic', 'Which cadence is the strongest ending?', 'The authentic cadence, V to I: the full stop.')
 	],
 	sources: [SOURCES.introToHarmony, SOURCES.cadence],
 	drills: [
@@ -474,6 +532,19 @@ export const iiVI: Concept = written({
 				)
 			]
 		}
+	],
+	cards: [
+		textCard('falling-fifths', 'How does the bass move in ii V I?', 'It falls by fifths: D, G, C in C major.'),
+		textCard(
+			'major-sevenths',
+			'With sevenths, what kind of chord is each of ii, V and I in major?',
+			'A minor seventh, a dominant seventh and a major seventh: Dm7, G7 and Cmaj7 in C.'
+		),
+		textCard(
+			'minor',
+			'What changes in ii V i in a minor key?',
+			'ii is half-diminished, iiø7. V stays a dominant seventh: Bø7, E7 and Am7 in A minor.'
+		)
 	],
 	sources: [SOURCES.iiVIOpen, SOURCES.iiVI],
 	drills: [

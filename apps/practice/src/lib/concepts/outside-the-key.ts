@@ -2,7 +2,7 @@ import type { StrumPatternName } from '@fc/drills';
 import { chordIntervals, parseChordSymbol } from '@fc/theory';
 import { SOURCES } from './sources';
 import { bothHands, handsFigure } from './two-hands';
-import { written } from './written';
+import { textCard, written } from './written';
 import type { ExampleFigure, KeyboardFigure, LessonDrill, TableFigure } from './content';
 import type { Concept } from './types';
 
@@ -174,6 +174,24 @@ export const twelveBarBlues: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'lines',
+			'How do the three lines of a twelve-bar blues go?',
+			'The first stays on I. The second goes to IV for two bars and comes back. The third goes V, IV, I, I.'
+		),
+		textCard(
+			'sevenths',
+			'What kind of chord is each chord of a blues, usually?',
+			'A dominant seventh: A7, D7 and E7 in A.'
+		),
+		textCard('quick-change', 'What is the quick change?', 'IV in bar 2, so the first line goes I, IV, I, I.'),
+		textCard(
+			'turnaround',
+			'What is a turnaround?',
+			'A passage at the end of a section that leads into the next one. In the blues, bar 12 can end on V to pull you back to bar 1.'
+		)
+	],
 	sources: [SOURCES.twelveBarBlues, SOURCES.turnaround],
 	drills: [
 		blues('twelve-bar-blues/c', 'Twelve-bar blues in C', 'C7, F7 and G7. Count the bars in lines of four.', 96, C),
@@ -247,6 +265,23 @@ export const secondaryDominants: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'target',
+			'What does a secondary dominant do?',
+			"It is the dominant of a chord other than I and resolves to it, like a short visit to that chord's key."
+		),
+		textCard(
+			'five-of-five',
+			'In C major, what is V/V, and which note marks it as outside the key?',
+			'D7, the dominant of G. Its F♯ is a half step below G and leads into it.'
+		),
+		textCard(
+			'no-target',
+			'Which chords of a major key have no secondary dominant?',
+			'vii°, because it is diminished, and I, whose dominant is plain V.'
+		)
+	],
 	sources: [SOURCES.secondaryChord],
 	drills: [
 		keysChanges('secondary-dominants/v-of-v', 'V/V in C', 'C, D7, G, C. Hear F♯ pull up to G.', 72, [
@@ -317,6 +352,24 @@ export const borrowedChords: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'parallel',
+			'Where does a borrowed chord come from?',
+			'The parallel key, the one with the same home note. C major borrows from C minor.'
+		),
+		textCard('color', 'Does borrowing a chord change its job?', "No. It changes the chord's color."),
+		textCard(
+			'flat-numeral',
+			'What does the flat in ♭VII mean?',
+			'The root is a half step lower than in major: B♭, not B, in C.'
+		),
+		textCard(
+			'picardy',
+			'What is a Picardy third?',
+			'A minor piece that ends on a major I, borrowed from the parallel major.'
+		)
 	],
 	sources: [SOURCES.modalMixture],
 	drills: [
@@ -390,6 +443,28 @@ export const modulation: Concept = written({
 				played('C, then D', 'C, F, G7, C, then D, G, A7, D', ['C', 'F', 'G7', 'C', 'D', 'G', 'A7', 'D'])
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'or-visit',
+			'How is a modulation different from a secondary dominant?',
+			'A secondary dominant visits another key for a moment. A modulation moves the home note and the music settles there.'
+		),
+		textCard(
+			'related',
+			'Which keys is a modulation most likely to go to?',
+			'Closely related keys, whose key signature differs by at most one sharp or flat. They are the neighbors on the circle of fifths.'
+		),
+		textCard(
+			'pivot',
+			'What is a pivot chord?',
+			'A chord both keys share, heard in the old key and taken in the new one. Am is vi in C and ii in G.'
+		),
+		textCard(
+			'direct',
+			'What is a direct modulation?',
+			'One phrase ends in the old key and the next starts in the new one, with nothing between.'
+		)
 	],
 	sources: [SOURCES.modulation],
 	drills: [
