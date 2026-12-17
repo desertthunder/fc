@@ -3,7 +3,7 @@ import type { RhythmName } from '@fc/theory';
 import { SOURCES } from './sources';
 import type { LessonDrill } from './content';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 const pad = (
 	id: string,
@@ -144,6 +144,24 @@ export const noteValuesAndRests: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'dot',
+			'What does a dot after a note do?',
+			'It adds half the note’s value again. A dotted half note lasts three beats, and a dotted quarter note one and a half.'
+		),
+		textCard(
+			'tie',
+			'What does a tie do?',
+			'It joins two notes of the same pitch into one longer note, so the second is not played again. Ties join notes, never rests.'
+		),
+		textCard('rest', 'How is a rest counted?', 'Exactly like a note of the same value. It is just silent.'),
+		textCard(
+			'halves',
+			'How many eighth notes last as long as a half note?',
+			'Four. Each note value lasts half as long as the one before it.'
+		)
+	],
 	sources: [SOURCES.notatingRhythm],
 	drills: [
 		pad(
@@ -242,6 +260,28 @@ export const timeSignatures: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'numbers',
+			'In 3/4, what do the two numbers mean?',
+			'There are three beats in a bar, and the quarter note gets the beat.'
+		),
+		textCard(
+			'strong-beat',
+			'Which beat of a bar is the strongest?',
+			'The first. 3/4 sounds as ONE two three, ONE two three.'
+		),
+		textCard(
+			'six-eight',
+			'How is 6/8 felt?',
+			'As two beats of three eighth notes each, not as six beats. Each beat is a dotted quarter note long.'
+		),
+		textCard(
+			'three-four-or-six-eight',
+			'A bar of 3/4 and a bar of 6/8 both hold six eighth notes. How do they differ?',
+			'3/4 groups them in three pairs, and 6/8 in two threes.'
+		)
 	],
 	sources: [SOURCES.simpleMeter, SOURCES.compoundMeter],
 	drills: [
@@ -358,6 +398,28 @@ export const syncopation: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'off-the-beat',
+			'What makes a rhythm syncopated?',
+			'Weight off the beat: an accent between the beats, or a tie, dot or rest that leaves the beat itself silent.'
+		),
+		textCard(
+			'hearing-it',
+			'Tapping the beat, how do you hear syncopation?',
+			'Notes keep landing between your taps, and some taps have no note at all.'
+		),
+		textCard(
+			'anticipation',
+			'What is an anticipation?',
+			'A note that arrives half a beat early and is held through the beat it belongs to.'
+		),
+		textCard(
+			'push',
+			'What is a push?',
+			'An anticipation of the next bar’s first beat. The new chord or note comes on the "and" of 4 and rings over the bar line.'
+		)
+	],
 	sources: [SOURCES.otherRhythm, SOURCES.popRhythm],
 	drills: [
 		pad(
@@ -462,6 +524,24 @@ export const swingAndShuffle: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'long-short',
+			'How are swung eighth notes played?',
+			'Long-short: the first of each pair lasts about twice as long as the second. They are written as even eighths.'
+		),
+		textCard(
+			'triplet-grid',
+			'Where does the short note of a swung pair fall?',
+			'On the last third of the beat, where the last note of a triplet falls. Swing is counted "1 trip let" with the middle left silent.'
+		),
+		textCard('tempo', 'How does swing change with the tempo?', 'Slow swing is wider, and fast swing is nearly even.'),
+		textCard(
+			'ride',
+			'Where does the swing ride pattern put its long-short pair?',
+			'On beats 2 and 4 only: 1, 2 let, 3, 4 let.'
+		)
 	],
 	sources: [SOURCES.swingRhythms, SOURCES.swungNote],
 	drills: [

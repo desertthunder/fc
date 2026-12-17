@@ -10,6 +10,13 @@ export type WrittenCard = Omit<Card, 'id' | 'concept'> & {
 	slug: string;
 };
 
+/** A written card with one line of text on each side. */
+export const textCard = (slug: string, front: string, back: string): WrittenCard => ({
+	slug,
+	front: [{ text: front }],
+	back: [{ text: back }]
+});
+
 /** A concept's written cards, each with its whole id and the concept's id. */
 export const writtenCards = (concept: string, cards: readonly WrittenCard[]): Card[] =>
 	cards.map(({ slug, ...card }) => ({ id: `${concept}:${slug}`, concept, ...card }));

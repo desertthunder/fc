@@ -3,7 +3,7 @@ import type { RhythmName } from '@fc/theory';
 import type { ExampleStep, LessonDrill } from './content';
 import { SOURCES } from './sources';
 import type { Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 const pad = (
 	id: string,
@@ -123,6 +123,28 @@ export const triplets: Concept = written({
 			]
 		}
 	],
+	cards: [
+		textCard(
+			'three-in-two',
+			'What is a triplet?',
+			'Three equal notes in the space where two would normally go. It is written with a 3 over the group.'
+		),
+		textCard(
+			'counting',
+			'How is an eighth-note triplet counted?',
+			'"1 trip let, 2 trip let", with all three notes the same length and the first on the beat.'
+		),
+		textCard(
+			'beat-stays',
+			'Going from eighths to triplets, what happens to the beat?',
+			'Nothing: it stays where it is. Only the notes inside it get closer together.'
+		),
+		textCard(
+			'quarter-note',
+			'How long is each note of a quarter-note triplet?',
+			'Two thirds of a beat. Three of them fill two beats.'
+		)
+	],
 	sources: [SOURCES.otherRhythm, SOURCES.tuplet],
 	drills: [
 		pad(
@@ -231,6 +253,24 @@ export const polyrhythm: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'two-pulses',
+			'What is a polyrhythm?',
+			'Two even pulses played at the same time that do not divide into each other, such as three against two.'
+		),
+		textCard('hemiola', 'What is 3 against 2 also called?', 'A hemiola.'),
+		textCard(
+			'three-against-two',
+			'Which phrase counts 3 against 2?',
+			'"Cold cup of tea". Both pulses land together on "cold".'
+		),
+		textCard(
+			'four-against-three',
+			'Which phrase counts 4 against 3?',
+			'"Pass the golden butter". Both pulses land together on "pass".'
+		)
 	],
 	sources: [SOURCES.polyrhythm],
 	drills: [
@@ -358,6 +398,24 @@ export const oddMeters: Concept = written({
 				}
 			]
 		}
+	],
+	cards: [
+		textCard(
+			'groups',
+			'How are odd meters such as 5/4 and 7/8 counted?',
+			'As groups of two and three added together. Each group starts with a stronger beat.'
+		),
+		textCard('five-four', 'How is 5/4 grouped 3+2 counted?', 'ONE two three FOUR five.'),
+		textCard(
+			'seven-eight',
+			'How is 7/8 felt?',
+			'As three beats, two short and one long, such as 2+2+3. The eighth note is what is counted.'
+		),
+		textCard(
+			'order',
+			'Why does the order of the groups matter?',
+			'It is part of the music: the same five beats feel different as 3+2 and as 2+3.'
+		)
 	],
 	sources: [SOURCES.timeSignature],
 	drills: [

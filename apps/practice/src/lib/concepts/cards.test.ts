@@ -3,7 +3,7 @@ import { allCards, cardProblems, cardShows, conceptCards } from './cards';
 import { CONCEPTS } from '.';
 import { generatedId } from './card-ids';
 import type { Card, Concept } from './types';
-import { written } from './written';
+import { textCard, written } from './written';
 
 const concept = (id: string, parts: Concept['parts'] = {}, cards: Card[] = []): Concept => ({
 	id,
@@ -123,6 +123,14 @@ describe('written cards', () => {
 				back: [{ text: 'A tritone.' }]
 			}
 		]);
+	});
+
+	it('can be one line of text on each side', () => {
+		expect(textCard('tritone', 'Six half steps?', 'A tritone.')).toEqual({
+			slug: 'tritone',
+			front: [{ text: 'Six half steps?' }],
+			back: [{ text: 'A tritone.' }]
+		});
 	});
 
 	it('are empty when a concept writes none', () => {
