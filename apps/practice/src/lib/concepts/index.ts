@@ -22,6 +22,7 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { modesOfHarmonicAndMelodicMinor, symmetricScales } from './more-scales';
 import { songSections, tensionAndRelease } from './form';
 import { chordCharts, readingTab } from './reading';
 import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
@@ -63,6 +64,8 @@ const ENTRIES: readonly Concept[] = [
 	bluesScale,
 	harmonicAndMelodicMinor,
 	modes,
+	symmetricScales,
+	modesOfHarmonicAndMelodicMinor,
 
 	openChords,
 	triads,
