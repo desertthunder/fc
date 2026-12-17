@@ -1,4 +1,4 @@
-import { isKey, ledgerLines, parsePitch, staffFor, type TabBar, tabView } from '@fc/ui';
+import { circleIndex, isKey, ledgerLines, parsePitch, staffFor, type TabBar, tabView } from '@fc/ui';
 import type { Block, Figure, KeyboardFigure, Paragraph, Section } from './lessons/types';
 import { rhythmProblems } from './rhythm-figure';
 
@@ -84,6 +84,11 @@ export const figureProblems = (figure: Figure): string[] => {
 						problems.push(`notes ${c + 1}: ${text} is too far off the staff`);
 				}
 			});
+			break;
+		}
+		case 'circle': {
+			if (figure.picked !== undefined && circleIndex(figure.picked) < 0)
+				problems.push(`${figure.picked} is not a major key as the circle writes it, such as G, F♯ or B♭`);
 			break;
 		}
 		case 'chords': {
