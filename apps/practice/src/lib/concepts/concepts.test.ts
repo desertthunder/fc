@@ -338,7 +338,7 @@ describe('the instrument a page shows', () => {
 
 	it('shows the first part when the saved instrument has none, without changing the saved choice', () => {
 		expect(shownPart(major, 'pad')).toBe('keys');
-		expect(shownPart(findConcept('note-names')!, 'keys')).toBe('guitar');
+		expect(shownPart(findConcept('open-chords')!, 'keys')).toBe('guitar');
 		expect(shownPart(grid, 'guitar')).toBe(partsOf(grid)[0]);
 	});
 

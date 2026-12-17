@@ -1,9 +1,10 @@
-import type { FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
+import type { ChordChange, FindInterval, FindNote, StrumPatternName, TabNote, TabPlace } from '@fc/drills';
 import {
 	type CagedForm,
 	CHORD_ORDERS,
 	type Chord,
 	type ChordQuality,
+	chordShape,
 	chordShapes,
 	chordSymbol,
 	diatonicChord,
@@ -30,6 +31,7 @@ import { OPEN_CHORDS } from './guitar-playing';
 import { SOURCES } from './sources';
 import { written } from './written';
 import type { ChordShape, Figure, FretboardFigure, LessonDrill } from './content';
+import { INTERVALS_KEYS, INVERSIONS_KEYS, NOTE_NAMES_KEYS, TRIADS_KEYS } from './keys-parts';
 import type { Concept, Part } from './types';
 
 /** Every guitar drill list starts here. */
@@ -301,6 +303,7 @@ export const intervals: Concept = written({
 			]
 		}
 	],
+	keys: INTERVALS_KEYS.sections,
 	guitar: [
 		{
 			blocks: [
@@ -428,7 +431,8 @@ export const intervals: Concept = written({
 			'The first drill again. Find each note by its shape, not by counting frets.',
 			FASTER_BPM,
 			FIFTHS_AND_FOURTHS
-		)
+		),
+		...INTERVALS_KEYS.drills
 	]
 });
 
@@ -511,10 +515,15 @@ export const noteNames: Concept = written({
 				{
 					text: 'Most neighbors are a whole step apart. E to F and B to C are only a half step. Every other pair has a sharp or flat between them.',
 					cites: [1]
+				},
+				{
+					text: 'Notes an octave apart share a name. The next C above a C is an octave higher, twelve half steps up.',
+					cites: [4]
 				}
 			]
 		}
 	],
+	keys: NOTE_NAMES_KEYS.sections,
 	guitar: [
 		{
 			blocks: [
@@ -591,7 +600,7 @@ export const noteNames: Concept = written({
 			]
 		}
 	],
-	sources: [SOURCES.halfAndWholeSteps, SOURCES.fretboardNotes, SOURCES.octaves],
+	sources: [SOURCES.halfAndWholeSteps, SOURCES.fretboardNotes, SOURCES.octaves, SOURCES.keyboardAndGrandStaff],
 	drills: [
 		findNotes(
 			'notes-on-the-neck/string-6',
@@ -627,7 +636,8 @@ export const noteNames: Concept = written({
 			'The first drill again. Name each note from its landmark, not by counting from the open string.',
 			FASTER_BPM,
 			STRING_6_NOTES
-		)
+		),
+		...NOTE_NAMES_KEYS.drills
 	]
 });
 
@@ -723,6 +733,7 @@ export const triads: Concept = written({
 			]
 		}
 	],
+	keys: TRIADS_KEYS.sections,
 	guitar: [
 		{
 			blocks: [
@@ -823,7 +834,8 @@ export const triads: Concept = written({
 			'The first drill again. Lift and drop only finger 1.',
 			FASTER_BPM,
 			E_TO_EM
-		)
+		),
+		...TRIADS_KEYS.drills
 	]
 });
 
@@ -1584,10 +1596,15 @@ export const inversions: Concept = written({
 				{
 					text: 'A triad is three notes: root, third and fifth. They can be stacked in three orders. With the root at the bottom the triad is in root position, with the third at the bottom it is in first inversion, and with the fifth at the bottom in second inversion.',
 					cites: [1, 2]
+				},
+				{
+					text: 'To change chords smoothly, keep any note the next chord shares and move the other notes to its nearest notes. Each note then moves only a short way, and the next chord often lands in another order.',
+					cites: [3]
 				}
 			]
 		}
 	],
+	keys: INVERSIONS_KEYS.sections,
 	guitar: [
 		{
 			blocks: [
@@ -1628,7 +1645,7 @@ export const inversions: Concept = written({
 			heading: 'Moving to the closest shape',
 			blocks: [
 				{
-					text: 'To change chords, keep any note the next chord shares and move the other fingers to its nearest notes. Each finger then moves a fret or two at most, and the top note moves by a step instead of a leap.',
+					text: 'On the neck that means keeping a finger down on any note the next chord shares and moving the other fingers to its nearest notes. Each finger then moves a fret or two at most, and the top note moves by a step instead of a leap.',
 					cites: [3]
 				},
 				{
@@ -1688,7 +1705,8 @@ export const inversions: Concept = written({
 			'The first drill again. Name each shape by its top note as you reach it.',
 			FASTER_BPM,
 			G_IN_THREE_PLACES
-		)
+		),
+		...INVERSIONS_KEYS.drills
 	]
 });
 
@@ -1997,5 +2015,158 @@ export const MODES_ON_GUITAR: Part = {
 			FASTER_BPM,
 			MINOR_THEN_DORIAN
 		)
+	]
+};
+
+/** A chord's shape from `chordShape` or `chordShapes`, as a diagram with its own name. */
+const diagramOf = (name: string, shape: FormShape): ChordShape => ({
+	name,
+	frets: shape.frets,
+	fingers: shape.fingers,
+	...(shape.barre ? { barre: shape.barre } : {}),
+	...(shape.base > 1 ? { base: shape.base } : {})
+});
+
+/** A diagram's strings read out, low E first. */
+const diagramWords = ({ name, frets }: ChordShape) =>
+	`${name}: ${frets
+		.map((fret, string) =>
+			fret === null ? `${STRING_NAMES[string]} string silent` : `${STRING_NAMES[string]} string ${fretWords(fret)}`
+		)
+		.join(', ')}`;
+
+const OPEN_SEVENTHS = [
+	diagramOf('Cmaj7', chordShape('guitar', C, 'maj7')),
+	diagramOf('Dm7', chordShape('guitar', 2, 'm7')),
+	diagramOf('G7', chordShape('guitar', G, '7')),
+	diagramOf('Am7', chordShape('guitar', A, 'm7')),
+	diagramOf('E7', chordShape('guitar', 4, '7'))
+];
+
+/** The major, dominant and minor seventh of `root` in one CAGED form. */
+const seventhsInForm = (root: string, pitch: number, form: CagedForm) =>
+	(['maj7', '7', 'm7'] as const).map((quality) => {
+		const shape = chordShapes('guitar', pitch, quality).find((one) => one.form === form);
+		if (!shape) throw new Error(`${root}${quality} has no ${form} form`);
+		return diagramOf(`${root}${quality}`, shape);
+	});
+
+const E_FORM_SEVENTHS = seventhsInForm('G', G, 'E');
+const A_FORM_SEVENTHS = seventhsInForm('C', C, 'A');
+
+/** Two, five, one in C in movable shapes, close together: Dm7 in the A form at fret 5, then G7 and Cmaj7 at fret 3. */
+const MOVABLE_TWO_FIVE_ONE: readonly ChordChange[] = [
+	{ chord: 'Dm7', form: 'A' },
+	{ chord: 'G7', form: 'E' },
+	{ chord: 'Cmaj7', form: 'A', bars: 2 }
+];
+
+const MOVABLE_TWO_FIVE_ONE_DIAGRAMS = MOVABLE_TWO_FIVE_ONE.map(({ chord, form }) => {
+	const { root, quality } = parseChordSymbol(chord);
+	const shape = chordShapes('guitar', root, quality).find((one) => one.form === form);
+	if (!shape) throw new Error(`${chord} has no ${form} form`);
+	return diagramOf(chord, shape);
+});
+
+/**
+ * The guitar part of seventh chords: open shapes, then movable ones from the E and A forms. Its cites count in the
+ * sources of the concept, in `chords.ts`.
+ */
+export const SEVENTH_CHORD_SHAPES: Part = {
+	sections: [
+		{
+			blocks: [
+				{
+					text: 'Most open seventh chords are an open chord with one string changed. Where the chord has its root twice, one of them moves down: one fret for a major seventh, two frets for a dominant or minor seventh.',
+					cites: [3]
+				}
+			]
+		},
+		{
+			heading: 'Open shapes',
+			blocks: [
+				{
+					text: 'Cmaj7 is C with the B string open instead of at fret 1. G7 is G with the high E string at fret 1 instead of fret 3. Am7 is Am with the G string open. E7 is E with the D string open.',
+					cites: [3]
+				},
+				{
+					text: 'Dm7 is played on the top four strings: the D string open, the G string at fret 2, and the B and high E strings at fret 1.',
+					cites: [3]
+				},
+				{
+					kind: 'chords',
+					chords: OPEN_SEVENTHS,
+					note: 'Cmaj7, Dm7 and G7 are I, ii and V in C major, and Am7 is vi.',
+					caption: 'Cmaj7, Dm7, G7, Am7 and E7 as open shapes.',
+					description: `Five chord diagrams. ${OPEN_SEVENTHS.map(diagramWords).join('. ')}`
+				}
+			]
+		},
+		{
+			heading: 'Movable shapes',
+			blocks: [
+				{
+					text: 'A movable shape has no open strings, so it plays the same chord type at any fret. Each one here is a barre chord form from [[barre-chords]] with one note moved, and the chord is named by the barred note on its lowest string.',
+					cites: [4]
+				},
+				{
+					text: 'From the E form barre, lift the finger off the D string and the barre sounds there instead: a dominant seventh. Do the same to the minor E form for a minor seventh. For a major seventh the D string note moves down one fret, not two.',
+					cites: [5]
+				},
+				{
+					kind: 'chords',
+					chords: E_FORM_SEVENTHS,
+					note: 'The root is on string 6. At fret 3 that is G.',
+					caption: 'Gmaj7, G7 and Gm7 in the E form at fret 3.',
+					description: `Three chord diagrams. ${E_FORM_SEVENTHS.map(diagramWords).join('. ')}`
+				},
+				{
+					text: 'The A form works the same way on the G string: one fret down for a major seventh, down to the barre for a dominant seventh. The minor seventh is the minor A form with the G string on the barre.'
+				},
+				{
+					kind: 'chords',
+					chords: A_FORM_SEVENTHS,
+					note: 'The root is on string 5. At fret 3 that is C.',
+					caption: 'Cmaj7, C7 and Cm7 in the A form at fret 3.',
+					description: `Three chord diagrams. ${A_FORM_SEVENTHS.map(diagramWords).join('. ')}`
+				},
+				{
+					text: 'Mix the two forms and ii V I stays under one hand. Dm7 is the A form minor seventh at fret 5, the shape of Cm7 two frets higher. G7 in the E form and Cmaj7 in the A form are both at fret 3.'
+				},
+				{
+					kind: 'chords',
+					chords: MOVABLE_TWO_FIVE_ONE_DIAGRAMS,
+					note: 'From Dm7 to G7 the root moves from string 5 to string 6. From G7 to Cmaj7 it moves back.',
+					caption: 'Dm7, G7 and Cmaj7: ii V I in C in movable shapes.',
+					description: `Three chord diagrams. ${MOVABLE_TWO_FIVE_ONE_DIAGRAMS.map(diagramWords).join('. ')}`
+				}
+			]
+		},
+		{
+			heading: 'The drills',
+			blocks: [
+				{
+					text: 'Both drills strum ii V I in C and rest on Cmaj7 for a bar. The first uses the open shapes, the second the movable shapes at frets 5 and 3.'
+				}
+			]
+		}
+	],
+	drills: [
+		{
+			id: 'seventh-chords/two-five-one-on-guitar',
+			title: 'Two, five, one on guitar',
+			note: 'Dm7, G7 and Cmaj7 as open shapes, then a bar to rest on Cmaj7.',
+			instrument: 'guitar',
+			bpm: START_BPM,
+			settings: { type: 'progression', key: C, scale: 'major', progression: '251', sevenths: true, strum: STRUM }
+		},
+		{
+			id: 'seventh-chords/two-five-one-movable',
+			title: 'Two, five, one in movable shapes',
+			note: 'Dm7 at fret 5 with the root on string 5, then G7 and Cmaj7 at fret 3.',
+			instrument: 'guitar',
+			bpm: START_BPM,
+			settings: { type: 'changes', chords: MOVABLE_TWO_FIVE_ONE, strum: STRUM }
+		}
 	]
 };
