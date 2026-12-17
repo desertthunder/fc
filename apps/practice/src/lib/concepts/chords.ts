@@ -77,7 +77,7 @@ export const chordsInAKey: Concept = written({
 			heading: 'Two orders',
 			blocks: [
 				{
-					text: 'Up the scale is the order to learn the shapes in. Around the circle, each root is a fourth above the last, a move you will hear constantly in real music. That order is worth more once the shapes are there.'
+					text: 'Learn the shapes up the scale first. Then play them around the circle, where each root is a fourth above the last, a move songs make all the time.'
 				}
 			]
 		}
@@ -118,7 +118,7 @@ export const chordsInAKey: Concept = written({
 		textCard(
 			'circle-order',
 			'In the circle order, how far is each chord root from the last?',
-			'A fourth above it, a move you hear constantly in real music.'
+			'A fourth above it, a move songs make all the time.'
 		)
 	],
 	sources: [

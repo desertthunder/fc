@@ -32,7 +32,7 @@
 							<dd>{collection.author}</dd>
 						</div>
 						<div>
-							<dt>Licence</dt>
+							<dt>License</dt>
 							<dd><a href={collection.licenseUrl} rel="license">{collection.license}</a></dd>
 						</div>
 						<div>
