@@ -1,5 +1,13 @@
 # @fc/practice
 
+## 0.12.1
+
+### Patch Changes
+
+- 58849d1: Link the Functional Music Theory PDF from both home pages: a "Printable notes (PDF)" button on the practice home, and a "Printable notes" row under Apps on functionalcomposer.dev.
+- 653cbc9: Show the text of an Oblique card in Firefox once it turns over.
+- 39b3e3e: Show the text when an Oblique card flips.
+
 ## 0.12.0
 
 ### Minor Changes
