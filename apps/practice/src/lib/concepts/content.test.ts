@@ -103,7 +103,8 @@ const GUITAR_SETS = [
 	'minor-scale-and-relative-minor',
 	'seven-chords-up-the-neck',
 	'triads-on-the-top-three-strings',
-	'thirds-and-sixths'
+	'thirds-and-sixths',
+	'reading-tab'
 ];
 
 const drills = CONCEPTS.flatMap(conceptDrills);

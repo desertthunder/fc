@@ -3,6 +3,7 @@ import { buildDrill } from '@fc/drills';
 import { RHYTHMS } from '@fc/theory';
 import type { LessonDrill, Paragraph, Section } from './content';
 import { headingSlug, linkedLessons, textParts } from '../lesson-text';
+import { figuresOf } from '../figures';
 import { describeRhythm, groupsOf } from '../rhythm-figure';
 import { written } from './written';
 import {
@@ -220,16 +221,16 @@ const paragraphs = (sections: readonly Section[]): Paragraph[] =>
 	sections.flatMap((section) => section.blocks.filter((block): block is Paragraph => 'text' in block));
 
 describe('the registry', () => {
-	it('holds the 43 concepts, each id once', () => {
-		expect(CONCEPTS).toHaveLength(43);
-		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(43);
+	it('holds the 48 concepts, each id once', () => {
+		expect(CONCEPTS).toHaveLength(48);
+		expect(new Set(CONCEPTS.map((concept) => concept.id)).size).toBe(48);
 	});
 
 	it('gives every concept a title, a summary and a part or an idea', () => {
 		for (const concept of CONCEPTS) {
 			expect(concept.title, concept.id).not.toBe('');
 			expect(concept.summary, concept.id).not.toBe('');
-			expect(Object.keys(concept.parts).length, concept.id).toBeGreaterThan(0);
+			expect(Object.keys(concept.parts).length + concept.sections.length, concept.id).toBeGreaterThan(0);
 		}
 	});
 
@@ -551,5 +552,105 @@ describe('the written rhythm concepts', () => {
 		expect(groupings).toEqual(['5/4 3+2', '5/4 2+3', '7/8 2+2+3', '7/8 3+2+2']);
 		const meters = conceptDrills(findConcept('odd-meters')!).map((drill) => buildDrill(drill.settings).meter);
 		expect(new Set(meters)).toEqual(new Set(['5/4', '7/8']));
+	});
+});
+
+describe('the form and reading concepts', () => {
+	const ids = ['song-sections', 'tension-and-release', 'chord-charts', 'reading-tab'];
+	const concepts = ids.map((id) => findConcept(id)!);
+	const ideaWords = (concept: Concept) =>
+		paragraphs(concept.sections)
+			.map((paragraph) => paragraph.text)
+			.join(' ')
+			.split(/\s+/)
+			.filter(Boolean);
+
+	it('keeps each idea to 400 words, with at least one figure', () => {
+		for (const concept of concepts) {
+			expect(ideaWords(concept).length, concept.id).toBeLessThanOrEqual(400);
+			expect(concept.sections.flatMap(figuresOf).length, concept.id).toBeGreaterThan(0);
+		}
+	});
+
+	it('gives each its tags and other names, and sits them under Form and Reading, simplest first', () => {
+		expect(concepts.map((concept) => concept.tags)).toEqual([
+			['form'],
+			['form', 'harmony'],
+			['reading', 'form'],
+			['reading', 'technique']
+		]);
+		for (const concept of concepts) expect(concept.aka.length, concept.id).toBeGreaterThan(0);
+		const at = ids.map((id) => CONCEPTS.findIndex((concept) => concept.id === id));
+		expect(at).toEqual(at.toSorted((a, b) => a - b));
+		expect(findConcept('tension-and-release')!.buildsOn).toContain('song-sections');
+	});
+
+	it('gives only Reading tab drills: three tab drills on guitar', () => {
+		for (const concept of concepts.slice(0, 3)) {
+			expect(conceptDrills(concept), concept.id).toEqual([]);
+			expect(partsOf(concept), concept.id).toEqual([]);
+		}
+		const drills = conceptDrills(findConcept('reading-tab')!);
+		expect(drills.map((drill) => [drill.instrument, drill.settings.type])).toEqual([
+			['guitar', 'tab'],
+			['guitar', 'tab'],
+			['guitar', 'tab']
+		]);
+	});
+
+	it('writes forms as letters and names no song', () => {
+		const tables = findConcept('song-sections')!
+			.sections.flatMap(figuresOf)
+			.flatMap((figure) => (figure.kind === 'table' ? figure.rows.map((row) => row[1]) : []));
+		expect(tables).toEqual(expect.arrayContaining(['A A A', 'A A B A']));
+	});
+
+	it('draws every mark the tab strip can draw, and links each to the concept that teaches it', () => {
+		const tab = findConcept('reading-tab')!;
+		const notes = [...tab.sections, ...tab.parts.guitar!.sections]
+			.flatMap(figuresOf)
+			.flatMap((figure) => (figure.kind === 'tab' ? figure.bars.flat() : []));
+		const marks = new Set(
+			notes.flatMap((note) =>
+				[
+					note.stroke,
+					note.pluck && 'pluck',
+					note.slur,
+					note.bend && `bend ${note.bend}`,
+					note.vibrato && 'vibrato',
+					note.palmMute && 'palm mute',
+					note.harmonic && `${note.harmonic} harmonic`
+				].filter((mark) => typeof mark === 'string')
+			)
+		);
+		expect([...marks].toSorted()).toEqual(
+			[
+				'down',
+				'up',
+				'pluck',
+				'hammer',
+				'pull',
+				'slide',
+				'bend half',
+				'bend full',
+				'vibrato',
+				'palm mute',
+				'natural harmonic',
+				'artificial harmonic',
+				'pinch harmonic'
+			].toSorted()
+		);
+		const links = paragraphs(tab.parts.guitar!.sections).flatMap((paragraph) => linkedLessons(paragraph.text));
+		expect(links).toEqual(
+			expect.arrayContaining([
+				'picking-down-and-up',
+				'fingerpicking-patterns',
+				'hammer-ons-pull-offs-and-slides',
+				'bends-and-vibrato',
+				'power-chords',
+				'natural-harmonics',
+				'artificial-harmonics'
+			])
+		);
 	});
 });
