@@ -1,10 +1,9 @@
 import MiniSearch, { type AsPlainObject, type Options } from 'minisearch';
-import { CONCEPTS, findConcept } from '../concepts';
+import { CONCEPTS, linkTarget } from '../concepts';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, type Tag } from '../concepts/types';
 import { textParts } from '../lesson-text';
-import { findLesson } from '../lessons';
 import { lookupLink } from '../lookup-concepts';
-import type { Block, Section } from '../lessons/types';
+import type { Block, Section } from '../concepts/content';
 import { searchWords } from './text';
 
 /**
@@ -58,7 +57,7 @@ const plainText = (text: string): string =>
 				? part.text
 				: 'lookup' in part
 					? lookupLink(part.lookup, part.query).label
-					: (findConcept(part.lesson)?.title ?? findLesson(part.lesson)?.title ?? part.lesson)
+					: (linkTarget(part.lesson)?.concept.title ?? part.lesson)
 		)
 		.join('');
 

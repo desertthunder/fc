@@ -1,4 +1,4 @@
-import type { LessonDrill, Section, Source } from '../lessons/types';
+import type { LessonDrill, Section, Source } from './content';
 
 /** The fixed list of tags, in the order the Library lists its topics. Adding a tag is one line here. */
 export const TAGS = [

@@ -7,7 +7,7 @@
 <script lang="ts">
 	import { BeatGrid } from '@fc/ui';
 	import NoteValueSymbol from '#lib/components/NoteValueSymbol.svelte';
-	import type { RhythmFigure } from '#lib/lessons/types.js';
+	import type { RhythmFigure } from '#lib/concepts/content.js';
 	import {
 		barGroups,
 		barRows,

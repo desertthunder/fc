@@ -9,7 +9,7 @@
 	import { resolve } from '$app/paths';
 	import { engine, loadPads, loadPiano } from '#lib/audio.js';
 	import { exampleRange, planExample, startExample } from '#lib/examples.js';
-	import type { ExampleFigure } from '#lib/lessons/types.js';
+	import type { ExampleFigure } from '#lib/concepts/content.js';
 	import type { Instrument } from '#lib/progress.js';
 
 	type Props = {

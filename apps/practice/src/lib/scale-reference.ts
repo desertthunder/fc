@@ -12,7 +12,7 @@ import {
 	TUNINGS
 } from '@fc/theory';
 import type { FretDot } from '@fc/ui';
-import type { ExampleFigure } from './lessons/types';
+import type { ExampleFigure } from './concepts/content';
 
 /** How each root is written on the page and in its address. */
 export const ROOT_NAMES = KEY_NAMES;

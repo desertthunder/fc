@@ -1,7 +1,9 @@
 import type { ChordChange, FootName, StrumPatternName } from '@fc/drills';
 import type { RhythmName } from '@fc/theory';
 import { SOURCES } from './sources';
-import type { Lesson, LessonDrill } from './types';
+import type { LessonDrill } from './content';
+import type { Concept } from './types';
+import { written } from './written';
 
 const pad = (
 	id: string,
@@ -38,10 +40,13 @@ const strum = (
 /** A bar of hits, each lasting `beats`, or a rest where a length is negative. */
 const hits = (...lengths: number[]) => lengths.map((beats) => (beats > 0 ? { beats, hit: true } : { beats: -beats }));
 
-export const noteValuesAndRests: Lesson = {
+export const noteValuesAndRests: Concept = written({
 	id: 'note-values-and-rests',
 	title: 'Note values and rests',
 	summary: 'Whole to sixteenth notes, the rests that match them, dots and ties, and how each is counted.',
+	aka: ['Rhythmic values', 'Durations', 'Dotted notes', 'Ties'],
+	tags: ['rhythm', 'reading'],
+	buildsOn: [],
 	sections: [
 		{
 			blocks: [
@@ -128,7 +133,9 @@ export const noteValuesAndRests: Lesson = {
 					steps: hits(2, 1, 1, 1, -1, 1.5, 0.5)
 				}
 			]
-		},
+		}
+	],
+	pad: [
 		{
 			blocks: [
 				{
@@ -161,12 +168,15 @@ export const noteValuesAndRests: Lesson = {
 			'dottedQuarter'
 		)
 	]
-};
+});
 
-export const timeSignatures: Lesson = {
+export const timeSignatures: Concept = written({
 	id: 'time-signatures',
 	title: 'Time signatures',
 	summary: '4/4, 3/4 and 6/8, and what the two numbers of a time signature mean.',
+	aka: ['Meter', 'Simple and compound meter'],
+	tags: ['rhythm', 'reading'],
+	buildsOn: ['note-values-and-rests'],
 	sections: [
 		{
 			blocks: [
@@ -222,7 +232,9 @@ export const timeSignatures: Lesson = {
 					text: 'A bar of 3/4 and a bar of 6/8 both hold six eighth notes. 3/4 groups them in three pairs and 6/8 in two threes, which is why a waltz and a jig feel so different.'
 				}
 			]
-		},
+		}
+	],
+	pad: [
 		{
 			blocks: [
 				{
@@ -262,12 +274,15 @@ export const timeSignatures: Lesson = {
 			'sixEightLongShort'
 		)
 	]
-};
+});
 
-export const syncopation: Lesson = {
+export const syncopation: Concept = written({
 	id: 'syncopation',
 	title: 'Syncopation',
 	summary: 'Accents off the beat, notes that arrive early, and the push into a new bar.',
+	aka: ['Offbeat accents', 'Anticipation', 'Push'],
+	tags: ['rhythm'],
+	buildsOn: ['note-values-and-rests', 'sixteenth-note-grid'],
 	sections: [
 		{
 			blocks: [
@@ -332,7 +347,9 @@ export const syncopation: Lesson = {
 					steps: hits(1, 1, 1.5, 2.5, 2)
 				}
 			]
-		},
+		}
+	],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -366,12 +383,15 @@ export const syncopation: Lesson = {
 			'syncopated'
 		)
 	]
-};
+});
 
-export const swingAndShuffle: Lesson = {
+export const swingAndShuffle: Concept = written({
 	id: 'swing-and-shuffle',
 	title: 'Swing and shuffle',
 	summary: 'Eighth notes played long-short, and the shuffle feel.',
+	aka: ['Swing', 'Swung eighths', 'Shuffle', 'Triplet feel'],
+	tags: ['rhythm'],
+	buildsOn: ['note-values-and-rests'],
 	sections: [
 		{
 			blocks: [
@@ -432,7 +452,9 @@ export const swingAndShuffle: Lesson = {
 					steps: hits(1, 2 / 3, 1 / 3, 1, 2 / 3, 1 / 3, 1, 2 / 3, 1 / 3, 1, 2 / 3, 1 / 3)
 				}
 			]
-		},
+		}
+	],
+	guitar: [
 		{
 			blocks: [
 				{
@@ -467,4 +489,4 @@ export const swingAndShuffle: Lesson = {
 			'shuffle'
 		)
 	]
-};
+});

@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-	import type { NoteValueName, RhythmValue } from '#lib/lessons/types.js';
+	import type { NoteValueName, RhythmValue } from '#lib/concepts/content.js';
 
 	type Props = { value: RhythmValue };
 
