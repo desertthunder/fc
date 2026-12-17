@@ -11,7 +11,9 @@ export default defineConfig({
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
-			adapter: adapter()
+			adapter: adapter(),
+			// `404.html` is sent for addresses at any depth, so its scripts and styles must not be relative to it.
+			paths: { relative: false }
 		})
 	]
 });
