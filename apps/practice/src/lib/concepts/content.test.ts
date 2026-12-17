@@ -165,9 +165,12 @@ describe('the drills', () => {
 			expect(drill.instrument, drill.id).toBe(
 				drill.settings.type === 'rhythm' ? 'pad' : guitar.has(drill) ? 'guitar' : 'keys'
 			);
-		for (const type of ['tab', 'changes', 'find'])
+		for (const type of ['tab', 'find'])
 			for (const drill of drills.filter((drill) => drill.settings.type === type))
 				expect(drill.instrument, drill.id).toBe('guitar');
+		for (const drill of drills)
+			if (drill.settings.type === 'changes')
+				expect(drill.instrument, drill.id).toBe(drill.settings.instrument ?? 'guitar');
 	});
 });
 
