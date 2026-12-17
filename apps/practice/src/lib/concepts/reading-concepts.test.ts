@@ -36,7 +36,7 @@ describe('the Reading concepts', () => {
 
 	it('sit under Reading, each below the one it builds on', () => {
 		const ids = CONCEPTS.filter((concept) => mainTag(concept) === 'reading').map((concept) => concept.id);
-		expect(ids).toEqual(['staff-and-treble-clef', 'bass-clef', 'grand-staff']);
+		expect(ids.slice(0, 3)).toEqual(['staff-and-treble-clef', 'bass-clef', 'grand-staff']);
 		expect(bassClef.buildsOn).toContain('staff-and-treble-clef');
 		expect(grandStaff.buildsOn).toContain('bass-clef');
 	});

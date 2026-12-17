@@ -1,5 +1,56 @@
 # @fc/practice
 
+## 0.10.0
+
+### Minor Changes
+
+- 8211ba3: Add the Arpeggios concept: what an arpeggio is, chord tones and landing on one when the chord changes, with two examples to play. Its guitar part marks G, C and D inside position 1 of G major and has four tab drills.
+- e88ba9e: Add a circle of fifths figure to concept text. `@fc/ui` gains `CircleOfFifths`, which draws the twelve major keys on the outside, their relative minors inside and the number of sharps or flats in the middle. One key can be picked out: it is filled, outlined and pointed at, its two neighbors get a dot as the closest keys, and a panel beside the circle names the key, its sharps or flats, its relative minor and its closest keys. As a figure it is a still picture that reads out the same facts. With `interactive` a key can be picked by a tap, or with the arrow keys and Enter, and each key reads out its name and its sharps or flats.
+- 48a8a2c: Add a page for each concept at `/concepts/<id>`, with its other names, tags, the idea, an instrument switch over its keys, guitar or pad part, its drills, "Builds on", "Leads to" and sources. The switch remembers the instrument for every concept page, and a link can pick one with `?on=guitar`. The lesson pages are gone, the Lessons page lists concepts by topic, and drills, saved drills and chord lookups link to concepts. `Segmented` in `@fc/ui` is now a radio group that arrow keys move through.
+- 4e391a9: Play ear drills: ten questions answered with buttons or the number keys, a check or a cross for each, and the score saved as a take. Concept pages list ear drills under "By ear" for every instrument.
+- e59fab8: Add six chord types: 9, maj9, m9, 11, 13 and 7sus4. `@fc/theory` gives each its intervals, its symbol and, through the new `chordTypeName`, its name, and `parseChordSymbol` reads them, such as `Dm9` and `G13`. The new `voicedIntervals` leaves out the notes players leave out: the fifth of a 9, the third of an 11, and the fifth and eleventh of a 13. `chordShapes` gives none of them a guitar shape yet, and `chordShape` now throws where there is no shape instead of returning open strings. The Chords page lists the six types, draws and plays each on keys with that voicing, and on guitar says "No guitar shape yet" and marks the roots on the neck.
+- 9fe5038: Add a keyboard figure and an example block to lesson text. The keyboard figure draws a stretch of keys with notes marked and named, the root in a square and every other note in a circle, and reads out its description and the marked notes. The example block has a Play button that plays its notes, chords or rhythm on the piano on keys and pad pages and on a plucked guitar on guitar pages, and turns into Stop while it plays. The major scale lesson gets one of each. `PianoKeys` gains the `root` and `tone` marks.
+- 30dbfd4: Chord changes drills play on keys with `instrument: 'keys'`: each chord voiced near middle C and led the shortest way from the one before, with a slash chord's bass note at the bottom.
+- 09e6d7c: Add the Library at `/library`: every concept under its topic, with sections that collapse and stay closed, Tag and Instrument filters, and search as you type, kept in the address as `?q=`, `?tag=` and `?on=`. Every other page has a small search field in the header that lists the first six results, and `/` moves to the search field. The header now links Library, Chords, Progressions, Saved and About, with a menu under 720px. The Lessons page is gone, a concept's tags open the Library on that tag, and About describes the site as a library of concepts.
+- 4a6180e: Link the lookup pages and the concepts both ways. The Chords, Progressions and Scales pages show "Read about it in" with the concept that explains what is picked, and concept text can link to a lookup page with something picked, as Seventh chords now does for three sevenths.
+- 442d77c: Add four Melody concepts: Motifs and phrases, Chord tones and passing tones, Call and response, and Harmonizing a melody, each with a keyboard figure and examples to play, and three keys drills on all but Call and response. A keyboard figure can now say what each marked note is.
+- 5472b70: Write the Triplets, Polyrhythm and Odd meters concepts. The rhythm figure draws a left hand above the right for two pulses at once. Add the rhythms `tripletsInTwos` and `twoAgainstThree`, and remove `fiveFourTwoThree`.
+- 3c3648f: Add four Rhythm concepts: Note values and rests, Time signatures, Syncopation, and Swing and shuffle. Each has counted rhythm figures, examples with Play, three or four drills on the pad, and a strum drill on guitar for Syncopation and for Swing and shuffle. Time signatures plays its drills in 3/4 and 6/8 and says 6/8 is felt as two beats of three. `@fc/theory` gains the rhythms `halfQuarters`, `quarterEighths`, `dottedQuarter`, `offbeatAccents`, `anticipation` and `swingRide`, and `@fc/drills` gains the strum pattern `syncopated`, down, up, up, down up.
+- a135e7a: Add a rhythm figure to lesson text. It draws bars as a grid of steps with the count under each, such as "1 e and a" for sixteenths and "1 trip let" for triplets, in 4/4, 3/4, 5/4, 6/8 or 7/8, with the beats grouped to match, such as 3+2 in 5/4. Hits are marked, and an accented hit is a filled square under an accent mark. It can also show the note values from a whole note to a sixteenth, with rests, dots and ties, each with its name and length in beats, and it reads out each bar's hits as counts. A bar too wide for the screen splits over two rows on a beat. The feeling the grid lesson gets a tresillo figure. `BeatGrid` gains a `counts` prop and marks accented hits.
+- 79445af: Rhythm drills can be in 3/4, 6/8, 5/4 and 7/8 as well as 4/4, in eighth-note or quarter-note triplets, and as polyrhythms. A rhythm in `@fc/theory` takes a `meter`, a `split` (steps in each counted beat, replacing `stepsPerBar`) and `groups`, such as 3+2 in 5/4, and a polyrhythm writes the left hand's pattern in `left`. `rhythmMeter` and `METERS` give a rhythm's beats, steps and groups. Thirteen rhythms are added: waltz and eighths in 3/4, two in 6/8, 5/4 in 3+2 and 2+3, 7/8 in 2+2+3 and 3+2+2, eighth and quarter triplets, a shuffle, 3 against 2 and 4 against 3. A drill now has `meter`, `beatsPerBar` and `groups`, and `groupStarts` finds where each group begins; its beats are the counted beats, eighth notes in x/8, and `foot` lists beats rather than sixteenths, two in a bar of 6/8. Grading needs two hits where both hands play together. The click accents the first beat of each later group with the new `accent` click option, the count-in is one bar of the drill's meter, `BeatGrid` takes `groups` and sets each group apart with a line, and the pad view shows a polyrhythm's hands on rows marked L and R.
+- 9346526: Replace the schedule with saved drills. A drill can be saved from its lesson or from the player after a take, and nothing is due any more. The new Saved page lists saved drills with their tempo, last and best scores, the last ten drills played, and export and import. Today and its address are gone, and the header and footer link to Saved. Practice data moves to version 3: each drill that was on the schedule becomes a saved drill, the earliest due day first, and an exported version 2 file still imports.
+- da44b42: Add a Scales page at `/reference/scales`: pick a root and one of 31 scales in five groups to see its notes and degrees, draw it on keys and across the guitar neck, and play it up and down. The header now links Chords, Progressions and Scales directly, in place of Reference and its tab row.
+- a014849: Add a staff figure to lesson and concept text. `@fc/ui` gains `Staff`, which draws whole notes and chords on a treble clef, a bass clef or a grand staff joined by a brace, with a key signature of up to seven sharps or flats, ledger lines, accidentals against the key and optional names under the notes. On a grand staff middle C sits on its ledger line below the treble staff. It reads out the clef, the key signature and each note. The treble staff above guitar tab is unchanged.
+
+### Patch Changes
+
+- 43f2c5f: Write the note, chord, harmony, melody, rhythm and technique concepts as concepts, with no lesson objects behind them. Chords in a key now holds its keys idea and one guitar part made from both guitar lessons, and Intervals, Note names, Triads and Inversions each split their theory into the idea and their neck text into the guitar part. The lessons folder, `compose` and the `Lesson` type are gone, and a link in the text names a concept.
+- c2ac88d: Add the concept model and registry. The 39 lessons are put together into 35 concepts with tags, an idea, a part for each instrument and "Builds on" links, with no text changed. Drills are found by their whole id, and text can link to a heading as `[[concept-id#heading]]`. No page changes yet.
+- b715bff: Add guitar parts to Blues scale and Modes, and the Capo and movable shapes concept. Each guitar part marks the one note that is added or changed in a position you already play, and has three play-along drills.
+- f3d81c0: Add the Roman numerals, Harmonic function, Cadences and ii V I concepts, each with a keyboard figure, examples to play and three or four drills.
+- 42aaa1d: Add 19 scales, for 31 in all: the modes of harmonic and melodic minor, whole tone, both diminished scales, chromatic, harmonic major, double harmonic and Hungarian minor. Each scale has one of five groups and can have other names. `findScale` finds a scale by any of its names and `parseScale` reads text such as `G lydian b7`. A seven-note scale numbers its degrees 1 to 7, so Altered has a ♭4, and any scale plays in a scale drill.
+- 048215a: Write the five scale concepts (Major scale, Natural minor and relative minor, Harmonic and melodic minor, Pentatonic scales, Blues scale) as one text each, with the keys and guitar explanations joined and the repeats cut, and delete the seven lessons they came from.
+- eb82c2e: Build the concept search index with MiniSearch. The build writes `search-index.json` from the concept registry, and the app loads it once. Search matches every word typed by its start, allows one wrong letter in longer words, reads sharps, flats, roman numerals and hyphens one way, and lists each concept once with the line that matched. A chord, a progression or a scale with a root gives a shortcut to its lookup page. `@fc/theory` gains `parseProgression`. No page changes yet.
+- Updated dependencies [e88ba9e]
+- Updated dependencies [48a8a2c]
+- Updated dependencies [2752def]
+- Updated dependencies [e59fab8]
+- Updated dependencies [491b5d8]
+- Updated dependencies [9fe5038]
+- Updated dependencies [30dbfd4]
+- Updated dependencies [42aaa1d]
+- Updated dependencies [5472b70]
+- Updated dependencies [3c3648f]
+- Updated dependencies [a135e7a]
+- Updated dependencies [79445af]
+- Updated dependencies [eb82c2e]
+- Updated dependencies [a014849]
+- Updated dependencies [bb761b3]
+  - @fc/ui@0.9.0
+  - @fc/drills@0.4.0
+  - @fc/theory@0.5.0
+  - @fc/audio@0.6.0
+
 ## 0.9.0
 
 ### Minor Changes
