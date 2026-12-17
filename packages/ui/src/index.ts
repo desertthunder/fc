@@ -1,6 +1,16 @@
 export { default as BeatGrid, type BeatStep } from './BeatGrid.svelte';
 export { default as Button } from './Button.svelte';
 export { default as ChordDiagram } from './ChordDiagram.svelte';
+export { default as CircleOfFifths } from './CircleOfFifths.svelte';
+export {
+	CIRCLE_KEYS,
+	circleIndex,
+	type CircleKey,
+	circleNeighbors,
+	describeCircle,
+	describeCircleKey,
+	describePicked
+} from './circle-of-fifths';
 export { default as Dialog } from './Dialog.svelte';
 export { default as Drawer } from './Drawer.svelte';
 export { default as DrumPads, type Pad } from './DrumPads.svelte';

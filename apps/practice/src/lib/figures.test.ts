@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeKeyboard, figureName, figureProblems, figuresOf, isFigure, paragraphsOf, tabLines } from './figures';
 import type {
 	ChordsFigure,
+	CircleFigure,
 	ExampleFigure,
 	FretboardFigure,
 	KeyboardFigure,
@@ -64,6 +65,12 @@ const scale: ExampleFigure = {
 	detail: 'Up one octave',
 	steps: [{ beats: 1, notes: [60] }, { beats: 1 }, { beats: 1, hit: true }]
 };
+const gMajor: CircleFigure = {
+	kind: 'circle',
+	picked: 'G',
+	caption: 'G major sits one step clockwise from C.',
+	description: 'The circle of fifths with G major picked out'
+};
 const middleC: StaffFigure = {
 	kind: 'staff',
 	clef: 'grand',
@@ -85,7 +92,7 @@ describe('sections', () => {
 
 describe('figureProblems', () => {
 	it('passes figures that draw as written', () => {
-		expect([em, roots, line, nodes, triad, scale, middleC].flatMap(figureProblems)).toEqual([]);
+		expect([em, roots, line, nodes, triad, scale, middleC, gMajor].flatMap(figureProblems)).toEqual([]);
 	});
 
 	it('catches a staff note it cannot read or that sits far off the staff, and a key past seven', () => {
@@ -103,6 +110,13 @@ describe('figureProblems', () => {
 			'notes 4: an empty name'
 		]);
 		expect(figureProblems({ ...middleC, notes: [] })).toEqual(['no notes']);
+	});
+
+	it('catches a picked key the circle does not write', () => {
+		expect(figureProblems({ ...gMajor, picked: 'Gb' })).toEqual([
+			'Gb is not a major key as the circle writes it, such as G, F♯ or B♭'
+		]);
+		expect(figureProblems({ ...gMajor, picked: undefined })).toEqual([]);
 	});
 
 	it('catches a keyboard note that is not drawn or has no name', () => {

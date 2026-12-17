@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { ChordDiagram, describeTab, Fretboard, type KeyMark, PianoKeys, Staff, TabStrip } from '@fc/ui';
+	import {
+		ChordDiagram,
+		CircleOfFifths,
+		describeTab,
+		Fretboard,
+		type KeyMark,
+		PianoKeys,
+		Staff,
+		TabStrip
+	} from '@fc/ui';
 	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
 	import RhythmFigure from '#lib/components/RhythmFigure.svelte';
 	import { describeKeyboard, tabLines } from '#lib/figures.js';
@@ -64,6 +73,8 @@
 					<PianoKeys from={figure.from} to={figure.to} marks={keyMarks} labels={keyLabels} />
 				</div>
 			</div>
+		{:else if figure.kind === 'circle'}
+			<CircleOfFifths label={figure.description} picked={figure.picked} />
 		{:else if figure.kind === 'staff'}
 			<div class="notation">
 				<Staff label={figure.description} clef={figure.clef} key={figure.key} chords={figure.notes} />
