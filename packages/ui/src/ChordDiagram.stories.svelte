@@ -109,7 +109,11 @@
 					{#each ROOTS as root (root)}
 						<figure>
 							<figcaption>{chordSymbol({ root, quality }, SHARPS)}</figcaption>
-							<ChordDiagram label={chordSymbol({ root, quality }, SHARPS)} {...chordShape(instrument, root, quality)} />
+							{#each chordShapes(instrument, root, quality).slice(0, 1) as shape (shape)}
+								<ChordDiagram
+									label={chordSymbol({ root, quality }, SHARPS)}
+									{...instrument === 'guitar' ? chordShape(instrument, root, quality) : shape} />
+							{/each}
 						</figure>
 					{/each}
 				</div>

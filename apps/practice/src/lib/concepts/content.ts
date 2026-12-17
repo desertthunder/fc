@@ -172,6 +172,11 @@ export type RhythmFigure = FigureText & {
 	/** Counted beats in each group, adding up to the meter, such as `[2, 3]` in 5/4. Defaults to 3+2 in 5/4, 3+3 in 6/8 and 2+2+3 in 7/8. */
 	groups?: readonly number[];
 	bars?: readonly string[];
+	/**
+	 * The left hand's bars, one for each of `bars`, for two pulses played at once. Each is drawn above its bar, which is
+	 * then the right hand, with the rows marked L and R as the player marks them.
+	 */
+	left?: readonly string[];
 	/** Note values drawn in a row under the bars, each with its name and its length, counting a quarter note as one beat. */
 	values?: readonly RhythmValue[];
 };

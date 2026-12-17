@@ -10,7 +10,6 @@ import {
 	pitchClass,
 	PROGRESSIONS,
 	RHYTHMS,
-	type RhythmName,
 	SCALES,
 	scalePositions,
 	shapeNotes,
@@ -209,20 +208,8 @@ describe('coverage: everything Practice Room could do', () => {
 		);
 	});
 
-	it('uses every rhythm except the guitar strum and the rhythms whose concepts are not written yet', () => {
-		// TODO: drop the rhythms in other meters, the triplets and the polyrhythms from this list once their concepts have drills.
-		const waiting: RhythmName[] = [
-			'strum',
-			'fiveFour',
-			'fiveFourTwoThree',
-			'sevenEight',
-			'sevenEightThreeTwoTwo',
-			'eighthTriplets',
-			'quarterTriplets',
-			'threeAgainstTwo',
-			'fourAgainstThree'
-		];
-		const expected = new Set(Object.keys(RHYTHMS).filter((name) => !waiting.includes(name as RhythmName)));
+	it('uses every rhythm except the guitar strum', () => {
+		const expected = new Set(Object.keys(RHYTHMS).filter((name) => name !== 'strum'));
 		expect(used(settings.map((s) => (s.type === 'rhythm' ? s.rhythm : undefined)))).toEqual(expected);
 	});
 

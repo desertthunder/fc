@@ -104,11 +104,19 @@ export const describeRhythm = (figure: RhythmFigure): string => {
 	const groups = groupsOf(figure);
 	const unit = STEP_NAMES[meterOf(figure).eighths ? 'eighth' : 'quarter'][split] ?? `${split} steps a beat`;
 	const grouped = groups.length > 1 ? `, grouped ${groups.join(' plus ')}` : '';
-	const bars = (figure.bars ?? []).map((bar, b) => {
+	const counted = (bar: string) => {
 		const hits = barSteps(bar).flatMap((step, s) =>
 			step.hit ? [step.accent ? `${stepCount(s, split)} accented` : stepCount(s, split)] : []
 		);
-		return `Bar ${b + 1}: ${hits.length > 0 ? hits.join(', ') : 'rest'}.`;
+		return hits.length > 0 ? hits.join(', ') : 'rest';
+	};
+	const bars = (figure.bars ?? []).map((bar, b) => {
+		const left = figure.left?.[b];
+		if (left === undefined) return `Bar ${b + 1}: ${counted(bar)}.`;
+		const together = barSteps(bar).flatMap((step, s) =>
+			step.hit && barSteps(left)[s]?.hit ? [stepCount(s, split)] : []
+		);
+		return `Bar ${b + 1}, right hand: ${counted(bar)}. Left hand: ${counted(left)}. Together: ${together.length > 0 ? together.join(', ') : 'never'}.`;
 	});
 	return [`${figure.description}.`, `${meter} in ${unit}${grouped}.`, ...bars].join(' ');
 };
@@ -151,12 +159,19 @@ export const rhythmProblems = (figure: RhythmFigure): string[] => {
 	if (!STEP_NAMES[eighths ? 'eighth' : 'quarter'][split]) problems.push(`${split} steps a beat in ${meter}`);
 	if (groups.some((group) => !Number.isInteger(group) || group < 1) || groups.reduce((a, b) => a + b, 0) !== beats)
 		problems.push(`groups ${groups.join('+')} in ${meter}`);
-	bars.forEach((bar, b) => {
-		const text = bar.replaceAll(/\s/g, '');
-		if (text.length !== beats * split) problems.push(`bar ${b + 1}: ${text.length} steps, not ${beats * split}`);
-		if ([...text].some((char) => char !== HIT && char !== ACCENT && char !== REST))
-			problems.push(`bar ${b + 1}: a step that is not x, > or .`);
-	});
+	const left = figure.left ?? [];
+	if (figure.left && left.length !== bars.length)
+		problems.push(`${left.length} left-hand bars for ${bars.length} bars`);
+	for (const [name, line] of [
+		['bar', bars],
+		['left-hand bar', left]
+	] as const)
+		line.forEach((bar, b) => {
+			const text = bar.replaceAll(/\s/g, '');
+			if (text.length !== beats * split) problems.push(`${name} ${b + 1}: ${text.length} steps, not ${beats * split}`);
+			if ([...text].some((char) => char !== HIT && char !== ACCENT && char !== REST))
+				problems.push(`${name} ${b + 1}: a step that is not x, > or .`);
+		});
 	for (const value of values)
 		if (value.rest && value.tiedTo) problems.push(`${valueName(value)}: a rest is never tied`);
 	return problems;

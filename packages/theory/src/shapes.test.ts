@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHORD_QUALITIES, chordIntervals } from './chords';
+import { CHORD_QUALITIES, type ChordQuality, chordIntervals } from './chords';
 import { pitchClass } from './notes';
 import {
 	chordShape,
@@ -27,8 +27,8 @@ describe('chordIntervals', () => {
 	});
 
 	it('lists every quality once, triads first', () => {
-		expect(CHORD_QUALITIES).toHaveLength(17);
-		expect(new Set(CHORD_QUALITIES).size).toBe(17);
+		expect(CHORD_QUALITIES).toHaveLength(23);
+		expect(new Set(CHORD_QUALITIES).size).toBe(23);
 		expect(CHORD_QUALITIES.slice(0, 4)).toEqual(['', 'm', 'dim', 'aug']);
 	});
 });
@@ -153,10 +153,31 @@ describe('chordShape on ukulele', () => {
 });
 
 describe('every chord', () => {
+	/** The chord types with no guitar form yet. */
+	const EXTENDED: readonly ChordQuality[] = ['9', 'maj9', 'm9', '11', '13', '7sus4'];
+
+	it('has no guitar shape yet for a ninth, an eleventh, a thirteenth or a seventh sus4, and says so', () => {
+		for (const quality of EXTENDED) {
+			expect(chordShapes('guitar', 7, quality), quality).toEqual([]);
+			expect(() => chordShape('guitar', 7, quality), quality).toThrow(/No guitar shape/);
+		}
+		expect(chordShapes('ukulele', 7, '13')).toEqual([]);
+		expect(() => chordShape('ukulele', 7, '13')).toThrow(RangeError);
+	});
+
 	for (const instrument of ['guitar', 'ukulele'] as StringedInstrument[]) {
 		it(`sounds only its own notes on ${instrument}, and can be held`, () => {
 			for (const root of ROOTS) {
 				for (const quality of CHORD_QUALITIES) {
+					if (chordShapes(instrument, root, quality).length === 0) {
+						// Only the chord types with no guitar form yet, and chords with more notes than strings, go without.
+						const notes = chordIntervals(quality).length;
+						expect(
+							instrument === 'guitar' ? EXTENDED.includes(quality) : notes > 4,
+							`${instrument} ${root} ${quality}`
+						).toBe(true);
+						continue;
+					}
 					const shape = chordShape(instrument, root, quality);
 					const where = `${instrument} ${root} ${quality || 'major'} ${JSON.stringify(shape.frets)}`;
 					const sounded = sorted(shapeNotes(TUNINGS[instrument], shape).map(pitchClass));
@@ -179,7 +200,7 @@ describe('every chord', () => {
 
 	it('puts the root in the bass on guitar', () => {
 		for (const root of ROOTS) {
-			for (const quality of CHORD_QUALITIES) {
+			for (const quality of CHORD_QUALITIES.filter((one) => !EXTENDED.includes(one))) {
 				const notes = shapeNotes(TUNINGS.guitar, chordShape('guitar', root, quality));
 				expect(pitchClass(notes[0]), `${root} ${quality}`).toBe(root);
 			}

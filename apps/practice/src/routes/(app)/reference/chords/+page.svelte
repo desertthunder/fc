@@ -1,6 +1,14 @@
 <script lang="ts">
 	import { playStrum } from '@fc/audio';
-	import { CHORD_QUALITIES, type ChordQuality, chordShapes, NOTE_NAMES_SHARP, shapeNotes, TUNINGS } from '@fc/theory';
+	import {
+		CHORD_QUALITIES,
+		type ChordQuality,
+		chordShapes,
+		NOTE_NAMES_SHARP,
+		pitchClass,
+		shapeNotes,
+		TUNINGS
+	} from '@fc/theory';
 	import { Button, ChordDiagram, Fretboard, type KeyMark, Panel, PianoKeys, Segmented } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -62,7 +70,11 @@
 	);
 	const voicing = $derived(keysVoicing(chord));
 	const keyMarks = $derived(Object.fromEntries(voicing.map((midi) => [midi, 'chord' as KeyMark])));
-	const keyLabels = $derived(Object.fromEntries(voicing.map((midi, i) => [midi, tones[i].name])));
+	const keyLabels = $derived(
+		Object.fromEntries(
+			voicing.map((midi) => [midi, tones.find((tone) => tone.pitchClass === pitchClass(midi))?.name ?? ''])
+		)
+	);
 
 	const roles = $derived(tones.map((tone) => tone.role).join(', '));
 
@@ -79,7 +91,8 @@
 		if (!engine.unlock()) return;
 		sounding?.stop();
 		sounding = engine.bus();
-		if (view === 'keys') {
+		// A chord with no guitar shape yet is heard as it is played on keys.
+		if (view === 'keys' || !shape) {
 			for (const midi of voicing) engine.tone(midi, { voice: 'keys', duration: 1.6, bus: sounding });
 		} else if (shape) {
 			playStrum(sounding.node, shapeNotes(TUNINGS.guitar, shape));
@@ -159,19 +172,23 @@
 
 	{#if view === 'guitar'}
 		<Panel>
-			<div class="shapes" role="group" aria-label="Shapes of {name}">
-				{#each shapes as each, index (index)}
-					<button type="button" class="shape" aria-pressed={index === picked} onclick={() => pickShape(index)}>
-						<span class="place">{shapePlace(each)}</span>
-						<ChordDiagram label="{name}, {shapeForm(each)}" {...each} />
-						<span class="form">{shapeForm(each)}</span>
-					</button>
-				{/each}
-			</div>
-			<p class="hint">
-				{shapes.length === 1 ? 'One shape' : `${shapes.length} shapes`} of {name}, lowest on the neck first. Pick a
-				shape to hear it and see its notes on the neck.
-			</p>
+			{#if shapes.length === 0}
+				<p class="none">No guitar shape yet.</p>
+			{:else}
+				<div class="shapes" role="group" aria-label="Shapes of {name}">
+					{#each shapes as each, index (index)}
+						<button type="button" class="shape" aria-pressed={index === picked} onclick={() => pickShape(index)}>
+							<span class="place">{shapePlace(each)}</span>
+							<ChordDiagram label="{name}, {shapeForm(each)}" {...each} />
+							<span class="form">{shapeForm(each)}</span>
+						</button>
+					{/each}
+				</div>
+				<p class="hint">
+					{shapes.length === 1 ? 'One shape' : `${shapes.length} shapes`} of {name}, lowest on the neck first. Pick a
+					shape to hear it and see its notes on the neck.
+				</p>
+			{/if}
 		</Panel>
 
 		<Panel>
@@ -184,9 +201,11 @@
 			</div>
 			<ul class="legend">
 				<li><span class="swatch root" aria-hidden="true"></span>Root: {tones[0].name}</li>
-				<li>
-					<span class="swatch tone" aria-hidden="true"></span>Chord note in the picked shape
-				</li>
+				{#if shape}
+					<li>
+						<span class="swatch tone" aria-hidden="true"></span>Chord note in the picked shape
+					</li>
+				{/if}
 				<li><span class="swatch quiet" aria-hidden="true"></span>Chord note elsewhere</li>
 			</ul>
 		</Panel>
@@ -373,6 +392,11 @@
 
 	.form {
 		font-size: var(--fc-text-xs);
+		color: var(--fc-muted);
+	}
+
+	.none {
+		margin: 0;
 		color: var(--fc-muted);
 	}
 

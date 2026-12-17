@@ -20,6 +20,7 @@ import { modes, stepsSkipsAndLeaps } from './melody-and-scales';
 import { diddlesAndRolls, flamsAndDrags, singleStrokesDoublesAndParadiddles, sixteenthNoteGrid } from './rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from './rhythm-concepts';
 import { arpeggios } from './arpeggios';
+import { oddMeters, polyrhythm, triplets } from './triplets-and-meters';
 import type { LessonDrill } from './content';
 import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
@@ -38,6 +39,9 @@ const ENTRIES: readonly Concept[] = [
 	sixteenthNoteGrid,
 	syncopation,
 	swingAndShuffle,
+	triplets,
+	polyrhythm,
+	oddMeters,
 
 	noteNames,
 	intervals,
