@@ -259,10 +259,67 @@ const formShape = (change: ChordChange, root: number, quality: ChordQuality, tun
 	return shape;
 };
 
+/** The MIDI note a keys chord changes drill puts its first chord's root on: the nearest to middle C. */
+const nearMiddleC = (root: number): number => (root <= 6 ? 60 + root : 48 + root);
+
+/** Lowest and highest notes a chord on keys may move to, so voice leading never drifts off the keyboard. */
+const KEYS_CHORD_LOW = 48;
+const KEYS_CHORD_HIGH = 84;
+
+/**
+ * How far one chord is from another. Chords of the same size pair their notes lowest to lowest. Otherwise each note
+ * counts its distance to the nearest note of the other chord, both ways, so a triad going to a seventh is measured by
+ * how far each note has to go.
+ */
+const leadCost = (next: readonly number[], previous: readonly number[]): number => {
+	if (next.length === previous.length) return next.reduce((sum, note, i) => sum + Math.abs(note - previous[i]), 0);
+	const nearest = (note: number, chord: readonly number[]) => Math.min(...chord.map((other) => Math.abs(other - note)));
+	return (
+		next.reduce((sum, note) => sum + nearest(note, previous), 0) +
+		previous.reduce((sum, note) => sum + nearest(note, next), 0)
+	);
+};
+
+/**
+ * A chord on keys, lowest note first. The first chord is in root position with its root nearest middle C. Each later
+ * chord takes the inversion and octave whose notes move the least from the chord before.
+ */
+const keysChord = (root: number, intervals: readonly number[], previous: readonly number[] | null): number[] => {
+	const rootPosition = intervals.map((interval) => nearMiddleC(root) + interval);
+	if (!previous) return rootPosition;
+	let best = rootPosition;
+	let bestCost = Infinity;
+	for (let inversion = 0; inversion < intervals.length; inversion++)
+		for (let octave = -2; octave <= 1; octave++) {
+			const voicing = rootPosition
+				.map((note, i) => note + (i < inversion ? 12 : 0) + 12 * octave)
+				.sort((a, b) => a - b);
+			if (voicing[0] < KEYS_CHORD_LOW || voicing.at(-1)! > KEYS_CHORD_HIGH) continue;
+			const cost = leadCost(voicing, previous);
+			if (cost < bestCost) {
+				bestCost = cost;
+				best = voicing;
+			}
+		}
+	return best;
+};
+
+/** Throws when a keys chord changes drill asks for something only a guitar has. */
+const checkKeysChanges = (settings: ChordChangesDrillSettings) => {
+	if (settings.strum) throw new Error('A chord changes drill on keys has no strum pattern');
+	if (settings.tuning) throw new Error('A chord changes drill on keys has no tuning');
+	const formed = settings.chords.find((change) => change.form);
+	if (formed) throw new Error(`A chord changes drill on keys has no forms: ${formed.chord}`);
+};
+
 const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
+	const keys = settings.instrument === 'keys';
+	if (keys) checkKeysChanges(settings);
 	const tuning = drillTuning(settings);
 	const changes = Array.from({ length: CHANGES_REPEATS }, () => settings.chords).flat();
 	let beat = 0;
+	/** The chord before on keys, without a slash chord's bass note, which each chord is voice-led from. */
+	let previous: number[] | null = null;
 	return changes.map((change): DrillEvent => {
 		const bars = change.bars ?? 1;
 		if (!Number.isInteger(bars) || bars < 1) throw new Error(`A chord lasts a whole number of bars: ${change.chord}`);
@@ -275,11 +332,20 @@ const changesEvents = (settings: ChordChangesDrillSettings): DrillEvent[] => {
 		const names = writtenWithFlat(change.chord) ? NOTE_NAMES_FLAT : NOTE_NAMES_SHARP;
 		const bassNames = bassName && writtenWithFlat(bassName) ? NOTE_NAMES_FLAT : names;
 		const shape = change.form ? formShape(change, root, quality, tuning) : undefined;
+		let midi: number[];
+		let sounded = pitchClasses;
+		if (keys) {
+			const upper = keysChord(root, intervals, previous);
+			previous = upper;
+			const bassBelow = bass !== undefined && settings.left === undefined;
+			midi = bassBelow ? [below(bass, upper[0]), ...upper] : upper;
+			if (bassBelow && !pitchClasses.includes(bass)) sounded = [bass, ...pitchClasses];
+		} else midi = shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning));
 		const event: DrillEvent = {
 			beat,
 			duration: bars * BEATS_PER_BAR,
-			midi: shapeNotes(tuning, shape ?? chordShape('guitar', root, quality, tuning)),
-			pitchClasses,
+			midi,
+			pitchClasses: sounded,
 			hand: 'R',
 			label: chordSymbol({ root, quality }, names) + (bass === undefined ? '' : `/${bassNames[bass]}`),
 			...(bass === undefined ? {} : { bass }),

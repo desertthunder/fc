@@ -1,4 +1,6 @@
 import {
+	CHORD_QUALITIES,
+	chordSymbol,
 	NOTE_NAMES_FLAT,
 	NOTE_NAMES_SHARP,
 	PATTERNS,
@@ -342,6 +344,94 @@ describe('shuffledOrder', () => {
 			return () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 		};
 		expect(shuffledOrder(source())).toEqual(shuffledOrder(source()));
+	});
+});
+
+describe('buildDrill: chord changes on keys', () => {
+	const keys = (...chords: string[]) =>
+		buildDrill({ type: 'changes', instrument: 'keys', chords: chords.map((chord) => ({ chord })) });
+	const totalMove = (from: readonly number[], to: readonly number[]) =>
+		from.length === to.length ? from.reduce((sum, note, i) => sum + Math.abs(note - to[i]), 0) : Infinity;
+
+	it('starts in root position near middle C and moves each note the least to the next chord', () => {
+		const drill = keys('C', 'F', 'G7', 'C');
+		expect(drill.events.map((event) => event.midi).slice(0, 4)).toEqual([
+			[60, 64, 67],
+			[60, 65, 69],
+			[59, 62, 65, 67],
+			[60, 64, 67]
+		]);
+		expect(keys('A').events[0].midi).toEqual([57, 61, 64]);
+		expect(drill.events.map((event) => event.label).slice(0, 4)).toEqual(['C', 'F', 'G7', 'C']);
+		expect(drill.events.every((event) => event.shape === undefined && event.strum === undefined)).toBe(true);
+	});
+
+	it('picks no voicing that moves less than the one it takes', () => {
+		const drill = keys('Dm7', 'G7', 'Cmaj7', 'A7');
+		for (let i = 1; i < 4; i++) {
+			const [before, now] = [drill.events[i - 1].midi, drill.events[i].midi];
+			const shifted = [-12, 12].map((octave) => now.map((note) => note + octave));
+			for (const other of shifted) expect(totalMove(before, now)).toBeLessThanOrEqual(totalMove(before, other));
+		}
+	});
+
+	it('plays each chord once at the start of its bar, held for the bar, twice through', () => {
+		const drill = buildDrill({
+			type: 'changes',
+			instrument: 'keys',
+			chords: [{ chord: 'C', bars: 2 }, { chord: 'G' }]
+		});
+		expect(drill.events.map((event) => [event.beat, event.duration])).toEqual([
+			[0, 8],
+			[8, 4],
+			[12, 8],
+			[20, 4]
+		]);
+		expect(isChordDrill(drill.settings)).toBe(true);
+	});
+
+	it("puts a slash chord's bass note at the bottom, and counts it as a note to play", () => {
+		const drill = keys('C', 'C/B♭', 'F/A');
+		const [, slash, inversion] = drill.events;
+		expect(slash.label).toBe('C/B♭');
+		expect(slash.midi[0] % 12).toBe(10);
+		expect(slash.midi[0]).toBeLessThan(slash.midi[1]);
+		expect(slash.pitchClasses).toEqual([10, 0, 4, 7]);
+		expect(inversion.midi[0] % 12).toBe(9);
+		expect(inversion.pitchClasses).toEqual([5, 9, 0]);
+	});
+
+	it("leaves a slash chord's bass note to the left hand when there is one", () => {
+		const drill = buildDrill({ type: 'changes', instrument: 'keys', chords: [{ chord: 'C/E' }], left: 'roots' });
+		const [left, right] = drill.events;
+		expect(left).toMatchObject({ hand: 'L', pitchClasses: [4] });
+		expect(right.midi).toEqual([60, 64, 67]);
+		expect(left.midi[0]).toBeLessThan(right.midi[0]);
+	});
+
+	it('voices every chord type, a seventh, a sus and a slash chord among them', () => {
+		for (const quality of CHORD_QUALITIES) {
+			const symbol = chordSymbol({ root: 2, quality }, NOTE_NAMES_SHARP);
+			const event = keys('G', symbol, 'C/G').events[1];
+			expect(event.label, symbol).toBe(symbol);
+			expect(new Set(event.midi.map((note) => note % 12)), symbol).toEqual(new Set(event.pitchClasses));
+			expect(Math.min(...event.midi), symbol).toBeGreaterThanOrEqual(48);
+			expect(Math.max(...event.midi), symbol).toBeLessThanOrEqual(84);
+		}
+		expect(
+			keys('D7', 'Gsus4', 'C/G')
+				.events.map((event) => event.label)
+				.slice(0, 3)
+		).toEqual(['D7', 'Gsus4', 'C/G']);
+	});
+
+	it('refuses what only a guitar has', () => {
+		const chords = [{ chord: 'E' }];
+		expect(() => buildDrill({ type: 'changes', instrument: 'keys', chords, strum: 'onTheBeat' })).toThrow(/strum/);
+		expect(() => buildDrill({ type: 'changes', instrument: 'keys', chords, tuning: 'dropD' })).toThrow(/tuning/);
+		expect(() => buildDrill({ type: 'changes', instrument: 'keys', chords: [{ chord: 'F', form: 'E' }] })).toThrow(
+			/no forms/
+		);
 	});
 });
 
