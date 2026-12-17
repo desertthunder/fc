@@ -51,4 +51,13 @@
 			padding-inline: var(--fc-space-4);
 		}
 	}
+
+	/* A printed page carries its content alone. */
+	@media print {
+		.app > :global(header),
+		.app > :global(footer),
+		.warning {
+			display: none;
+		}
+	}
 </style>

@@ -22,7 +22,8 @@
 		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
 		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
 		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
-		{ name: 'Saved', href: resolve('/(app)/saved') }
+		{ name: 'Saved', href: resolve('/(app)/saved') },
+		{ name: 'Oblique', href: resolve('/(app)/oblique') }
 	];
 	const about = resolve('/');
 	const isCurrent = (href: string) => page.url.pathname.replace(/\/$/, '') === href.replace(/\/$/, '');

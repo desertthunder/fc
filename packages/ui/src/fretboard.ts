@@ -57,8 +57,8 @@ export const ROLE_NAMES: Readonly<Record<FretRole, string>> = {
 export const ROLE_COLORS: Readonly<Record<FretRole, { readonly fill: string; readonly ink: string }>> = {
 	next: { fill: 'blue', ink: 'bg' },
 	root: { fill: 'purple', ink: 'bg' },
-	tone: { fill: 'blue-light', ink: 'bg' },
-	added: { fill: 'blue-light', ink: 'bg' },
+	tone: { fill: 'blue-light', ink: 'on-light' },
+	added: { fill: 'blue-light', ink: 'on-light' },
 	scale: { fill: 'bg', ink: 'fg' },
 	quiet: { fill: 'raised', ink: 'muted' }
 };

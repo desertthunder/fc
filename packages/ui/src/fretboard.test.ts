@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { NOTE_NAMES_FLAT, NOTE_NAMES_SHARP, TUNINGS } from '@fc/theory';
 import { describe, expect, it } from 'vitest';
 import {
@@ -16,6 +15,7 @@ import {
 	spokenPlace,
 	stringNumber
 } from './fretboard';
+import { contrast, THEMES } from './testing/tokens';
 
 const guitar = TUNINGS.guitar.strings;
 const ukulele = TUNINGS.ukulele.strings;
@@ -155,27 +155,12 @@ describe('describeBoard', () => {
 });
 
 describe('ROLE_COLORS', () => {
-	const tokens = Object.fromEntries(
-		[...readFileSync(new URL('tokens.css', import.meta.url), 'utf8').matchAll(/--fc-([\w-]+):\s*(#[\da-f]{6});/gi)].map(
-			([, name, hex]) => [name, hex]
-		)
-	);
-	const luminance = (hex: string) => {
-		const [r, g, b] = [1, 3, 5].map((index) => {
-			const channel = Number.parseInt(hex.slice(index, index + 2), 16) / 255;
-			return channel <= 0.040_45 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+	describe.each(Object.entries(THEMES))('on the %s page', (_, tokens) => {
+		it.each(Object.entries(ROLE_COLORS))('writes %s labels at 4.5:1 or more', (_, { fill, ink }) => {
+			expect(tokens[fill]).toBeDefined();
+			expect(tokens[ink]).toBeDefined();
+			expect(contrast(tokens[fill], tokens[ink])).toBeGreaterThanOrEqual(4.5);
 		});
-		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-	};
-	const contrast = (a: string, b: string) => {
-		const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-		return (light + 0.05) / (dark + 0.05);
-	};
-
-	it.each(Object.entries(ROLE_COLORS))('writes %s labels at 4.5:1 or more', (_, { fill, ink }) => {
-		expect(tokens[fill]).toBeDefined();
-		expect(tokens[ink]).toBeDefined();
-		expect(contrast(tokens[fill], tokens[ink])).toBeGreaterThanOrEqual(4.5);
 	});
 });
 

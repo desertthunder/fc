@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import unocss from 'unocss/vite';
-import { defineConfig } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [
@@ -15,5 +15,14 @@ export default defineConfig({
 			// `404.html` is sent for addresses at any depth, so its scripts and styles must not be relative to it.
 			paths: { relative: false }
 		})
-	]
+	],
+	test: {
+		projects: [
+			{ extends: true, test: { name: 'unit', exclude: [...configDefaults.exclude, '**/*.e2e.test.ts'] } },
+			{
+				// Builds the site and drives it in Chromium, so a page is tested the way it is served.
+				test: { name: 'e2e', include: ['src/**/*.e2e.test.ts'], testTimeout: 15_000, hookTimeout: 90_000 }
+			}
+		]
+	}
 });
