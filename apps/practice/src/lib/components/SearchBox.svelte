@@ -9,7 +9,7 @@
 	import ResultBody from './ResultBody.svelte';
 	import { countResults } from '#lib/library.js';
 	import { SEARCH_FILE } from '#lib/search/build.js';
-	import { hasLookupPage, libraryHref, rowHref } from '#lib/search/hrefs.js';
+	import { libraryHref, rowHref } from '#lib/search/hrefs.js';
 	import { HEADER_RESULTS, resultRows } from '#lib/search/links.js';
 	import { loadSearchIndex, searchConcepts, type SearchIndex } from '#lib/search/search.js';
 	import { searchShortcuts } from '#lib/search/shortcuts.js';
@@ -24,7 +24,7 @@
 	let failed = $state(false);
 
 	const searching = $derived(query.trim() !== '');
-	const shortcuts = $derived(searching ? searchShortcuts(query).filter(hasLookupPage) : []);
+	const shortcuts = $derived(searching ? searchShortcuts(query) : []);
 	const results = $derived(index && searching ? searchConcepts(index, query) : []);
 	const rows = $derived(resultRows(shortcuts, results, HEADER_RESULTS));
 	const total = $derived(shortcuts.length + results.length);

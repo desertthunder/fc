@@ -4,18 +4,12 @@ import type { Shortcut } from './shortcuts';
 import { resultTail, type ResultRow } from './links';
 import { type LibraryAddress, librarySearch } from '../library';
 
-/**
- * The lookup page each shortcut opens.
- *
- * TODO: add `scales` once the Scales page is at `/reference/scales`. Until then a scale shortcut is not shown.
- */
-const LOOKUP_PAGES: Partial<Record<Shortcut['page'], string>> = {
+/** The lookup page each shortcut opens. */
+const LOOKUP_PAGES: Readonly<Record<Shortcut['page'], string>> = {
 	chords: resolve('/(app)/reference/chords'),
-	progressions: resolve('/(app)/reference/progressions')
+	progressions: resolve('/(app)/reference/progressions'),
+	scales: resolve('/(app)/reference/scales')
 };
-
-/** Whether a shortcut's page exists yet. */
-export const hasLookupPage = (shortcut: Shortcut): boolean => shortcut.page in LOOKUP_PAGES;
 
 export const shortcutHref = (shortcut: Shortcut): string => `${LOOKUP_PAGES[shortcut.page]}${shortcut.search}`;
 

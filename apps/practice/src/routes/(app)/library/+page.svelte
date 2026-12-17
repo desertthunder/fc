@@ -2,7 +2,7 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import FilterChips from '#lib/components/FilterChips.svelte';
+	import ChipRadios from '#lib/components/ChipRadios.svelte';
 	import ResultBody from '#lib/components/ResultBody.svelte';
 	import { CONCEPTS, conceptDrills, partsOf } from '#lib/concepts/index.js';
 	import { PART_INSTRUMENTS, PART_NAMES, type PartInstrument, TAGS, type Tag } from '#lib/concepts/types.js';
@@ -11,7 +11,7 @@
 	import { practice } from '#lib/practice.svelte.js';
 	import { setClosedTopics } from '#lib/progress.js';
 	import { SEARCH_FILE } from '#lib/search/build.js';
-	import { hasLookupPage, libraryHref, rowHref } from '#lib/search/hrefs.js';
+	import { libraryHref, rowHref } from '#lib/search/hrefs.js';
 	import { resultRows } from '#lib/search/links.js';
 	import { loadSearchIndex, searchConcepts, type SearchIndex } from '#lib/search/search.js';
 	import { searchShortcuts } from '#lib/search/shortcuts.js';
@@ -46,7 +46,7 @@
 
 	const query = $derived(address.q.trim());
 	const filters = $derived({ tag: address.tag, instrument: address.on });
-	const shortcuts = $derived(query ? searchShortcuts(query).filter(hasLookupPage) : []);
+	const shortcuts = $derived(query ? searchShortcuts(query) : []);
 	const rows = $derived(query && index ? resultRows(shortcuts, searchConcepts(index, query, filters)) : undefined);
 
 	const topics = $derived(libraryTopics(address));
@@ -136,8 +136,12 @@
 				oninput={(event) => show({ ...address, q: event.currentTarget.value })} />
 			<kbd aria-hidden="true">/</kbd>
 		</div>
-		<FilterChips label="Tag" items={tagItems} value={address.tag ?? 'all'} onpick={pickTag} />
-		<FilterChips label="Instrument" items={instrumentItems} value={address.on ?? 'any'} onpick={pickInstrument} />
+		<ChipRadios label="Tag" groups={[{ options: tagItems }]} value={address.tag ?? 'all'} onpick={pickTag} />
+		<ChipRadios
+			label="Instrument"
+			groups={[{ options: instrumentItems }]}
+			value={address.on ?? 'any'}
+			onpick={pickInstrument} />
 	</div>
 
 	{#if !query}

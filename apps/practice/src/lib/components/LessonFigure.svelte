@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { ChordDiagram, describeTab, Fretboard, type KeyMark, PianoKeys, TabStrip } from '@fc/ui';
 	import ExampleBlock from '#lib/components/ExampleBlock.svelte';
+	import RhythmFigure from '#lib/components/RhythmFigure.svelte';
 	import { describeKeyboard, tabLines } from '#lib/figures.js';
 	import type { Figure } from '#lib/lessons/types.js';
 	import type { Instrument } from '#lib/progress.js';
@@ -63,6 +64,8 @@
 					<PianoKeys from={figure.from} to={figure.to} marks={keyMarks} labels={keyLabels} />
 				</div>
 			</div>
+		{:else if figure.kind === 'rhythm'}
+			<RhythmFigure {figure} />
 		{:else if figure.kind === 'table'}
 			<div class="table">
 				<table>

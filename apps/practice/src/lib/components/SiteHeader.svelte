@@ -21,7 +21,7 @@
 		{ name: 'Library', href: resolve('/(app)/library') },
 		{ name: 'Chords', href: resolve('/(app)/reference/chords') },
 		{ name: 'Progressions', href: resolve('/(app)/reference/progressions') },
-		// TODO: add Scales, at `/reference/scales`, once that page is built.
+		{ name: 'Scales', href: resolve('/(app)/reference/scales') },
 		{ name: 'Saved', href: resolve('/(app)/saved') }
 	];
 	const about = resolve('/');
