@@ -1,7 +1,7 @@
 /*
  * The printed page. Chromium draws the margin boxes: "practice" top left, the part a page is in top right (a part
- * is a named page, see `page` on each part), and the concept title and page count at the foot. The page adds the
- * title itself, since it changes with the concept. Chromium drops an `@page` rule that lists several page names,
+ * is a named page, see `page` on each part), and the concept or book title and page count at the foot. Each page
+ * adds the title itself, since it changes with the concept. Chromium drops an `@page` rule that lists several page names,
  * so each part has its own.
  */
 @page {
@@ -45,6 +45,23 @@
 @page :first {
 	@bottom-left {
 		content: '';
+	}
+}
+
+/* The book's cover keeps its margins clear. */
+@page cover {
+	margin: 0.6in;
+
+	@top-left {
+		content: none;
+	}
+
+	@bottom-left {
+		content: none;
+	}
+
+	@bottom-right {
+		content: none;
 	}
 }
 

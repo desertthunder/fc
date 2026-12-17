@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium } from 'playwright';
 import { build, preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { libraryTopics } from '#lib/library.js';
 import { SITE } from '#lib/print.js';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
@@ -38,4 +39,27 @@ it('prints every part of a concept on white, with its examples written out and n
 	expect(await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor)).toBe(
 		'rgb(255, 255, 255)'
 	);
+});
+
+it('prints the book in the Library order, each tag before its concepts, with a page number for every title', async () => {
+	const page = await browser.newPage();
+	await page.goto(`${site}print/book`);
+	await page.emulateMedia({ media: 'print' });
+
+	expect(await page.locator('meta[name="robots"]').getAttribute('content')).toBe('noindex');
+	const marks = await page
+		.locator('main h1[data-mark]')
+		.evaluateAll((titles) => titles.map((title) => (title as HTMLElement).dataset.mark));
+	expect(marks).toEqual([
+		'contents',
+		...libraryTopics({}).flatMap((topic) => [
+			`tag:${topic.tag}`,
+			...topic.concepts.map((concept) => `concept:${concept.id}`)
+		])
+	]);
+	const slots = await page
+		.locator('.contents [data-page-of]')
+		.evaluateAll((numbers) => numbers.map((number) => (number as HTMLElement).dataset.pageOf));
+	expect(slots).toEqual(marks.slice(1));
+	expect(await page.locator('button:not([inert] button)').count()).toBe(0);
 });
