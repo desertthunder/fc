@@ -186,11 +186,12 @@
 		display: grid;
 		position: relative;
 		height: 100%;
-		perspective: 75rem;
 	}
 
+	/* The perspective sits on the card's parent: it only reaches an element's own children. */
 	.dealt {
 		grid-area: 1 / 1;
+		perspective: 75rem;
 	}
 
 	.card {
@@ -201,8 +202,9 @@
 		transition: transform var(--fc-base) var(--fc-ease);
 	}
 
+	/* Safari hides both faces when a 3D card ends at `transform: none`, so face up is a turn of 0deg. */
 	.card.up {
-		transform: none;
+		transform: rotateY(0deg);
 	}
 
 	.back,
@@ -211,6 +213,7 @@
 		inset: 0;
 		box-sizing: border-box;
 		border-radius: var(--fc-radius-lg);
+		-webkit-backface-visibility: hidden;
 		backface-visibility: hidden;
 	}
 
@@ -233,6 +236,7 @@
 		background: var(--fc-fg);
 		color: var(--fc-bg);
 		font: 500 var(--fc-text-xl) / 1.3 var(--fc-font-ui);
+		transform: rotateY(0deg);
 	}
 
 	.face.long {
