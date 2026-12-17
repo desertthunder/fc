@@ -4,8 +4,11 @@ import { isFigure } from './figures';
 /** The address of the site, which a printed page names and links to. */
 export const SITE = 'https://practice.functionalcomposer.dev';
 
-/** The book of every concept, printed at build to `/pdf/functional-music-theory.pdf`. */
+/** The book of every concept, printed at build to `BOOK_HREF`. */
 export const BOOK_TITLE = 'Functional Music Theory';
+
+/** Where the build writes the book. It does not exist in development or during the prerender. */
+export const BOOK_HREF = '/pdf/functional-music-theory.pdf';
 
 /** The width of the printed column: a US Letter page less 0.6 in each side, at 96 CSS pixels to the inch. */
 export const PRINT_COLUMN = 7.3 * 96;
