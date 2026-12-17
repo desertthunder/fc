@@ -2,6 +2,7 @@
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
 	import ChipRadios from '#lib/components/ChipRadios.svelte';
 	import ResultBody from '#lib/components/ResultBody.svelte';
 	import { CONCEPTS, conceptDrills, partsOf } from '#lib/concepts/index.js';
@@ -15,6 +16,12 @@
 	import { resultRows } from '#lib/search/links.js';
 	import { loadSearchIndex, searchConcepts, type SearchIndex } from '#lib/search/search.js';
 	import { searchShortcuts } from '#lib/search/shortcuts.js';
+
+	/** Sections take their saved open or closed state without animating; only a change after that moves. */
+	let settled = $state(false);
+	onMount(() => {
+		requestAnimationFrame(() => requestAnimationFrame(() => (settled = true)));
+	});
 
 	const drillCount = CONCEPTS.reduce((sum, concept) => sum + conceptDrills(concept).length, 0);
 
@@ -97,23 +104,25 @@
 					<span class="count">{countConcepts(topic.concepts.length)}</span>
 				</button>
 			</h2>
-			<ul class="rows" id="rows-{topic.tag}" hidden={!open}>
-				{#each topic.concepts as concept (concept.id)}
-					{@const drills = conceptDrills(concept).length}
-					<li>
-						<span class="text">
-							<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
-							<span class="summary">{concept.summary}</span>
-						</span>
-						<span class="instruments">
-							{#each partsOf(concept) as instrument (instrument)}
-								<span class="instrument">{PART_NAMES[instrument]}</span>
-							{/each}
-						</span>
-						<span class="drills" class:none={drills === 0}>{drills ? countDrills(drills) : 'No drills'}</span>
-					</li>
-				{/each}
-			</ul>
+			<div class="fold" class:open class:settled id="rows-{topic.tag}" inert={!open}>
+				<ul class="rows">
+					{#each topic.concepts as concept (concept.id)}
+						{@const drills = conceptDrills(concept).length}
+						<li>
+							<span class="text">
+								<a href={resolve('/(app)/concepts/[id]', { id: concept.id })}>{concept.title}</a>
+								<span class="summary">{concept.summary}</span>
+							</span>
+							<span class="instruments">
+								{#each partsOf(concept) as instrument (instrument)}
+									<span class="instrument">{PART_NAMES[instrument]}</span>
+								{/each}
+							</span>
+							<span class="drills" class:none={drills === 0}>{drills ? countDrills(drills) : 'No drills'}</span>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		</section>
 	{/each}
 {/snippet}
@@ -321,8 +330,46 @@
 		list-style: none;
 	}
 
-	.rows[hidden] {
-		display: none;
+	/** A topic folds by animating its row track from 0fr to 1fr, so it opens to its content's own height. */
+	.fold {
+		display: grid;
+		grid-template-rows: 0fr;
+		visibility: hidden;
+	}
+
+	.fold.open {
+		grid-template-rows: 1fr;
+		visibility: visible;
+	}
+
+	.fold.settled {
+		transition:
+			grid-template-rows var(--fc-base) var(--fc-ease),
+			visibility 0s linear var(--fc-base);
+	}
+
+	.fold.settled.open {
+		transition:
+			grid-template-rows var(--fc-base) var(--fc-ease),
+			visibility 0s;
+	}
+
+	.fold > .rows {
+		min-height: 0;
+		overflow: hidden;
+		opacity: 0;
+		translate: 0 calc(-1 * var(--fc-space-2));
+	}
+
+	.fold.open > .rows {
+		opacity: 1;
+		translate: 0 0;
+	}
+
+	.fold.settled > .rows {
+		transition:
+			opacity var(--fc-base) var(--fc-ease),
+			translate var(--fc-base) var(--fc-ease);
 	}
 
 	.rows {
@@ -371,7 +418,10 @@
 		font-size: var(--fc-text-lg);
 		font-weight: 600;
 		line-height: 1.4;
-		text-decoration: none;
+		text-decoration: underline;
+		text-decoration-color: transparent;
+		text-underline-offset: 0.2em;
+		transition: text-decoration-color var(--fc-fast) var(--fc-ease);
 	}
 
 	.rows a::after {
@@ -385,8 +435,7 @@
 	}
 
 	.rows li:hover a {
-		text-decoration: underline;
-		text-underline-offset: 0.2em;
+		text-decoration-color: currentcolor;
 	}
 
 	.summary {
@@ -463,7 +512,11 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.chevron,
-		.rows li {
+		.rows li,
+		.rows a,
+		.fold.settled,
+		.fold.settled.open,
+		.fold.settled > .rows {
 			transition: none;
 		}
 	}
