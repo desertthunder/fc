@@ -82,6 +82,12 @@ describe('describeRhythm', () => {
 			'3/4 in triplets. Bar 1: 1, 1 let, 2, 2 let, 3.'
 		);
 	});
+
+	it('reads two hands bar by bar, with where they land together', () => {
+		expect(describeRhythm({ ...tresillo, split: 3, bars: ['x...x...x...'], left: ['x.....x.....'] })).toContain(
+			'Bar 1, right hand: 1, 2 trip, 3 let. Left hand: 1, 3. Together: 1.'
+		);
+	});
 });
 
 describe('note values', () => {
@@ -130,6 +136,10 @@ describe('rhythmProblems', () => {
 			'bar 1: 4 steps, not 20',
 			'bar 1: a step that is not x, > or .',
 			'half rest tied to a quarter note: a rest is never tied'
+		]);
+		expect(figureProblems({ ...tresillo, left: ['x...', 'x... x... x... x...'] })).toEqual([
+			'2 left-hand bars for 1 bars',
+			'left-hand bar 1: 4 steps, not 16'
 		]);
 		expect(figureProblems({ ...tresillo, meter: '6/8', split: 4, bars: [] })).toEqual([
 			'no bars and no note values',
