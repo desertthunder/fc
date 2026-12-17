@@ -4,12 +4,14 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import ChipRadios from '#lib/components/ChipRadios.svelte';
+	import LinkButton from '#lib/components/LinkButton.svelte';
 	import ResultBody from '#lib/components/ResultBody.svelte';
 	import { CONCEPTS, conceptDrills, partsOf } from '#lib/concepts/index.js';
 	import { PART_INSTRUMENTS, PART_NAMES, type PartInstrument, TAGS, type Tag } from '#lib/concepts/types.js';
 	import { countDrills } from '#lib/describe.js';
 	import { countConcepts, countResults, type LibraryAddress, libraryTopics, readLibraryAddress } from '#lib/library.js';
 	import { practice } from '#lib/practice.svelte.js';
+	import { BOOK_TITLE } from '#lib/print.js';
 	import { setClosedTopics } from '#lib/progress.js';
 	import { SEARCH_FILE } from '#lib/search/build.js';
 	import { libraryHref, rowHref } from '#lib/search/hrefs.js';
@@ -21,6 +23,18 @@
 	let settled = $state(false);
 	onMount(() => {
 		requestAnimationFrame(() => requestAnimationFrame(() => (settled = true)));
+	});
+
+	/**
+	 * The book's page count, which the build writes beside the book once it is printed, after this page is built. Left
+	 * out until it loads, and where there is no book, as in development.
+	 */
+	let bookPages = $state<number>();
+	onMount(() => {
+		fetch('/pdf/functional-music-theory.json')
+			.then((response) => (response.ok ? response.json() : undefined))
+			.then((book: { pages?: number } | undefined) => (bookPages = book?.pages))
+			.catch(() => {});
 	});
 
 	const drillCount = CONCEPTS.reduce((sum, concept) => sum + conceptDrills(concept).length, 0);
@@ -148,6 +162,15 @@
 				oninput={(event) => show({ ...address, q: event.currentTarget.value })} />
 			<kbd aria-hidden="true">/</kbd>
 		</div>
+		<div class="book">
+			<LinkButton
+				href="/pdf/functional-music-theory.pdf"
+				download="functional-music-theory.pdf"
+				icon="i-bi-file-earmark-arrow-down">
+				All concepts as one PDF
+			</LinkButton>
+			<span class="book-name">{BOOK_TITLE}{bookPages ? `, ${bookPages} pages` : ''}</span>
+		</div>
 		<ChipRadios label="Tag" groups={[{ options: tagItems }]} value={address.tag ?? 'all'} onpick={pickTag} />
 		<ChipRadios
 			label="Instrument"
@@ -242,6 +265,18 @@
 		color: var(--fc-muted);
 		font: var(--fc-text-xs) / 1.25rem var(--fc-font-ui);
 		pointer-events: none;
+	}
+
+	.book {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--fc-space-2) var(--fc-space-3);
+	}
+
+	.book-name {
+		color: var(--fc-muted);
+		font-size: var(--fc-text-sm);
 	}
 
 	.said {

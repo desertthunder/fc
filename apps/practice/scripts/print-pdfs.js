@@ -1,4 +1,5 @@
-// Prints every concept's print page to `build/pdf/<id>.pdf`, for the PDF button on its concept page.
+// Prints every concept's print page to `build/pdf/<id>.pdf`, for the PDF button on its concept page, and the book
+// of every concept beside them (see `print-book.js`).
 //
 // Run after `vite build`. It serves `build/` and prints in Chromium, so a PDF holds what the site shows. It fails the
 // build when a figure does not fit the printed column or a page, or a PDF embeds a font the site does not ship: either
@@ -8,6 +9,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
+import { printBook, settle } from './print-book.js';
 
 const build = join(dirname(fileURLToPath(import.meta.url)), '..', 'build');
 const out = join(build, 'pdf');
@@ -86,7 +88,7 @@ const strangeFonts = (pdf) =>
 		.filter((name) => !FONTS.has(name.split('-')[0]));
 
 const ids = readdirSync(join(build, 'print'))
-	.filter((name) => name.endsWith('.html'))
+	.filter((name) => name.endsWith('.html') && name !== 'book.html')
 	.map((name) => name.slice(0, -'.html'.length));
 
 await new Promise((done) => server.listen(0, '127.0.0.1', done));
@@ -95,15 +97,20 @@ mkdirSync(out, { recursive: true });
 const started = performance.now();
 const browser = await chromium.launch();
 const problems = [];
+let book;
 try {
 	const queue = [...ids];
-	await Promise.all(
-		Array.from({ length: TABS }, async () => {
+	await Promise.all([
+		printBook(browser, base, out, strangeFonts).then((printed) => {
+			book = printed;
+			problems.push(...printed.problems);
+		}),
+		...Array.from({ length: TABS }, async () => {
 			const page = await browser.newPage();
 			await page.emulateMedia({ media: 'print' });
 			for (let id = queue.shift(); id; id = queue.shift()) {
 				await page.goto(`${base}/print/${id}`, { waitUntil: 'load' });
-				await page.evaluate(() => document.fonts.ready);
+				await settle(page);
 				for (const misfit of await page.evaluate(misfits, COLUMN)) problems.push(`${id}: ${misfit}`);
 				const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true, outline: true, tagged: true });
 				for (const font of strangeFonts(pdf)) problems.push(`${id}: the PDF embeds the font ${font}`);
@@ -111,14 +118,16 @@ try {
 			}
 			await page.close();
 		})
-	);
+	]);
 } finally {
 	await browser.close();
 	server.close();
 }
 
 if (problems.length) {
-	console.error(`Concept PDFs do not print as they should:\n${problems.join('\n')}`);
+	console.error(`The PDFs do not print as they should:\n${problems.join('\n')}`);
 	process.exit(1);
 }
-console.log(`Printed ${ids.length} concept PDFs in ${((performance.now() - started) / 1000).toFixed(1)} s.`);
+console.log(
+	`Printed ${ids.length} concept PDFs and the ${book.pages}-page book in ${((performance.now() - started) / 1000).toFixed(1)} s.`
+);
