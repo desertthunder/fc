@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import { engine, loadPiano } from '#lib/audio.js';
+	import ReadAbout from '#lib/components/ReadAbout.svelte';
 	import {
 		chordName,
 		chordSearch,
@@ -25,6 +26,7 @@
 		TYPE_LABELS
 	} from '#lib/chord-reference.js';
 	import { CONCEPTS } from '#lib/concepts/index.js';
+	import { CHORD_CONCEPTS } from '#lib/lookup-concepts.js';
 	import { progressionSearch } from '#lib/progression-reference.js';
 
 	const KEYS_FROM = 48;
@@ -153,6 +155,7 @@
 		<span class="roles">{roles.charAt(0).toUpperCase() + roles.slice(1)}</span>
 		<Button onclick={hear}>Hear it</Button>
 	</section>
+	<ReadAbout id={CHORD_CONCEPTS[chord.quality]} />
 
 	{#if view === 'guitar'}
 		<Panel>

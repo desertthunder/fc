@@ -4,8 +4,8 @@
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
 	import { formatScore } from '#lib/describe.js';
-	import { conceptOfDrill } from '#lib/concepts/index.js';
-	import { findDrill, type LessonDrill } from '#lib/lessons/index.js';
+	import { conceptOfDrill, findDrill } from '#lib/concepts/index.js';
+	import type { LessonDrill } from '#lib/lessons/index.js';
 	import { practice } from '#lib/practice.svelte.js';
 	import { exportFileName, exportPractice, importPractice } from '#lib/progress-store.js';
 	import { bestScore, lastTake, type PracticeData, recentDrills, removeSaved } from '#lib/progress.js';

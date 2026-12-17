@@ -1,12 +1,9 @@
 import { chordsInAKey, fourChords, seventhChords, smoothChanges } from '../lessons/chords';
 import {
 	chordsInAKeyOnGuitar,
-	fivePositionsOfThePentatonic,
 	fiveShapesOfOneChord,
 	howAChordIsBuilt,
 	intervalsOnTheNeck,
-	majorScalePositions,
-	minorScaleAndRelativeMinor,
 	notesOnTheNeck,
 	sevenChordsUpTheNeck,
 	thirdsAndSixths,
@@ -19,7 +16,6 @@ import {
 	fingerpickingPatterns,
 	firstChords,
 	hammerOnsPullOffsAndSlides,
-	minorPentatonic,
 	naturalHarmonics,
 	neckAndOpenStrings,
 	octavesAndTremoloPicking,
@@ -29,11 +25,12 @@ import {
 	sixteenthStrums,
 	strumming
 } from '../lessons/guitar-playing';
-import { majorScale, melodyMoves, minorScales, modes, pentatonicAndBlues } from '../lessons/melody-and-scales';
+import { melodyMoves, modes } from '../lessons/melody-and-scales';
 import { diddlesAndRolls, feelingTheGrid, flamsAndDrags, sticksWarmUps } from '../lessons/rhythm';
 import { noteValuesAndRests, swingAndShuffle, syncopation, timeSignatures } from '../lessons/rhythm-concepts';
 import type { Lesson, LessonDrill } from '../lessons/types';
 import { compose, type ConceptEntry, type Piece } from './compose';
+import { bluesScale, harmonicAndMelodicMinor, majorScale, naturalMinor, pentatonicScales } from './scales';
 import { type Concept, PART_INSTRUMENTS, type PartInstrument, TAGS, type Tag } from './types';
 import { headingSlug } from '../lesson-text';
 import type { Instrument } from '../progress';
@@ -76,10 +73,10 @@ const guitarTechnique = (lesson: Lesson, buildsOn: string[], tags: Tag[] = ['tec
  * Every concept, grouped by main tag in the order of `TAGS`. Inside a main tag the order is simplest first, so a
  * concept never sits above one it builds on. Nothing is numbered and nothing says what comes next.
  *
- * The text still comes whole from the lessons: a keys or rhythm lesson's text is the idea, and a guitar or pad
- * lesson's text is that instrument's part.
+ * A concept is written whole, or put together from lessons that are still waiting to be merged: a keys or rhythm
+ * lesson's text is the idea, and a guitar or pad lesson's text is that instrument's part.
  */
-const ENTRIES: readonly ConceptEntry[] = [
+const ENTRIES: readonly (Concept | ConceptEntry)[] = [
 	writtenConcept(noteValuesAndRests, 'pad', {
 		aka: ['Rhythmic values', 'Durations', 'Dotted notes', 'Ties'],
 		tags: ['rhythm', 'reading'],
@@ -126,77 +123,11 @@ const ENTRIES: readonly ConceptEntry[] = [
 		buildsOn: ['intervals', 'major-scale', 'pentatonic-scales']
 	}),
 
-	{
-		id: 'major-scale',
-		title: 'Major scale',
-		aka: ['Ionian'],
-		summary: 'One pattern of whole and half steps, played four ways, and its five positions on the neck.',
-		tags: ['scales'],
-		buildsOn: ['intervals'],
-		from: [
-			{ lesson: majorScale, text: 'idea' },
-			{ lesson: majorScalePositions, text: 'guitar' }
-		]
-	},
-	{
-		id: 'natural-minor',
-		title: 'Natural minor and relative minor',
-		aka: ['Aeolian'],
-		summary: 'The minor scale a key signature means, and the major scale that shares its notes.',
-		tags: ['scales'],
-		buildsOn: ['major-scale'],
-		from: [
-			{
-				lesson: minorScales,
-				text: 'idea',
-				sections: [0],
-				drills: ['minor-scales/natural', 'minor-scales/natural-thirds']
-			},
-			{ lesson: minorScaleAndRelativeMinor, text: 'guitar' }
-		]
-	},
-	{
-		id: 'pentatonic-scales',
-		title: 'Pentatonic scales',
-		aka: [],
-		summary: 'Five notes and no half steps, as major or minor, and the five positions on the neck.',
-		tags: ['scales'],
-		buildsOn: ['major-scale', 'natural-minor'],
-		from: [
-			{
-				lesson: pentatonicAndBlues,
-				text: 'idea',
-				sections: [0],
-				drills: [
-					'pentatonic-blues/c-major-pentatonic',
-					'pentatonic-blues/a-minor-pentatonic',
-					'pentatonic-blues/a-minor-pentatonic-skips'
-				]
-			},
-			{ lesson: minorPentatonic, text: 'guitar' },
-			{ lesson: fivePositionsOfThePentatonic, text: 'guitar' }
-		]
-	},
-	{
-		id: 'blues-scale',
-		title: 'Blues scale',
-		aka: [],
-		summary: 'The minor pentatonic with one note added between its fourth and fifth.',
-		tags: ['scales'],
-		buildsOn: ['pentatonic-scales'],
-		from: [{ lesson: pentatonicAndBlues, text: 'idea', sections: [1], drills: ['pentatonic-blues/a-blues'] }]
-	},
-	{
-		id: 'harmonic-and-melodic-minor',
-		title: 'Harmonic and melodic minor',
-		aka: [],
-		summary: 'Minor with a raised seventh, or with a raised sixth and seventh.',
-		tags: ['scales'],
-		buildsOn: ['natural-minor'],
-		from: [
-			{ lesson: minorScales, text: 'idea', sections: [1], drills: ['minor-scales/harmonic', 'minor-scales/melodic'] }
-		]
-	},
+	majorScale,
+	naturalMinor,
+	pentatonicScales,
+	bluesScale,
+	harmonicAndMelodicMinor,
 	fromLesson(modes, 'idea', { id: 'modes', title: 'Modes', tags: ['scales'], buildsOn: ['major-scale'] }),
 
 	fromLesson(firstChords, 'guitar', {
@@ -297,11 +228,11 @@ const ENTRIES: readonly ConceptEntry[] = [
 ];
 
 /** Every concept, in the registry's order. */
-export const CONCEPTS: readonly Concept[] = ENTRIES.map(compose);
+export const CONCEPTS: readonly Concept[] = ENTRIES.map((entry) => ('from' in entry ? compose(entry) : entry));
 
 /** For each lesson, the concepts its text went into, and whether it became the idea or one instrument's part. */
 const FROM_LESSON: ReadonlyMap<string, { concept: string; text: Piece['text'] }[]> = ENTRIES.reduce((map, entry) => {
-	for (const piece of entry.from)
+	for (const piece of 'from' in entry ? entry.from : [])
 		map.set(piece.lesson.id, [...(map.get(piece.lesson.id) ?? []), { concept: entry.id, text: piece.text }]);
 	return map;
 }, new Map<string, { concept: string; text: Piece['text'] }[]>());
@@ -324,6 +255,16 @@ export const conceptDrills = (concept: Concept): LessonDrill[] => [
 	...PART_INSTRUMENTS.flatMap((instrument) => concept.parts[instrument]?.drills ?? []),
 	...concept.ear
 ];
+
+const DRILLS: ReadonlyMap<string, LessonDrill> = new Map(
+	CONCEPTS.flatMap((concept) => conceptDrills(concept).map((drill) => [drill.id, drill] as const))
+);
+
+/**
+ * Find a drill by its whole id, such as `melody-moves/sequence-down`. The part before the slash is only part of the
+ * id: it does not have to name the concept the drill is in.
+ */
+export const findDrill = (id: string): LessonDrill | undefined => DRILLS.get(id);
 
 /** The concept a drill belongs to, by the drill's whole id. */
 export const conceptOfDrill = (drillId: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>
