@@ -64,9 +64,7 @@
 
 <svelte:head>
 	<title>practice: how I keep my basics in shape</title>
-	<meta
-		name="description"
-		content="A library of music concepts. Each one has short drills to play along with. Free, with nothing to install." />
+	<meta name="description" content="A library of music concepts. Each one has short drills to play along with." />
 	<meta property="og:title" content="practice: how I keep my basics in shape" />
 	<meta
 		property="og:description"
@@ -84,7 +82,6 @@
 				I'm Owais, and I make music as functional composer. This site is how I practice the basics: a library of music
 				concepts, each with short drills to play along with.
 			</p>
-			<p class="sub">It's free, with nothing to install and no account.</p>
 			<div class="actions">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 				<a class="action" href={firstHref}>Start with {first.title}</a>
@@ -104,7 +101,7 @@
 	<section aria-labelledby="how">
 		<div class="intro">
 			<h2 id="how">How it works</h2>
-			<p>Every concept works the same way.</p>
+			<p>The best way to use this site</p>
 		</div>
 		<ol class="steps">
 			{#each steps as step, i (step.title)}
@@ -268,16 +265,11 @@
 		line-height: 1.55;
 	}
 
-	.sub,
 	.intro p,
 	.steps p,
 	.basic p,
 	.facts p {
 		color: var(--fc-muted);
-	}
-
-	.sub {
-		max-width: 54ch;
 	}
 
 	.intro p {
