@@ -32,8 +32,8 @@
 
 	const home = shownAddress(HOME);
 
-	/** The foot of every page names the book, who wrote it and where it lives. */
-	const pageStyle = `<style>@page { @bottom-left { content: ${cssString(`${BOOK_TITLE} by ${BOOK_AUTHOR} · ${home}`)}; } }</style>`;
+	/** The foot of every page names the book. */
+	const pageStyle = `<style>@page { @bottom-left { content: ${cssString(BOOK_TITLE)}; } }</style>`;
 
 	const SOURCES_MARK = 'sources';
 	const tagMark = (tag: string) => `tag:${tag}`;
