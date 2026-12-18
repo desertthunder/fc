@@ -1,5 +1,15 @@
 # @fc/practice
 
+## 0.13.1
+
+### Patch Changes
+
+- ab7dee7: The Functional Music Theory book no longer prints a Sources list after each concept. The end Sources list is numbered through the book, and each citation number in a concept's text is that source's number there, linked to it.
+
+  The foot of each book page now reads "Functional Music Theory" on the left and the page number alone on the right, and concept PDFs show the page number alone too.
+
+- c944348: Trim the home page copy: drop the "free, with nothing to install and no account" line and the same claim in the meta description, shorten the drill caption to "A drill", and open How it works with "The best way to use this site".
+
 ## 0.13.0
 
 ### Minor Changes
