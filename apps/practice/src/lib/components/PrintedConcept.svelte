@@ -19,9 +19,20 @@
 		idPrefix?: string;
 		/** Set on the title, so the book can find where it lands. */
 		mark?: string;
+		/**
+		 * The id of a source's entry in a list the concept shares with others, such as the book's, and its number there.
+		 * With it the concept prints no list of its own, and each citation shows and links to that number.
+		 */
+		sharedSource?: (url: string) => { id: string; number: number } | undefined;
 	};
 
-	let { concept, idPrefix = '', mark }: Props = $props();
+	let { concept, idPrefix = '', mark, sharedSource }: Props = $props();
+
+	/** Where a citation number in the text points, and the number it shows. */
+	const citation = (cite: number) => {
+		const shared = sharedSource?.(concept.sources[cite - 1]?.url ?? '');
+		return shared ? { target: shared.id, number: shared.number } : { target: idOf(`source-${cite}`), number: cite };
+	};
 	const parts = $derived(partsOf(concept));
 
 	const builds = $derived(concept.buildsOn.flatMap((id) => findConcept(id) ?? []));
@@ -53,8 +64,10 @@
 {#snippet block(item: PrintBlock, instrument: Instrument)}
 	{#if 'text' in item}
 		<p>
-			<LinkedText text={item.text} origin={SITE} />{#each item.cites ?? [] as cite (cite)}<sup>
-					<a href="#{idOf(`source-${cite}`)}" aria-label="Source {cite}">{cite}</a>
+			<LinkedText
+				text={item.text}
+				origin={SITE} />{#each (item.cites ?? []).map(citation) as { target, number } (target)}<sup>
+					<a href="#{target}" aria-label="Source {number}">{number}</a>
 				</sup>{/each}
 		</p>
 	{:else if item.kind === 'pack'}
@@ -156,7 +169,7 @@
 			</div>
 		{/if}
 
-		{#if concept.sources.length > 0}
+		{#if concept.sources.length > 0 && !sharedSource}
 			<section aria-labelledby={idOf('sources')}>
 				<h2 id={idOf('sources')} class="small">Sources</h2>
 				<ol class="sources">

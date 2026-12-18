@@ -1,6 +1,6 @@
 /*
  * The printed page. Chromium draws the margin boxes: "practice" top left, the part a page is in top right (a part
- * is a named page, see `page` on each part), and the concept or book title and page count at the foot. Each page
+ * is a named page, see `page` on each part), and the concept or book title and the page number at the foot. Each page
  * adds the title itself, since it changes with the concept. Chromium drops an `@page` rule that lists several page names,
  * so each part has its own.
  */
@@ -30,7 +30,7 @@
 	}
 
 	@bottom-right {
-		content: 'Page ' counter(page) ' of ' counter(pages);
+		content: counter(page);
 		vertical-align: top;
 		padding-top: 6pt;
 		border-top: 1px solid #dde1e6;
@@ -41,7 +41,7 @@
 	}
 }
 
-/* The title is under the heading on the first page, so its foot carries the rule and the count alone. */
+/* The title is under the heading on the first page, so its foot carries the rule and the number alone. */
 @page :first {
 	@bottom-left {
 		content: '';

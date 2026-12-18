@@ -157,9 +157,18 @@ describe('bookSources', () => {
 		expect(groups[0].sources.map((each) => each.source.title)).toEqual(['Intervals', 'Triads']);
 	});
 
+	it('numbers the sources through the whole list, in the order it prints them', () => {
+		const groups = bookSources([concept('a', [tuplet, triads, intervals])]);
+		expect(groups.flatMap((group) => group.sources.map((each) => [each.source.title, each.number]))).toEqual([
+			['Intervals', 1],
+			['Triads', 2],
+			['Tuplet', 3]
+		]);
+	});
+
 	it('counts a source cited under two names as one, by its address', () => {
 		const renamed = { ...triads, title: 'Triads, again' };
 		const groups = bookSources([concept('a', [triads]), concept('b', [renamed])]);
-		expect(groups[0].sources).toEqual([{ source: triads, concepts: ['a', 'b'] }]);
+		expect(groups[0].sources).toEqual([{ source: triads, concepts: ['a', 'b'], number: 1 }]);
 	});
 });
