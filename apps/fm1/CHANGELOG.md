@@ -1,5 +1,15 @@
 # @fc/fm1
 
+## 0.3.0
+
+### Minor Changes
+
+- 21109a2: Add the Screen tab, which shows the FM-1's screen in the browser.
+
+### Patch Changes
+
+- 10fcbef: Offer to install the site from the footer, and shorten the notices.
+
 ## 0.2.0
 
 ### Minor Changes

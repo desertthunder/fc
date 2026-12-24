@@ -1,5 +1,11 @@
 # @fc/home
 
+## 0.9.1
+
+### Patch Changes
+
+- 21109a2: Add the Screen tab, which shows the FM-1's screen in the browser.
+
 ## 0.9.0
 
 ### Minor Changes
