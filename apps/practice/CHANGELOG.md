@@ -1,5 +1,13 @@
 # @fc/practice
 
+## 0.15.2
+
+### Patch Changes
+
+- bf1dd95: Say "Your data lives in your browser" where the site tells you where your data is saved. In the LSDj window, all buttons are one height.
+- Updated dependencies [7678893]
+  - @fc/input@0.4.0
+
 ## 0.15.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @fc/midi-file
 
+## 0.2.0
+
+### Minor Changes
+
+- 7678893: `writeMidiFile` writes notes with times in seconds as a MIDI file of one track at 120 BPM.
+
 ## 0.1.0
 
 ### Minor Changes
