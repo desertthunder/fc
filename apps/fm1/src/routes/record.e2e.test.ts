@@ -143,7 +143,7 @@ it('saves the take and lets go of the input when another tab of the site opens',
 	await button(page, 'Record').click();
 	await page.getByRole('timer').getByText('0:01').waitFor();
 	expect(await liveTracks(page)).toBe(1);
-	await page.getByRole('link', { name: 'Screen' }).click();
+	await page.getByRole('link', { name: 'Play along' }).click();
 	await expect.poll(() => liveTracks(page)).toBe(0);
 	await page.getByRole('link', { name: 'Record' }).click();
 	await takes(page).getByText('Take 1').waitFor();

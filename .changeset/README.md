@@ -17,8 +17,8 @@ trigger a deploy.
 ## Holding back a site
 
 A workspace listed under `ignore` in `config.json` gets no version, no tag and so no deploy.
-`@fc/fm1` is there until its first release. Until then, do not name it in a changeset. One that names
-only `@fc/fm1` stays pending, and the release workflow tags no workspace while a changeset is pending.
+Put a new site there until its first release. Until then, do not name it in a changeset. One that names
+only that site stays pending, and the release workflow tags no workspace while a changeset is pending.
 One that also names another workspace makes `pnpm release:version` fail.
 
 To release the site, do these in one PR: take it off the list, add its first changeset, remove

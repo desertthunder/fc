@@ -169,7 +169,7 @@
 
 	/* The open app takes the room the others leave, so the row keeps its width whichever one is open. */
 	.apps li {
-		flex: 0 0 3rem;
+		flex: 0 0 2.5rem;
 		transition: flex-grow var(--fc-base) var(--fc-ease);
 	}
 
@@ -182,7 +182,7 @@
 	}
 
 	.apps .icon {
-		width: 2.875rem;
+		width: 2.375rem;
 		font-size: 1.5rem;
 	}
 
@@ -243,7 +243,8 @@
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		li,
+		.apps li,
+		.links li,
 		li a {
 			transition: none;
 		}
@@ -274,7 +275,7 @@
 	}
 
 	/* Nothing can hover here, or there is no room to open a tile, so every name shows. */
-	@media (max-width: 30rem), (hover: none) {
+	@media (max-width: 32rem), (hover: none) {
 		.apps {
 			flex-direction: column;
 		}

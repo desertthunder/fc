@@ -2,7 +2,7 @@
 	"id": "/",
 	"name": "FM-1",
 	"short_name": "FM-1",
-	"description": "Tools for the M-VAVE FM-1: Play along, Record and Screen.",
+	"description": "Tools for the M-VAVE FM-1: Play along and Record.",
 	"lang": "en",
 	"start_url": "/",
 	"scope": "/",
