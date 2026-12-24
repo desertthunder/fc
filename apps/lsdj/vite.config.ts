@@ -1,7 +1,7 @@
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import unocss from 'unocss/vite';
-import { defineConfig } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 export default defineConfig({
 	plugins: [
@@ -13,5 +13,20 @@ export default defineConfig({
 			},
 			adapter: adapter()
 		})
-	]
+	],
+	test: {
+		projects: [
+			{ extends: true, test: { name: 'unit', exclude: [...configDefaults.exclude, '**/*.e2e.test.ts'] } },
+			{
+				// Builds the site and drives it in Chromium, for what depends on layout, scrolling and focus.
+				test: {
+					name: 'e2e',
+					include: ['src/**/*.e2e.test.ts'],
+					globalSetup: ['src/lib/testing/build-site.ts'],
+					testTimeout: 15_000,
+					hookTimeout: 90_000
+				}
+			}
+		]
+	}
 });
