@@ -95,17 +95,22 @@ it('sets up the keys of another firmware, and remembers them', async () => {
 	const dialog = page.getByRole('dialog', { name: 'Set up keys' });
 	await dialog.getByRole('img', { name: /Press F \(key 1\)\./ }).waitFor();
 	await press(page, 48);
-	await dialog.getByText('Heard C3 from Groovebox.').waitFor();
+	await dialog.getByText('Heard C3 from Groovebox.', { exact: true }).waitFor();
 	await press(page, 70);
 	await dialog
-		.getByRole('alert')
+		.getByRole('status')
 		.getByText(/should send D5/)
 		.waitFor();
 	await press(page, 74);
 	await press(page, 48);
-	await dialog.getByText(/The octave buttons do not move the notes/).waitFor();
+	await dialog
+		.getByRole('status')
+		.getByText(/The octave buttons do not move the notes/)
+		.waitFor();
 	await button(page, 'Done').click();
 	await dialog.waitFor({ state: 'hidden' });
+	const focused = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label'));
+	await expect.poll(focused).toBe('Link to the FM-1');
 	await page.getByText('Keys set up. The lowest key sends C3.').waitFor();
 	expect(await page.getByText('Octave now').count()).toBe(0);
 	expect(await mode(page, 'Play along').isEnabled()).toBe(true);
@@ -123,7 +128,7 @@ it('picks a layout in place of the presses', async () => {
 	await page.getByRole('combobox', { name: 'Or pick a layout' }).click();
 	await page.getByRole('option', { name: 'Backline' }).click();
 	await button(page, 'Done').click();
-	await page.getByText('Keys set up for Backline.').waitFor();
+	await page.getByRole('group', { name: 'Link to the FM-1' }).getByText('Keys set up for Backline.').waitFor();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
 	await page.close();
 });

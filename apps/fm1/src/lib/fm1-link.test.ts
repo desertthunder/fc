@@ -12,6 +12,8 @@ function createBrowser(...names: string[]) {
 	const portOf = (name: string): [string, Port] => [name, { name, state: 'connected' }];
 	const inputs = new Map(names.map(portOf));
 	const access = { inputs, onstatechange: undefined as (() => void) | undefined };
+	// A time of 0 would read as no time.
+	vi.advanceTimersByTime(1000);
 	const kept = new Map<string, string>();
 	const storage = {
 		getItem: (key: string) => kept.get(key) ?? null,
@@ -34,8 +36,9 @@ function createBrowser(...names: string[]) {
 			inputs.delete(name);
 			access.onstatechange?.();
 		},
-		press: (name: string, pitch: number) =>
-			inputs.get(name)?.onmidimessage?.({ data: [0x90, pitch, 100], timeStamp: performance.now() || 1 }),
+		/** `ago` is in milliseconds. */
+		press: (name: string, pitch: number, ago = 0) =>
+			inputs.get(name)?.onmidimessage?.({ data: [0x90, pitch, 100], timeStamp: performance.now() - ago }),
 		async link() {
 			const link = new Fm1Link();
 			link.start({ navigator, storage });
@@ -83,11 +86,35 @@ describe('Link the FM-1', () => {
 		const stop = link.listen(heard);
 		browser.press('Launchkey Mini', 60);
 		expect(heard).not.toHaveBeenCalled();
-		browser.press('FM-1', 62);
-		expect(heard).toHaveBeenCalledExactlyOnceWith(62, expect.any(Number));
+		browser.press('FM-1', 62, 50);
+		expect(heard).toHaveBeenCalledExactlyOnceWith(62, 0.05);
 		stop();
 		browser.press('FM-1', 64);
 		expect(heard).toHaveBeenCalledOnce();
+	});
+
+	it('takes a note that arrives twice as one press', async () => {
+		const browser = createBrowser('FM-1');
+		const link = await browser.link();
+		const heard = vi.fn();
+		link.listen(heard);
+		browser.press('FM-1', 60);
+		browser.press('FM-1', 60);
+		expect(heard).toHaveBeenCalledOnce();
+		await vi.advanceTimersByTimeAsync(50);
+		browser.press('FM-1', 60);
+		expect(heard).toHaveBeenCalledTimes(2);
+	});
+
+	it('expects a first note again after the FM-1 comes back', async () => {
+		const browser = createBrowser('FM-1');
+		const link = await browser.link();
+		browser.press('FM-1', 60);
+		browser.unplug('FM-1');
+		browser.plug('FM-1');
+		link.expectNotes();
+		await vi.advanceTimersByTimeAsync(20_000);
+		expect(link.isSilent).toBe(true);
 	});
 
 	it('says that the FM-1 is silent only when a note was expected and none came', async () => {
@@ -120,7 +147,7 @@ describe('Set up keys', () => {
 		browser.press('Launchkey Mini', 74);
 		browser.press('Groovebox', 74);
 		browser.press('Groovebox', 60);
-		expect(link.setup?.step).toBe('done');
+		expect(link.setup.step).toBe('done');
 		link.closeSetup();
 		expect(heard).not.toHaveBeenCalled();
 		expect(link.device).toBe('Groovebox');
@@ -148,11 +175,38 @@ describe('Set up keys', () => {
 		const link = await browser.link();
 		link.openSetup();
 		link.pickLayout('stock');
-		expect(link.setup?.step).toBe('done');
+		expect(link.setup.step).toBe('done');
 		expect([link.isLinked, link.keys.map]).toEqual([true, STOCK_NOTE_MAP]);
 	});
 
-	it('works without storage, and after damaged storage', async () => {
+	it('starts again when the FM-1 is unplugged halfway', async () => {
+		const browser = createBrowser('Groovebox', 'Launchkey Mini');
+		const link = await browser.link();
+		link.openSetup();
+		browser.press('Groovebox', 53);
+		browser.unplug('Groovebox');
+		expect(link.setup).toEqual({ step: 1 });
+	});
+
+	it('works in a browser that blocks storage', async () => {
+		vi.stubGlobal('localStorage', undefined);
+		Object.defineProperty(globalThis, 'localStorage', {
+			configurable: true,
+			get: () => {
+				throw new Error('blocked');
+			}
+		});
+		const { navigator } = createBrowser('FM-1');
+		const link = new Fm1Link();
+		link.start({ navigator });
+		link.connect();
+		await vi.advanceTimersByTimeAsync(0);
+		link.pickLayout('backline');
+		expect(link.keys.layout).toBe('backline');
+		vi.unstubAllGlobals();
+	});
+
+	it('works with full storage, and after damaged storage', async () => {
 		const browser = createBrowser('FM-1');
 		browser.storage.setItem(
 			'fm1-keys',

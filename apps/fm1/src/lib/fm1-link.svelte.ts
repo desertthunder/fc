@@ -5,6 +5,9 @@ import { hearKey, type KeySetup, NEW_SETUP } from './key-setup';
 /** How long to wait for the first note, in milliseconds, before saying that none comes. */
 const SILENT_AFTER = 8000;
 
+/** The same note twice within this time, in milliseconds, is one press. */
+const COPY_WITHIN = 10;
+
 /** Names FM-1 firmware uses over USB. Set up keys makes any other name known. */
 const FM1_NAME = /fm-?1|backline/i;
 /** Ports a computer makes itself, with nothing plugged in. */
@@ -24,15 +27,20 @@ type PressListener = (pitch: number, secondsAgo: number) => void;
 export class Fm1Link {
 	#status = $state.raw(NO_STATUS);
 	#keys = $state.raw<SavedKeys>([]);
-	#setup = $state.raw<KeySetup>();
+	#setup = $state.raw<KeySetup>(NEW_SETUP);
+	#isSettingUp = $state(false);
 	#hasHeard = $state(false);
 	#isSilent = $state(false);
 	#input: MidiInput | undefined;
 	#storage: Fm1LinkOptions['storage'];
+	/** The last note, to leave out its copy when the FM-1 shows up as two ports with one name. */
+	#last: NoteEvent | undefined;
 	#listeners: readonly PressListener[] = [];
 
 	/** The devices that are plugged in. */
-	readonly #devices = $derived(this.#status.devices.filter((name) => !VIRTUAL_PORT.test(name)));
+	readonly #devices = $derived(
+		this.#status.devices.filter((name, index, names) => !VIRTUAL_PORT.test(name) && names.indexOf(name) === index)
+	);
 	/** The name of the FM-1, or `undefined` when no device is known to be one. */
 	readonly device = $derived(
 		this.#keys.findLast(({ device }) => this.#devices.includes(device))?.device ??
@@ -40,7 +48,7 @@ export class Fm1Link {
 	);
 	/** The device a layout is picked for. `undefined` when it could be one of several. */
 	readonly #layoutDevice = $derived(
-		this.#setup?.device ?? this.device ?? (this.#devices.length === 1 ? this.#devices[0] : undefined)
+		this.#setup.device ?? this.device ?? (this.#devices.length === 1 ? this.#devices[0] : undefined)
 	);
 	/** The keys of the FM-1. */
 	readonly keys = $derived.by((): DeviceKeys => {
@@ -71,8 +79,12 @@ export class Fm1Link {
 		return this.#isSilent && !this.#hasHeard;
 	}
 
-	/** Set up keys, while it is open. */
-	get setup(): KeySetup | undefined {
+	get isSettingUp(): boolean {
+		return this.#isSettingUp;
+	}
+
+	/** How far Set up keys is, or was when it closed. */
+	get setup(): KeySetup {
 		return this.#setup;
 	}
 
@@ -126,18 +138,19 @@ export class Fm1Link {
 
 	openSetup(): void {
 		this.#setup = NEW_SETUP;
+		this.#isSettingUp = true;
 		this.#isSilent = false;
 	}
 
 	closeSetup(): void {
-		this.#setup = undefined;
+		this.#isSettingUp = false;
 	}
 
 	pickLayout(name: LayoutName): void {
 		const device = this.#layoutDevice;
 		if (device === undefined) return;
 		this.#save(device, keysOfLayout(name));
-		if (this.#setup) this.#setup = { step: 'done', device };
+		this.#setup = { step: 'done', device };
 	}
 
 	async #connectIfAllowed(nav: Pick<Navigator, 'permissions'>, input: MidiInput): Promise<void> {
@@ -154,11 +167,17 @@ export class Fm1Link {
 		const before = this.device;
 		this.#status = status;
 		if (this.device !== before) this.#hasHeard = this.#isSilent = false;
+		const { step, device } = this.#setup;
+		if (step !== 'done' && device !== undefined && !this.#devices.includes(device)) this.#setup = NEW_SETUP;
 	}
 
-	#hear({ type, midi, time, device = '' }: NoteEvent): void {
+	#hear(note: NoteEvent): void {
+		const { type, midi, time, device = '' } = note;
 		if (type !== 'on') return;
-		if (this.#setup) {
+		const last = this.#last;
+		this.#last = note;
+		if (last?.midi === midi && last.device === note.device && time - last.time < COPY_WITHIN) return;
+		if (this.#isSettingUp) {
 			const next = hearKey(this.#setup, midi, device);
 			this.#hasHeard = true;
 			if (next === this.#setup) return;

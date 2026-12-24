@@ -4,10 +4,13 @@ import { foldTime, type Passage } from './passage';
 /** `along` checks what is played while the song runs on. `wait` stops the song at each note until it is played. */
 export type Mode = 'listen' | 'along' | 'wait';
 
-/** `octave` is the right key while the FM-1 is at another octave. It counts as a wrong key. */
-export type Verdict = 'right' | 'early' | 'late' | 'missed' | 'wrong' | 'octave';
+/**
+ * Two of them count as wrong keys: `octave` is the right key while the FM-1 is at another octave, and `ahead` is a key of
+ * the next chord long before its time.
+ */
+export type Verdict = 'right' | 'early' | 'late' | 'missed' | 'wrong' | 'octave' | 'ahead';
 
-export type Counts = Readonly<Record<Exclude<Verdict, 'octave'>, number>>;
+export type Counts = Readonly<Record<Exclude<Verdict, 'octave' | 'ahead'>, number>>;
 
 export const NO_COUNTS: Counts = { right: 0, early: 0, late: 0, missed: 0, wrong: 0 };
 
@@ -19,8 +22,17 @@ const NEAR_SECONDS = 0.2;
 export const SAME_SECONDS = 1e-4;
 
 /** A key to press. Two notes of a chord that share a key are one press. */
-type Press = { readonly target: number; readonly start: number };
+type Press = {
+	readonly sends: number;
+	/** What a note is compared with: the note the key sends, or its pitch class when any octave counts. */
+	readonly target: number;
+	readonly start: number;
+};
 type Chord = { readonly start: number; readonly presses: readonly Press[] };
+
+/** Whether a later note fits a press better than an earlier one. In a fast run of one note, the next is often nearer. */
+const isBetter = (later: number, earlier: number): boolean =>
+	Math.abs(earlier) > RIGHT_SECONDS && Math.abs(later) < Math.abs(earlier);
 
 const pitchClass = (pitch: number): number => pitch % 12;
 
@@ -28,10 +40,10 @@ function listChords({ notes, isAnyOctave }: Passage): Chord[] {
 	const chords: { start: number; presses: Press[] }[] = [];
 	for (const { start, isMine, sends } of notes) {
 		if (!isMine || sends === undefined) continue;
-		const press = { target: isAnyOctave ? pitchClass(sends) : sends, start };
+		const press = { sends, target: isAnyOctave ? pitchClass(sends) : sends, start };
 		const chord = chords.at(-1);
 		if (!chord || start - chord.start > CHORD_SECONDS) chords.push({ start, presses: [press] });
-		else if (!chord.presses.some(({ target }) => target === press.target)) chord.presses.push(press);
+		else if (!chord.presses.some((other) => other.sends === sends)) chord.presses.push(press);
 	}
 	return chords;
 }
@@ -85,16 +97,21 @@ export class PlayCheck {
 		const target = this.#passage.isAnyOctave ? pitchClass(pitch) : pitch;
 		let best: { index: number; press: Press; distance: number } | undefined;
 		let isOctaveOff = false;
+		let isAhead = false;
 		for (let index = this.#oldest; ; index++) {
 			const chord = this.#chordAt(index);
-			if (!chord || chord.time > time + near) break;
+			if (!chord) break;
+			if (chord.time > time + near) {
+				isAhead = chord.presses.some((press) => press.target === target);
+				break;
+			}
 			for (const press of chord.presses) {
 				const distance = (time - press.start - chord.offset) / speed;
 				const isNear = distance >= -NEAR_SECONDS && (this.#waits || distance <= NEAR_SECONDS);
 				if (!isNear || this.#played.get(index)?.has(press)) continue;
 				if (press.target !== target) {
 					if (pitchClass(press.target) === pitchClass(target)) isOctaveOff = true;
-				} else if (!best || (!this.#waits && Math.abs(distance) < Math.abs(best.distance))) {
+				} else if (!best || (!this.#waits && isBetter(distance, best.distance))) {
 					best = { index, press, distance };
 				}
 			}
@@ -103,6 +120,7 @@ export class PlayCheck {
 		if (!best) {
 			this.#count('wrong');
 			if (isOctaveOff) this.#verdict = 'octave';
+			else if (isAhead) this.#verdict = 'ahead';
 			return;
 		}
 		const played = this.#played.get(best.index) ?? new Set();

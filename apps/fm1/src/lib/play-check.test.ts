@@ -14,7 +14,7 @@ const checkOf = (
 
 describe('Play along', () => {
 	it.each([
-		[-0.21, 'wrong'],
+		[-0.21, 'ahead'],
 		[-0.19, 'early'],
 		[-0.09, 'early'],
 		[-0.07, 'right'],
@@ -40,6 +40,26 @@ describe('Play along', () => {
 		check.press(60, 1.18, 1);
 		check.press(60, 1.19, 1);
 		expect(check.counts).toMatchObject({ late: 1, early: 1, wrong: 1 });
+	});
+
+	it('keeps up with a fast run of one note that is played a little late', () => {
+		const starts = [1, 1.1, 1.2, 1.3];
+		const check = checkOf(starts.map((start) => note(60, start, 0.05)));
+		for (const start of starts) check.press(60, start + 0.06, 1);
+		expect(check.counts).toEqual({ ...NO_COUNTS, right: 4 });
+	});
+
+	it('counts a note that went by before it takes the next one', () => {
+		const check = checkOf([note(60, 1), note(60, 3)]);
+		check.press(60, 3, 1);
+		expect(check.counts).toEqual({ ...NO_COUNTS, right: 1, missed: 1 });
+	});
+
+	it('starts in a later time round a loop', () => {
+		const check = checkOf([note(60, 0), note(62, 2)], { from: 9, loop: { from: 1, to: 1 } });
+		check.advance(9.5, 1);
+		check.press(62, 10, 1);
+		expect(check.counts).toEqual({ ...NO_COUNTS, right: 1 });
 	});
 
 	it('takes the keys of a chord in any order, and counts the one left out', () => {
@@ -77,6 +97,15 @@ describe('Play along', () => {
 		const check = new PlayCheck(passage, 'along', 0);
 		check.press(60, 1, 1);
 		expect(check.verdict).toBe('right');
+	});
+
+	it('takes both keys of an octave when any octave counts', () => {
+		const map = { ...STOCK_NOTE_MAP, octaveStep: 0 };
+		const passage = buildPassage(timeSong(songOf([[note(60, 1), note(72, 1)]])), 'track-0', map);
+		const check = new PlayCheck(passage, 'along', 0);
+		check.press(60, 1, 1);
+		check.press(72, 1, 1);
+		expect(check.counts).toEqual({ ...NO_COUNTS, right: 2 });
 	});
 
 	it('leaves what is played in the count-in alone', () => {

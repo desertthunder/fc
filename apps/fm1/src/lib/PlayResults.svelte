@@ -11,7 +11,8 @@
 		late: 'Late',
 		missed: 'Missed',
 		wrong: 'Wrong key',
-		octave: 'Right key, wrong octave'
+		octave: 'Right key, wrong octave',
+		ahead: 'Too early'
 	};
 	const COUNTED: { name: keyof Counts; label: string }[] = [
 		{ name: 'right', label: 'Right' },
@@ -72,7 +73,8 @@
 
 	.early,
 	.late,
-	.octave {
+	.octave,
+	.ahead {
 		color: var(--fc-yellow);
 	}
 

@@ -79,10 +79,17 @@
 	});
 
 	$effect(() => fm1.listen((pitch, secondsAgo) => player.press(pitch, secondsAgo)));
-	const firstNote = $derived(passage.notes.find(({ isMine }) => isMine)?.start ?? Infinity);
+	const firstNote = $derived(
+		passage.notes.find(({ isMine, start }) => isMine && start >= player.place.from)?.start ?? Infinity
+	);
 	const expectsNotes = $derived(mode !== 'listen' && player.isPlaying && player.place.time >= firstNote);
 	$effect(() => {
 		if (expectsNotes) return fm1.expectNotes();
+	});
+
+	// Unplugged, the FM-1 can play no note, and a song that waits for one must not run on alone.
+	$effect(() => {
+		if (!fm1.isLinked && settings.mode !== 'listen') untrack(() => player.stop());
 	});
 
 	const place = $derived(player.place);

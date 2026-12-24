@@ -349,6 +349,28 @@ describe('Play along', () => {
 		expect(player.counts).toMatchObject({ right: 1, early: 1, wrong: 0 });
 	});
 
+	it('allows for the time the sound takes to reach the ear, up to the last note', async () => {
+		const passage = passageOf([[note(60, 0, 2), note(62, 3.9, 0.1)]], { loop: undefined });
+		const { player, advance, context } = createPlayer({ mode: 'along', passage });
+		Object.assign(context, { outputLatency: 0.4 });
+		await player.play();
+		await advance(0.5);
+		player.press(60, 0.05);
+		await advance(3.9);
+		player.press(62, 0.05);
+		expect(player.counts).toMatchObject({ right: 2, missed: 0, wrong: 0 });
+	});
+
+	it('checks the notes of a new loop', async () => {
+		const { player, playback, advance } = createPlayer({ mode: 'along' });
+		await player.play();
+		await advance(1);
+		player.update(withLoop(playback, { from: 3, to: 3 }));
+		await advance(0.1);
+		player.press(64, 0.04);
+		expect(player.counts).toMatchObject({ right: 1, wrong: 0 });
+	});
+
 	it('counts the notes nobody played as missed, up to the last one', async () => {
 		const { player, advance } = createPlayer({ mode: 'along' });
 		await player.play();
@@ -415,6 +437,15 @@ describe('Wait for me', () => {
 		expect(player.isWaiting).toBe(true);
 		expect(player.place.time).toBeCloseTo(4);
 		expect(sounding()).toHaveLength(2);
+	});
+
+	it('takes the note as soon as it has stopped, however late the sound is heard', async () => {
+		const { player, advance, context } = createPlayer({ mode: 'wait' });
+		Object.assign(context, { outputLatency: 0.35 });
+		await player.play();
+		await advance(0.1);
+		player.press(60);
+		expect(player.counts).toMatchObject({ right: 1, wrong: 0 });
 	});
 
 	it('does not stop when the note is played a little early', async () => {

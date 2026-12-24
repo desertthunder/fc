@@ -132,7 +132,9 @@ export class SongPlayer {
 		const now = this.#engine.now();
 		const waitedAt = this.#check.waitsAt;
 		const hasStopped = waitedAt !== undefined && this.#timeAt(now) >= waitedAt;
-		this.#check.press(pitch, this.#timeAt(now - this.#engine.latency() - secondsAgo), this.#playback.speed);
+		const played = this.#timeAt(now - this.#engine.latency() - secondsAgo);
+		// Where the song has stopped, the note is due, however late the sound reaches the ear.
+		this.#check.press(pitch, hasStopped ? waitedAt : played, this.#playback.speed);
 		if (hasStopped && this.#check.waitsAt !== waitedAt) this.#anchor = { clock: now, time: waitedAt };
 		this.#showCheck();
 		this.#wake?.();
@@ -328,7 +330,7 @@ export class SongPlayer {
 				if (at >= now + LOOKAHEAD || (waitsAt !== undefined && cueTime >= waitsAt - SAME_SECONDS)) break;
 				cues[next++].sound(at, bus);
 			}
-			if (!passage.loops && waitsAt === undefined && now >= clockOf(passage.end) + TAIL) {
+			if (!passage.loops && waitsAt === undefined && now >= clockOf(passage.end) + TAIL + engine.latency()) {
 				this.#check?.finish();
 				this.#showCheck();
 				this.#halt();
