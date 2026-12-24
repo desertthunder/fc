@@ -1,5 +1,11 @@
 # @fc/lsdj
 
+## 0.2.3
+
+### Patch Changes
+
+- dbe20c2: Put the footer's three sentences on their own lines, and link LSDj to its page.
+
 ## 0.2.2
 
 ### Patch Changes
