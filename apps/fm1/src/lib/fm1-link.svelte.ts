@@ -22,6 +22,7 @@ export type Fm1LinkOptions = {
 };
 
 type PressListener = (pitch: number, secondsAgo: number) => void;
+export type NoteListener = (note: NoteEvent) => void;
 
 /** The link to the FM-1 over Web MIDI: which device it is, the notes its keys send, and what is played. */
 export class Fm1Link {
@@ -36,6 +37,7 @@ export class Fm1Link {
 	/** The last note, to leave out its copy when the FM-1 shows up as two ports with one name. */
 	#last: NoteEvent | undefined;
 	#listeners: readonly PressListener[] = [];
+	#noteListeners: readonly NoteListener[] = [];
 
 	/** The devices that are plugged in. */
 	readonly #devices = $derived(
@@ -130,6 +132,17 @@ export class Fm1Link {
 		};
 	}
 
+	/**
+	 * Calls `listener` for each key pressed or let go on the FM-1, but not during Set up keys. A note comes twice when the
+	 * FM-1 shows up as two ports with one name. Returns how to stop.
+	 */
+	listenToNotes(listener: NoteListener): () => void {
+		this.#noteListeners = [...this.#noteListeners, listener];
+		return () => {
+			this.#noteListeners = this.#noteListeners.filter((each) => each !== listener);
+		};
+	}
+
 	/** Says that the player should be pressing keys now. If no note comes, `isSilent` turns on. Returns how to stop. */
 	expectNotes(): () => void {
 		const timer = setTimeout(() => (this.#isSilent = true), SILENT_AFTER);
@@ -173,6 +186,7 @@ export class Fm1Link {
 
 	#hear(note: NoteEvent): void {
 		const { type, midi, time, device = '' } = note;
+		if (device === this.device && !this.#isSettingUp) for (const listener of this.#noteListeners) listener(note);
 		if (type !== 'on') return;
 		const last = this.#last;
 		this.#last = note;

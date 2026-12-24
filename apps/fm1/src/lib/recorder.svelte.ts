@@ -1,6 +1,9 @@
 import { type AudioDevice, type AudioInput, type AudioInputStatus, createAudioInput } from '@fc/input';
+import type { NoteListener } from './fm1-link.svelte';
+import { NoteTaker } from './note-taker';
 import type { LevelMessage, RecorderMessage } from './recorder-worklet';
 import workletUrl from './recorder-worklet.ts?worker&url';
+import { SoundClock } from './sound-clock';
 import type { TakeLibrary } from './take-library.svelte';
 
 const STORAGE_KEY = 'fm1-input';
@@ -71,6 +74,8 @@ export class Recorder {
 	#node: AudioWorkletNode | undefined;
 	#source: AudioNode | null = null;
 	#take: Promise<void> | undefined;
+	#clock = new SoundClock(1);
+	#notes: NoteTaker | undefined;
 	#isClosed = false;
 
 	constructor(library: Pick<TakeLibrary, 'record' | 'finish'>, input: typeof createAudioInput = createAudioInput) {
@@ -151,7 +156,8 @@ export class Recorder {
 		if (context?.state !== 'closed') await context?.resume().catch(() => {});
 	}
 
-	async start(): Promise<void> {
+	/** Records until `stop`. `listen` calls its listener for each note to keep with the take, and returns how to stop. */
+	async start(listen?: (listener: NoteListener) => () => void): Promise<void> {
 		await Promise.race([this.resume(), sleep(RESUME_WAIT)]);
 		const node = this.#node;
 		if (!node || this.#isClosed || this.#isRecording || this.#isEnding) return;
@@ -164,16 +170,23 @@ export class Recorder {
 		this.#recent = [];
 		this.#sampleRate = node.context.sampleRate;
 		this.#isRecording = true;
+		const notes = new NoteTaker(this.#clock);
+		this.#notes = notes;
+		const stopListening = listen?.((note) => notes.hear(note));
 		// The first sounds wait in the channel until the file is open.
 		node.port.postMessage({ sound: port2 } satisfies RecorderMessage, [port2]);
-		this.#take = this.#library.record(this.#sampleRate, port1).then(() => {
-			// The library ends a take itself when there is no more room.
-			node.port.postMessage('stop' satisfies RecorderMessage);
-			this.#isRecording = this.#isEnding = false;
-			const fm1 = pickInput(this.#status.devices, undefined);
-			if (this.#isFm1Waiting && fm1 && !this.#isClosed) void this.#input.open(fm1);
-			this.#isFm1Waiting = false;
-		});
+		this.#take = this.#library
+			.record(this.#sampleRate, port1, (seconds) => notes.finish(seconds))
+			.then(() => {
+				stopListening?.();
+				this.#notes = undefined;
+				// The library ends a take itself when there is no more room.
+				node.port.postMessage('stop' satisfies RecorderMessage);
+				this.#isRecording = this.#isEnding = false;
+				const fm1 = pickInput(this.#status.devices, undefined);
+				if (this.#isFm1Waiting && fm1 && !this.#isClosed) void this.#input.open(fm1);
+				this.#isFm1Waiting = false;
+			});
 		await this.#take;
 	}
 
@@ -242,6 +255,7 @@ export class Recorder {
 		}
 		if (source !== this.#source) return;
 		const node = new AudioWorkletNode(context, 'recorder');
+		this.#clock = new SoundClock(context.sampleRate);
 		node.port.onmessage = ({ data }: MessageEvent<LevelMessage>) => {
 			if (source === this.#source) this.#measure(data);
 		};
@@ -253,7 +267,10 @@ export class Recorder {
 		this.#isRunning = context.state === 'running';
 	}
 
-	#measure({ peak, frames, isRecorded }: LevelMessage): void {
+	#measure({ peak, frames, endFrame, endedAt, isRecorded }: LevelMessage): void {
+		this.#clock.hear(endFrame, endedAt);
+		// The last stretch of a take comes after Stop.
+		if (isRecorded) this.#notes?.follow(endFrame - frames);
 		this.#level = Math.max(peak, this.#level * LEVEL_FALL);
 		if (peak >= SILENCE) {
 			this.#hasHeard = true;

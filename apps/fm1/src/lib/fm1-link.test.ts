@@ -39,6 +39,8 @@ function createBrowser(...names: string[]) {
 		/** `ago` is in milliseconds. */
 		press: (name: string, pitch: number, ago = 0) =>
 			inputs.get(name)?.onmidimessage?.({ data: [0x90, pitch, 100], timeStamp: performance.now() - ago }),
+		letGo: (name: string, pitch: number) =>
+			inputs.get(name)?.onmidimessage?.({ data: [0x80, pitch, 0], timeStamp: performance.now() }),
 		async link() {
 			const link = new Fm1Link();
 			link.start({ navigator, storage });
@@ -91,6 +93,21 @@ describe('Link the FM-1', () => {
 		stop();
 		browser.press('FM-1', 64);
 		expect(heard).toHaveBeenCalledOnce();
+	});
+
+	it('passes on each key pressed and let go, for a recording', async () => {
+		const browser = createBrowser('Launchkey Mini', 'FM-1');
+		const link = await browser.link();
+		const heard = vi.fn();
+		const stop = link.listenToNotes(heard);
+		browser.press('Launchkey Mini', 60);
+		browser.press('FM-1', 62);
+		browser.letGo('FM-1', 62);
+		expect(heard.mock.calls).toMatchObject([[{ type: 'on', midi: 62, velocity: 100 }], [{ type: 'off', midi: 62 }]]);
+		stop();
+		browser.press('FM-1', 64);
+		link.openSetup();
+		expect(heard).toHaveBeenCalledTimes(2);
 	});
 
 	it('takes a note that arrives twice as one press', async () => {

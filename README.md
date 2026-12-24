@@ -16,7 +16,7 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 | `packages/ui`        | Shared Svelte components and design tokens                                                 |
 | `packages/audio`     | Web Audio clock, metronome click, voices, effects and pitch                                |
 | `packages/input`     | Notes from MIDI and computer keyboards, and audio input                                    |
-| `packages/midi-file` | Reads MIDI files, with the bar and time of each beat                                       |
+| `packages/midi-file` | Reads and writes MIDI files, with the bar and time of each beat                            |
 | `packages/drills`    | Builds practice drills and grades takes                                                    |
 | `packages/stepwise`  | The Stepwise grid, screen and players                                                      |
 | `packages/tonnetz`   | The Tonnetz screen, chord path and players                                                 |

@@ -40,17 +40,17 @@ const setup = (requestMIDIAccess?: () => Promise<MIDIAccess>) => {
 
 describe('parseMidiMessage', () => {
 	it('reads note on and note off', () => {
-		expect(parseMidiMessage([0x90, 60, 100])).toEqual({ type: 'on', midi: 60, velocity: 100 });
-		expect(parseMidiMessage([0x80, 60, 0])).toEqual({ type: 'off', midi: 60 });
+		expect(parseMidiMessage([0x90, 60, 100])).toEqual({ type: 'on', midi: 60, channel: 0, velocity: 100 });
+		expect(parseMidiMessage([0x80, 60, 0])).toEqual({ type: 'off', midi: 60, channel: 0 });
 	});
 
 	it('treats note on with velocity 0 as note off', () => {
-		expect(parseMidiMessage([0x90, 64, 0])).toEqual({ type: 'off', midi: 64 });
+		expect(parseMidiMessage([0x90, 64, 0])).toEqual({ type: 'off', midi: 64, channel: 0 });
 	});
 
-	it('accepts notes on any channel', () => {
-		expect(parseMidiMessage([0x93, 72, 80])).toEqual({ type: 'on', midi: 72, velocity: 80 });
-		expect(parseMidiMessage([0x8f, 72, 0])).toEqual({ type: 'off', midi: 72 });
+	it('reads notes on any channel', () => {
+		expect(parseMidiMessage([0x93, 72, 80])).toEqual({ type: 'on', midi: 72, channel: 3, velocity: 80 });
+		expect(parseMidiMessage([0x8f, 72, 0])).toEqual({ type: 'off', midi: 72, channel: 15 });
 	});
 
 	it('ignores everything that is not a note', () => {
@@ -99,8 +99,8 @@ describe('createMidiInput', () => {
 		fake.send('Launchkey 49', [0x80, 60, 0], 5200);
 		fake.send('Launchkey 49', [0xb0, 1, 64], 5300);
 		expect(notes).toEqual([
-			{ type: 'on', midi: 60, velocity: 90, time: 5000, source: 'midi', device: 'Launchkey 49' },
-			{ type: 'off', midi: 60, time: 5200, source: 'midi', device: 'Launchkey 49' }
+			{ type: 'on', midi: 60, channel: 0, velocity: 90, time: 5000, source: 'midi', device: 'Launchkey 49' },
+			{ type: 'off', midi: 60, channel: 0, time: 5200, source: 'midi', device: 'Launchkey 49' }
 		]);
 	});
 

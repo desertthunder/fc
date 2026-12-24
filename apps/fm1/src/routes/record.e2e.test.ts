@@ -2,6 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { readMidiFile, secondsAt } from '@fc/midi-file';
 import { type Browser, type BrowserContext, chromium, type Page } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
@@ -48,8 +49,18 @@ afterAll(async () => {
 const allowed = (options: Parameters<Browser['newContext']>[0] = {}) =>
 	browser.newContext({ permissions: ['microphone'], ...options });
 
-const openRecord = async (context: BrowserContext): Promise<Page> => {
+type FakePort = { name: string; state: string; onmidimessage?: (event: object) => void };
+
+/** Opens the Record tab. `midi` is the name of the MIDI device that is plugged in, or `null` for a browser with no MIDI. */
+const openRecord = async (context: BrowserContext, midi?: string | null): Promise<Page> => {
 	const page = await context.newPage();
+	if (midi !== undefined)
+		await page.addInitScript((name) => {
+			const port = { name, state: 'connected' };
+			Object.assign(window, { fakeFm1: port });
+			const value = name === null ? undefined : () => Promise.resolve({ inputs: new Map([['1', port]]) });
+			Object.defineProperty(Navigator.prototype, 'requestMIDIAccess', { value });
+		}, midi);
 	await page.addInitScript(() => {
 		const opened: MediaStreamTrack[] = [];
 		Object.assign(window, { opened });
@@ -77,6 +88,14 @@ const recordFor = async (page: Page, length: string) => {
 	await page.getByRole('timer').getByText(length).waitFor();
 	await button(page, 'Stop').click();
 };
+/** Sends MIDI messages from the device, each `at` milliseconds from now. */
+const sendMidi = (page: Page, ...messages: { data: number[]; at: number }[]) =>
+	page.evaluate((sent) => {
+		const { fakeFm1 } = window as unknown as { fakeFm1: FakePort };
+		const now = performance.now();
+		for (const { data, at } of sent) fakeFm1.onmidimessage?.({ data, timeStamp: now + at });
+	}, messages);
+const notesToggle = (page: Page) => page.getByRole('switch', { name: 'Also record the notes I play' });
 /** The size of the take that is being recorded, in bytes. */
 const sizeInStorage = (page: Page) =>
 	page.evaluate(async () => {
@@ -115,6 +134,78 @@ it('records a tone, and saves it as a WAV file with its length and level', async
 		const rising = samples.filter((sample, at) => at > 0 && samples[at - 1] < 0 && sample >= 0).length;
 		expect(rising / seconds / TONE).toBeCloseTo(1, 1);
 	}
+	await context.close();
+});
+
+it('records the notes of a linked FM-1, and saves them as a MIDI file', async () => {
+	const context = await allowed();
+	const page = await openRecord(context, 'FM-1');
+	expect(await notesToggle(page).isChecked()).toBe(false);
+	await button(page, 'Link the FM-1').click();
+	await expect.poll(() => notesToggle(page).isChecked()).toBe(true);
+
+	await button(page, 'Record').click();
+	await page.getByRole('timer').getByText('0:01').waitFor();
+	await sendMidi(page, { data: [0x90, 60, 100], at: -400 }, { data: [0x80, 60, 0], at: -150 });
+	// This one is still held at the end.
+	await sendMidi(page, { data: [0x92, 67, 40], at: 0 });
+	await page.getByRole('timer').getByText('0:02').waitFor();
+	await button(page, 'Stop').click();
+	await takes(page).getByText('2 notes').waitFor();
+	await page.reload();
+	await takes(page).getByText('2 notes').waitFor();
+
+	const save = async (name: string) => {
+		const saving = page.waitForEvent('download');
+		await button(page, name).click();
+		const download = await saving;
+		return { name: download.suggestedFilename(), bytes: await readFile(await download.path()) };
+	};
+	const { sampleRate, dataBytes } = readWavHeader((await save('Save WAV')).bytes);
+	const midi = await save('Save MIDI');
+	expect(midi.name).toBe('Take 1.mid');
+	const file = readMidiFile(midi.bytes, midi.name);
+	if (!file.ok) throw new Error(file.refusal.title);
+	const [first, held] = file.song.tracks.flatMap(({ notes }) =>
+		notes.map(({ pitch, channel, start, length }) => ({
+			pitch,
+			channel,
+			start: secondsAt(file.song, start),
+			end: secondsAt(file.song, start + length)
+		}))
+	);
+	expect(first).toMatchObject({ pitch: 60, channel: 0 });
+	expect(first.end - first.start).toBeCloseTo(0.25, 2);
+	expect(first.start).toBeGreaterThan(0.5);
+	expect(held).toMatchObject({ pitch: 67, channel: 2 });
+	expect(held.start - first.start).toBeCloseTo(0.4, 1);
+	expect(held.end).toBeCloseTo(dataBytes / 4 / sampleRate, 2);
+	await context.close();
+});
+
+it('keeps no notes when that is switched off', async () => {
+	const context = await allowed();
+	const page = await openRecord(context, 'FM-1');
+	await button(page, 'Link the FM-1').click();
+	await notesToggle(page).uncheck({ force: true });
+	await button(page, 'Record').click();
+	await sendMidi(page, { data: [0x90, 60, 100], at: 0 });
+	await page.getByRole('timer').getByText('0:01').waitFor();
+	await button(page, 'Stop').click();
+	await takes(page).getByText('no notes').waitFor();
+	expect(await button(page, 'Save MIDI').count()).toBe(0);
+	await context.close();
+});
+
+it('records with no notes in a browser with no MIDI, and says why', async () => {
+	const context = await allowed();
+	const page = await openRecord(context, null);
+	await page.getByText('This browser has no MIDI.').waitFor();
+	expect(await notesToggle(page).isDisabled()).toBe(true);
+	expect(await notesToggle(page).isChecked()).toBe(false);
+	await recordFor(page, '0:01');
+	await takes(page).getByText('no notes').waitFor();
+	expect(await button(page, 'Save MIDI').count()).toBe(0);
 	await context.close();
 });
 

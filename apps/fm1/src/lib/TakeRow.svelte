@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Dialog, TextField } from '@fc/ui';
 	import type { Take } from './take-files';
-	import { writeLength, writeWhen } from './take-text';
+	import { writeLength, writeNoteCount, writeWhen } from './take-text';
 	import Waveform from './Waveform.svelte';
 
 	type Props = {
@@ -10,12 +10,13 @@
 		isRecording: boolean;
 		onplay: () => void;
 		onstop: () => void;
-		onsave: () => void;
+		onsavewav: () => void;
+		onsavemidi: () => void;
 		onrename: (name: string) => void;
 		onremove: () => void;
 	};
 
-	let { take, isPlaying, isRecording, onplay, onstop, onsave, onrename, onremove }: Props = $props();
+	let { take, isPlaying, isRecording, onplay, onstop, onsavewav, onsavemidi, onrename, onremove }: Props = $props();
 
 	const id = $props.id();
 	/** Says which take a button is for, since every row has the same ones. */
@@ -50,11 +51,14 @@
 	</div>
 	<div class="words">
 		<span class="name" id="{id}-name">{take.name}</span>
-		<span class="facts">{writeLength(take.seconds)} · {writeWhen(take.startedAt)}</span>
+		<span class="facts">
+			{writeLength(take.seconds)} · {writeWhen(take.startedAt)} · {writeNoteCount(take.notes.length)}
+		</span>
 	</div>
 	<div class="wave"><Waveform peaks={take.peaks} /></div>
 	<div class="actions">
-		<Button {...about} onclick={onsave}>Save WAV</Button>
+		<Button {...about} onclick={onsavewav}>Save WAV</Button>
+		{#if take.notes.length > 0}<Button {...about} onclick={onsavemidi}>Save MIDI</Button>{/if}
 		<Dialog
 			title="Rename {take.name}"
 			bind:open={

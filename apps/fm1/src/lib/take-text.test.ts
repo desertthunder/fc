@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { nextTakeName, wavFileName, writeLength, writeSize, writeWhen } from './take-text';
+import { nextTakeName, takeFileName, writeLength, writeNoteCount, writeSize, writeWhen } from './take-text';
 
 it('numbers a new take after the highest number in use', () => {
 	expect(nextTakeName([])).toBe('Take 1');
@@ -23,8 +23,12 @@ it('writes sizes', () => {
 	expect([44, 2_540_000, 41_200_000, 1_250_000_000].map(writeSize)).toEqual(['0.1 MB', '2.5 MB', '41 MB', '1.3 GB']);
 });
 
+it('writes how many notes a take has', () => {
+	expect([0, 1, 214].map(writeNoteCount)).toEqual(['no notes', '1 note', '214 notes']);
+});
+
 it('makes a file name any system takes', () => {
-	expect(wavFileName('Pad idea in F')).toBe('Pad idea in F.wav');
-	expect(wavFileName('verse/chorus: 2?')).toBe('verse-chorus- 2-.wav');
-	expect(wavFileName('..')).toBe('Take.wav');
+	expect(takeFileName('Pad idea in F', 'wav')).toBe('Pad idea in F.wav');
+	expect(takeFileName('verse/chorus: 2?', 'mid')).toBe('verse-chorus- 2-.mid');
+	expect(takeFileName('..', 'wav')).toBe('Take.wav');
 });

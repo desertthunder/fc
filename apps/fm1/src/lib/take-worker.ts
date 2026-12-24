@@ -1,5 +1,7 @@
 /** Keeps the takes in the browser's file storage. Only a worker can write a file there in place, in every browser. */
+import type { PlayedNote } from '@fc/midi-file';
 import {
+	addNotes,
 	type CutShort,
 	listTakes,
 	type NewTake,
@@ -27,6 +29,8 @@ export type TakeRequests = {
 	record: { ask: { take: NewTake; sampleRate: number; sound: MessagePort }; answer: Recorded };
 	/** Ends the take after the sound that has come, for when the worklet cannot. */
 	finish: { ask: undefined; answer: void };
+	/** Keeps the notes of a take that ended. */
+	addNotes: { ask: { id: string; notes: readonly PlayedNote[] }; answer: void };
 	rename: { ask: { id: string; name: string }; answer: void };
 	remove: { ask: { id: string }; answer: void };
 };
@@ -85,6 +89,8 @@ async function answer(request: Request): Promise<unknown> {
 		case 'finish':
 			isFinishAsked = true;
 			return endSoon?.();
+		case 'addNotes':
+			return addNotes(await openFolder(), request.ask.id, request.ask.notes);
 		case 'rename':
 			return renameTake(await openFolder(), request.ask.id, request.ask.name);
 		case 'remove':
