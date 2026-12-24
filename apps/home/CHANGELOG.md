@@ -1,5 +1,16 @@
 # @fc/home
 
+## 0.9.0
+
+### Minor Changes
+
+- 6f03159: Link to the FM-1 site.
+
+### Patch Changes
+
+- Updated dependencies [6f03159]
+  - @fc/ui@0.13.0
+
 ## 0.8.0
 
 ### Minor Changes

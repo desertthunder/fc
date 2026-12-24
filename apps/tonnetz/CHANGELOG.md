@@ -1,5 +1,13 @@
 # @fc/tonnetz-site
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [6f03159]
+  - @fc/ui@0.13.0
+  - @fc/tonnetz@0.1.10
+
 ## 0.2.0
 
 ### Minor Changes
