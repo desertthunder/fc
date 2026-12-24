@@ -201,3 +201,31 @@ it.each([320, 390])('stacks the panels with nothing cut off at a width of %i', a
 	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	await page.close();
 });
+
+const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
+
+it('plays a bar and the whole song, and stops when the step or the fit changes', async () => {
+	const page = await openPage(1280);
+	expect(await button(page, 'Play bar 1').count()).toBe(0);
+	await goToStep(page, 'Phrase 00: PU1, bar 1');
+
+	// A bar ends by itself.
+	await button(page, 'Play bar 1').click();
+	await button(page, 'Stop').waitFor();
+	await button(page, 'Play bar 1').waitFor({ timeout: 6000 });
+
+	const changes: (() => Promise<unknown>)[] = [
+		() => button(page, 'Stop').click(),
+		() => button(page, 'Skip').click(),
+		() => pick(page, 'Drums, 160 notes', 'Not played')
+	];
+	for (const change of changes) {
+		await button(page, 'Play the song').click();
+		await button(page, 'Stop').waitFor();
+		await change();
+		await button(page, 'Play the song').waitFor();
+		expect(await button(page, 'Stop').count()).toBe(0);
+	}
+	expect(await page.getByRole('alert').count()).toBe(0);
+	await page.close();
+});

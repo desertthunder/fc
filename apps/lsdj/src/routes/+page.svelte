@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { createAudioEngine } from '@fc/audio';
 	import { Button, Notice, Select } from '@fc/ui';
 	import AboutCard from '#lib/components/AboutCard.svelte';
 	import ChannelsCard from '#lib/components/ChannelsCard.svelte';
@@ -10,6 +11,7 @@
 	import { fitWarnings } from '#lib/describe-fit.js';
 	import { EXAMPLE_SONG } from '#lib/example-song.js';
 	import { readMidiFile, type Refusal } from '#lib/midi-file.js';
+	import { SongPlayer } from '#lib/song-player.svelte.js';
 	import { SongSteps } from '#lib/song-steps.svelte.js';
 
 	const tagline = 'MIDI to LSDj sequencing';
@@ -24,6 +26,16 @@
 
 	const song = $derived(songs[open]);
 	const choices = $derived(songs.map(({ name }, index) => ({ value: String(index), label: name })));
+
+	const engine = createAudioEngine();
+	const player = new SongPlayer(engine);
+
+	// Playback is of the open step and the fitted song, so it stops when either changes.
+	$effect(() => {
+		void [song?.index, song?.fitted];
+		return () => player.stop();
+	});
+	$effect(() => () => engine.dispose());
 
 	const openSong = (index: number) => {
 		open = index;
@@ -85,6 +97,11 @@
 		{#each fitWarnings(song.fitted.counts) as { title, detail } (title)}
 			<Notice tone="warning" {title}>{detail}</Notice>
 		{/each}
+		{#if player.hasFailed}
+			<Notice tone="error" title="No sound could start">
+				Check that this browser can play sound, then press Play again.
+			</Notice>
+		{/if}
 		<div class="work">
 			<div class="handheld">
 				<Handheld
@@ -93,7 +110,7 @@
 					channel={song.step.channel}
 					press={song.step.press} />
 			</div>
-			<StepView {song} bind:this={stepView} />
+			<StepView {song} {player} bind:this={stepView} />
 		</div>
 		<div class="cards">
 			<ChannelsCard {song} />
@@ -101,7 +118,7 @@
 			<RoomCard fitted={song.fitted} />
 		</div>
 		<div class="cards wide">
-			<SongTable fitted={song.fitted} onopen={(id: string) => stepView?.openStep(id)} />
+			<SongTable fitted={song.fitted} {player} onopen={(id: string) => stepView?.openStep(id)} />
 			<AboutCard />
 		</div>
 	{/if}

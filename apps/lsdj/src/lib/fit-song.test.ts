@@ -2,24 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { EXAMPLE_SONG } from './example-song';
 import { fitSong } from './fit-song';
 import type { Channel, LsdjSong } from './lsdj-song';
-import type { Meter, Note, Song, Tempo } from './song';
-
-const note = (pitch: number, start: number, length = 1): Note => ({ pitch, start, length, channel: 0 });
-const drum = (pitch: number, start: number): Note => ({ pitch, start, length: 0.25, channel: 9 });
-
-const songOf = (
-	parts: readonly (readonly Note[])[],
-	{
-		tempos = [{ beat: 0, bpm: 120 }],
-		meters = [{ beat: 0, numerator: 4, denominator: 4 }]
-	}: { tempos?: Tempo[]; meters?: Meter[] } = {}
-): Song => ({
-	name: 'test.mid',
-	tracks: parts.map((notes, index) => ({ name: `Track ${index + 1}`, channel: notes[0]?.channel ?? 0, notes })),
-	tempos,
-	meters,
-	ticksPerBeat: 96
-});
+import type { Note } from './song';
+import { drum, note, songOf } from './testing/songs';
 
 /** The filled rows of a phrase, each as its row in hex, note and command. */
 const show = (fit: LsdjSong, phrase = 0): string[] =>

@@ -10,6 +10,7 @@
 			The snare settings and the hi-hat note come from the LSDj manual. The hi-hat's ENV. and the kick, tom and open hat
 			settings are starting points to tune by ear.
 		</li>
+		<li>Play is for checking the notes. It does not sound like a Game Boy.</li>
 		<li>Save often in LSDj, with LOAD/SAVE SONG in the Project screen.</li>
 	</ul>
 </Card>

@@ -146,7 +146,7 @@ export const fitSong = (song: Song, settings: Partial<FitSettings> = {}): LsdjSo
 	const commandsLeftOut = writeTempos(channels, tempo.changes) + sum(written.map(writeNoteEnds));
 
 	const rows = new Map([...channels].map(([channel, each]) => [channel, each.rows]));
-	const { phrases, chains, songRows, songRowBars } = arrangePhrases(rows, bars, firstBar, phrasesPerChain);
+	const { phrases, chains, songRows, songRowBars, phraseBars } = arrangePhrases(rows, bars, firstBar, phrasesPerChain);
 	const notesFitted = sum(written.map(({ counts }) => counts.notesFitted));
 	return {
 		trackChannels,
@@ -159,6 +159,7 @@ export const fitSong = (song: Song, settings: Partial<FitSettings> = {}): LsdjSo
 		chains,
 		songRows,
 		songRowBars,
+		phraseBars,
 		instruments,
 		counts: {
 			phrases: { count: phrases.length, limit: PHRASE_LIMIT },

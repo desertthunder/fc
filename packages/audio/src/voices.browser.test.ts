@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DRUM_LENGTH, padLength, playClap, playHat, playKick, playPad, type VoiceHit } from './voices';
+import { DRUM_LENGTH, padLength, playClap, playHat, playKick, playNoise, playPad, type VoiceHit } from './voices';
 
 const RATE = 44_100;
 const START = 0.05;
@@ -39,6 +39,17 @@ describe.each(drums)('the %s', (name, play) => {
 		const full = await render(DRUM_LENGTH[name], (output) => play(output, { time: START, level: 1 }));
 		const half = await render(DRUM_LENGTH[name], (output) => play(output, { time: START, level: 0.5 }));
 		expect(half.peak).toBeCloseTo(full.peak / 2, 2);
+	});
+});
+
+describe('a noise hit', () => {
+	it('sounds at its time and is silent after its length', async () => {
+		const sound = await render(0.2, (output) =>
+			playNoise(output, { time: START, length: 0.2, filter: 'lowpass', frequency: 400, gain: 1 })
+		);
+		expect(sound.before).toBe(0);
+		expect(sound.rms).toBeGreaterThan(0.01);
+		expect(sound.after).toBe(0);
 	});
 });
 

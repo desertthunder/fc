@@ -6,7 +6,8 @@
 	"description": "Web Audio clock maths, metronome click and tones",
 	"license": "AGPL-3.0-only",
 	"exports": {
-		".": "./src/index.ts"
+		".": "./src/index.ts",
+		"./fake-context": "./src/fake-context.ts"
 	},
 	"scripts": {
 		"check": "tsc --noEmit",

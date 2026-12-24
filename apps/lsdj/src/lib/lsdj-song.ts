@@ -40,9 +40,13 @@ export type Chain = { readonly phrases: readonly number[]; readonly channel: Cha
 /** The chain number of each channel in use. */
 export type SongRow = Readonly<Partial<Record<Channel, number>>>;
 
+/** The drums that have an instrument on the noise channel. */
+export type DrumName = 'KICK' | 'SNARE' | 'OPEN' | 'TOM' | 'HAT';
+export type InstrumentName = 'LEAD' | 'HARM' | 'BASS' | DrumName;
+
 export type Instrument = {
 	readonly channel: Channel;
-	readonly name: string;
+	readonly name: InstrumentName;
 	/** The fields to change on the Instrument screen, with the values to give them. */
 	readonly fields: readonly { readonly label: string; readonly value: string }[];
 	/** Where the values come from, or what to know when entering them. */
@@ -88,6 +92,8 @@ export type LsdjSong = {
 	readonly songRows: readonly SongRow[];
 	/** The bars each song row plays, in the order of `songRows`. A bar longer than a phrase can cover several rows. */
 	readonly songRowBars: readonly BarRange[];
+	/** The bar each phrase plays in, in the order the song plays them. A bar longer than a phrase is in here once for each. */
+	readonly phraseBars: readonly number[];
 	readonly instruments: readonly Instrument[];
 	readonly counts: FitCounts;
 };

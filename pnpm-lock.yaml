@@ -78,6 +78,9 @@ importers:
 
   apps/lsdj:
     dependencies:
+      '@fc/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
       '@fc/ui':
         specifier: workspace:*
         version: link:../../packages/ui
