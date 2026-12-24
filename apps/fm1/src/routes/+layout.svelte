@@ -18,13 +18,12 @@
 
 	const TOOLS = [
 		{ name: 'Play along', route: '/' },
-		{ name: 'Record', route: '/record' },
-		{ name: 'Screen', route: '/screen' }
+		{ name: 'Record', route: '/record' }
 	] as const;
 
 	onMount(() => fm1.start());
 
-	const description = 'Tools for the M-VAVE FM-1: Play along, Record and Screen.';
+	const description = 'Tools for the M-VAVE FM-1: Play along and Record.';
 </script>
 
 <svelte:head>
