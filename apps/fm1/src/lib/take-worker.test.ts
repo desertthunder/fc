@@ -29,7 +29,7 @@ afterEach(() => sound.port2.close());
 const record = () => {
 	sound = new MessageChannel();
 	const take = { id: '1', name: 'Take 1', startedAt: 1000 };
-	const ask = { take, sampleRate: RATE, sound: sound.port1 as unknown as MessagePort };
+	const ask = { take, sampleRate: RATE, sound: sound.port1 };
 	worker.onmessage?.({ data: { number: 1, kind: 'record', ask } });
 };
 /** Half a second of sound. */
