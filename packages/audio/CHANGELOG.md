@@ -1,5 +1,11 @@
 # @fc/audio
 
+## 0.7.0
+
+### Minor Changes
+
+- 64386be: Play a bar or the whole fitted song to check its notes. `@fc/audio` gets `playNoise`, a hit of filtered noise.
+
 ## 0.6.0
 
 ### Minor Changes
