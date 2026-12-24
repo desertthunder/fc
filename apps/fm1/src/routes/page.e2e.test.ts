@@ -27,6 +27,7 @@ it.each([320, 390, 1280])('opens each tool from its tab and fits a width of %i',
 
 	for (const [name, path] of [
 		['Record', '/record'],
+		['Screen', '/screen'],
 		['Play along', '/']
 	]) {
 		await tools.getByRole('link', { name }).click();

@@ -9,7 +9,7 @@ const SILENT_AFTER = 8000;
 const COPY_WITHIN = 10;
 
 /** Names FM-1 firmware uses over USB. Set up keys makes any other name known. */
-const FM1_NAME = /fm-?1|backline/i;
+const FM1_NAME = /fm-?1|backline|felucca|sloop|melodee|optimist|loom-?8/i;
 /** Ports a computer makes itself, with nothing plugged in. */
 const VIRTUAL_PORT = /^(iac driver|midi through)/i;
 
