@@ -22,10 +22,12 @@
 		practice: { icon: 'i-bi-music-note-beamed', color: RINGS[5].color },
 		stepwise: { icon: 'i-bi-grid-3x3-gap', color: RINGS[0].color },
 		tonnetz: { icon: 'i-bi-triangle', color: RINGS[3].color },
-		lsdj: { icon: 'i-bi-controller', color: RINGS[1].color }
+		lsdj: { icon: 'i-bi-controller', color: RINGS[1].color },
+		fm1: { icon: 'i-bi-keyboard', color: RINGS[2].color }
 	};
 
 	const id = $props.id();
+	const sites = $derived(SITES.filter((site) => site.id === current || !site.isUnreleased));
 	const here = $derived(SITES.find((site) => site.id === current) ?? SITES[0]);
 
 	let open = $state(false);
@@ -85,7 +87,7 @@
 		<span class="caret i-bi-chevron-down" aria-hidden="true"></span>
 	</button>
 	<ul id="{id}-sites" class:open>
-		{#each SITES as site (site.id)}
+		{#each sites as site (site.id)}
 			{@const isHere = site.id === current}
 			<li>
 				<a
