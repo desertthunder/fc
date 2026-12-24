@@ -15,5 +15,8 @@ export default defineConfig({
 			// `404.html` is sent for addresses at any depth, so its scripts and styles must not be relative to it.
 			paths: { relative: false }
 		})
-	]
+	],
+	// In dev, the Svelte plugin makes Node load what `@fc/ui` depends on, and Node can't resolve the imports in these
+	// packages, which have no file extension.
+	ssr: { noExternal: [/^@fc\//] }
 });
