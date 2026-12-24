@@ -4,7 +4,7 @@ import { createSysexReader } from './sysex';
 
 /** In milliseconds. Firmware stops sending 3 seconds after the last ask, or 6 in the format of fm1-base. */
 const ASK_EVERY = 1000;
-/** After this many asks with no answer, the firmware counts as one that does not send its screen. */
+/** After this many asks with no picture, the page says so. With no answer either, the asking ends. */
 const ASKS_UNANSWERED = 5;
 
 /** The parts of `navigator` this needs. */
@@ -27,6 +27,7 @@ export class ScreenLink {
 	#access = $state<ScreenAccess>('idle');
 	#hasPicture = $state(false);
 	#isUnanswered = $state(false);
+	#isLate = $state(false);
 	#midi: MIDIAccess | undefined;
 	/** The name of the FM-1. */
 	#device: string | undefined;
@@ -59,6 +60,11 @@ export class ScreenLink {
 	/** Whether the FM-1 was asked and did not answer. */
 	get isUnanswered(): boolean {
 		return this.#isUnanswered;
+	}
+
+	/** Whether the FM-1 answers but has sent nothing of its screen, as firmware may until it draws something new. */
+	get isBlank(): boolean {
+		return this.#isLate && !this.#hasPicture;
 	}
 
 	/** Starts at once when the browser will not ask the visitor first. */
@@ -136,6 +142,8 @@ export class ScreenLink {
 		this.#output = output;
 		this.#format = undefined;
 		this.#hasPicture = false;
+		// What another FM-1 or firmware showed is not part of the next picture.
+		this.picture.clear();
 		if (input) {
 			const read = createSysexReader((message) => this.#read(message));
 			input.onmidimessage = ({ data }) => data && read(data);
@@ -147,7 +155,7 @@ export class ScreenLink {
 		// An FM-1 with no output cannot be asked, and so counts as one that does not answer.
 		if (!this.#input || !this.#isWatched || this.#isClosed) return;
 		this.#asks = 0;
-		this.#isUnanswered = false;
+		this.#isUnanswered = this.#isLate = false;
 		this.#needsWhole = true;
 		this.#readers = SCREEN_FORMATS.map((format) => ({ format, read: format.createReader(this.picture) }));
 		this.#timer = setInterval(() => this.#ask(), ASK_EVERY);
@@ -165,6 +173,8 @@ export class ScreenLink {
 		if (this.#format) {
 			this.#send(this.#format.ask(this.#needsWhole));
 			this.#needsWhole = false;
+			if (this.#asks === ASKS_UNANSWERED) this.#isLate = true;
+			else this.#asks++;
 		} else if (this.#asks === ASKS_UNANSWERED) {
 			this.#stop();
 			this.#isUnanswered = true;
@@ -192,7 +202,8 @@ export class ScreenLink {
 			if (!news) continue;
 			if (!this.#format) {
 				this.#format = format;
-				this.#needsWhole = false;
+				// Another page or app may have asked for what came. That says nothing about the rest of the screen.
+				this.#needsWhole = this.#asks <= SCREEN_FORMATS.indexOf(format);
 			}
 			if (news.isIncomplete) this.#needsWhole = true;
 			if (news.isDrawn) {

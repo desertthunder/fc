@@ -12,6 +12,12 @@ export class ScreenPicture {
 	readonly data = new Uint8ClampedArray(SCREEN_SIZE * SCREEN_SIZE * 4);
 
 	constructor() {
+		this.clear();
+	}
+
+	/** Makes it black. */
+	clear(): void {
+		this.data.fill(0);
 		for (let at = 3; at < this.data.length; at += 4) this.data[at] = 255;
 	}
 

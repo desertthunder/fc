@@ -53,6 +53,8 @@
 			Install firmware that does, such as Backline 0.2.
 			{#snippet actions()}<Button onclick={() => act(() => screen.retry())}>Try again</Button>{/snippet}
 		</Notice>
+	{:else if screen.isBlank}
+		<Notice title="No picture yet">The FM-1 answers, but has not sent its screen. Press one of its buttons.</Notice>
 	{/if}
 </div>
 

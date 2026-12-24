@@ -46,6 +46,9 @@ function createBrowser(outputName = 'FM-1') {
 	return {
 		navigator,
 		requestMIDIAccess,
+		output,
+		/** Tells the page that some port changed. */
+		change: () => midi.onstatechange?.(),
 		strangers,
 		allow: () => (permission = 'granted'),
 		/** What was sent since the last call. */
@@ -167,8 +170,51 @@ it('waits for firmware that answers but has drawn nothing yet', async () => {
 	vi.advanceTimersByTime(10_000);
 	expect([screen.isUnanswered, screen.hasPicture]).toEqual([false, false]);
 	expect(new Set(takeSent())).toEqual(new Set(['mirror']));
+	expect(screen.isBlank).toBe(true);
 	answer(mirrorFill(PIXEL, 0, 0xffff));
-	expect(screen.hasPicture).toBe(true);
+	expect([screen.hasPicture, screen.isBlank]).toEqual([true, false]);
+	vi.advanceTimersByTime(10_000);
+	expect(screen.isBlank).toBe(false);
+	screen.close();
+});
+
+it('asks for the whole screen when it first hears what another page asked for', async () => {
+	const { screen, answer, takeSent } = await openScreen();
+	answer(mirrorFill(PIXEL, 9, 0xffff));
+	vi.advanceTimersByTime(2000);
+	expect(takeSent()).toEqual(['big whole', 'mirror whole', 'mirror']);
+	screen.close();
+});
+
+it('keeps to the format that answered, also when messages of another one come', async () => {
+	const { screen, onDraw, answer, takeSent } = await openScreen();
+	answer(ROW);
+	answer(mirrorFill(PIXEL, 9, 0xffff));
+	vi.advanceTimersByTime(1000);
+	expect([onDraw.mock.calls.length, takeSent()]).toEqual([1, ['big whole', 'big']]);
+	screen.close();
+});
+
+it('goes on when another device is plugged in', async () => {
+	const { screen, answer, change, takeSent } = await openScreen();
+	answer(ROW);
+	change();
+	vi.advanceTimersByTime(1000);
+	expect([screen.hasPicture, takeSent()]).toEqual([true, ['big whole', 'big']]);
+	screen.close();
+});
+
+it('goes on after an ask that the browser refused to send', async () => {
+	const browser = createBrowser();
+	const { send } = browser.output;
+	browser.output.send = () => {
+		throw new Error('closed');
+	};
+	const { screen, takeSent } = await openScreen(browser);
+	expect(screen.access).toBe('allowed');
+	browser.output.send = send;
+	vi.advanceTimersByTime(1000);
+	expect(takeSent()).toEqual(['mirror whole']);
 	screen.close();
 });
 
@@ -186,6 +232,7 @@ it('starts again when the FM-1 is plugged back in, maybe with other firmware', a
 	plug(false);
 	vi.advanceTimersByTime(3000);
 	expect([screen.hasPicture, takeSent()]).toEqual([false, []]);
+	expect(screen.picture.data[0]).toBe(0);
 	plug(true);
 	vi.advanceTimersByTime(1000);
 	expect(takeSent()).toEqual(['big whole', 'mirror whole']);

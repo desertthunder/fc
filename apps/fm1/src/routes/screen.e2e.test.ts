@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { bigScreenRow, mirrorFill } from '../lib/testing/screen-messages.ts';
+import { bigScreenRow, mirrorFill, mirrorMessage } from '../lib/testing/screen-messages.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -186,6 +186,13 @@ it('says when the browser has no Web MIDI', async () => {
 	});
 	await page.getByRole('alert').getByText('This browser cannot read the FM-1').waitFor();
 	expect(await button(page, 'Allow').count()).toBe(0);
+	await page.close();
+});
+
+it('says when the firmware answers but sends no picture', async () => {
+	const page = await openPage([mirrorMessage(0x50, [5, 1, 239, 239])]);
+	await button(page, 'Allow').click();
+	await page.getByRole('status').getByText('No picture yet').waitFor();
 	await page.close();
 });
 

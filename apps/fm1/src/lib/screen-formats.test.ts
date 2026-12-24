@@ -118,6 +118,7 @@ describe('The mirror of fm1-base', () => {
 		['has too many pixels', mirrorMessage(0x51, [0, 0, 4, 1, 0, 0x04])],
 		['ends inside a color', mirrorMessage(0x51, [0, 0, 4, 1, 0, 0xc3, 0xf8])],
 		['is not on the screen', mirrorFill({ ...area, x: 238 }, 0, RED)],
+		['has no width', mirrorFill({ ...area, width: 0 }, 0, RED)],
 		['has no area', mirrorMessage(0x51, [0, 0])]
 	])('calls a message damaged that %s', (_, message) => {
 		expect(read(FM1_BASE_MIRROR).take(message)).toEqual(DAMAGED);
@@ -125,6 +126,13 @@ describe('The mirror of fm1-base', () => {
 
 	it.each([
 		['an ask that comes back', [...FM1_BASE_MIRROR.ask(true)]],
+		[
+			"the answer to a firmware update's first message",
+			mirrorMessage(
+				0x11,
+				Array.from({ length: 27 }, () => 65)
+			)
+		],
 		[
 			'the state of the keys',
 			mirrorMessage(
