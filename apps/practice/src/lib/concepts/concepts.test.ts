@@ -418,7 +418,8 @@ describe('tags', () => {
 			'Melody',
 			'Form',
 			'Reading',
-			'Technique'
+			'Technique',
+			'Practicing'
 		]);
 	});
 });

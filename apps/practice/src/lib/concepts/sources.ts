@@ -10,7 +10,8 @@ const omt = (title: string, author: string | undefined, slug: string): Source =>
 
 /**
  * Open Music Theory is free to read and licensed CC BY-SA 4.0. Wikipedia is licensed CC BY-SA 4.0 and is the open
- * source for guitar technique. The other pages are free to read. The lessons restate every source in their own words.
+ * source for guitar technique. The other pages are free to read, except
+ * that some studies show only their abstract. The lessons restate every source in their own words.
  */
 export const SOURCES = {
 	sequences: omt('Diatonic Sequences in Middles', 'John Peterson', 'chapter/diatonic-sequences'),
@@ -589,5 +590,82 @@ export const SOURCES = {
 		author: 'Justin Sandercoe',
 		publisher: 'JustinGuitar',
 		url: 'https://justinguitar.com/guitar-lessons/e-shape-chords-dominant-7th-4b-003'
+	},
+	practiceBehavior: {
+		title: 'It’s Not How Much; It’s How: Characteristics of Practice Behavior and Retention of Performance Skills',
+		author: 'Robert A. Duke, Amy L. Simmons and Carla Davis Cash',
+		publisher: 'Journal of Research in Music Education, 2009',
+		url: 'https://journals.sagepub.com/doi/10.1177/0022429408328851'
+	},
+	melodicStructure: {
+		title: 'Musical Expertise and Melodic Structure in Memory for Musical Notation',
+		author: 'Andrea R. Halpern and Gordon H. Bower',
+		publisher: 'The American Journal of Psychology, 1982',
+		url: 'https://digitalcommons.bucknell.edu/fac_journ/334'
+	},
+	practicingPerfection: {
+		title: 'Practicing perfection: How concert soloists prepare for performance',
+		author: 'Roger Chaffin and Topher Logan',
+		publisher: 'Advances in Cognitive Psychology, 2006',
+		url: 'https://musiclab.uconn.edu/wp-content/uploads/sites/290/2013/10/ChaffinLogan2006.pdf'
+	},
+	centralStrategy: {
+		title: 'The Central Strategy of Music Practice: A Blow-by-Blow Account',
+		author: 'Micah F. Killion and Robert A. Duke',
+		publisher: 'Journal of Expertise, 2025',
+		url: 'https://journalofexpertise.org/articles/volume8_issue2-3/JoE_8_2-3_Killion_Duke.pdf'
+	},
+	oneHandToTwo: {
+		title: 'Restricted transfer of learning between unimanual and bimanual finger sequences',
+		author: 'Atsushi Yokoi, Wenjun Bai and Jörn Diedrichsen',
+		publisher: 'Journal of Neurophysiology, 2017',
+		url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5338615/'
+	},
+	testEnhancedLearning: {
+		title: 'Test-Enhanced Learning: Taking Memory Tests Improves Long-Term Retention',
+		author: 'Henry L. Roediger III and Jeffrey D. Karpicke',
+		publisher: 'Psychological Science, 2006',
+		url: 'https://pubmed.ncbi.nlm.nih.gov/16507066/'
+	},
+	randomOrderPractice: {
+		title: 'Memory and metacognition for piano melodies: Illusory advantages of fixed- over random-order practice',
+		publisher: 'Memory & Cognition, 2013',
+		url: 'https://pubmed.ncbi.nlm.nih.gov/23508339/'
+	},
+	interleavedClarinet: {
+		title:
+			'Optimizing Music Learning: Exploring How Blocked and Interleaved Practice Schedules Affect Advanced Performance',
+		author: 'Christine E. Carter and Jessica A. Grahn',
+		publisher: 'Frontiers in Psychology, 2016',
+		url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC4989027/'
+	},
+	distributedPractice: {
+		title: 'Distributed Practice and Procedural Memory Consolidation in Musicians’ Skill Learning',
+		author: 'Amy L. Simmons',
+		publisher: 'Journal of Research in Music Education, 2012',
+		url: 'https://journals.sagepub.com/doi/10.1177/0022429411424798'
+	},
+	overnightMemory: {
+		title: 'Memory stabilization and enhancement following music practice',
+		author: 'Sarah E. Allen',
+		publisher: 'Psychology of Music, 2013',
+		url: 'https://journals.sagepub.com/doi/abs/10.1177/0305735612463947'
+	},
+	overnightMemoryReport: {
+		title: 'Musicians who learn a new melody demonstrate enhanced skill after a night’s sleep',
+		publisher: 'SMU Research, 2013',
+		url: 'https://blog.smu.edu/research/2013/04/10/musicians-who-learn-a-new-melody-demonstrate-enhanced-skill-after-a-nights-sleep/'
+	},
+	auditoryLearning: {
+		title: 'Auditory and motor imagery modulate learning in music performance',
+		author: 'Rachel M. Brown and Caroline Palmer',
+		publisher: 'Frontiers in Human Neuroscience, 2013',
+		url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3696840/'
+	},
+	chainingSequences: {
+		title: 'Forward Chaining, Backward Chaining and Whole Task Practice in Motor Sequence Learning',
+		author: 'Carolin Schneider',
+		publisher: 'Bachelor’s thesis, University of Twente, 2021',
+		url: 'https://essay.utwente.nl/fileshare/file/87692/Schneider_BA_BMS.pdf'
 	}
 } satisfies Record<string, Source>;

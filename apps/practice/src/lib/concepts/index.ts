@@ -28,6 +28,7 @@ import { trainingYourEar } from './ear-training';
 import { modesOfHarmonicAndMelodicMinor, symmetricScales } from './more-scales';
 import { diminishedAndAugmentedChords, extendedChords, slashChords, susAndAddChords } from './chord-types';
 import { bassClef, grandStaff, staffAndTrebleClef } from './reading-concepts';
+import { learningAPiece } from './practicing';
 import { songSections, tensionAndRelease } from './form';
 import { chordCharts, readingTab } from './reading';
 import { circleOfFifths, halfStepsAndWholeSteps, keySignatures, scaleDegrees } from './key-concepts';
@@ -130,7 +131,9 @@ const ENTRIES: readonly Concept[] = [
 	capoAndMovableShapes,
 	singleStrokesDoublesAndParadiddles,
 	diddlesAndRolls,
-	flamsAndDrags
+	flamsAndDrags,
+
+	learningAPiece
 ];
 
 /** Every concept, in the registry's order. */

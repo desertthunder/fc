@@ -10,7 +10,8 @@ export const TAGS = [
 	{ id: 'melody', name: 'Melody' },
 	{ id: 'form', name: 'Form' },
 	{ id: 'reading', name: 'Reading' },
-	{ id: 'technique', name: 'Technique' }
+	{ id: 'technique', name: 'Technique' },
+	{ id: 'practicing', name: 'Practicing' }
 ] as const;
 
 export type Tag = (typeof TAGS)[number]['id'];
