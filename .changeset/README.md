@@ -21,5 +21,5 @@ A workspace listed under `ignore` in `config.json` gets no version, no tag and s
 only `@fc/fm1` stays pending, and the release workflow tags no workspace while a changeset is pending.
 One that also names another workspace makes `pnpm release:version` fail.
 
-To release the site, do these in one PR: take it off the list, add its first changeset, and remove
-`isUnreleased` from its entry in `packages/ui/src/sites.ts`.
+To release the site, do these in one PR: take it off the list, add its first changeset, remove
+`isUnreleased` from its entry in `packages/ui/src/sites.ts`, and list it in the main README.

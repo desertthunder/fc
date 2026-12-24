@@ -12,7 +12,6 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 | `apps/stepwise`     | Step sequencer, served at step.functionalcomposer.dev                                      |
 | `apps/tonnetz`      | Geometric chord progression map, served at tntz.functionalcomposer.dev                     |
 | `apps/lsdj`         | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
-| `apps/fm1`          | Tools for the M-VAVE FM-1, for fm1.functionalcomposer.dev, not released yet                |
 | `packages/ui`       | Shared Svelte components and design tokens                                                 |
 | `packages/audio`    | Web Audio clock, metronome click, voices and effects                                       |
 | `packages/input`    | Notes from MIDI keyboards and the computer keyboard                                        |
