@@ -168,7 +168,7 @@
 	.list {
 		position: absolute;
 		top: calc(100% + var(--fc-space-1));
-		left: 0;
+		right: 0;
 		z-index: 10;
 		width: max(100%, min(35rem, calc(100vw - 2rem)));
 		border: 1px solid var(--fc-edge);

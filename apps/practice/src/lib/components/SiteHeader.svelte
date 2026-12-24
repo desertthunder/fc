@@ -1,11 +1,11 @@
 <!--
 	@component
-	The header of every page: the name, which opens the Library, the search field, the pages and About. A group of
-	pages, such as Reference, opens a menu of them. Under 720px the pages move into a menu, each group's pages listed
-	under its name, and the search field takes the full width.
+	The header of every page: the row of sites, then this site's pages, About and the search field. A group of pages,
+	such as Reference, opens a menu of them. Under 720px the pages move into a menu, each group's pages listed under its
+	name, and the search field takes the full width.
 -->
 <script lang="ts">
-	import { RingMark } from '@fc/ui';
+	import { SiteNav } from '@fc/ui';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -78,11 +78,7 @@
 <svelte:window {onkeydown} onclick={onOutside} onfocusin={onOutside} />
 
 <header>
-	<a class="brand" href={resolve('/(app)/library')}>
-		<span class="mark"><RingMark /></span>
-		<span class="name">practice</span>
-	</a>
-	{#if search}<div class="search"><SearchBox /></div>{/if}
+	<SiteNav current="practice" href={resolve('/(app)/library')} />
 	<button
 		type="button"
 		class="menu"
@@ -127,6 +123,7 @@
 		<a class="about" href={about} aria-current={current(about) ? 'page' : undefined}>About</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</nav>
+	{#if search}<div class="search"><SearchBox /></div>{/if}
 </header>
 
 <style>
@@ -135,26 +132,13 @@
 		flex-wrap: wrap;
 		align-items: center;
 		gap: var(--fc-space-2) var(--fc-space-6);
-		padding: var(--fc-space-3) var(--fc-space-8);
+		padding: 0.375rem var(--fc-space-8);
 		border-bottom: 1px solid var(--fc-line);
+		/* Above the page, whose cards would otherwise cover an open menu. */
+		position: relative;
+		z-index: 20;
 		/* Named so it holds still while the page under it changes. */
 		view-transition-name: app-header;
-	}
-
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: var(--fc-space-2);
-		color: var(--fc-fg);
-		text-decoration: none;
-	}
-
-	.mark {
-		width: 1.75rem;
-	}
-
-	.name {
-		font: 500 1.375rem / 1 var(--fc-font-title);
 	}
 
 	.search {
@@ -164,7 +148,7 @@
 
 	nav {
 		display: flex;
-		flex: 1 1 auto;
+		margin-left: auto;
 		gap: var(--fc-space-1);
 	}
 
@@ -255,10 +239,6 @@
 		color: var(--fc-fg);
 	}
 
-	.about {
-		margin-left: auto;
-	}
-
 	.menu {
 		display: none;
 		align-items: center;
@@ -274,9 +254,31 @@
 		cursor: pointer;
 	}
 
+	/* The sites take a row of their own, so a name that opens never pushes the pages onto another line. */
+	@media (max-width: 72rem) {
+		nav {
+			flex: 1 1 auto;
+			order: 1;
+			margin-left: calc(-1 * var(--fc-space-3));
+		}
+
+		.search {
+			order: 2;
+		}
+
+		header::after {
+			content: '';
+			flex: 1 1 100%;
+		}
+	}
+
 	@media (max-width: 45rem) {
 		header {
 			padding-inline: var(--fc-space-4);
+		}
+
+		header::after {
+			content: none;
 		}
 
 		.menu {
@@ -293,14 +295,11 @@
 			flex: 1 1 100%;
 			flex-direction: column;
 			order: 2;
+			margin-left: 0;
 		}
 
 		nav.open {
 			display: flex;
-		}
-
-		.about {
-			margin-left: 0;
 		}
 
 		.group button {
