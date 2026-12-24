@@ -1,5 +1,22 @@
 # @fc/home
 
+## 0.8.0
+
+### Minor Changes
+
+- 7400116: Link to MIDI to LSDj.
+- 21c9c30: Share one row of icons that opens each site's name on hover, and lists the sites on a phone.
+
+### Patch Changes
+
+- 21c9c30: Show the apps and links as rows of icons that open on hover, and as named lists on a phone.
+- Updated dependencies [5592c5a]
+- Updated dependencies [42ee1ec]
+- Updated dependencies [ca37276]
+- Updated dependencies [21c9c30]
+- Updated dependencies [457adb8]
+  - @fc/ui@0.12.0
+
 ## 0.7.1
 
 ### Patch Changes

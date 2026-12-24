@@ -1,5 +1,18 @@
 # @fc/ui
 
+## 0.12.0
+
+### Minor Changes
+
+- 42ee1ec: `Segmented` can turn off single items, say why in a hint, and put its label above the items.
+- 21c9c30: Share one row of icons that opens each site's name on hover, and lists the sites on a phone.
+- 457adb8: `Dialog` can be `wide`, for steps or a picture.
+
+### Patch Changes
+
+- 5592c5a: `Dialog`, `Drawer` and `Sheet` break a long word in their title, such as the name of a file.
+- ca37276: Let `SiteNav` hold a site that is not released, which only that site's own row shows.
+
 ## 0.11.0
 
 ### Minor Changes
