@@ -3,9 +3,6 @@
 	import { onMount } from 'svelte';
 	import { keepStorage } from './storage';
 
-	/** Chrome and Edge send it when the site can be installed. TypeScript has no type for it. */
-	type InstallPromptEvent = Event & { prompt(): Promise<unknown> };
-
 	let installPrompt = $state.raw<InstallPromptEvent>();
 	let isOnIos = $state(false);
 
@@ -19,10 +16,8 @@
 		isOnIos =
 			/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
-		function offerInstall(event: Event) {
-			// Chrome on Android would also show a bar of its own.
-			event.preventDefault();
-			installPrompt = event as InstallPromptEvent;
+		function offerInstall() {
+			installPrompt = window.installOffer;
 		}
 
 		function finishInstall() {
@@ -30,6 +25,7 @@
 			void keepStorage();
 		}
 
+		offerInstall();
 		addEventListener('beforeinstallprompt', offerInstall);
 		addEventListener('appinstalled', finishInstall);
 		return () => {
@@ -41,7 +37,7 @@
 	function install() {
 		// The browser takes each event once, and sends another if the visitor says no.
 		void installPrompt?.prompt();
-		installPrompt = undefined;
+		installPrompt = window.installOffer = undefined;
 	}
 </script>
 

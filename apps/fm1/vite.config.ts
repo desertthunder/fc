@@ -11,7 +11,9 @@ export default defineConfig({
 				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
 				runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
 			},
-			adapter: adapter()
+			// Without a 404.html, Cloudflare Pages answers a missing file with the first page and status 200, and the service
+			// worker would keep that page in the file's place.
+			adapter: adapter({ fallback: '404.html' })
 		})
 	],
 	test: {

@@ -32,10 +32,11 @@ export async function serveCopy() {
 	return {
 		url: server.resolvedUrls?.local[0] ?? '',
 		goOffline,
-		/** Puts a new version online: every file names it, and each page has it as `data-version`. */
-		async release(name: string) {
+		/** Puts a new version online: every file names it, and each page has it as `data-version`. `only` names the files that got there. */
+		async release(name: string, only?: readonly string[]) {
 			for (const entry of await readdir(site, { recursive: true, withFileTypes: true })) {
 				if (!entry.isFile() || !TEXT.has(extname(entry.name))) continue;
+				if (only && !only.includes(entry.name)) continue;
 				const file = join(entry.parentPath, entry.name);
 				const text = await readFile(file, 'utf8');
 				await writeFile(

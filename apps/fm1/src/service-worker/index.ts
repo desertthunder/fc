@@ -28,6 +28,7 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
 	if (event.data === 'activate') event.waitUntil(self.skipWaiting());
+	if (event.data === 'claim') event.waitUntil(self.clients.claim());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -39,9 +40,18 @@ async function keepSite() {
 	const cache = await caches.open(CACHE);
 	try {
 		await cache.addAll(requests);
+		await checkPages(cache);
 	} catch (error) {
 		await caches.delete(CACHE);
 		throw error;
+	}
+}
+
+/** A release during the install can mix two versions. The browser tries a failed install again later. */
+async function checkPages(cache: Cache) {
+	for (const { path } of prerendered) {
+		const page = await cache.match(resolve('/') + path);
+		if (!(await page?.text())?.includes(version)) throw new Error(`/${path} is from another version`);
 	}
 }
 
@@ -52,8 +62,6 @@ async function takeOver() {
 		const old = (await caches.keys()).filter((name) => name.startsWith(PREFIX) && name !== CACHE);
 		await Promise.all(old.map((name) => caches.delete(name)));
 	}
-	// Without this, a page from the first visit has no worker, and a new version would not wait for its Reload.
-	await self.clients.claim();
 }
 
 /** The kept file, whatever the address has after `?`, or else the network. */

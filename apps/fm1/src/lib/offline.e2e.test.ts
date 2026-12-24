@@ -27,7 +27,7 @@ afterEach(async () => {
 	await site?.close();
 });
 
-/** Opens the site and waits until it is kept on the device. */
+/** Opens the site and waits until it is kept on the device. On a first visit the started app asks for the worker. */
 async function open(tab: Page) {
 	await tab.goto(site.url);
 	await tab.waitForFunction(() => navigator.serviceWorker.controller?.state === 'activated');
@@ -68,6 +68,36 @@ it('changes to a new version only when Reload is pressed', async () => {
 	await Promise.all([page.waitForEvent('load'), reloadButton(page).click()]);
 	expect(await shownVersion(page)).toBe('second');
 	await page.waitForFunction(async () => (await caches.keys()).join() === 'site-second');
+	expect(await reloadButton(page).count()).toBe(0);
+});
+
+it('waits for Reload after a hard reload too', async () => {
+	await open(page);
+	const devtools = await context.newCDPSession(page);
+	await Promise.all([page.waitForEvent('load'), devtools.send('Page.reload', { ignoreCache: true })]);
+	await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+	await site.release('second');
+	await lookForUpdate(page);
+	await reloadButton(page).waitFor();
+	expect(await page.evaluate(() => caches.keys())).toHaveLength(2);
+});
+
+it('keeps the version it has when a release is only half there', async () => {
+	await open(page);
+	const kept = await page.evaluate(() => caches.keys());
+	await site.release('second', ['service-worker.js']);
+	const state = await page.evaluate(async () => {
+		const registration = await navigator.serviceWorker.ready;
+		await registration.update();
+		const worker = registration.installing;
+		await new Promise<void>((done) => {
+			if (worker) worker.onstatechange = () => done();
+		});
+		return worker?.state;
+	});
+	expect(state).toBe('redundant');
+	expect(await page.evaluate(() => caches.keys())).toEqual(kept);
 	expect(await reloadButton(page).count()).toBe(0);
 });
 
@@ -114,6 +144,16 @@ it('offers to install when the browser does', async () => {
 	await install.click();
 	expect(await page.evaluate(() => document.body.dataset.asked)).toBe('yes');
 	expect(await install.count()).toBe(0);
+});
+
+it('keeps an install offer that comes before the app starts', async () => {
+	await page.addInitScript(() => {
+		document.addEventListener('readystatechange', () => {
+			if (document.readyState === 'interactive') dispatchEvent(new Event('beforeinstallprompt', { cancelable: true }));
+		});
+	});
+	await page.goto(site.url);
+	await page.getByRole('button', { name: 'Install' }).waitFor();
 });
 
 it('says how to install on an iPhone', async () => {

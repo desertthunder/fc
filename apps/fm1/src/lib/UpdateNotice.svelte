@@ -44,6 +44,8 @@
 		void workers.ready.then((ready) => {
 			if (signal.aborted) return;
 			registration = ready;
+			// The first visit and a hard reload leave the page without a worker, and then a new version would not wait.
+			if (!workers.controller) ready.active?.postMessage('claim');
 			showWaiting();
 			watchInstall();
 			ready.addEventListener('updatefound', watchInstall, { signal });
