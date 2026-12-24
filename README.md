@@ -9,6 +9,7 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 | ------------------ | ---------------------------------------------------------- |
 | `apps/home`        | The homepage, served at functionalcomposer.dev             |
 | `apps/practice`    | Practice drills, served at practice.functionalcomposer.dev |
+| `apps/lsdj`        | MIDI to LSDj, served at lsdj.functionalcomposer.dev        |
 | `packages/ui`      | Shared Svelte components and design tokens                 |
 | `packages/strudel` | Shared Strudel engine setup, voices, samples and export    |
 | `packages/theory`  | Scales, chords, progressions and riff seeds                |
