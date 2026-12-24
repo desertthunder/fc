@@ -5,6 +5,7 @@ const param = (calls: Call[]) => ({
 	value: 0,
 	setValueAtTime: (value: number, time: number) => calls.push(['setValueAtTime', value, time]),
 	exponentialRampToValueAtTime: (value: number, time: number) => calls.push(['exponentialRamp', value, time]),
+	linearRampToValueAtTime: (value: number, time: number) => calls.push(['linearRamp', value, time]),
 	setTargetAtTime: (value: number, time: number, constant: number) => calls.push(['setTarget', value, time, constant])
 });
 
@@ -27,6 +28,9 @@ export const createFakeContext = () => {
 			kind,
 			calls,
 			connections: [] as FakeNode[],
+			get context() {
+				return context;
+			},
 			frequency: param(calls),
 			gain: param(calls),
 			playbackRate: param(calls),

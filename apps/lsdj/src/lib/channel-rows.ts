@@ -1,5 +1,6 @@
 import {
 	type Channel,
+	type DrumName,
 	type FitCounts,
 	type Instrument,
 	noteName,
@@ -75,7 +76,7 @@ const PITCHED_INSTRUMENTS: Readonly<Record<PitchedChannel, Instrument>> = {
 };
 
 type Drum = {
-	readonly name: string;
+	readonly name: DrumName;
 	readonly note: string;
 	readonly envelope: string;
 	/** The General MIDI drum notes it plays. */

@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { Button, Select } from '@fc/ui';
+	import type { SongPlayer } from '#lib/song-player.svelte.js';
 	import type { SongSteps } from '#lib/song-steps.svelte.js';
 	import { toHex } from '#lib/lsdj-song.js';
 	import { plainText } from '#lib/step-text.js';
+	import PlayButton from './PlayButton.svelte';
 	import StepLine from './StepLine.svelte';
 
-	let { song }: { song: SongSteps } = $props();
+	let { song, player }: { song: SongSteps; player: SongPlayer } = $props();
 
 	const step = $derived(song.step);
 	const count = $derived(song.steps.length);
@@ -73,6 +75,9 @@
 			{song.isLast ? 'Done' : 'Done, next'}
 		</Button>
 		<Button disabled={song.isLast} onclick={() => open(() => song.goTo(song.index + 1))}>Skip</Button>
+		{#if step.bar !== undefined}
+			<PlayButton {player} fitted={song.fitted} bar={step.bar}>Play bar {step.bar}</PlayButton>
+		{/if}
 	</div>
 	<Select label="Go to a step" items={choices} bind:value={() => step.id, (id) => open(() => song.goToStep(id))} />
 </section>

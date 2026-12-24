@@ -1,9 +1,12 @@
 <script lang="ts">
 	import { type BarRange, CHANNELS, type LsdjSong, toHex } from '#lib/lsdj-song.js';
+	import type { SongPlayer } from '#lib/song-player.svelte.js';
 	import Card from './Card.svelte';
+	import PlayButton from './PlayButton.svelte';
 
 	/** `onopen` gets the id of the step that enters a chain in the Song screen. */
-	let { fitted, onopen }: { fitted: LsdjSong; onopen: (stepId: string) => void } = $props();
+	type Props = { fitted: LsdjSong; player: SongPlayer; onopen: (stepId: string) => void };
+	let { fitted, player, onopen }: Props = $props();
 
 	const channels = $derived(CHANNELS.filter((channel) => fitted.songRows[0]?.[channel] !== undefined));
 
@@ -14,6 +17,7 @@
 	{#if fitted.songRows.length === 0}
 		<p>There are no song rows yet. Give a track a channel.</p>
 	{:else}
+		<div><PlayButton {player} {fitted}>Play the song</PlayButton></div>
 		<p class="hint">Each number is a chain. Press one to go to its step.</p>
 		<table>
 			<thead>

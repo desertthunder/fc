@@ -10,6 +10,8 @@ export type Step = {
 	readonly title: string;
 	/** The channel being entered. The steps that set up the song have none. */
 	readonly channel?: Channel;
+	/** The bar that a phrase is entered for. The other steps have none. */
+	readonly bar?: number;
 	/** The main press of the step. */
 	readonly press: Press;
 	/** What to do, in order. */
@@ -138,13 +140,15 @@ export const listSteps = (song: LsdjSong): Step[] => {
 		const isFirstNote = memory.last === undefined;
 		const entries = enterRows(rows, memory);
 		const isEmpty = entries.length === 0;
+		const bar = song.phrases[phrase]?.bar ?? 1;
 		const toChain = goToChainRow(chain, chainRow);
 		const make = line` Tap ${A} twice for a new phrase, which should be ${toHex(phrase)}.`;
 		const cursor = { row: entries[0]?.row ?? 0 };
 		steps.push({
 			id: `phrase-${phrase}`,
-			title: `Phrase ${toHex(phrase)}: ${channel}, bar ${song.phrases[phrase]?.bar ?? 1}`,
+			title: `Phrase ${toHex(phrase)}: ${channel}, bar ${bar}`,
 			channel,
+			bar,
 			press: A_TWICE,
 			text: isEmpty
 				? [[...toChain, ...make], line`Leave this phrase empty. It keeps the channel in time while the others play.`]

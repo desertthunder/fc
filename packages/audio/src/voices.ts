@@ -146,24 +146,45 @@ export const playClap = (output: AudioNode, { time, level = 1 }: VoiceHit = {}):
 	source.stop(end);
 };
 
-/** A closed hi-hat: high-passed noise that fades in a few tens of milliseconds. */
-export const playHat = (output: AudioNode, { time, level = 1 }: VoiceHit = {}): void => {
+export type NoiseHit = {
+	/** When to start, on the audio clock in seconds. Defaults to now. */
+	time?: number;
+	/** How long it sounds, in seconds. Nothing is heard after it. */
+	length: number;
+	filter: 'lowpass' | 'bandpass' | 'highpass';
+	/** The filter's frequency, in Hz. */
+	frequency: number;
+	/** The gain after the filter. It can be above 1, because a narrow or low filter keeps only a small part of the noise. */
+	gain: number;
+};
+
+/** A hit of filtered noise that fades out over its length. */
+export const playNoise = (output: AudioNode, { time, length, filter: type, frequency, gain }: NoiseHit): void => {
 	const context = output.context;
 	const start = startOf(output, time);
-	const end = start + DRUM_LENGTH.hat;
-	const peak = 0.35 * clampLevel(level);
+	const end = start + length;
 	const source = context.createBufferSource();
 	const filter = context.createBiquadFilter();
 	const envelope = context.createGain();
 	source.buffer = noiseFor(context);
-	filter.type = 'highpass';
-	filter.frequency.value = 7000;
+	filter.type = type;
+	filter.frequency.value = frequency;
 	envelope.gain.setValueAtTime(0, start);
-	envelope.gain.linearRampToValueAtTime(peak, start + 0.001);
-	decay(envelope.gain, peak, start + 0.001, end);
+	envelope.gain.linearRampToValueAtTime(gain, start + 0.001);
+	decay(envelope.gain, gain, start + 0.001, end);
 	source.connect(filter);
 	filter.connect(envelope);
 	envelope.connect(output);
 	source.start(start);
 	source.stop(end);
 };
+
+/** A closed hi-hat: high-passed noise that fades in a few tens of milliseconds. */
+export const playHat = (output: AudioNode, { time, level = 1 }: VoiceHit = {}): void =>
+	playNoise(output, {
+		time,
+		length: DRUM_LENGTH.hat,
+		filter: 'highpass',
+		frequency: 7000,
+		gain: 0.35 * clampLevel(level)
+	});
