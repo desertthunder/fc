@@ -1,4 +1,5 @@
 <script lang="ts">
+	const tagline = 'MIDI to LSDj sequencing';
 	const description = 'This site turns a MIDI file into the buttons to press to enter the song in LSDj.';
 </script>
 
@@ -6,12 +7,12 @@
 	<title>midi to lsdj</title>
 	<meta name="description" content={description} />
 	<meta property="og:title" content="midi to lsdj" />
-	<meta property="og:description" content={description} />
+	<meta property="og:description" content={tagline} />
 	<meta property="og:url" content="https://lsdj.functionalcomposer.dev/" />
 </svelte:head>
 
 <main>
-	<h1>MIDI to LSDj</h1>
+	<h1>{tagline}</h1>
 	<!-- TODO: replace this with the song picker and the steps. -->
 	<p>{description}</p>
 </main>
