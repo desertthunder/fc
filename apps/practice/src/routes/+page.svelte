@@ -143,10 +143,7 @@
 			</div>
 			<div>
 				<h3>A browser</h3>
-				<p>
-					Your saved drills and scores stay in this browser. You can export them to a file and import them somewhere
-					else.
-				</p>
+				<p>Your data lives in your browser. You can export it to a file and import it somewhere else.</p>
 			</div>
 			<div>
 				<h3>Nothing else</h3>

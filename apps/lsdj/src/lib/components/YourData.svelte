@@ -77,10 +77,9 @@
 	};
 </script>
 
-<Dialog title="Your data" bind:open={() => open, (value) => ((open = value), clear())}>
+<Dialog title="Your data lives in your browser" bind:open={() => open, (value) => ((open = value), clear())}>
 	{#snippet trigger(props)}<Button {...props}>Your data</Button>{/snippet}
 	<div class="data">
-		<p>Your songs and done marks are saved in this browser only.</p>
 		<div class="buttons">
 			<Button onclick={saveFile}>Export</Button>
 			<Button onclick={() => picker?.click()}>Import</Button>
@@ -110,13 +109,24 @@
 			</ul>
 		{/if}
 	</div>
-	{#snippet actions()}<Button onclick={() => (open = false)}>Close</Button>{/snippet}
+	{#snippet actions()}<div class="close"><Button onclick={() => (open = false)}>Close</Button></div>{/snippet}
 </Dialog>
 
 <style>
-	.data {
-		--fc-control: 2.75rem;
+	/* The dialog is outside the page's main element, so it repeats the control heights set there. */
+	.data,
+	.close {
+		--fc-control: var(--fc-control-touch);
+	}
 
+	@media (max-width: 52rem) {
+		.data,
+		.close {
+			--fc-control: 2.75rem;
+		}
+	}
+
+	.data {
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		gap: 0.875rem;
