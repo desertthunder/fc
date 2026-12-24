@@ -21,6 +21,7 @@ function createPlayer(changes: Partial<Playback> = {}) {
 	const engine = createAudioEngine({ createContext: () => fake.context as unknown as AudioContext });
 	const playback: Playback = {
 		passage: passageOf(TRACKS),
+		mode: 'listen',
 		plays: 'everything',
 		speed: 1,
 		hasClick: false,
@@ -331,4 +332,149 @@ it('plays nothing when Stop comes before the sound starts', async () => {
 	await started;
 	expect(player.hasFailed).toBe(false);
 	expect(sounding()).toEqual([]);
+});
+
+describe('Play along', () => {
+	it('checks a note against what is heard, at the speed that is set', async () => {
+		const { player, advance } = createPlayer({ mode: 'along', speed: 2 });
+		await player.play();
+		// The first note sounds at 0.05 on the audio clock and is heard 0.01 later.
+		await advance(0.1);
+		player.press(60, 0.04);
+		expect(player.verdict).toBe('right');
+		// The second one, two seconds later, is still 0.15 seconds away.
+		await advance(1.8);
+		player.press(62, -0.01);
+		expect(player.verdict).toBe('early');
+		expect(player.counts).toMatchObject({ right: 1, early: 1, wrong: 0 });
+	});
+
+	it('counts the notes nobody played as missed, up to the last one', async () => {
+		const { player, advance } = createPlayer({ mode: 'along' });
+		await player.play();
+		await advance(17);
+		expect(player.isPlaying).toBe(false);
+		expect(player.counts.missed).toBe(4);
+	});
+
+	it('goes on with the same count when the speed changes, also after a loop came round', async () => {
+		const loop = { from: 1, to: 2 };
+		const { player, playback, advance, sounding } = createPlayer({
+			mode: 'along',
+			passage: passageOf(TRACKS, { loop })
+		});
+		await player.play();
+		await advance(8.1);
+		player.press(60, 0.05);
+		expect(player.counts).toMatchObject({ right: 1, missed: 2 });
+		player.update({ ...playback, speed: 2 });
+		expect(player.counts.right).toBe(1);
+		await advance(2);
+		player.press(62, 0.02);
+		expect(player.counts).toMatchObject({ right: 2, missed: 2, wrong: 0 });
+		const starts = sounding().map(([, start]) => Number(start));
+		expect(starts.every((start) => start < 8.1 + 2 + 1.6)).toBe(true);
+	});
+
+	it('starts a new count with another mode, and checks nothing in Listen', async () => {
+		const { player, playback, advance } = createPlayer({ mode: 'along' });
+		await player.play();
+		await advance(0.1);
+		player.press(61);
+		expect(player.counts.wrong).toBe(1);
+		player.update({ ...playback, mode: 'listen' });
+		player.press(61);
+		expect(player.counts.wrong).toBe(0);
+	});
+});
+
+describe('Wait for me', () => {
+	it('stands at a note until it is played, then goes on from there', async () => {
+		const { player, advance, sounding } = createPlayer({ mode: 'wait' });
+		await player.play();
+		expect(sounding()).toEqual([]);
+		await advance(3);
+		expect(player.isWaiting).toBe(true);
+		expect(player.place.time).toBeCloseTo(0);
+		expect(sounding()).toEqual([]);
+
+		player.press(61);
+		expect(player.counts.wrong).toBe(1);
+		await advance(1);
+		expect(sounding()).toEqual([]);
+
+		player.press(60);
+		expect(sounding()).toEqual([
+			[48, 4],
+			[60, 4]
+		]);
+		await advance(1);
+		expect(player.isWaiting).toBe(false);
+		expect(player.place.time).toBeCloseTo(1 - LATENCY);
+		await advance(6);
+		expect(player.isWaiting).toBe(true);
+		expect(player.place.time).toBeCloseTo(4);
+		expect(sounding()).toHaveLength(2);
+	});
+
+	it('does not stop when the note is played a little early', async () => {
+		const { player, advance, sounding } = createPlayer({ mode: 'wait' });
+		await player.play();
+		player.press(60);
+		await advance(3.9);
+		player.press(62);
+		await advance(0.2);
+		expect(player.isWaiting).toBe(false);
+		expect(sounding().at(-1)).toEqual([62, 4.05]);
+	});
+
+	it('waits at the first note again each time round a loop', async () => {
+		const passage = passageOf(TRACKS, { loop: { from: 1, to: 1 } });
+		const { player, advance } = createPlayer({ mode: 'wait', passage });
+		await player.play();
+		for (let lap = 0; lap < 3; lap++) {
+			await advance(5);
+			expect(player.isWaiting).toBe(true);
+			expect(player.place.time).toBeCloseTo(4 * lap);
+			player.press(60);
+		}
+		expect(player.counts.right).toBe(3);
+	});
+
+	it('stays at the note when a setting changes', async () => {
+		const { player, playback, advance, sounding } = createPlayer({ mode: 'wait' });
+		await player.play();
+		await advance(1);
+		player.update({ ...playback, speed: 0.5 });
+		await advance(3);
+		expect(player.isWaiting).toBe(true);
+		expect(sounding()).toEqual([]);
+		player.update({
+			...playback,
+			passage: buildPassage(playback.passage.timeline, 'track-0', STOCK_NOTE_MAP, { from: 1, to: 2 })
+		});
+		await advance(1);
+		expect(player.isWaiting).toBe(true);
+		expect(player.place.time).toBeCloseTo(0);
+	});
+
+	it('goes on by itself in Listen, and ends after the last note', async () => {
+		const { player, playback, advance } = createPlayer({ mode: 'wait' });
+		await player.play();
+		await advance(1);
+		player.update({ ...playback, mode: 'listen' });
+		await advance(17);
+		expect(player.isPlaying).toBe(false);
+
+		await player.play();
+		player.update(playback);
+		for (const pitch of [60, 62, 64, 65]) {
+			await advance(5);
+			player.press(pitch);
+		}
+		expect(player.isPlaying).toBe(true);
+		await advance(5);
+		expect(player.isPlaying).toBe(false);
+		expect(player.counts).toMatchObject({ right: 4, wrong: 0 });
+	});
 });

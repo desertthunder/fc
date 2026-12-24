@@ -18,14 +18,17 @@
 		pressed?: readonly number[];
 		/** The keys the other hand plays now. */
 		played?: readonly number[];
+		/** A key to press before anything goes on. It has an outline. */
+		asked?: number;
 	};
 
-	let { pressed = [], played = [] }: Props = $props();
+	let { pressed = [], played = [], asked }: Props = $props();
 
 	const label = $derived.by(() => {
 		const parts = [`The FM-1's ${KEY_COUNT} keys, F to G.`];
 		const toPress = listKeys(pressed);
 		const otherHand = listKeys(played);
+		if (asked !== undefined) parts.push(`Press ${listKeys([asked])}.`);
 		if (toPress) parts.push(`Press ${toPress}.`);
 		if (otherHand) parts.push(`The other hand plays ${otherHand}.`);
 		return parts.join(' ');
@@ -40,12 +43,16 @@
 <!-- A pressed key has a bar and a key of the other hand has a dot, so neither is told by its color alone. -->
 <div class="keys" role="img" aria-label={label} style:--whites={WHITE_KEY_COUNT}>
 	{#each BLACK_KEYS as { key, position } (key)}
-		<span class={['key', 'black', { pressed: pressed.includes(key) }]} style:--position={position}>
+		<span
+			class={['key', 'black', { pressed: pressed.includes(key), asked: key === asked }]}
+			style:--position={position}>
 			{@render marks(key)}
 		</span>
 	{/each}
 	{#each WHITE_KEYS as { key, letter, position } (key)}
-		<span class={['key', 'white', { pressed: pressed.includes(key) }]} style:--position={position}>
+		<span
+			class={['key', 'white', { pressed: pressed.includes(key), asked: key === asked }]}
+			style:--position={position}>
 			{@render marks(key)}
 			<span class="name">{letter}</span>
 		</span>
@@ -97,6 +104,11 @@
 
 	.black.pressed {
 		border-color: var(--fc-blue-light);
+	}
+
+	.asked {
+		outline: 3px solid var(--fc-yellow);
+		outline-offset: 2px;
 	}
 
 	.name {

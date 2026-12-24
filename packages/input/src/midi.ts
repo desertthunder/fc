@@ -31,6 +31,9 @@ export type MidiInputOptions = {
 	now?: () => number;
 };
 
+/** What a device with no name is called. */
+const NO_NAME = 'MIDI keyboard';
+
 export type MidiInput = {
 	/** The latest status. */
 	readonly status: MidiStatus;
@@ -76,9 +79,9 @@ export const createMidiInput = (options: MidiInputOptions): MidiInput => {
 		return status;
 	};
 
-	const onMessage = (event: MIDIMessageEvent) => {
+	const onMessage = (event: MIDIMessageEvent, device: string) => {
 		const note = parseMidiMessage(event.data);
-		if (note) options.onNote({ ...note, time: event.timeStamp || now(), source: 'midi' });
+		if (note) options.onNote({ ...note, time: event.timeStamp || now(), source: 'midi', device });
 	};
 
 	/** Attach to every input there is now. Runs again whenever a device is plugged in or removed. */
@@ -87,9 +90,10 @@ export const createMidiInput = (options: MidiInputOptions): MidiInput => {
 		const devices: string[] = [];
 		access.inputs.forEach((input) => {
 			if (input.state === 'disconnected') return;
-			devices.push(input.name || 'MIDI keyboard');
+			const device = input.name || NO_NAME;
+			devices.push(device);
 			// Assigning the handler, rather than adding a listener, keeps one handler per input however often this runs.
-			input.onmidimessage = onMessage;
+			input.onmidimessage = (event) => onMessage(event, device);
 		});
 		setStatus(devices.length ? 'connected' : 'empty', devices);
 	};

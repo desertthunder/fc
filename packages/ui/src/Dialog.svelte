@@ -6,6 +6,8 @@
 		open?: boolean;
 		title: string;
 		description?: string;
+		/** For steps or a picture that need more room than a question does. */
+		wide?: boolean;
 		/** A button that opens the dialog. Spread the given props onto it. */
 		trigger?: Snippet<[Record<string, unknown>]>;
 		/** Buttons at the bottom, such as cancel and confirm. */

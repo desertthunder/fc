@@ -7,6 +7,8 @@
 		open?: boolean;
 		/** Where the overlay sits: centered, against a side, or rising from the bottom. */
 		placement: 'center' | 'left' | 'right' | 'bottom';
+		/** Makes a centered overlay wider. */
+		wide?: boolean;
 		title: string;
 		description?: string;
 		/** A button that opens the overlay. Spread the given props onto it. */
@@ -16,7 +18,16 @@
 		children?: Snippet;
 	};
 
-	let { open = $bindable(false), placement, title, description, trigger, actions, children }: Props = $props();
+	let {
+		open = $bindable(false),
+		placement,
+		wide = false,
+		title,
+		description,
+		trigger,
+		actions,
+		children
+	}: Props = $props();
 
 	/** Pixels the sheet has been dragged down, while a drag is in progress. */
 	let drag = $state<number | null>(null);
@@ -60,7 +71,7 @@
 	<Dialog.Portal>
 		<Dialog.Overlay class="fc-scrim" />
 		<Dialog.Content
-			class="fc-overlay fc-overlay-{placement}"
+			class={['fc-overlay', `fc-overlay-${placement}`, { 'fc-overlay-wide': wide }]}
 			style={drag ? `translate: 0 ${drag}px; transition: none` : undefined}>
 			{#if placement === 'bottom'}
 				<button
@@ -127,6 +138,10 @@
 		padding: var(--fc-space-4);
 		border-radius: var(--fc-radius-lg);
 		animation: fc-pop var(--fc-base) var(--fc-ease);
+	}
+
+	:global(.fc-overlay-wide) {
+		width: min(40rem, calc(100vw - 2rem));
 	}
 
 	:global(.fc-overlay-center[data-state='closed']) {

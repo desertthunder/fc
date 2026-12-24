@@ -6,12 +6,15 @@
 	import { prefersReducedMotion } from 'svelte/motion';
 	import FallingNotes from '#lib/FallingNotes.svelte';
 	import Fm1Keys from '#lib/Fm1Keys.svelte';
+	import LinkNotice from '#lib/LinkNotice.svelte';
 	import OctaveLights from '#lib/OctaveLights.svelte';
+	import PlayResults from '#lib/PlayResults.svelte';
 	import PlaySettingsPanel from '#lib/PlaySettingsPanel.svelte';
 	import { keysAt, octaveAtPlace, stepTime, viewFalling } from '#lib/falling-view.js';
+	import { fm1 } from '#lib/fm1-link.svelte.js';
 	import { writeChange, writeNext, writeOctave } from '#lib/next-line.js';
-	import { STOCK_NOTE_MAP } from '#lib/note-map.js';
 	import { barAtTime, buildPassage, foldTime } from '#lib/passage.js';
+	import { SAME_SECONDS } from '#lib/play-check.js';
 	import type { PlaySettings } from '#lib/play-settings.js';
 	import { listParts, numberRepeats, proposePart } from '#lib/song-parts.js';
 	import { type Playback, SongPlayer } from '#lib/song-player.svelte.js';
@@ -31,6 +34,7 @@
 
 	const timeline = $derived(timeSong(songs[openIndex]));
 	let settings = $state<PlaySettings>({
+		mode: 'listen',
 		part: untrack(() => proposePart(timeline)),
 		plays: 'everything',
 		speed: 100,
@@ -40,10 +44,12 @@
 		showsOther: true
 	});
 
-	const passage = $derived(buildPassage(timeline, settings.part, STOCK_NOTE_MAP, settings.loop));
+	const passage = $derived(buildPassage(timeline, settings.part, fm1.keys.map, settings.loop));
+	const mode = $derived(fm1.isLinked ? settings.mode : 'listen');
 	const speed = $derived(settings.speed / 100);
 	const playback = $derived<Playback>({
 		passage,
+		mode,
 		plays: settings.plays,
 		speed,
 		hasClick: settings.hasClick,
@@ -72,6 +78,13 @@
 		return () => cancelAnimationFrame(frame);
 	});
 
+	$effect(() => fm1.listen((pitch, secondsAgo) => player.press(pitch, secondsAgo)));
+	const firstNote = $derived(passage.notes.find(({ isMine }) => isMine)?.start ?? Infinity);
+	const expectsNotes = $derived(mode !== 'listen' && player.isPlaying && player.place.time >= firstNote);
+	$effect(() => {
+		if (expectsNotes) return fm1.expectNotes();
+	});
+
 	const place = $derived(player.place);
 	/** The place the notes are drawn at. It moves in steps for a visitor who asked for less motion. */
 	const drawn = $derived(prefersReducedMotion.current ? { ...place, time: stepTime(passage, place) } : place);
@@ -79,7 +92,7 @@
 	const view = $derived(viewFalling(passage, drawn, fallingHeight / pixelsPerSecond, settings.showsOther));
 	const keys = $derived(player.isPlaying ? keysAt(passage, place) : { mine: [], other: [] });
 	const octave = $derived(octaveAtPlace(passage, place));
-	const next = $derived(writeNext(passage, place));
+	const next = $derived(writeNext(passage, player.isWaiting ? { ...place, time: place.time - SAME_SECONDS } : place));
 	const change = $derived(view.changes.at(0)?.change);
 	const bar = $derived(barAtTime(passage, foldTime(passage, Math.max(place.time, place.from)).time));
 
@@ -160,7 +173,7 @@
 			</div>
 
 			<div class="controls">
-				<OctaveLights {octave} />
+				{#if !passage.isAnyOctave}<OctaveLights {octave} />{/if}
 				<div class="transport">
 					<!-- One button, so that it keeps the focus when it changes. -->
 					<Button
@@ -174,6 +187,10 @@
 				</div>
 			</div>
 
+			{#if mode !== 'listen'}
+				<PlayResults {mode} counts={player.counts} verdict={player.verdict} />
+			{/if}
+
 			{#if passage.movedCount > 0}
 				<Notice
 					tone="warning"
@@ -185,7 +202,13 @@
 		</section>
 
 		<div class="side">
-			<PlaySettingsPanel bind:settings parts={listParts(timeline)} barCount={timeline.bars.length} />
+			<LinkNotice />
+			<PlaySettingsPanel
+				bind:settings
+				parts={listParts(timeline)}
+				barCount={timeline.bars.length}
+				canCheck={fm1.isLinked}
+				canLink={fm1.state !== 'unsupported'} />
 		</div>
 	</div>
 </div>
@@ -284,6 +307,10 @@
 	}
 
 	.side {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		align-content: start;
+		gap: var(--fc-space-4);
 		padding-left: var(--fc-space-6);
 		border-left: 1px solid var(--fc-line);
 	}
@@ -307,7 +334,7 @@
 		}
 
 		.board {
-			--fm1-falling-height: clamp(12rem, 100dvh - 36rem, 30rem);
+			--fm1-falling-height: clamp(12rem, 100dvh - 39rem, 30rem);
 			--fm1-keys-height: 7.5rem;
 
 			padding: 0 var(--fc-space-2) var(--fc-space-2);

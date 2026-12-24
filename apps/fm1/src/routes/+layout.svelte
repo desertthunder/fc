@@ -7,7 +7,10 @@
 	import { SiteNav } from '@fc/ui';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import { onMount } from 'svelte';
+	import { fm1 } from '#lib/fm1-link.svelte.js';
 	import InstallNotice from '#lib/InstallNotice.svelte';
+	import LinkStatus from '#lib/LinkStatus.svelte';
 	import UpdateNotice from '#lib/UpdateNotice.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -18,6 +21,8 @@
 		{ name: 'Record', route: '/record' },
 		{ name: 'Screen', route: '/screen' }
 	] as const;
+
+	onMount(() => fm1.start());
 
 	const description = 'Tools for the M-VAVE FM-1: Play along, Record and Screen.';
 </script>
@@ -44,6 +49,7 @@
 				<a href={resolve(route)} aria-current={page.route.id === route ? 'page' : undefined}>{name}</a>
 			{/each}
 		</nav>
+		<LinkStatus hasSetup={page.route.id === '/'} />
 	</header>
 
 	<main>
