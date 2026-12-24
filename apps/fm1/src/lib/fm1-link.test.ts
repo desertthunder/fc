@@ -81,6 +81,11 @@ describe('Link the FM-1', () => {
 		expect(link.isLinked).toBe(false);
 	});
 
+	it.each(['Felucca', 'SLOOP', 'Melodee', 'Optimist', 'LOOM-8'])('knows an FM-1 that calls itself %s', async (name) => {
+		const link = await createBrowser('Launchkey Mini', name).link();
+		expect(link.device).toBe(name);
+	});
+
 	it('passes on only the notes of the FM-1', async () => {
 		const browser = createBrowser('Launchkey Mini', 'FM-1');
 		const link = await browser.link();

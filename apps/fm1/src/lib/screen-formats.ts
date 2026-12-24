@@ -22,6 +22,8 @@ export type ScreenFormat = {
 };
 
 const DRAWN: ScreenNews = { isDrawn: true, isIncomplete: false };
+/** The firmware sends its screen, but nothing of it is in this message. */
+const ANSWERED: ScreenNews = { isDrawn: false, isIncomplete: false };
 const DAMAGED: ScreenNews = { isDrawn: false, isIncomplete: true };
 
 const BIG_SCREEN_START = [0xf0, 0x7d, 0x46, 0x53];
@@ -162,8 +164,11 @@ export const FM1_BASE_MIRROR: ScreenFormat = {
 		let nextCount: number | undefined;
 		return (message) => {
 			const opened = openMirrorMessage(message);
-			if (!opened || (opened.command !== Command.area && opened.command !== Command.fill)) return undefined;
+			if (!opened) return undefined;
 			const { command, body } = opened;
+			// The answer to an ask. One of a single byte is an ask that came back.
+			if (command === Command.ask && body && body.length > 1) return ANSWERED;
+			if (command !== Command.area && command !== Command.fill) return undefined;
 			if (!body || body.length < AREA_HEAD) return DAMAGED;
 			const count = body[4];
 			const isOneLost = nextCount !== undefined && count !== nextCount;

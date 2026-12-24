@@ -2,7 +2,7 @@ import { type ReadScreen, SCREEN_FORMATS, type ScreenFormat } from './screen-for
 import { ScreenPicture } from './screen-picture';
 import { createSysexReader } from './sysex';
 
-/** Firmware stops sending when it was not asked for about 3 seconds. */
+/** In milliseconds. Firmware stops sending 3 seconds after the last ask, or 6 in the format of fm1-base. */
 const ASK_EVERY = 1000;
 /** After this many asks with no answer, the firmware counts as one that does not send its screen. */
 const ASKS_UNANSWERED = 5;
@@ -144,7 +144,8 @@ export class ScreenLink {
 	}
 
 	#start(): void {
-		if (!this.#output || !this.#isWatched || this.#isClosed) return;
+		// An FM-1 with no output cannot be asked, and so counts as one that does not answer.
+		if (!this.#input || !this.#isWatched || this.#isClosed) return;
 		this.#asks = 0;
 		this.#isUnanswered = false;
 		this.#needsWhole = true;

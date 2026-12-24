@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { BIG_SCREEN, FM1_BASE_MIRROR } from './screen-formats';
 import { ScreenLink } from './screen-link.svelte';
-import { bigScreenRow, mirrorFill } from './testing/screen-messages';
+import { bigScreenRow, mirrorFill, mirrorMessage } from './testing/screen-messages';
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -156,6 +156,26 @@ it('gives up on firmware that never answers, until it is told to try again', asy
 	screen.retry();
 	answer(ROW);
 	expect([screen.isUnanswered, screen.hasPicture, takeSent()]).toEqual([false, true, ['big whole']]);
+	screen.close();
+});
+
+it('waits for firmware that answers but has drawn nothing yet', async () => {
+	const { screen, answer, takeSent } = await openScreen();
+	vi.advanceTimersByTime(1000);
+	answer(mirrorMessage(0x50, [5, 1, 239, 239]));
+	takeSent();
+	vi.advanceTimersByTime(10_000);
+	expect([screen.isUnanswered, screen.hasPicture]).toEqual([false, false]);
+	expect(new Set(takeSent())).toEqual(new Set(['mirror']));
+	answer(mirrorFill(PIXEL, 0, 0xffff));
+	expect(screen.hasPicture).toBe(true);
+	screen.close();
+});
+
+it('gives up on an FM-1 with no output', async () => {
+	const { screen } = await openScreen(createBrowser('Other'));
+	vi.advanceTimersByTime(5000);
+	expect(screen.isUnanswered).toBe(true);
 	screen.close();
 });
 

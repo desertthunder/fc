@@ -105,6 +105,11 @@ describe('The mirror of fm1-base', () => {
 		expect(take(mirrorFill(area, 3, WHITE))).toEqual(DRAWN);
 	});
 
+	it('takes the answer to an ask as news, with nothing drawn', () => {
+		const answer = mirrorMessage(0x50, [5, 1, 239, 239]);
+		expect(read(FM1_BASE_MIRROR).take(answer)).toEqual({ isDrawn: false, isIncomplete: false });
+	});
+
 	const fill = mirrorFill(area, 0, RED);
 	it.each([
 		['fails its check', fill.with(-3, fill.at(-3)! ^ 1)],
@@ -120,7 +125,6 @@ describe('The mirror of fm1-base', () => {
 
 	it.each([
 		['an ask that comes back', [...FM1_BASE_MIRROR.ask(true)]],
-		['the answer to an ask', mirrorMessage(0x50, [5, 1, 239, 239])],
 		[
 			'the state of the keys',
 			mirrorMessage(
