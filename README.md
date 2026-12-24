@@ -44,25 +44,6 @@ pnpm --filter @fc/ui storybook   # browse the UI library at localhost:6006
 
 The UI library's Storybook is published at [desertthunder.github.io/fc](https://desertthunder.github.io/fc).
 
-## Write an article
-
-An article on the practice site is one Markdown file in `apps/practice/src/lib/concepts/articles`. Add
-a file and it gets its page, its place in the Library and search, a PDF and a chapter in the book.
-The file's name is the page's address, so do not change it once it has shipped.
-[learning-a-piece.md](apps/practice/src/lib/concepts/articles/learning-a-piece.md) uses every part:
-
-- **Front matter:** `title`, `summary` and `tags` are required, `aka` and `buildsOn` are not. Separate
-  several with commas. Tags are listed in `concepts/types.ts`, and the first one is the Library topic.
-- **Text:** paragraphs, `##` headings, `[[concept-id]]` links to other concepts and `https` links.
-- **Sources:** footnotes at the end of a paragraph, such as `[^duke]`, listed at the end of the file as
-  `[^duke]: [Title](https://…), by Author. _Publisher, year_`. The page numbers them.
-- **Tables:** a Markdown table, then a line that starts with `Table:` for its caption.
-- **Examples to play:** an `example` code block with `title`, `detail` and `notes`. `C4` is a note,
-  `C4+E4` a chord, `-` a rest and `C4:2` a note of two beats. `beats` sets the usual length and `bpm`
-  the tempo.
-
-Bold, italics, lists and images are not drawn yet. The build stops and names them.
-
 ## Samples
 
 Recorded sounds come from [Tonejs/audio](https://github.com/Tonejs/audio), a git submodule at
