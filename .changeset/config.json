@@ -7,6 +7,6 @@
 	"access": "restricted",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
-	"ignore": [],
+	"ignore": ["@fc/fm1"],
 	"privatePackages": { "version": true, "tag": true }
 }
