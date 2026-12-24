@@ -13,8 +13,8 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 | `apps/tonnetz`      | Geometric chord progression map, served at tntz.functionalcomposer.dev                     |
 | `apps/lsdj`         | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
 | `packages/ui`       | Shared Svelte components and design tokens                                                 |
-| `packages/audio`    | Web Audio clock, metronome click, voices and effects                                       |
-| `packages/input`    | Notes from MIDI keyboards and the computer keyboard                                        |
+| `packages/audio`    | Web Audio clock, metronome click, voices, effects and pitch                                |
+| `packages/input`    | Notes from MIDI and computer keyboards, and audio input                                    |
 | `packages/drills`   | Builds practice drills and grades takes                                                    |
 | `packages/stepwise` | The Stepwise grid, screen and players                                                      |
 | `packages/tonnetz`  | The Tonnetz screen, chord path and players                                                 |
