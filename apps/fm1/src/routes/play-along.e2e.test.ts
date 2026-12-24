@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { midiBytes } from '../lib/testing/midi-bytes.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -109,16 +110,15 @@ it('moves the notes in steps when less motion is asked for', async () => {
 	await page.close();
 });
 
-/** A MIDI file of one track with one quarter note for each pitch. */
-const midiFile = (name: string, pitches: number[]) => {
-	const track = [...pitches.flatMap((pitch) => [0, 0x90, pitch, 100, 96, 0x80, pitch, 0]), 0, 0xff, 0x2f, 0];
-	const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, track.length];
-	return { name, mimeType: 'audio/midi', buffer: Buffer.from([...header, ...track]) };
-};
+const midiFile = (name: string, pitches: number[]) => ({
+	name,
+	mimeType: 'audio/midi',
+	buffer: Buffer.from(midiBytes(pitches))
+});
 
 it('adds a MIDI file, and says why another file was refused', async () => {
 	const page = await openPage();
-	const picker = page.locator('input[type=file]');
+	const picker = page.locator('input[accept*=midi]');
 	await picker.setInputFiles({ name: 'notes.mid', mimeType: 'audio/midi', buffer: Buffer.from('not a MIDI file') });
 	const notice = page.getByRole('alert');
 	await notice.getByText('It is not a MIDI file.').waitFor();

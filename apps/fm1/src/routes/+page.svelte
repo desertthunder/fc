@@ -1,47 +1,61 @@
 <script lang="ts">
 	import { createAudioEngine } from '@fc/audio';
-	import { EXAMPLE_SONG, readMidiFile, type Refusal, type Song } from '@fc/midi-file';
+	import type { Refusal } from '@fc/midi-file';
 	import { Button, Notice, Select } from '@fc/ui';
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { prefersReducedMotion } from 'svelte/motion';
 	import FallingNotes from '#lib/FallingNotes.svelte';
 	import Fm1Keys from '#lib/Fm1Keys.svelte';
 	import LinkNotice from '#lib/LinkNotice.svelte';
+	import OfflineNotice from '#lib/OfflineNotice.svelte';
 	import OctaveLights from '#lib/OctaveLights.svelte';
 	import PlayResults from '#lib/PlayResults.svelte';
 	import PlaySettingsPanel from '#lib/PlaySettingsPanel.svelte';
+	import RemoveSong from '#lib/RemoveSong.svelte';
+	import YourData from '#lib/YourData.svelte';
 	import { keysAt, octaveAtPlace, stepTime, viewFalling } from '#lib/falling-view.js';
 	import { fm1 } from '#lib/fm1-link.svelte.js';
 	import { writeChange, writeNext, writeOctave } from '#lib/next-line.js';
 	import { barAtTime, buildPassage, foldTime } from '#lib/passage.js';
 	import { SAME_SECONDS } from '#lib/play-check.js';
-	import type { PlaySettings } from '#lib/play-settings.js';
-	import { listParts, numberRepeats, proposePart } from '#lib/song-parts.js';
+	import { library } from '#lib/song-library.svelte.js';
+	import { listParts, numberRepeats } from '#lib/song-parts.js';
 	import { type Playback, SongPlayer } from '#lib/song-player.svelte.js';
-	import { timeSong } from '#lib/song-timeline.js';
+	import { EXAMPLE_ID, type StoreFailure } from '#lib/song-store.js';
+	import { keepStorage } from '#lib/storage.js';
 
 	/** How far a note falls in a second of the song at full speed, in pixels. */
 	const PIXELS_PER_SECOND = 130;
 	/** Notes spread out as the speed goes down to this, and no further, so that the next ones stay in view. */
 	const WIDEST_AT_SPEED = 0.4;
 
-	// TODO: keep the added songs and the settings of each one in the browser.
-	let songs = $state.raw<readonly Song[]>([EXAMPLE_SONG]);
-	let openIndex = $state(0);
+	const PROBLEMS = {
+		saved: 'The page cannot reach your saved songs',
+		song: 'This song is not saved',
+		settings: 'These settings are not saved'
+	} as const;
+	const REASONS: Readonly<Record<StoreFailure, string>> = {
+		full: 'This browser has no room left. Remove a song to make room.',
+		blocked: 'This browser does not let the page save. Songs you add stay until you close the page.',
+		newer: 'A newer version of this page was open in this browser. Reload the page.'
+	};
+
+	/** Whether the saved songs are read. The page is built with the example, which must not flash before the last song. */
+	let isLoaded = $state(false);
 	let refusal = $state.raw<Refusal>();
 	let picker = $state<HTMLInputElement>();
+	let songBox = $state<HTMLElement>();
 	let fallingHeight = $state(0);
 
-	const timeline = $derived(timeSong(songs[openIndex]));
-	let settings = $state<PlaySettings>({
-		mode: 'listen',
-		part: untrack(() => proposePart(timeline)),
-		plays: 'everything',
-		speed: 100,
-		loop: undefined,
-		hasCountIn: true,
-		hasClick: false,
-		showsOther: true
+	const timeline = $derived(library.timeline);
+	const settings = $derived(library.settings);
+
+	onMount(() => {
+		void library.load().finally(() => (isLoaded = true));
+	});
+	$effect(() => {
+		$state.snapshot(settings);
+		untrack(() => void library.keepSettings());
 	});
 
 	const passage = $derived(buildPassage(timeline, settings.part, fm1.keys.map, settings.loop));
@@ -103,14 +117,19 @@
 	const change = $derived(view.changes.at(0)?.change);
 	const bar = $derived(barAtTime(passage, foldTime(passage, Math.max(place.time, place.from)).time));
 
-	const names = $derived(numberRepeats(songs.map(({ name }) => name)));
-	const choices = $derived(names.map((label, index) => ({ value: String(index), label })));
+	const names = $derived(numberRepeats(library.songs.map(({ name }) => name)));
+	const choices = $derived(library.songs.map(({ id }, index) => ({ value: id, label: names[index] })));
+	const openName = $derived(choices.find(({ value }) => value === library.openId)?.label ?? '');
 
-	function openSong(index: number) {
-		openIndex = index;
+	async function openSong(id: string) {
+		refusal = await library.openSong(id);
+	}
+
+	async function removeSong() {
+		await library.remove(library.openId);
 		refusal = undefined;
-		settings.part = proposePart(timeline);
-		settings.loop = undefined;
+		// Remove goes away with the song, so the focus moves to what stays.
+		songBox?.focus();
 	}
 
 	async function addFile() {
@@ -125,11 +144,8 @@
 		// Without this, choosing the same file again does nothing.
 		picker.value = '';
 		if (!bytes) return;
-		const result = readMidiFile(bytes, file.name.replace(/\.midi?$/i, ''));
-		if (result.ok) {
-			songs = [...songs, result.song];
-			openSong(songs.length - 1);
-		} else refusal = result.refusal;
+		refusal = await library.add(bytes, file.name.replace(/\.midi?$/i, ''));
+		if (!refusal) void keepStorage();
 	}
 </script>
 
@@ -139,19 +155,26 @@
 	<meta property="og:url" content="https://fm1.functionalcomposer.dev/" />
 </svelte:head>
 
-<div class="page">
+<div class={['page', { loading: !isLoaded }]}>
 	<h1>Play along</h1>
 
-	<div class="songs">
+	<div class="songs" bind:this={songBox} role="group" aria-label="Songs" tabindex="-1">
 		<div class="song">
-			<Select label="Song" items={choices} bind:value={() => String(openIndex), (value) => openSong(Number(value))} />
+			<Select label="Song" items={choices} bind:value={() => library.openId, (id) => void openSong(id)} />
 		</div>
 		<Button onclick={() => picker?.click()}>Add a MIDI file</Button>
 		<input bind:this={picker} type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden onchange={addFile} />
+		<div class="manage">
+			{#if library.openId !== EXAMPLE_ID}<RemoveSong name={openName} onremove={removeSong} />{/if}
+			<YourData {library} />
+		</div>
 	</div>
 
 	{#if refusal}
 		<Notice tone="error" title={refusal.title}>{refusal.detail}</Notice>
+	{/if}
+	{#if library.problem}
+		<Notice tone="warning" title={PROBLEMS[library.problem.what]}>{REASONS[library.problem.why]}</Notice>
 	{/if}
 	{#if player.hasFailed}
 		<Notice tone="error" title="No sound could start">
@@ -211,13 +234,14 @@
 		<div class="side">
 			<LinkNotice />
 			<PlaySettingsPanel
-				bind:settings
+				bind:settings={library.settings}
 				parts={listParts(timeline)}
 				barCount={timeline.bars.length}
 				canCheck={fm1.isLinked}
 				canLink={fm1.state !== 'unsupported'} />
 		</div>
 	</div>
+	<OfflineNotice songCount={library.savedCount} />
 </div>
 
 <style>
@@ -229,6 +253,10 @@
 		gap: var(--fc-space-4);
 		max-width: 90rem;
 		margin: 0 auto;
+	}
+
+	.loading {
+		visibility: hidden;
 	}
 
 	/* The tab above already says it, so only a screen reader needs it. */
@@ -245,6 +273,14 @@
 		flex-wrap: wrap;
 		align-items: flex-end;
 		gap: var(--fc-space-3);
+	}
+
+	.manage {
+		display: flex;
+	}
+
+	.songs:focus {
+		outline: 0;
 	}
 
 	.song {
@@ -325,6 +361,10 @@
 	@media (max-width: 56rem) {
 		.page {
 			--fc-control: 2.75rem;
+		}
+
+		.songs {
+			gap: var(--fc-space-3) var(--fc-space-2);
 		}
 
 		.song {
