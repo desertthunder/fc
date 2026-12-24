@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_SONG } from './example-song';
+import { EXAMPLE_SONG } from '@fc/midi-file';
 import { SongSteps } from './song-steps.svelte';
 
 it('marks a step as done only when it is finished, not when it is skipped', () => {

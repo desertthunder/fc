@@ -28,7 +28,7 @@ export type OctavePlan<T extends PartNote = PartNote> = {
 };
 
 /** Notes that start this close together, in seconds, are pressed as one chord. */
-const CHORD_SECONDS = 0.03;
+export const CHORD_SECONDS = 0.03;
 /** An octave press needs this long after the keys before it, in seconds. */
 const PRESS_SECONDS = 0.3;
 /** How long before a note its octave press is shown, in seconds, when the note before it is held until then. */

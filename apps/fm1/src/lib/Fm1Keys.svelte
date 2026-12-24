@@ -1,22 +1,14 @@
 <script lang="ts" module>
+	import { KEY_LANES, WHITE_KEY_COUNT } from './key-lanes';
 	import { KEY_COUNT } from './note-map';
 
-	/** Names from F, the FM-1's lowest key, as a screen reader says them. */
-	const NAMES = ['F', 'F sharp', 'G', 'G sharp', 'A', 'A sharp', 'B', 'C', 'C sharp', 'D', 'D sharp', 'E'];
-
-	const KEYS = Array.from({ length: KEY_COUNT }, (_, key) => ({ key, name: NAMES[key % 12] }));
-	const WHITE_KEYS = KEYS.filter(({ name }) => name.length === 1);
-	/** Each black key with the number of white keys to its left, which is where its middle sits. */
-	const BLACK_KEYS = KEYS.filter(({ name }) => name.length > 1).map(({ key, name }) => ({
-		key,
-		name,
-		position: WHITE_KEYS.filter((white) => white.key < key).length
-	}));
+	const WHITE_KEYS = KEY_LANES.filter(({ isBlack }) => !isBlack);
+	const BLACK_KEYS = KEY_LANES.filter(({ isBlack }) => isBlack);
 
 	/** The keys by name and place, since each name is on two or three of them. */
 	const listKeys = (keys: readonly number[]): string =>
-		KEYS.filter(({ key }) => keys.includes(key))
-			.map(({ key, name }) => `${name} (key ${key + 1})`)
+		KEY_LANES.filter(({ key }) => keys.includes(key))
+			.map(({ key, letter, isBlack }) => `${letter}${isBlack ? ' sharp' : ''} (key ${key + 1})`)
 			.join(', ');
 </script>
 
@@ -24,7 +16,7 @@
 	type Props = {
 		/** The keys for the player to press now, from 0 at the lowest. */
 		pressed?: readonly number[];
-		/** The keys of the notes the page plays now. */
+		/** The keys the other hand plays now. */
 		played?: readonly number[];
 	};
 
@@ -33,9 +25,9 @@
 	const label = $derived.by(() => {
 		const parts = [`The FM-1's ${KEY_COUNT} keys, F to G.`];
 		const toPress = listKeys(pressed);
-		const pagePlays = listKeys(played);
+		const otherHand = listKeys(played);
 		if (toPress) parts.push(`Press ${toPress}.`);
-		if (pagePlays) parts.push(`The page plays ${pagePlays}.`);
+		if (otherHand) parts.push(`The other hand plays ${otherHand}.`);
 		return parts.join(' ');
 	});
 </script>
@@ -45,17 +37,17 @@
 	{#if pressed.includes(key)}<span class="bar"></span>{/if}
 {/snippet}
 
-<!-- A pressed key has a bar and a key the page plays has a dot, so neither is told by its color alone. -->
-<div class="keys" role="img" aria-label={label} style:--whites={WHITE_KEYS.length}>
+<!-- A pressed key has a bar and a key of the other hand has a dot, so neither is told by its color alone. -->
+<div class="keys" role="img" aria-label={label} style:--whites={WHITE_KEY_COUNT}>
 	{#each BLACK_KEYS as { key, position } (key)}
 		<span class={['key', 'black', { pressed: pressed.includes(key) }]} style:--position={position}>
 			{@render marks(key)}
 		</span>
 	{/each}
-	{#each WHITE_KEYS as { key, name }, index (key)}
-		<span class={['key', 'white', { pressed: pressed.includes(key) }]} style:--position={index + 0.5}>
+	{#each WHITE_KEYS as { key, letter, position } (key)}
+		<span class={['key', 'white', { pressed: pressed.includes(key) }]} style:--position={position}>
 			{@render marks(key)}
-			<span class="name">{name}</span>
+			<span class="name">{letter}</span>
 		</span>
 	{/each}
 </div>

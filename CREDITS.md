@@ -13,7 +13,7 @@ The samples, fonts, icons and music the functional composer sites are built on, 
 | Web Audio Samples drum kits (Kit8 snare, tom and kick) | `vendor/tone-audio/drum-samples`, used in `apps/practice`      | Chrome Web Audio Team, Google       | Apache 2.0                | https://github.com/GoogleChromeLabs/web-audio-samples/tree/main/src/sounds/drum-samples |
 | FreePats direct electric guitar (seven recorded notes) | `packages/audio/src/fixtures/open-strings`, used only in tests | FreePats                            | CC0 1.0                   | https://github.com/freepats/electric-guitar-fsbs-direct                                 |
 | Remix Icon                                             | `packages/config`                                              | Remix Design                        | Apache 2.0                | https://github.com/Remix-Design/RemixIcon                                               |
-| Ode to Joy (the example song)                          | `apps/lsdj`                                                    | Ludwig van Beethoven, arranged here | Public domain             | https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)                    |
+| Ode to Joy (the example song)                          | `packages/midi-file`                                           | Ludwig van Beethoven, arranged here | Public domain             | https://imslp.org/wiki/Symphony_No.9,_Op.125_(Beethoven,_Ludwig_van)                    |
 
 ## Sound samples
 

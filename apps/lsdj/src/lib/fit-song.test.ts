@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Note } from '@fc/midi-file';
-import { EXAMPLE_SONG } from './example-song';
+import { EXAMPLE_SONG, type Note } from '@fc/midi-file';
 import { fitSong } from './fit-song';
 import type { Channel, LsdjSong } from './lsdj-song';
 import { drum, note, songOf } from './testing/songs';
