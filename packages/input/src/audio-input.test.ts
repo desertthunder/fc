@@ -14,7 +14,10 @@ const fakeStream = (deviceId = 'mic', sampleRate: number | undefined = 48_000) =
 
 const refusal = (name: string) => Object.assign(new Error(name), { name });
 
-const setup = (getUserMedia: (constraints: MediaStreamConstraints) => Promise<MediaStream>) => {
+const setup = (
+	getUserMedia: (constraints: MediaStreamConstraints) => Promise<MediaStream>,
+	options: { stereo?: boolean } = {}
+) => {
 	const statuses: AudioInputStatus[] = [];
 	const contexts: { sampleRate: number; close: ReturnType<typeof vi.fn> }[] = [];
 	const plugged = [
@@ -23,6 +26,7 @@ const setup = (getUserMedia: (constraints: MediaStreamConstraints) => Promise<Me
 	];
 	let onChange: (() => void) | undefined;
 	const input = createAudioInput({
+		...options,
 		onStatus: (status) => statuses.push(status),
 		devices: {
 			getUserMedia: (constraints = {}) => getUserMedia(constraints),
@@ -68,6 +72,19 @@ describe('createAudioInput', () => {
 		expect(frame?.sampleRate).toBe(96_000);
 		expect(frame?.samples).toHaveLength(8192);
 		expect(frame?.samples[0]).toBe(0.5);
+	});
+
+	it('asks for two channels when told to, and gives the sound as a node only while it listens', async () => {
+		const ask = vi.fn<(constraints: MediaStreamConstraints) => Promise<MediaStream>>(() =>
+			Promise.resolve(fakeStream().stream)
+		);
+		const { input } = setup(ask, { stereo: true });
+		expect(input.source).toBeNull();
+		await input.open();
+		expect(ask.mock.calls[0][0].audio).toMatchObject({ channelCount: { ideal: 2 } });
+		expect(input.source).not.toBeNull();
+		input.close();
+		expect(input.source).toBeNull();
 	});
 
 	it.each([
