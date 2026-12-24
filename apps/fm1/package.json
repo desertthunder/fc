@@ -18,6 +18,7 @@
 	},
 	"dependencies": {
 		"@fc/audio": "workspace:*",
+		"@fc/input": "workspace:*",
 		"@fc/midi-file": "workspace:*",
 		"@fc/ui": "workspace:*"
 	},

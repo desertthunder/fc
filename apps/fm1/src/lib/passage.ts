@@ -1,4 +1,4 @@
-import { keyOfNote, type NoteMap } from './note-map';
+import { keyOfNote, lowestNoteAt, type NoteMap } from './note-map';
 import { CHORD_SECONDS, octaveAt, type OctaveChange, type PartNote, planOctaves } from './octave-plan';
 import { isInPart, type Part } from './song-parts';
 import type { TimedBar, Timeline } from './song-timeline';
@@ -13,6 +13,8 @@ export type PassageNote = PartNote & {
 	readonly isDrums: boolean;
 	/** The key it is on, or `undefined` when no key sends it at the octave the player is at. */
 	readonly key: number | undefined;
+	/** The note that key sends, for the player's notes. */
+	readonly sends?: number;
 };
 
 export type PassageChange = OctaveChange & {
@@ -38,6 +40,8 @@ export type Passage = {
 	readonly changes: readonly PassageChange[];
 	/** How many of the player's notes are shown in another octave. */
 	readonly movedCount: number;
+	/** Whether a note counts in any octave, because the octave buttons do not move the keys. */
+	readonly isAnyOctave: boolean;
 };
 
 /** A passage shorter than this, in seconds, does not repeat. Only a damaged file has one. */
@@ -90,7 +94,10 @@ export function buildPassage(timeline: Timeline, part: Part, map: NoteMap, loop?
 			...note,
 			key: note.isDrums ? undefined : keyOfNote(map, octaveAt(plan, note.start), note.pitch)
 		}));
-	const notes = [...plan.notes.map(({ note, key }) => ({ ...note, key })), ...others]
+	const notes = [
+		...plan.notes.map(({ note, key, octave }) => ({ ...note, key, sends: lowestNoteAt(map, octave) + key })),
+		...others
+	]
 		.sort((one, two) => one.start - two.start || one.pitch - two.pitch)
 		.map((note, id) => ({ ...note, id }));
 	return {
@@ -103,7 +110,8 @@ export function buildPassage(timeline: Timeline, part: Part, map: NoteMap, loop?
 		steps: [...bars.flatMap(({ beats }) => beats), ...mine.map((note) => note.start)].sort((one, two) => one - two),
 		firstOctave: plan.firstOctave,
 		changes,
-		movedCount: plan.movedCount
+		movedCount: plan.movedCount,
+		isAnyOctave: map.octaveStep === 0
 	};
 }
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { Segmented, Select, Slider, Toggle } from '@fc/ui';
+	import type { Mode } from './play-check';
 	import { loopFrom, type PlaySettings } from './play-settings';
 	import type { Part } from './song-parts';
 	import type { PagePlays } from './song-player.svelte';
@@ -9,9 +10,13 @@
 		parts: { value: Part; label: string }[];
 		/** How many bars the song has. */
 		barCount: number;
+		/** Whether an FM-1 is linked, so that what is played can be checked. */
+		canCheck: boolean;
+		/** Whether this browser could link one. */
+		canLink: boolean;
 	};
 
-	let { settings = $bindable(), parts, barCount }: Props = $props();
+	let { settings = $bindable(), parts, barCount, canCheck, canLink }: Props = $props();
 
 	const NO_LOOP = 'off';
 	const PAGE_PLAYS: { value: PagePlays; label: string }[] = [
@@ -19,12 +24,22 @@
 		{ value: 'other', label: 'The other hand' },
 		{ value: 'nothing', label: 'Nothing' }
 	];
-	// TODO: turn on the other two once the FM-1 can be linked.
-	const MODES = [
+	const modes = $derived<{ value: Mode; label: string; disabled?: boolean }[]>([
 		{ value: 'listen', label: 'Listen' },
-		{ value: 'along', label: 'Play along', disabled: true },
-		{ value: 'wait', label: 'Wait for me', disabled: true }
-	];
+		{ value: 'along', label: 'Play along', disabled: !canCheck },
+		{ value: 'wait', label: 'Wait for me', disabled: !canCheck }
+	]);
+	const HINTS: Record<Mode, string> = {
+		listen: 'The song plays and nothing is checked.',
+		along: 'The song runs on, and each note you play is checked.',
+		wait: 'The song stops at each of your notes until you play it.'
+	};
+	const mode = $derived(canCheck ? settings.mode : 'listen');
+	const hint = $derived.by(() => {
+		if (canCheck) return HINTS[mode];
+		const why = 'Play along and Wait for me check what you play, so they need ';
+		return canLink ? `${why}a linked FM-1.` : `${why}a browser that can read the FM-1.`;
+	});
 
 	const bars = $derived(Array.from({ length: barCount }, (_, index) => String(index + 1)));
 	const firstBars = $derived([
@@ -44,10 +59,10 @@
 <section class="settings" aria-label="Settings">
 	<Segmented
 		label="How it runs"
-		items={MODES}
-		value="listen"
+		items={modes}
+		bind:value={() => mode, (value) => (settings.mode = value)}
 		stacked
-		hint="Play along and Wait for me check what you play, so they need a linked FM-1. This page cannot link one yet." />
+		{hint} />
 	<Select label="You play" items={parts} bind:value={() => settings.part, (value) => (settings.part = value)} />
 	<Select
 		label="The page plays"

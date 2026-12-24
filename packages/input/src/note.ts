@@ -11,6 +11,8 @@ export type NoteEvent = {
 	source: NoteSource;
 	/** How hard the key was hit, 1 to 127. Only MIDI keyboards report it. */
 	velocity?: number;
+	/** The name of the MIDI device that sent it. Only MIDI devices report it. */
+	device?: string;
 	/** True for the tap key (the space bar), which counts as a hit in rhythm drills and should not sound a note. */
 	tap?: boolean;
 };

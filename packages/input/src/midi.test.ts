@@ -99,8 +99,8 @@ describe('createMidiInput', () => {
 		fake.send('Launchkey 49', [0x80, 60, 0], 5200);
 		fake.send('Launchkey 49', [0xb0, 1, 64], 5300);
 		expect(notes).toEqual([
-			{ type: 'on', midi: 60, velocity: 90, time: 5000, source: 'midi' },
-			{ type: 'off', midi: 60, time: 5200, source: 'midi' }
+			{ type: 'on', midi: 60, velocity: 90, time: 5000, source: 'midi', device: 'Launchkey 49' },
+			{ type: 'off', midi: 60, time: 5200, source: 'midi', device: 'Launchkey 49' }
 		]);
 	});
 
