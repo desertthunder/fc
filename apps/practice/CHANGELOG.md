@@ -1,5 +1,12 @@
 # @fc/practice
 
+## 0.15.1
+
+### Patch Changes
+
+- Updated dependencies [6f03159]
+  - @fc/ui@0.13.0
+
 ## 0.15.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @fc/ui
 
+## 0.13.0
+
+### Minor Changes
+
+- 6f03159: Show FM-1 in the navigation of every site.
+
 ## 0.12.0
 
 ### Minor Changes
