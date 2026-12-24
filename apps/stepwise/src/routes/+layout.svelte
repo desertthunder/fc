@@ -34,6 +34,7 @@
 		<nav aria-label="Functional Composer">
 			<a href="https://practice.functionalcomposer.dev">practice</a>
 			<a href="https://tntz.functionalcomposer.dev">tonnetz</a>
+			<a href="https://lsdj.functionalcomposer.dev">midi to lsdj</a>
 			<a class="home" href="https://functionalcomposer.dev">home</a>
 		</nav>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
