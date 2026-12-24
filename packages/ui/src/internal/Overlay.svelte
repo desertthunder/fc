@@ -125,6 +125,8 @@
 		background: var(--fc-bg);
 		color: var(--fc-fg);
 		font: var(--fc-text-sm) var(--fc-font-ui);
+		/* A title can hold the name of a file. */
+		overflow-wrap: anywhere;
 		outline: 0;
 	}
 

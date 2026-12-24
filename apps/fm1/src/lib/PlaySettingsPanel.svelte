@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Segmented, Select, Slider, Toggle } from '@fc/ui';
 	import type { Mode } from './play-check';
-	import { loopFrom, type PlaySettings } from './play-settings';
+	import { loopFrom, type PlaySettings, SPEEDS } from './play-settings';
 	import type { Part } from './song-parts';
 	import type { PagePlays } from './song-player.svelte';
 
@@ -68,7 +68,7 @@
 		label="The page plays"
 		items={PAGE_PLAYS}
 		bind:value={() => settings.plays, (value) => (settings.plays = value)} />
-	<Slider label="Speed" min={25} max={150} step={5} format={(value) => `${value}%`} bind:value={settings.speed} />
+	<Slider label="Speed" {...SPEEDS} format={(value) => `${value}%`} bind:value={settings.speed} />
 	<div class="loop">
 		<Select
 			label="Loop from bar"
