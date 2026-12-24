@@ -16,6 +16,9 @@ export default defineConfig({
 			adapter: adapter({ fallback: '404.html' })
 		})
 	],
+	// In dev, the Svelte plugin makes Node load what `@fc/ui` depends on, and Node can't resolve the imports in these
+	// packages, which have no file extension.
+	ssr: { noExternal: [/^@fc\//] },
 	test: {
 		projects: [
 			{ extends: true, test: { name: 'unit', exclude: [...configDefaults.exclude, '**/*.e2e.test.ts'] } },
