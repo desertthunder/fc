@@ -1,9 +1,10 @@
 /** A place Functional Composer can be found, or a thing it has made. `ring` is the ring of the mark it lights up. */
 export type Link = {
 	readonly name: string;
-	/** One line on what it is. Apps have one; most social links do not need it. */
+	/** One line on what it is, shown beside the name. */
 	readonly description?: string;
-	readonly handle: string;
+	/** The account's name there, shown where there is no description. */
+	readonly handle?: string;
 	readonly href: string;
 	readonly icon: string;
 	readonly ring: number;
@@ -14,7 +15,6 @@ export const apps: readonly Link[] = [
 	{
 		name: 'Practice',
 		description: 'Drills for keys and pad',
-		handle: 'practice.functionalcomposer.dev',
 		href: 'https://practice.functionalcomposer.dev',
 		icon: 'i-bi-music-note-beamed',
 		ring: 5
@@ -22,7 +22,6 @@ export const apps: readonly Link[] = [
 	{
 		name: 'Stepwise',
 		description: 'Step sequencer',
-		handle: 'step.functionalcomposer.dev',
 		href: 'https://step.functionalcomposer.dev',
 		icon: 'i-bi-grid-3x3-gap',
 		ring: 0
@@ -30,7 +29,6 @@ export const apps: readonly Link[] = [
 	{
 		name: 'Tonnetz',
 		description: 'Geometric chord progression map',
-		handle: 'tntz.functionalcomposer.dev',
 		href: 'https://tntz.functionalcomposer.dev',
 		icon: 'i-bi-triangle',
 		ring: 3
@@ -38,7 +36,6 @@ export const apps: readonly Link[] = [
 	{
 		name: 'MIDI to LSDj',
 		description: 'Type a MIDI file into LSDj',
-		handle: 'lsdj.functionalcomposer.dev',
 		href: 'https://lsdj.functionalcomposer.dev',
 		icon: 'i-bi-controller',
 		ring: 1
@@ -46,7 +43,6 @@ export const apps: readonly Link[] = [
 	{
 		name: 'Printable notes',
 		description: 'Music theory PDF',
-		handle: 'practice.functionalcomposer.dev',
 		href: 'https://practice.functionalcomposer.dev/pdf/functional-music-theory.pdf',
 		icon: 'i-bi-file-earmark-arrow-down',
 		ring: 4
@@ -93,7 +89,6 @@ export const links: readonly Link[] = [
 	{
 		name: 'Email',
 		description: 'Feedback and questions',
-		handle: 'Shoot me an email',
 		href: 'mailto:functionalcomposer@gmail.com?subject=Functional%20Composer%20feedback',
 		icon: 'i-arcticons-mail',
 		ring: 5

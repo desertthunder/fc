@@ -29,7 +29,6 @@
 			<li class="sweep" style:--ring={RINGS[link.ring].color} style:--n={n}>
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- these all leave the site -->
 				<a
-					class:app={link.description}
 					href={link.href}
 					{rel}
 					onpointerenter={() => (active = link.ring)}
@@ -39,8 +38,11 @@
 					<span class="icon {link.icon}" aria-hidden="true"></span>
 					<span class="text">
 						<span class="name">{link.name}</span>
-						{#if link.description}<span class="description">{link.description}</span>{/if}
-						<span class="handle">{link.handle}</span>
+						{#if link.description}
+							<span class="description">{link.description}</span>
+						{:else}
+							<span class="handle">{link.handle}</span>
+						{/if}
 					</span>
 				</a>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -92,7 +94,7 @@
 	}
 
 	h1 {
-		margin: 0 0 2.5rem;
+		margin: 0 0 var(--fc-space-8);
 		font: 500 clamp(2.5rem, 5vw, 4rem) / 1 var(--fc-font-title);
 	}
 
@@ -109,7 +111,7 @@
 
 	ul {
 		display: grid;
-		gap: 0.5rem;
+		gap: 0.25rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
@@ -117,12 +119,12 @@
 
 	a {
 		display: grid;
-		grid-template-columns: 2rem 1fr;
+		grid-template-columns: 1.5rem 1fr;
 		align-items: center;
-		gap: 0.875rem;
-		min-height: 3.5rem;
+		gap: 0.75rem;
+		min-height: 2.75rem;
 		box-sizing: border-box;
-		padding: 0.75rem 1rem;
+		padding: 0.375rem 0.75rem;
 		border: 1px solid var(--fc-line);
 		border-radius: var(--fc-radius);
 		color: inherit;
@@ -134,22 +136,9 @@
 
 	.text {
 		display: grid;
-		grid-template-columns: 6rem 1fr;
+		grid-template-columns: 7.5rem 1fr;
 		align-items: baseline;
-		gap: 0.125rem 0.875rem;
-	}
-
-	/* An app row has a description, so it is laid out as a title line over its address. */
-	.app {
-		min-height: 4.5rem;
-	}
-
-	.app .text {
-		grid-template-columns: auto 1fr;
-	}
-
-	.app .handle {
-		grid-column: 1 / -1;
+		gap: 0.75rem;
 	}
 
 	.description {
@@ -157,19 +146,15 @@
 		color: var(--fc-muted);
 	}
 
-	.app .icon {
-		font-size: 1.75rem;
-		justify-self: center;
-	}
-
 	.icon {
-		font-size: 2rem;
+		justify-self: center;
+		font-size: 1.375rem;
 		color: var(--ring);
 		transition: transform var(--fc-base) var(--fc-ease);
 	}
 
 	.name {
-		font-size: 1.125rem;
+		font-size: 1rem;
 		font-weight: 500;
 	}
 
@@ -254,10 +239,14 @@
 		.mark {
 			max-width: min(72vw, 20rem);
 		}
+	}
 
-		.text,
-		.app .text {
-			grid-template-columns: 1fr;
+	/* Too narrow for two columns: what a link is moves under its name where the line runs out. */
+	@media (max-width: 30rem) {
+		.text {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 0.75rem;
 		}
 	}
 </style>
