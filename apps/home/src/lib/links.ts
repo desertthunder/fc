@@ -36,6 +36,14 @@ export const apps: readonly Link[] = [
 		ring: 3
 	},
 	{
+		name: 'MIDI to LSDj',
+		description: 'Type a MIDI file into LSDj',
+		handle: 'lsdj.functionalcomposer.dev',
+		href: 'https://lsdj.functionalcomposer.dev',
+		icon: 'i-bi-controller',
+		ring: 1
+	},
+	{
 		name: 'Printable notes',
 		description: 'Music theory PDF',
 		handle: 'practice.functionalcomposer.dev',
