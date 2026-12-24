@@ -35,6 +35,9 @@ importers:
       '@fc/audio':
         specifier: workspace:*
         version: link:../../packages/audio
+      '@fc/input':
+        specifier: workspace:*
+        version: link:../../packages/input
       '@fc/midi-file':
         specifier: workspace:*
         version: link:../../packages/midi-file

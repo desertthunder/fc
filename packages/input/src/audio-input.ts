@@ -32,6 +32,8 @@ export type AudioInputOptions = {
 	devices?: Pick<MediaDevices, 'getUserMedia' | 'enumerateDevices' | 'addEventListener' | 'removeEventListener'>;
 	/** Defaults to a new `AudioContext`. */
 	createContext?: (options: AudioContextOptions) => AudioContext;
+	/** Asks for two channels. Without it the browser may mix them into one. */
+	stereo?: boolean;
 };
 
 export type AudioInput = {
@@ -46,6 +48,8 @@ export type AudioInput = {
 	open(device?: string): Promise<AudioInputStatus>;
 	/** The latest sound, about a twelfth of a second or a little more. `null` unless listening. */
 	read(): AudioFrame | null;
+	/** The sound as a node of the input's own audio context, to connect to other nodes. `null` unless listening. */
+	readonly source: AudioNode | null;
 	/** Stop listening and let go of the input, so the browser's recording mark goes away. */
 	close(): void;
 };
@@ -69,6 +73,7 @@ export const createAudioInput = (options: AudioInputOptions = {}): AudioInput =>
 	let status: AudioInputStatus = { state: 'idle', devices: [] };
 	let stream: MediaStream | null = null;
 	let context: AudioContext | null = null;
+	let source: AudioNode | null = null;
 	let analyser: AnalyserNode | null = null;
 	/** Counts calls to `open` and `close`, so an answer to an older call is thrown away. */
 	let turn = 0;
@@ -84,7 +89,7 @@ export const createAudioInput = (options: AudioInputOptions = {}): AudioInput =>
 	const release = () => {
 		if (stream) letGo(stream);
 		context?.close().catch(() => {});
-		stream = context = analyser = null;
+		stream = context = source = analyser = null;
 	};
 
 	const listDevices = async (): Promise<AudioDevice[]> => {
@@ -105,12 +110,16 @@ export const createAudioInput = (options: AudioInputOptions = {}): AudioInput =>
 		context = createContext(sampleRate ? { sampleRate } : {});
 		analyser = context.createAnalyser();
 		analyser.fftSize = context.sampleRate > FAST_RATE ? 2 * FRAME : FRAME;
-		context.createMediaStreamSource(opened).connect(analyser);
+		source = context.createMediaStreamSource(opened);
+		source.connect(analyser);
 	};
 
 	return {
 		get status() {
 			return status;
+		},
+		get source() {
+			return source;
 		},
 		async open(device) {
 			const mine = ++turn;
@@ -120,7 +129,11 @@ export const createAudioInput = (options: AudioInputOptions = {}): AudioInput =>
 			let opened: MediaStream;
 			try {
 				opened = await media.getUserMedia({
-					audio: { ...UNTOUCHED, ...(device ? { deviceId: { ideal: device } } : {}) }
+					audio: {
+						...UNTOUCHED,
+						...(options.stereo ? { channelCount: { ideal: 2 } } : {}),
+						...(device ? { deviceId: { ideal: device } } : {})
+					}
 				});
 			} catch (error) {
 				if (mine !== turn) return status;
