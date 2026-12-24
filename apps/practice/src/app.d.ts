@@ -11,3 +11,10 @@ declare global {
 }
 
 export {};
+
+/** An article in `concepts/articles`, read into its concept when the site is built. */
+declare module '*.md' {
+	import type { Concept } from '#lib/concepts/types.js';
+	const concept: Concept;
+	export default concept;
+}

@@ -133,8 +133,13 @@ const ENTRIES: readonly Concept[] = [
 	flamsAndDrags
 ];
 
-/** Every concept, in the registry's order. */
-export const CONCEPTS: readonly Concept[] = ENTRIES;
+/** The concepts written in Markdown, in the order of their file names. Adding a file to `articles` adds its page. */
+const ARTICLES = Object.values(import.meta.glob<Concept>('./articles/*.md', { eager: true, import: 'default' }));
+
+/** Every concept, in the registry's order, with each article after the other concepts of its main tag. */
+export const CONCEPTS: readonly Concept[] = TAGS.flatMap(({ id }) =>
+	[...ENTRIES, ...ARTICLES].filter((concept) => concept.tags[0] === id)
+);
 
 export const findConcept = (id: string, concepts: readonly Concept[] = CONCEPTS): Concept | undefined =>
 	concepts.find((concept) => concept.id === id);

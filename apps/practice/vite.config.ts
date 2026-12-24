@@ -2,9 +2,11 @@ import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import unocss from 'unocss/vite';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { articles } from './src/lib/concepts/article-plugin.ts';
 
 export default defineConfig({
 	plugins: [
+		articles(),
 		unocss(),
 		sveltekit({
 			compilerOptions: {
