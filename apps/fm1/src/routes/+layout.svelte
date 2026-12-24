@@ -7,6 +7,8 @@
 	import { SiteNav } from '@fc/ui';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import InstallNotice from '#lib/InstallNotice.svelte';
+	import UpdateNotice from '#lib/UpdateNotice.svelte';
 	import type { LayoutProps } from './$types';
 
 	let { children }: LayoutProps = $props();
@@ -47,6 +49,9 @@
 	<main>
 		{@render children()}
 	</main>
+
+	<UpdateNotice />
+	<InstallNotice />
 
 	<footer>Songs and takes are saved in this browser. Not connected with M-VAVE.</footer>
 </div>
