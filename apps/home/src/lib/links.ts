@@ -42,7 +42,7 @@ export const apps: readonly Link[] = [
 	},
 	{
 		name: 'FM-1',
-		description: 'Play along and record on the M-VAVE FM-1',
+		description: 'Play along and record on the M-VAVE FM-1, and show its screen',
 		href: 'https://fm1.functionalcomposer.dev',
 		icon: 'i-bi-keyboard',
 		ring: 2

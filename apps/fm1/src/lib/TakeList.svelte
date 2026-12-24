@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { writeMidiFile } from '@fc/midi-file';
 	import { onMount, untrack } from 'svelte';
+	import { saveFile } from './save-file';
 	import type { Take } from './take-files';
 	import { library } from './take-library.svelte.js';
 	import { takeFileName, writeSize } from './take-text';
@@ -45,20 +46,11 @@
 
 	async function saveWav({ id, name }: Take) {
 		const file = await library.open(id);
-		if (file) download(file, takeFileName(name, 'wav'));
+		if (file) saveFile(file, takeFileName(name, 'wav'));
 	}
 
 	function saveMidi({ name, notes }: Take) {
-		download(new Blob([writeMidiFile(name, notes)], { type: 'audio/midi' }), takeFileName(name, 'mid'));
-	}
-
-	function download(file: Blob, name: string) {
-		const link = document.createElement('a');
-		link.href = URL.createObjectURL(file);
-		link.download = name;
-		link.click();
-		// Safari reads the file only after the press is over.
-		setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
+		saveFile(new Blob([writeMidiFile(name, notes)], { type: 'audio/midi' }), takeFileName(name, 'mid'));
 	}
 
 	async function remove({ id }: Take) {

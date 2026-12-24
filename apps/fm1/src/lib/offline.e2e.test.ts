@@ -44,7 +44,8 @@ it('opens every tool with no connection', async () => {
 	await page.reload();
 	for (const [path, name] of [
 		['', 'Play along'],
-		['record?from=link', 'Record']
+		['record', 'Record'],
+		['screen?from=link', 'Screen']
 	]) {
 		await page.goto(site.url + path);
 		expect(await page.getByRole('heading', { level: 1 }).textContent()).toBe(name);

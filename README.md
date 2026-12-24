@@ -5,24 +5,24 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 
 ## Layout
 
-| Path                 | What it is                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------------ |
-| `apps/home`          | The homepage, served at functionalcomposer.dev                                             |
-| `apps/practice`      | Practice drills, served at practice.functionalcomposer.dev                                 |
-| `apps/stepwise`      | Step sequencer, served at step.functionalcomposer.dev                                      |
-| `apps/tonnetz`       | Geometric chord progressions, served at tntz.functionalcomposer.dev                        |
-| `apps/lsdj`          | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
-| `apps/fm1`           | Play along and record on the M-VAVE FM-1, served at fm1.functionalcomposer.dev             |
-| `packages/ui`        | Shared Svelte components and design tokens                                                 |
-| `packages/audio`     | Web Audio clock, metronome click, voices, effects and pitch                                |
-| `packages/input`     | Notes from MIDI and computer keyboards, and audio input                                    |
-| `packages/midi-file` | Reads and writes MIDI files, with the bar and time of each beat                            |
-| `packages/drills`    | Builds practice drills and grades takes                                                    |
-| `packages/stepwise`  | The Stepwise grid, screen and players                                                      |
-| `packages/tonnetz`   | The Tonnetz screen, chord path and players                                                 |
-| `packages/strudel`   | Shared Strudel engine setup, voices, samples and export                                    |
-| `packages/theory`    | Scales, chords, progressions and riff seeds                                                |
-| `packages/config`    | Shared ESLint, Prettier and TypeScript settings                                            |
+| Path                 | What it is                                                                                   |
+| -------------------- | -------------------------------------------------------------------------------------------- |
+| `apps/home`          | The homepage, served at functionalcomposer.dev                                               |
+| `apps/practice`      | Practice drills, served at practice.functionalcomposer.dev                                   |
+| `apps/stepwise`      | Step sequencer, served at step.functionalcomposer.dev                                        |
+| `apps/tonnetz`       | Geometric chord progressions, served at tntz.functionalcomposer.dev                          |
+| `apps/lsdj`          | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev   |
+| `apps/fm1`           | Play along and record on the M-VAVE FM-1, and show its screen, at fm1.functionalcomposer.dev |
+| `packages/ui`        | Shared Svelte components and design tokens                                                   |
+| `packages/audio`     | Web Audio clock, metronome click, voices, effects and pitch                                  |
+| `packages/input`     | Notes from MIDI and computer keyboards, and audio input                                      |
+| `packages/midi-file` | Reads and writes MIDI files, with the bar and time of each beat                              |
+| `packages/drills`    | Builds practice drills and grades takes                                                      |
+| `packages/stepwise`  | The Stepwise grid, screen and players                                                        |
+| `packages/tonnetz`   | The Tonnetz screen, chord path and players                                                   |
+| `packages/strudel`   | Shared Strudel engine setup, voices, samples and export                                      |
+| `packages/theory`    | Scales, chords, progressions and riff seeds                                                  |
+| `packages/config`    | Shared ESLint, Prettier and TypeScript settings                                              |
 
 Each app is a SvelteKit site built to static files and gets its own subdomain. Packages are used
 from source inside the workspace and are not published to npm.
