@@ -65,8 +65,8 @@
 </script>
 
 <Dialog
-	title="Your data"
-	description="Your songs and their settings are saved in this browser only. Export writes them to a file. Import adds the songs from that file."
+	title="Your data lives in your browser"
+	description="Export writes your songs and their settings to a file. Import adds the songs from that file."
 	bind:open={() => open, (value) => ((open = value), clear())}>
 	{#snippet trigger(props)}<Button variant="quiet" {...props}>Your data</Button>{/snippet}
 	<div class="data">

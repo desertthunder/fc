@@ -131,8 +131,7 @@
 	{/if}
 
 	<section class="file" aria-labelledby="your-data">
-		<h2 id="your-data">Your data</h2>
-		<p>Your saved drills, scores and card answers are saved in this browser only.</p>
+		<h2 id="your-data">Your data lives in your browser</h2>
 		<div class="buttons">
 			<Button onclick={saveFile} disabled={!practice.ready}>Export</Button>
 			<Button onclick={() => picker?.click()} disabled={!practice.ready}>Import</Button>
