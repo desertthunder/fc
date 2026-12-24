@@ -25,7 +25,7 @@ export type TakeRequests = {
 	list: { ask: undefined; answer: Take[] };
 	/** Answers when the take ends. */
 	record: { ask: { take: NewTake; sampleRate: number; sound: MessagePort }; answer: Recorded };
-	/** Ends the take, for when the worklet cannot. */
+	/** Ends the take after the sound that has come, for when the worklet cannot. */
 	finish: { ask: undefined; answer: void };
 	rename: { ask: { id: string; name: string }; answer: void };
 	remove: { ask: { id: string }; answer: void };
@@ -41,7 +41,12 @@ export type Request = {
 
 export type Answer = { readonly number: number; readonly answer?: unknown; readonly error?: string };
 
-let finishTake: (() => void) | undefined;
+/** How long no sound comes, in milliseconds, before a take that was asked to finish counts as over. */
+const QUIET = 100;
+
+let isFinishAsked = false;
+/** Ends the take once the sound that is still on its way has been written. */
+let endSoon: (() => void) | undefined;
 
 async function openFolder(): Promise<FileSystemDirectoryHandle> {
 	const root = await navigator.storage.getDirectory();
@@ -49,17 +54,24 @@ async function openFolder(): Promise<FileSystemDirectoryHandle> {
 }
 
 async function record({ take, sampleRate, sound }: TakeRequests['record']['ask']): Promise<Recorded> {
-	const finished = new Promise<undefined>((resolve) => (finishTake = () => resolve(undefined)));
+	isFinishAsked = false;
 	const writer = await TakeWriter.start(await openFolder(), take, sampleRate);
-	const ended = new Promise<CutShort | undefined>((resolve) => {
+	const cutShort = await new Promise<CutShort | undefined>((resolve) => {
+		let quiet: ReturnType<typeof setTimeout> | undefined;
+		endSoon = () => {
+			clearTimeout(quiet);
+			quiet = setTimeout(() => resolve(undefined), QUIET);
+		};
+		if (isFinishAsked) endSoon();
 		// What the worklet sent while the file was opened waits in the port.
 		sound.onmessage = ({ data }: MessageEvent<SoundMessage>) => {
 			const cut = data ? writer.add(data) : undefined;
 			if (!data || cut) resolve(cut);
+			else if (isFinishAsked) endSoon?.();
 			if (cut) sound.onmessage = null;
 		};
 	});
-	const cutShort = await Promise.race([finished, ended]);
+	endSoon = undefined;
 	sound.close();
 	return { take: await writer.finish(), cutShort };
 }
@@ -71,7 +83,8 @@ async function answer(request: Request): Promise<unknown> {
 		case 'record':
 			return record(request.ask);
 		case 'finish':
-			return finishTake?.();
+			isFinishAsked = true;
+			return endSoon?.();
 		case 'rename':
 			return renameTake(await openFolder(), request.ask.id, request.ask.name);
 		case 'remove':

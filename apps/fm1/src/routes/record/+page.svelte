@@ -17,6 +17,10 @@
 			title: 'There is no room left',
 			text: 'The take holds what was recorded until then. Save takes as WAV files and delete them here to make room.'
 		},
+		'no-room': {
+			title: 'There is no room left',
+			text: 'Nothing was recorded. Save takes as WAV files and delete them here to make room.'
+		},
 		long: { title: 'The take ended', text: 'It is as long as a WAV file can be. Press Record to go on in a new take.' },
 		storage: {
 			title: 'The takes cannot be opened',
@@ -31,6 +35,10 @@
 	const recorder = new Recorder(library);
 	let isReady = $state(false);
 	let canRecord = $state(true);
+	let isAllowed = $state(false);
+	let press = $state<HTMLElement>();
+	/** Whether to move the focus to Record, since the button that opened the input goes away. */
+	let wantsFocus = false;
 
 	const status = $derived(recorder.status);
 	const inputState = $derived.by(() => {
@@ -51,12 +59,25 @@
 	async function openIfAllowed() {
 		try {
 			const { state } = await navigator.permissions.query({ name: 'microphone' });
-			if (state === 'granted' && canRecord) void recorder.open();
+			isAllowed = state === 'granted';
+			if (isAllowed && canRecord) void recorder.open();
 		} catch {
 			// Older browsers do not tell. The page then offers Allow.
 		}
 		isReady = true;
 	}
+
+	async function openOnPress() {
+		wantsFocus = true;
+		await recorder.open();
+		if (status.state === 'listening') isAllowed = true;
+	}
+
+	$effect(() => {
+		if (!recorder.isReady || !wantsFocus) return;
+		wantsFocus = false;
+		press?.querySelector('button')?.focus();
+	});
 </script>
 
 <svelte:head>
@@ -77,18 +98,18 @@
 					label="Sound from"
 					items={inputs}
 					placeholder="–"
-					disabled={inputs.length === 0 || recorder.isRecording || recorder.isEnding}
+					disabled={inputs.length === 0 || recorder.isRecording}
 					bind:value={() => status.device ?? '', (id) => void recorder.pick(id)} />
 			</div>
 			<div class="meter"><LevelMeter level={recorder.level} isRunning={recorder.isRunning} /></div>
 		</div>
 		<div class="take">
 			<!-- One button, so that it keeps the focus when it changes. -->
-			<div class="press" class:on={recorder.isRecording}>
+			<div bind:this={press} class="press" class:on={recorder.isRecording}>
 				<Button
 					variant="primary"
 					icon={recorder.isRecording ? 'i-bi-stop-fill' : 'i-bi-record-fill'}
-					disabled={!recorder.isRecording && (inputState !== 'listening' || recorder.isEnding)}
+					disabled={!recorder.isRecording && !(recorder.isReady && library.takes)}
 					onclick={() => (recorder.isRecording ? recorder.stop() : recorder.start())}>
 					{recorder.isRecording ? 'Stop' : 'Record'}
 				</Button>
@@ -101,8 +122,9 @@
 	{#if isReady}
 		<InputNotice
 			state={inputState}
+			{isAllowed}
 			silentInput={recorder.isSilent ? (recorder.deviceName ?? 'the input') : undefined}
-			onopen={() => recorder.open()} />
+			onopen={openOnPress} />
 	{/if}
 	{#if problem}
 		<Notice tone="error" title={problem.title}>{problem.text}</Notice>

@@ -4,8 +4,11 @@ import { nextTakeName } from './take-text';
 import type { Answer, Recorded, TakeRequests } from './take-worker';
 import TakeWorker from './take-worker.ts?worker';
 
-/** What went wrong with the takes. `storage` when the browser gives the site no room at all. */
-export type TakeProblem = CutShort | 'storage' | 'record' | 'open' | 'rename' | 'remove';
+/**
+ * What went wrong with the takes. `storage` when the browser gives the site no room at all, `no-room` when a take could
+ * not start for lack of it.
+ */
+export type TakeProblem = CutShort | 'storage' | 'no-room' | 'record' | 'open' | 'rename' | 'remove';
 
 type Waiting = { readonly resolve: (answer: never) => void; readonly reject: (error: Error) => void };
 
@@ -15,6 +18,7 @@ export class TakeLibrary {
 	#problem = $state.raw<TakeProblem>();
 	#worker: Worker | undefined;
 	#lastNumber = 0;
+	#loading: Promise<void> | undefined;
 	/** The questions the worker has not answered, by number. */
 	#waiting: Record<number, Waiting> = {};
 
@@ -27,9 +31,19 @@ export class TakeLibrary {
 		return this.#problem;
 	}
 
-	async load(): Promise<void> {
+	/** Reads the list again, as another tab may have changed it. */
+	load(): Promise<void> {
+		this.#loading ??= this.#load().finally(() => (this.#loading = undefined));
+		return this.#loading;
+	}
+
+	async #load(): Promise<void> {
 		try {
-			this.#takes = await this.#ask('list', undefined);
+			const before = this.#takes;
+			const takes = await this.#ask('list', undefined);
+			// A take that was added, renamed or removed meanwhile may be missing from the answer.
+			if (before !== this.#takes) return await this.#load();
+			this.#takes = takes;
 			this.#problem = undefined;
 		} catch {
 			this.#problem = 'storage';
@@ -44,12 +58,13 @@ export class TakeLibrary {
 		try {
 			recorded = await this.#ask('record', { take, sampleRate, sound }, [sound]);
 		} catch (error) {
-			this.#problem = (error as Error).message === 'QuotaExceededError' ? 'full' : 'record';
+			this.#problem = (error as Error).message === 'QuotaExceededError' ? 'no-room' : 'record';
 			return;
 		}
 		this.#problem = recorded.cutShort;
 		if (!recorded.take) return;
-		this.#takes = [recorded.take, ...(this.#takes ?? [])];
+		const { id } = recorded.take;
+		this.#takes = [recorded.take, ...(this.#takes ?? []).filter((each) => each.id !== id)];
 		void keepStorage();
 	}
 
@@ -116,6 +131,7 @@ export class TakeLibrary {
 		worker.onerror = () => {
 			for (const { reject } of Object.values(this.#waiting)) reject(new Error('NetworkError'));
 			this.#waiting = {};
+			worker.terminate();
 			this.#worker = undefined;
 		};
 		return worker;

@@ -75,6 +75,7 @@
 			{#each takes as take (take.id)}
 				<TakeRow
 					{take}
+					{isRecording}
 					isPlaying={playingId === take.id}
 					onplay={() => play(take)}
 					onstop={stop}

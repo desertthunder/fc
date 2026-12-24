@@ -17,6 +17,8 @@ const SILENT_AFTER = 3;
 const LEVEL_FALL = 0.85;
 /** How many stretches the moving waveform shows, about four seconds. */
 const RECENT = 90;
+/** How long a paused input has to let sound in after a press, in milliseconds. */
+const RESUME_WAIT = 1000;
 /** How long the audio thread has to send the end of a take, in milliseconds. It cannot when the input is unplugged. */
 const END_WAIT = 500;
 
@@ -25,6 +27,8 @@ export function pickInput(devices: readonly AudioDevice[], last: string | undefi
 	const isFm1 = ({ id, name }: AudioDevice) => id !== SYSTEM_PICK && FM1_NAME.test(name);
 	return (devices.find(isFm1) ?? devices.find(({ id }) => id === last))?.id;
 }
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 function readLastInput(): string | undefined {
 	try {
@@ -52,13 +56,17 @@ export class Recorder {
 	#frames = $state(0);
 	#sampleRate = $state(1);
 	#isRecording = $state(false);
-	#isEnding = $state(false);
+	/** Whether the take has stopped and is still being saved. */
+	#isEnding = false;
 	#isSilent = $state(false);
 	#isRunning = $state(false);
 	#hasFailed = $state(false);
+	#isReady = $state(false);
 	#hasHeard = false;
 	/** Whether the visitor picked the input, which then stays when another one is plugged in. */
 	#hasPicked = false;
+	/** Whether the FM-1 was plugged in during a take, which it is opened after. */
+	#isFm1Waiting = false;
 	#device: string | undefined;
 	#node: AudioWorkletNode | undefined;
 	#source: AudioNode | null = null;
@@ -108,9 +116,9 @@ export class Recorder {
 		return this.#isRecording;
 	}
 
-	/** Whether the take has stopped and is still being saved. */
-	get isEnding(): boolean {
-		return this.#isEnding;
+	/** Whether a take can start. */
+	get isReady(): boolean {
+		return this.#isReady;
 	}
 
 	/** Whether a take went on for a while and this input has sent no sound yet. */
@@ -120,12 +128,14 @@ export class Recorder {
 
 	/** Opens the input. The browser may ask the visitor first. */
 	async open(): Promise<void> {
+		if (this.#isClosed) return;
 		const last = readLastInput();
 		const { state, devices, device } = await this.#input.open(last);
 		if (state !== 'listening') return;
 		// Browsers name the inputs only once one is allowed.
 		const wanted = pickInput(devices, last);
-		if (wanted && wanted !== device && !this.#hasPicked) await this.#input.open(wanted);
+		const canChange = !this.#hasPicked && !this.#isRecording && !this.#isEnding;
+		if (wanted && wanted !== device && canChange) await this.#input.open(wanted);
 	}
 
 	/** Changes to the input the visitor picked. */
@@ -142,9 +152,13 @@ export class Recorder {
 	}
 
 	async start(): Promise<void> {
-		await this.resume();
+		await Promise.race([this.resume(), sleep(RESUME_WAIT)]);
 		const node = this.#node;
-		if (!node || this.#isRecording || this.#isEnding) return;
+		if (!node || this.#isClosed || this.#isRecording || this.#isEnding) return;
+		if (node.context.state !== 'running') {
+			this.#hasFailed = true;
+			return;
+		}
 		const { port1, port2 } = new MessageChannel();
 		this.#frames = 0;
 		this.#recent = [];
@@ -156,6 +170,9 @@ export class Recorder {
 			// The library ends a take itself when there is no more room.
 			node.port.postMessage('stop' satisfies RecorderMessage);
 			this.#isRecording = this.#isEnding = false;
+			const fm1 = pickInput(this.#status.devices, undefined);
+			if (this.#isFm1Waiting && fm1 && !this.#isClosed) void this.#input.open(fm1);
+			this.#isFm1Waiting = false;
 		});
 		await this.#take;
 	}
@@ -170,11 +187,10 @@ export class Recorder {
 		clearTimeout(late);
 	}
 
-	/** Ends the take and lets go of the input. */
+	/** Ends the take and lets go of the input, also when saving the take goes on for longer. */
 	async close(): Promise<void> {
 		this.#isClosed = true;
-		await this.stop();
-		await this.#take;
+		await Promise.race([this.stop(), sleep(END_WAIT)]);
 		this.#input.close();
 	}
 
@@ -182,9 +198,12 @@ export class Recorder {
 		const before = this.#status;
 		this.#status = status;
 		if (status.device) this.#device = status.device;
-		if (this.#input.source !== this.#source) void this.#connect(this.#input.source);
-		if (status.state === 'lost') void this.stop();
-		if (this.#isClosed || this.#isRecording) return;
+		if (this.#input.source !== this.#source) {
+			// What was recorded so far is saved.
+			void this.stop();
+			void this.#connect(this.#input.source);
+		}
+		if (this.#isClosed) return;
 
 		const wasHere = (id: string) => before.devices.some((device) => device.id === id);
 		const isNew = (id: string | undefined) =>
@@ -192,6 +211,10 @@ export class Recorder {
 		const fm1 = pickInput(status.devices, undefined);
 		// The first list comes from `open`, which picks for itself.
 		if (before.devices.length === 0) return;
+		if (this.#isRecording) {
+			this.#isFm1Waiting ||= isNew(fm1) && !this.#hasPicked;
+			return;
+		}
 		if (status.state === 'lost' && isNew(this.#device)) void this.#input.open(this.#device);
 		else if ((status.state === 'listening' && !this.#hasPicked) || status.state === 'lost')
 			if (isNew(fm1)) void this.#input.open(fm1);
@@ -202,7 +225,7 @@ export class Recorder {
 		this.#source = source;
 		this.#node = undefined;
 		this.#level = 0;
-		this.#hasHeard = this.#isSilent = this.#isRunning = this.#hasFailed = false;
+		this.#hasHeard = this.#isSilent = this.#isRunning = this.#hasFailed = this.#isReady = false;
 		if (!source) return;
 		const context = source.context as AudioContext;
 		context.addEventListener('statechange', () => {
@@ -226,6 +249,7 @@ export class Recorder {
 		// It sends out silence. A browser may leave out a node that leads nowhere.
 		node.connect(context.destination);
 		this.#node = node;
+		this.#isReady = true;
 		this.#isRunning = context.state === 'running';
 	}
 

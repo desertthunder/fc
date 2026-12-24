@@ -10,13 +10,13 @@ import { readWavHeader, WAV_HEADER_BYTES, writeWavHeader } from '#lib/wav.js';
 const root = fileURLToPath(new URL('../..', import.meta.url));
 const RATE = 48_000;
 const TONE = 441;
-/** A quarter of full scale, about -12 dB. */
-const LEVEL = 0.25;
+/** The loudest sample on the left and on the right. The left is about -12 dB. */
+const LEVELS = [0.25, 0.1];
 
 /** A second of the tone, which Chromium plays round and round as its microphone. It is whole turns long. */
 const toneFile = () => {
 	const samples = Int16Array.from({ length: 2 * RATE }, (_, at) =>
-		Math.round(LEVEL * 0x8000 * Math.sin((2 * Math.PI * TONE * Math.floor(at / 2)) / RATE))
+		Math.round(LEVELS[at % 2] * 0x8000 * Math.sin((2 * Math.PI * TONE * Math.floor(at / 2)) / RATE))
 	);
 	return Buffer.concat([writeWavHeader(RATE, samples.byteLength), Buffer.from(samples.buffer)]);
 };
@@ -92,7 +92,7 @@ it('records a tone, and saves it as a WAV file with its length and level', async
 	await expect.poll(() => page.getByRole('meter', { name: 'Level' }).getAttribute('aria-valuetext')).toBe('−12 dB');
 	await recordFor(page, '0:02');
 	await takes(page).getByText('Take 1').waitFor();
-	expect(await takes(page).textContent()).toContain('0:02 · Today');
+	expect(await takes(page).textContent()).toMatch(/0:0[23] · Today/);
 
 	const saving = page.waitForEvent('download');
 	await button(page, 'Save WAV').click();
@@ -110,8 +110,8 @@ it('records a tone, and saves it as a WAV file with its length and level', async
 			{ length: dataBytes / 4 },
 			(_, frame) => file.readInt16LE(WAV_HEADER_BYTES + 4 * frame + offset) / 0x8000
 		);
-	for (const samples of [channel(0), channel(2)]) {
-		expect(Math.max(...samples.slice(0, sampleRate))).toBeCloseTo(LEVEL, 2);
+	for (const [index, samples] of [channel(0), channel(2)].entries()) {
+		expect(Math.max(...samples.slice(0, sampleRate))).toBeCloseTo(LEVELS[index], 2);
 		const rising = samples.filter((sample, at) => at > 0 && samples[at - 1] < 0 && sample >= 0).length;
 		expect(rising / seconds / TONE).toBeCloseTo(1, 1);
 	}
@@ -132,7 +132,7 @@ it('writes to storage as it records, and keeps the take when its tab closes', as
 
 	const next = await openRecord(context);
 	await takes(next).getByText('Take 1').waitFor();
-	expect(await takes(next).textContent()).toContain('0:02');
+	expect(await takes(next).textContent()).toMatch(/0:0[23]/);
 	expect(await sizeInStorage(next)).toBeGreaterThanOrEqual(late);
 	await context.close();
 });
@@ -183,7 +183,8 @@ it('asks for the microphone only on a press, and says when it is blocked', async
 	await page.getByRole('alert').getByText('The microphone is blocked').waitFor();
 	await context.grantPermissions(['microphone']);
 	await button(page, 'Try again').click();
-	await expect.poll(() => button(page, 'Record').isEnabled()).toBe(true);
+	await expect.poll(() => button(page, 'Record').evaluate((record) => record === document.activeElement)).toBe(true);
+	expect(await button(page, 'Record').isEnabled()).toBe(true);
 	await context.close();
 });
 

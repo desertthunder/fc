@@ -46,7 +46,24 @@ describe('TakeWriter', () => {
 	});
 });
 
+it('leaves nothing when there is no room to start a take', async () => {
+	storage.room = 60;
+	await expect(TakeWriter.start(folder, newTake('1'), RATE)).rejects.toThrow('QuotaExceededError');
+	expect(storage.files.size).toBe(0);
+});
+
 describe('listTakes', () => {
+	it('lists the rest when a take cannot be read', async () => {
+		const writer = await TakeWriter.start(folder, newTake('1'), RATE);
+		writer.add(second());
+		const take = await writer.finish();
+		const file = (text: string) => ({ bytes: new TextEncoder().encode(text), isOpen: false });
+		storage.files.set('short.wav', file('RIFF'));
+		storage.files.set('odd.wav', { bytes: wavOf('1').slice(), isOpen: false });
+		storage.files.set('odd.json', file('null'));
+		expect(await listTakes(folder)).toMatchObject([{ id: 'odd', name: 'Take', seconds: 1 }, take]);
+	});
+
 	it('puts the newest first', async () => {
 		for (const [id, startedAt] of [
 			['1', 1000],

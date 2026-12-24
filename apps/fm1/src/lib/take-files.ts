@@ -37,7 +37,7 @@ export const wavName = (id: string) => `${id}.wav`;
 const infoName = (id: string) => `${id}.json`;
 
 /** How many bytes are read at once to measure a take. */
-const READ_BYTES = 1 << 20;
+const READ_BYTES = 1 << 23;
 
 /** Opens a file to write in place, so that what is written stays when the page closes. No one else can open it then. */
 async function openFile(folder: FileSystemDirectoryHandle, name: string, create = false): Promise<SyncFile> {
@@ -49,7 +49,7 @@ async function writeInfo(folder: FileSystemDirectoryHandle, id: string, info: Ta
 	const file = await openFile(folder, infoName(id), true);
 	try {
 		const bytes = new TextEncoder().encode(JSON.stringify(info));
-		file.write(bytes, { at: 0 });
+		if (file.write(bytes, { at: 0 }) < bytes.length) throw new Error('No room for what is kept about the take');
 		file.truncate(bytes.length);
 	} finally {
 		file.close();
@@ -59,8 +59,9 @@ async function writeInfo(folder: FileSystemDirectoryHandle, id: string, info: Ta
 async function readInfo(folder: FileSystemDirectoryHandle, id: string): Promise<TakeInfo> {
 	try {
 		const handle = await folder.getFileHandle(infoName(id));
-		return JSON.parse(await (await handle.getFile()).text()) as TakeInfo;
-	} catch {
+		return (JSON.parse(await (await handle.getFile()).text()) as TakeInfo | null) ?? {};
+	} catch (error) {
+		if (!['NotFoundError', 'SyntaxError'].includes((error as Error).name)) throw error;
 		// The page closed before it was written. The sound is still worth keeping.
 		return {};
 	}
@@ -83,15 +84,17 @@ export class TakeWriter {
 	}
 
 	static async start(folder: FileSystemDirectoryHandle, take: NewTake, sampleRate: number): Promise<TakeWriter> {
-		await writeInfo(folder, take.id, { name: take.name, startedAt: take.startedAt });
-		const file = await openFile(folder, wavName(take.id), true);
+		let file: SyncFile | undefined;
 		try {
+			await writeInfo(folder, take.id, { name: take.name, startedAt: take.startedAt });
+			file = await openFile(folder, wavName(take.id), true);
 			file.write(writeWavHeader(sampleRate, 0), { at: 0 });
+			return new TakeWriter(folder, take, sampleRate, file);
 		} catch (error) {
-			file.close();
+			file?.close();
+			await removeTake(folder, take.id);
 			throw error;
 		}
-		return new TakeWriter(folder, take, sampleRate, file);
 	}
 
 	/** Adds samples, left before right. Returns why it could not, and then the take has to be finished. */
@@ -143,12 +146,15 @@ const describe = (take: NewTake, sampleRate: number, dataBytes: number, peaks: r
 export async function listTakes(folder: FileSystemDirectoryHandle): Promise<Take[]> {
 	const ids: string[] = [];
 	for await (const name of folder.keys()) if (name.endsWith('.wav')) ids.push(name.slice(0, -'.wav'.length));
-	const takes = await Promise.all(ids.map((id) => readTake(folder, id)));
+	// A take that cannot be read, or that another tab removes now, does not hide the rest.
+	const takes = await Promise.all(ids.map((id) => readTake(folder, id).catch(() => undefined)));
 	return takes.filter((take) => take !== undefined).sort((one, two) => two.startedAt - one.startedAt);
 }
 
 async function readTake(folder: FileSystemDirectoryHandle, id: string): Promise<Take | undefined> {
 	const file = await (await folder.getFileHandle(wavName(id))).getFile();
+	// Another tab is about to record it, or it has no sound.
+	if (file.size <= WAV_HEADER_BYTES) return undefined;
 	const { name = 'Take', startedAt = file.lastModified, peaks } = await readInfo(folder, id);
 	const take = { id, name, startedAt };
 	if (!peaks) return mendTake(folder, take);
@@ -156,7 +162,7 @@ async function readTake(folder: FileSystemDirectoryHandle, id: string): Promise<
 	return describe(take, sampleRate, dataBytes, peaks);
 }
 
-/** Writes what the end of a recording would have written. `undefined` when the take has no sound or cannot be opened. */
+/** Writes what the end of a recording would have written. `undefined` when it cannot be opened. */
 async function mendTake(folder: FileSystemDirectoryHandle, take: NewTake): Promise<Take | undefined> {
 	let file: SyncFile;
 	try {
@@ -170,13 +176,14 @@ async function mendTake(folder: FileSystemDirectoryHandle, take: NewTake): Promi
 	let dataBytes: number;
 	try {
 		dataBytes = Math.floor((file.getSize() - WAV_HEADER_BYTES) / FRAME_BYTES) * FRAME_BYTES;
-		if (dataBytes <= 0) return undefined;
 		const header = new Uint8Array(WAV_HEADER_BYTES);
 		file.read(header, { at: 0 });
 		({ sampleRate } = readWavHeader(header));
 		const samples = new Int16Array(READ_BYTES / Int16Array.BYTES_PER_ELEMENT);
 		for (let at = 0; at < dataBytes; at += READ_BYTES) {
 			file.read(samples, { at: WAV_HEADER_BYTES + at });
+			// Lets a take that starts meanwhile be written.
+			await new Promise((resolve) => setTimeout(resolve));
 			peaks.add(samples.subarray(0, Math.min(READ_BYTES, dataBytes - at) / Int16Array.BYTES_PER_ELEMENT));
 		}
 		file.truncate(WAV_HEADER_BYTES + dataBytes);
