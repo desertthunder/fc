@@ -12,20 +12,43 @@ const isEnteredTheSame = (one: LsdjSong, two: LsdjSong): boolean => {
 	return first === second;
 };
 
+/** What is kept of a song between visits. */
+export type SongProgress = {
+	readonly settings: FitSettings;
+	/** The id of the open step. The first step when left out. */
+	readonly step: string | undefined;
+	/** The ids of the finished steps. */
+	readonly done: readonly string[];
+};
+
 /** A song with its settings and steps, the step that is open and the steps that are done. */
 export class SongSteps {
 	readonly song: Song;
 	/** The ids of the finished steps. */
 	readonly done = new SvelteSet<string>();
+	readonly #onchange: () => void;
 	#settings = $state.raw(DEFAULT_FIT_SETTINGS);
 	#fitted = $state.raw() as LsdjSong;
 	#steps = $state.raw<readonly Step[]>([]);
 	#index = $state(0);
 
-	constructor(song: Song) {
+	/** Goes on from `progress`, if given. `onchange` runs after each change to it. */
+	constructor(song: Song, progress?: SongProgress, onchange: () => void = () => {}) {
 		this.song = song;
+		this.#onchange = onchange;
+		if (progress) this.#settings = progress.settings;
 		this.#fitted = fitSong(song, this.#settings);
 		this.#steps = listSteps(this.#fitted);
+		if (!progress) return;
+		for (const id of progress.done) if (this.#steps.some((step) => step.id === id)) this.done.add(id);
+		this.#index = Math.max(
+			0,
+			this.#steps.findIndex(({ id }) => id === progress.step)
+		);
+	}
+
+	get progress(): SongProgress {
+		return { settings: this.#settings, step: this.step.id, done: [...this.done] };
 	}
 
 	get name(): string {
@@ -70,15 +93,18 @@ export class SongSteps {
 		this.#settings = { ...this.#settings, ...change };
 		const before = this.#fitted;
 		this.#fitted = fitSong(this.song, this.#settings);
-		if (isEnteredTheSame(before, this.#fitted)) return;
-		this.#steps = listSteps(this.#fitted);
-		this.done.clear();
-		this.#index = 0;
+		if (!isEnteredTheSame(before, this.#fitted)) {
+			this.#steps = listSteps(this.#fitted);
+			this.done.clear();
+			this.#index = 0;
+		}
+		this.#onchange();
 	}
 
 	/** Opens the step at `index`, or the nearest one there is. */
 	goTo(index: number) {
 		this.#index = Math.min(Math.max(index, 0), this.steps.length - 1);
+		this.#onchange();
 	}
 
 	/** Opens the step with this id, if there is one. */

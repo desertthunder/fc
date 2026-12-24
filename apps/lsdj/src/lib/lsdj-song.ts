@@ -10,6 +10,9 @@ export const CHAIN_LIMIT = 128;
 /** The rows of a phrase, and of a chain. */
 export const ROWS_PER_SCREEN = 16;
 
+/** The most a song can be transposed either way: two octaves. */
+export const WIDEST_TRANSPOSE = 24;
+
 /** How many phrase rows a beat takes. Each one divides LSDj's 24 ticks to a beat. */
 export const ROWS_PER_BEAT = [2, 3, 4, 6, 8] as const;
 export type RowsPerBeat = (typeof ROWS_PER_BEAT)[number];
