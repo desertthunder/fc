@@ -230,12 +230,17 @@ export class SongLibrary {
 		this.#records = this.#records.map((record) => (record.id === id ? { ...record, ...change } : record));
 	}
 
+	/** Now, or just after the latest one in the list, so that two songs in the same millisecond stay in order. */
+	#timeAfter(time: 'addedAt' | 'openedAt'): number {
+		return Math.max(Date.now(), ...this.#records.map((record) => (record[time] ?? 0) + 1));
+	}
+
 	async #markOpened(id: string): Promise<void> {
-		const change = { openedAt: Date.now() };
-		this.#changeRecord(id, change);
+		const openedAt = this.#timeAfter('openedAt');
+		this.#changeRecord(id, { openedAt });
 		if (this.#unsaved.has(id)) return;
 		try {
-			await this.#store.change(id, change);
+			await this.#store.markOpened(id, openedAt);
 		} catch {
 			// The song is open. Only the next visit starts with another one.
 		}
@@ -245,7 +250,7 @@ export class SongLibrary {
 		this.#changeRecord(id, { settings });
 		if (this.#unsaved.has(id)) return;
 		try {
-			await this.#store.change(id, { settings });
+			await this.#store.changeSettings(id, settings);
 			this.#storeProblem = undefined;
 		} catch (error) {
 			this.#storeProblem = { what: 'settings', why: whyOf(error) };
@@ -255,7 +260,7 @@ export class SongLibrary {
 	/** Puts songs in the store and in the list. */
 	async #addSongs(songs: readonly ExportedSong[]) {
 		const files: SongFile[] = [];
-		const now = Date.now();
+		const now = this.#timeAfter('addedAt');
 		for (const { name, bytes, settings } of songs) {
 			const id = await identify(bytes);
 			if (files.some(({ record }) => record.id === id)) continue;

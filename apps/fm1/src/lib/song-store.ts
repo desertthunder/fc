@@ -62,6 +62,16 @@ function openDatabase(database: IDBFactory): Promise<IDBDatabase> {
 	return answerOf(request);
 }
 
+/**
+ * Changes a record. The example gets one with its first change. Any other song that has none was removed in another
+ * tab, and stays away.
+ */
+async function changeRecord(songs: IDBObjectStore, id: string, change: Partial<SongRecord>): Promise<void> {
+	const saved = await answerOf(songs.get(id) as IDBRequest<SongRecord | undefined>);
+	const here = saved ?? (id === EXAMPLE_ID ? EXAMPLE_RECORD : undefined);
+	if (here) await answerOf(songs.put({ ...here, ...change }));
+}
+
 /** The added songs in the browser's database. Every method throws a `StoreError` when the browser refuses. */
 export class SongStore {
 	readonly #getDatabase: () => IDBFactory;
@@ -104,15 +114,16 @@ export class SongStore {
 		});
 	}
 
-	/**
-	 * Changes a record. The example gets one with its first change. Any other song that has none was removed in another
-	 * tab, and stays away.
-	 */
-	change(id: string, change: Partial<Pick<SongRecord, 'openedAt' | 'settings'>>): Promise<void> {
+	changeSettings(id: string, settings: unknown): Promise<void> {
+		return this.#run('readwrite', ({ songs }) => changeRecord(songs, id, { settings }));
+	}
+
+	/** Makes a song the open one. Its time is later than `openedAt` when another tab opened a song at that time or after. */
+	markOpened(id: string, openedAt: number): Promise<void> {
 		return this.#run('readwrite', async ({ songs }) => {
-			const saved = await answerOf(songs.get(id) as IDBRequest<SongRecord | undefined>);
-			const here = saved ?? (id === EXAMPLE_ID ? EXAMPLE_RECORD : undefined);
-			if (here) await answerOf(songs.put({ ...here, ...change }));
+			const records = await answerOf(songs.getAll() as IDBRequest<SongRecord[]>);
+			const latest = Math.max(openedAt, ...records.map((record) => (record.openedAt ?? 0) + 1));
+			await changeRecord(songs, id, { openedAt: latest });
 		});
 	}
 

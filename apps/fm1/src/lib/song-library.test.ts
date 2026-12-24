@@ -1,5 +1,5 @@
 import { IDBFactory } from 'fake-indexeddb';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UnusableFile } from './song-export';
 import { SongLibrary } from './song-library.svelte';
 import { EXAMPLE_ID, SongStore } from './song-store';
@@ -13,6 +13,8 @@ let database: IDBFactory;
 beforeEach(() => {
 	database = new IDBFactory();
 });
+
+afterEach(() => vi.restoreAllMocks());
 
 /** A visit to the site on the device that has this database. */
 async function visit(device: IDBFactory = database): Promise<SongLibrary> {
@@ -129,6 +131,20 @@ it('does not bring back a song that another tab removed', async () => {
 
 	await other.add(ONE, 'One');
 	expect((await visit()).timeline.name).toBe('One');
+});
+
+it('keeps the order of songs added and opened in the same millisecond, in two tabs', async () => {
+	vi.spyOn(Date, 'now').mockReturnValue(1_000);
+	const here = await visit();
+	const other = await visit();
+	await here.add(ONE, 'One');
+	await here.add(TWO, 'Two');
+	await here.openSong(EXAMPLE_ID);
+	await other.add(TWO, 'Two');
+
+	const next = await visit();
+	expect(namesOf(next).slice(1)).toEqual(['One', 'Two']);
+	expect(next.timeline.name).toBe('Two');
 });
 
 it('opens only the song that was asked for last', async () => {
