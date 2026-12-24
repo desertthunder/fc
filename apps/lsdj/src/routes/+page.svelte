@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { createAudioEngine } from '@fc/audio';
 	import { Button, Notice, Select } from '@fc/ui';
+	import { onMount } from 'svelte';
 	import AboutCard from '#lib/components/AboutCard.svelte';
 	import ChannelsCard from '#lib/components/ChannelsCard.svelte';
 	import Handheld from '#lib/components/Handheld.svelte';
@@ -8,38 +9,52 @@
 	import RowsCard from '#lib/components/RowsCard.svelte';
 	import SongTable from '#lib/components/SongTable.svelte';
 	import StepView from '#lib/components/StepView.svelte';
+	import YourData from '#lib/components/YourData.svelte';
 	import { fitWarnings } from '#lib/describe-fit.js';
-	import { EXAMPLE_SONG } from '#lib/example-song.js';
-	import { readMidiFile, type Refusal } from '#lib/midi-file.js';
+	import type { Refusal } from '#lib/midi-file.js';
+	import { type SaveFailure, STORAGE_KEY } from '#lib/saved-songs.js';
+	import { SongLibrary } from '#lib/song-library.svelte.js';
 	import { SongPlayer } from '#lib/song-player.svelte.js';
-	import { SongSteps } from '#lib/song-steps.svelte.js';
 
 	const tagline = 'MIDI to LSDj sequencing';
 	const description = 'This site turns a MIDI file into the buttons to press to enter the song in LSDj.';
 
-	/** The example and the added files. They last until the page closes. */
-	let songs = $state.raw([new SongSteps(EXAMPLE_SONG)]);
-	let open = $state(0);
+	const NOT_SAVED: Readonly<Record<SaveFailure, string>> = {
+		full: 'This browser has no room left. The song stays open until you close the page. Remove a song to make room.',
+		blocked: 'This browser does not let the page save. The song stays open until you close the page.',
+		newer: 'A newer version of this page saved your songs. Export this song, then reload the page.'
+	};
+
+	const library = new SongLibrary();
+	/** Whether the saved songs are read. The page is built with the example, which must not flash before the open song. */
+	let isLoaded = $state(false);
+	let isDataOpen = $state(false);
 	let refusal = $state.raw<Refusal>();
 	let picker = $state<HTMLInputElement>();
 	let stepView = $state<{ openStep: (id: string) => void }>();
 
-	const song = $derived(songs[open]);
-	const choices = $derived(songs.map(({ name }, index) => ({ value: String(index), label: name })));
+	const song = $derived(library.open);
+	const choices = $derived(library.songs.map(({ id, name }) => ({ value: id, label: name })));
+	const failure = $derived(library.failureOf(library.openId));
 
 	const engine = createAudioEngine();
 	const player = new SongPlayer(engine);
 
 	// Playback is of the open step and the fitted song, so it stops when either changes.
 	$effect(() => {
-		void [song?.index, song?.fitted];
+		void [song.index, song.fitted];
 		return () => player.stop();
 	});
 	$effect(() => () => engine.dispose());
 
-	const openSong = (index: number) => {
-		open = index;
-		refusal = undefined;
+	onMount(() => {
+		library.load();
+		isLoaded = true;
+	});
+
+	/** Another tab saved something, or cleared everything when the key is null. */
+	const takeChange = ({ key }: StorageEvent) => {
+		if (key === STORAGE_KEY || key === null) library.refresh();
 	};
 
 	const addFile = async () => {
@@ -54,13 +69,7 @@
 		// Without this, choosing the same file again does nothing.
 		picker.value = '';
 		if (!bytes) return;
-		const result = readMidiFile(bytes, file.name);
-		if (!result.ok) {
-			refusal = result.refusal;
-			return;
-		}
-		songs = [...songs, new SongSteps(result.song)];
-		openSong(songs.length - 1);
+		refusal = library.add(bytes, file.name);
 	};
 </script>
 
@@ -72,7 +81,9 @@
 	<meta property="og:url" content="https://lsdj.functionalcomposer.dev/" />
 </svelte:head>
 
-<main>
+<svelte:window onstorage={takeChange} />
+
+<main class:loading={!isLoaded}>
 	<div class="intro">
 		<h1>{tagline}</h1>
 		<p>{description}</p>
@@ -80,10 +91,14 @@
 
 	<div class="songs">
 		<div class="song">
-			<Select label="Song" items={choices} bind:value={() => String(open), (value) => openSong(Number(value))} />
+			<Select
+				label="Song"
+				items={choices}
+				bind:value={() => library.openId, (id) => (refusal = library.openSong(id))} />
 		</div>
 		<Button variant="primary" onclick={() => picker?.click()}>Add a MIDI file</Button>
 		<input bind:this={picker} type="file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden onchange={addFile} />
+		<YourData {library} bind:open={isDataOpen} />
 	</div>
 
 	{#if refusal}
@@ -93,35 +108,40 @@
 		</Notice>
 	{/if}
 
-	{#if song}
-		{#each fitWarnings(song.fitted.counts) as { title, detail } (title)}
-			<Notice tone="warning" {title}>{detail}</Notice>
-		{/each}
-		{#if player.hasFailed}
-			<Notice tone="error" title="No sound could start">
-				Check that this browser can play sound, then press Play again.
-			</Notice>
-		{/if}
-		<div class="work">
-			<div class="handheld">
-				<Handheld
-					screen={song.step.screen}
-					tempo={song.fitted.tempo}
-					channel={song.step.channel}
-					press={song.step.press} />
-			</div>
-			<StepView {song} {player} bind:this={stepView} />
-		</div>
-		<div class="cards">
-			<ChannelsCard {song} />
-			<RowsCard {song} />
-			<RoomCard fitted={song.fitted} />
-		</div>
-		<div class="cards wide">
-			<SongTable fitted={song.fitted} {player} onopen={(id: string) => stepView?.openStep(id)} />
-			<AboutCard />
-		</div>
+	{#if failure}
+		<Notice tone="warning" title="This song is not saved">
+			{NOT_SAVED[failure]}
+			{#snippet actions()}<Button onclick={() => (isDataOpen = true)}>Your data</Button>{/snippet}
+		</Notice>
 	{/if}
+
+	{#each fitWarnings(song.fitted.counts) as { title, detail } (title)}
+		<Notice tone="warning" {title}>{detail}</Notice>
+	{/each}
+	{#if player.hasFailed}
+		<Notice tone="error" title="No sound could start">
+			Check that this browser can play sound, then press Play again.
+		</Notice>
+	{/if}
+	<div class="work">
+		<div class="handheld">
+			<Handheld
+				screen={song.step.screen}
+				tempo={song.fitted.tempo}
+				channel={song.step.channel}
+				press={song.step.press} />
+		</div>
+		<StepView {song} {player} bind:this={stepView} />
+	</div>
+	<div class="cards">
+		<ChannelsCard {song} />
+		<RowsCard {song} />
+		<RoomCard fitted={song.fitted} />
+	</div>
+	<div class="cards wide">
+		<SongTable fitted={song.fitted} {player} onopen={(id: string) => stepView?.openStep(id)} />
+		<AboutCard />
+	</div>
 </main>
 
 <style>
@@ -136,6 +156,10 @@
 		max-width: 75rem;
 		margin: 0 auto;
 		padding: var(--fc-space-4);
+	}
+
+	.loading > :not(.intro) {
+		visibility: hidden;
 	}
 
 	h1 {

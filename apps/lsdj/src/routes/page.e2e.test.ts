@@ -2,8 +2,11 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { oneNoteFile } from '../lib/testing/midi-bytes';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
+
+const ONE_NOTE = { name: 'one note.mid', mimeType: 'audio/midi', buffer: Buffer.from(oneNoteFile(60)) };
 
 let server: PreviewServer;
 let browser: Browser;
@@ -104,15 +107,11 @@ it('marks a step done, and shows the start of the next one', async () => {
 it('shows why a file was refused, until a song opens', async () => {
 	const page = await openPage(1280);
 	const file = { name: 'notes.mid', mimeType: 'audio/midi', buffer: Buffer.from('not a MIDI file') };
-	await page.locator('input[type=file]').setInputFiles(file);
+	await page.locator('input[accept*=midi]').setInputFiles(file);
 	const notice = page.getByRole('alert');
 	await notice.getByRole('button', { name: 'Choose another file' }).waitFor();
 
-	// One track with one note, a quarter note long.
-	const track = [0, 0x90, 60, 100, 96, 0x80, 60, 0, 0, 0xff, 0x2f, 0];
-	const header = [0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 0, 96, 0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, track.length];
-	const buffer = Buffer.from([...header, ...track]);
-	await page.locator('input[type=file]').setInputFiles({ ...file, name: 'one note.mid', buffer });
+	await page.locator('input[accept*=midi]').setInputFiles(ONE_NOTE);
 	await expect.poll(() => notice.count()).toBe(0);
 	expect(await page.getByRole('combobox', { name: 'Song' }).textContent()).toContain('one note');
 	await page.close();
@@ -227,5 +226,94 @@ it('plays a bar and the whole song, and stops when the step or the fit changes',
 		expect(await button(page, 'Stop').count()).toBe(0);
 	}
 	expect(await page.getByRole('alert').count()).toBe(0);
+	await page.close();
+});
+
+const midiPicker = (page: Page) => page.locator('input[accept*=midi]');
+const songSelect = (page: Page) => page.getByRole('combobox', { name: 'Song', exact: true });
+const progress = (page: Page) => page.getByRole('progressbar').getAttribute('aria-valuenow');
+
+const addSong = async (page: Page) => {
+	await midiPicker(page).setInputFiles(ONE_NOTE);
+	await expect.poll(() => songSelect(page).textContent()).toContain('one note');
+};
+
+it('opens the same song at the same step after a reload, and lists it in a new tab', async () => {
+	const context = await browser.newContext();
+	const page = await context.newPage();
+	await page.goto(site, { waitUntil: 'networkidle' });
+	await addSong(page);
+	await pick(page, 'Phrases in a chain', '8');
+	await page.getByRole('button', { name: 'Done, next' }).click();
+	const step = await page.locator('#step-title').textContent();
+
+	await page.reload({ waitUntil: 'networkidle' });
+	await expect.poll(() => songSelect(page).textContent()).toContain('one note');
+	expect(await page.locator('#step-title').textContent()).toBe(step);
+	expect(await progress(page)).toBe('1');
+	expect(await page.getByRole('combobox', { name: 'Phrases in a chain' }).textContent()).toContain('8');
+
+	const tab = await context.newPage();
+	await tab.goto(site, { waitUntil: 'networkidle' });
+	await songSelect(tab).click();
+	expect(await tab.getByRole('option', { name: 'one note.mid' }).count()).toBe(1);
+	await context.close();
+});
+
+it('moves songs to another browser with Export and Import, and removes one', async () => {
+	const page = await openPage(390);
+	await addSong(page);
+	await page.getByRole('button', { name: 'Done, next' }).click();
+	await page.getByRole('button', { name: 'Your data' }).click();
+	const [download] = await Promise.all([
+		page.waitForEvent('download'),
+		page.getByRole('button', { name: 'Export' }).click()
+	]);
+	expect(download.suggestedFilename()).toMatch(/^fc-lsdj-\d{4}-\d{2}-\d{2}\.json$/);
+
+	const other = await openPage(390);
+	await other.getByRole('button', { name: 'Your data' }).click();
+	const jsonPicker = other.locator('input[accept*=json]');
+	await jsonPicker.setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{}') });
+	await other.getByRole('alert').getByText('It is not a file exported from this page.').waitFor();
+	await jsonPicker.setInputFiles(await download.path());
+	await other.getByRole('status').getByText('Added 1 song.').waitFor();
+	expect(await other.getByRole('alert').count()).toBe(0);
+	await other.getByRole('button', { name: 'Close' }).click();
+	await pick(other, 'Song', 'one note.mid');
+	await expect.poll(() => progress(other)).toBe('1');
+
+	await other.getByRole('button', { name: 'Your data' }).click();
+	const remove = other.getByRole('button', { name: 'Remove one note.mid' });
+	await remove.click();
+	await other.keyboard.press('Enter');
+	expect(await remove.evaluate((element) => element === document.activeElement), 'Cancel has the focus').toBe(true);
+	await remove.click();
+	await other.getByRole('button', { name: 'Remove', exact: true }).click();
+	await other.getByRole('status').getByText('Removed one note.mid.').waitFor();
+	expect(await remove.count()).toBe(0);
+	await other.getByRole('button', { name: 'Close' }).click();
+	expect(await songSelect(other).textContent()).toContain('Example');
+	await Promise.all([page.close(), other.close()]);
+});
+
+it('keeps working when the browser blocks storage, and says that the song is not saved', async () => {
+	const page = await browser.newPage();
+	await page.addInitScript(() => {
+		Object.defineProperty(globalThis, 'localStorage', {
+			get: () => {
+				throw new DOMException('Blocked', 'SecurityError');
+			}
+		});
+	});
+	await page.goto(site, { waitUntil: 'networkidle' });
+	expect(await page.getByRole('alert').count()).toBe(0);
+	await addSong(page);
+	await page.getByRole('button', { name: 'Done, next' }).click();
+	expect(await progress(page)).toBe('1');
+	const notice = page.getByRole('alert');
+	await notice.getByText('This song is not saved').waitFor();
+	await notice.getByRole('button', { name: 'Your data' }).click();
+	await page.getByRole('dialog', { name: 'Your data' }).waitFor();
 	await page.close();
 });

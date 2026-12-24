@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Select } from '@fc/ui';
-	import { ROWS_PER_BEAT, type RowsPerBeat } from '#lib/lsdj-song.js';
+	import { ROWS_PER_BEAT, type RowsPerBeat, WIDEST_TRANSPOSE } from '#lib/lsdj-song.js';
 	import { proposeRowsPerBeat } from '#lib/propose-settings.js';
 	import type { SongSteps } from '#lib/song-steps.svelte.js';
 	import Card from './Card.svelte';
@@ -16,8 +16,6 @@
 		8: 'A thirty-second note'
 	};
 	const CHAIN_CHOICES = [1, 2, 4, 8, 16].map((count) => ({ value: String(count), label: String(count) }));
-	/** Two octaves. */
-	const WIDEST_TRANSPOSE = 24;
 
 	const fitted = $derived(song.fitted);
 	const proposed = $derived(proposeRowsPerBeat(song.song, fitted.trackChannels));
