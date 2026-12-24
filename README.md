@@ -10,7 +10,7 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 | `apps/home`         | The homepage, served at functionalcomposer.dev                                             |
 | `apps/practice`     | Practice drills, served at practice.functionalcomposer.dev                                 |
 | `apps/stepwise`     | Step sequencer, served at step.functionalcomposer.dev                                      |
-| `apps/tonnetz`      | Geometric chord progression map, served at tntz.functionalcomposer.dev                     |
+| `apps/tonnetz`      | Geometric chord progressions, served at tntz.functionalcomposer.dev                        |
 | `apps/lsdj`         | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
 | `packages/ui`       | Shared Svelte components and design tokens                                                 |
 | `packages/audio`    | Web Audio clock, metronome click, voices and effects                                       |

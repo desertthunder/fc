@@ -28,7 +28,7 @@ export const apps: readonly Link[] = [
 	},
 	{
 		name: 'Tonnetz',
-		description: 'Geometric chord progression map',
+		description: 'Geometric chord progressions',
 		href: 'https://tntz.functionalcomposer.dev',
 		icon: 'i-bi-triangle',
 		ring: 3

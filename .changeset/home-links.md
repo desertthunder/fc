@@ -2,4 +2,4 @@
 '@fc/home': patch
 ---
 
-Show each app and link on one short line.
+Show the apps and links as rows of icons that open on hover, and as named lists on a phone.
