@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { createAudioEngine } from '@fc/audio';
+	import type { Refusal } from '@fc/midi-file';
 	import { Button, Notice, Select } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import AboutCard from '#lib/components/AboutCard.svelte';
@@ -11,7 +12,6 @@
 	import StepView from '#lib/components/StepView.svelte';
 	import YourData from '#lib/components/YourData.svelte';
 	import { fitWarnings } from '#lib/describe-fit.js';
-	import type { Refusal } from '#lib/midi-file.js';
 	import { type SaveFailure, STORAGE_KEY } from '#lib/saved-songs.js';
 	import { SongLibrary } from '#lib/song-library.svelte.js';
 	import { SongPlayer } from '#lib/song-player.svelte.js';

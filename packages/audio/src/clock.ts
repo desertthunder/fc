@@ -15,6 +15,14 @@ export const secondsPerBeat = (bpm: number): number => 60 / bpm;
  */
 export const midiToFrequency = (midi: number): number => 440 * 2 ** ((midi - 69) / 12);
 
+/**
+ * The MIDI note of a frequency in hertz, with a fraction for a pitch between two notes. The reverse of
+ * `midiToFrequency`.
+ *
+ * @example frequencyToMidi(220) // 57
+ */
+export const frequencyToMidi = (frequency: number): number => 69 + 12 * Math.log2(frequency / 440);
+
 export type TransportPosition =
 	| {
 			phase: 'count-in';

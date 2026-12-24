@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Note } from '@fc/midi-file';
 import { EXAMPLE_SONG } from './example-song';
 import { fitSong } from './fit-song';
 import type { Channel, LsdjSong } from './lsdj-song';
-import type { Note } from './song';
 import { drum, note, songOf } from './testing/songs';
 
 /** The filled rows of a phrase, each as its row in hex, note and command. */

@@ -1,4 +1,4 @@
-import type { Note, Song } from './song';
+import type { Note, Song } from '@fc/midi-file';
 
 const MELODY =
 	'E E F G G F E D C C D E E. D- D2 E E F G G F E D C C D E D. C- C2 D D E C D E- F- E C D E- F- E D C D g2 E E F G G F E D C C D E D. C- C2';

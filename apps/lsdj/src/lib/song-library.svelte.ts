@@ -1,7 +1,7 @@
 import { SvelteMap } from 'svelte/reactivity';
+import { type MidiFileResult, readMidiFile, type Refusal, type Song } from '@fc/midi-file';
 import { EXAMPLE_SONG } from './example-song';
 import { DEFAULT_FIT_SETTINGS } from './fit-song';
-import { type MidiFileResult, readMidiFile, type Refusal } from './midi-file';
 import {
 	changeSaved,
 	decodeFile,
@@ -15,7 +15,6 @@ import {
 	type SavedSong,
 	type SaveFailure
 } from './saved-songs';
-import type { Song } from './song';
 import { SongSteps } from './song-steps.svelte';
 
 const NEW_PROGRESS = { settings: DEFAULT_FIT_SETTINGS, step: undefined, done: [] };
