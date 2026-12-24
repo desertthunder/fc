@@ -8,6 +8,7 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { createServer } from 'vite';
+import { articles } from '../src/lib/concepts/article-plugin.ts';
 
 const out = process.argv[2];
 if (!out) {
@@ -28,7 +29,7 @@ const server = await createServer({
 	configFile: false,
 	logLevel: 'error',
 	appType: 'custom',
-	plugins: [svelte()],
+	plugins: [articles(), svelte()],
 	ssr: { noExternal: [/^@fc\//] },
 	server: { middlewareMode: true, hmr: false, ws: false }
 });
