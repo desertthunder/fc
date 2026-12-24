@@ -105,6 +105,11 @@ describe('The mirror of fm1-base', () => {
 		expect(take(mirrorFill(area, 3, WHITE))).toEqual(DRAWN);
 	});
 
+	it('takes the answer to an ask as news, with nothing drawn', () => {
+		const answer = mirrorMessage(0x50, [5, 1, 239, 239]);
+		expect(read(FM1_BASE_MIRROR).take(answer)).toEqual({ isDrawn: false, isIncomplete: false });
+	});
+
 	const fill = mirrorFill(area, 0, RED);
 	it.each([
 		['fails its check', fill.with(-3, fill.at(-3)! ^ 1)],
@@ -113,6 +118,7 @@ describe('The mirror of fm1-base', () => {
 		['has too many pixels', mirrorMessage(0x51, [0, 0, 4, 1, 0, 0x04])],
 		['ends inside a color', mirrorMessage(0x51, [0, 0, 4, 1, 0, 0xc3, 0xf8])],
 		['is not on the screen', mirrorFill({ ...area, x: 238 }, 0, RED)],
+		['has no width', mirrorFill({ ...area, width: 0 }, 0, RED)],
 		['has no area', mirrorMessage(0x51, [0, 0])]
 	])('calls a message damaged that %s', (_, message) => {
 		expect(read(FM1_BASE_MIRROR).take(message)).toEqual(DAMAGED);
@@ -120,7 +126,13 @@ describe('The mirror of fm1-base', () => {
 
 	it.each([
 		['an ask that comes back', [...FM1_BASE_MIRROR.ask(true)]],
-		['the answer to an ask', mirrorMessage(0x50, [5, 1, 239, 239])],
+		[
+			"the answer to a firmware update's first message",
+			mirrorMessage(
+				0x11,
+				Array.from({ length: 27 }, () => 65)
+			)
+		],
 		[
 			'the state of the keys',
 			mirrorMessage(

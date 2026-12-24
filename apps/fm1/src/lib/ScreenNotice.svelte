@@ -7,6 +7,9 @@
 
 	let box = $state<HTMLElement>();
 	const unknown = $derived(fm1.unknownDevices);
+	const isBlocked = $derived(screen.access === 'blocked' || fm1.state === 'blocked');
+	/** A browser may allow SysEx but not the rest of MIDI, which finds the FM-1. */
+	const isAllowed = $derived(screen.access === 'allowed' && fm1.state !== 'idle');
 
 	/** Runs what a button here does. The button goes away with its notice, so the focus moves to what stays. */
 	const act = (action: () => void) => {
@@ -16,7 +19,6 @@
 
 	async function allow() {
 		await screen.open();
-		// The page also needs the FM-1's name. A browser that allowed SysEx does not ask again for this.
 		if (screen.access === 'allowed') fm1.connect();
 	}
 </script>
@@ -26,14 +28,14 @@
 		<Notice tone="warning" title="This browser cannot read the FM-1">
 			To see its screen, use Chrome, Edge or Firefox on a computer, or Chrome on Android.
 		</Notice>
-	{:else if screen.access === 'blocked'}
+	{:else if isBlocked}
 		<Notice tone="warning" title="The browser blocked MIDI">
 			Allow MIDI devices for this site in the browser's settings, then try again.
 			{#snippet actions()}<Button onclick={() => act(() => void allow())}>Try again</Button>{/snippet}
 		</Notice>
-	{:else if screen.access !== 'allowed'}
+	{:else if !isAllowed}
 		<Notice>
-			Allow MIDI to show the FM-1's screen
+			Allow MIDI to show the FM-1's screen.
 			{#snippet actions()}
 				<Button disabled={screen.access === 'asking'} onclick={() => act(() => void allow())}>Allow</Button>
 			{/snippet}
@@ -51,6 +53,8 @@
 			Install firmware that does, such as Backline 0.2.
 			{#snippet actions()}<Button onclick={() => act(() => screen.retry())}>Try again</Button>{/snippet}
 		</Notice>
+	{:else if screen.isBlank}
+		<Notice title="No picture yet">The FM-1 answers, but has not sent its screen. Press one of its buttons.</Notice>
 	{/if}
 </div>
 

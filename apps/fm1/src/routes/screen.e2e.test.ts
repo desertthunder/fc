@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import { type Browser, chromium, type Page } from 'playwright';
 import { preview, type PreviewServer } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { bigScreenRow, mirrorFill } from '../lib/testing/screen-messages.ts';
+import { bigScreenRow, mirrorFill, mirrorMessage } from '../lib/testing/screen-messages.ts';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
@@ -36,8 +36,11 @@ const MIRROR = [
 
 type FakeWindow = { asks: number[][]; locks: number };
 
-/** Opens the Screen tab with an FM-1 that sends `messages` when it is asked for all of its screen in their format. */
-async function openPage(messages?: number[][], width = 1280): Promise<Page> {
+/**
+ * Opens the Screen tab with an FM-1 that sends `messages` when it is asked for all of its screen in their format.
+ * `change` runs in the page before the site does.
+ */
+async function openPage(messages?: number[][], width = 1280, change?: () => void): Promise<Page> {
 	const page = await browser.newPage({ viewport: { width, height: 800 } });
 	await page.addInitScript((screen) => {
 		const fake = Object.assign(window as unknown as FakeWindow, { asks: [], locks: 0 });
@@ -58,7 +61,11 @@ async function openPage(messages?: number[][], width = 1280): Promise<Page> {
 				outputs: new Map([['1', { name: 'FM-1', state: 'connected', send }]])
 			});
 		};
-		Object.defineProperty(Navigator.prototype, 'requestMIDIAccess', { value: requestMIDIAccess });
+		Object.defineProperty(Navigator.prototype, 'requestMIDIAccess', { value: requestMIDIAccess, configurable: true });
+		// As a browser does, this lets go of every lock when the page is hidden.
+		document.addEventListener('visibilitychange', () => {
+			if (document.visibilityState === 'hidden') fake.locks = 0;
+		});
 		Object.defineProperty(Navigator.prototype, 'wakeLock', {
 			value: {
 				request: () => {
@@ -68,6 +75,7 @@ async function openPage(messages?: number[][], width = 1280): Promise<Page> {
 			}
 		});
 	}, messages);
+	if (change) await page.addInitScript(change);
 	await page.goto(new URL('screen', site).href, { waitUntil: 'networkidle' });
 	return page;
 }
@@ -119,6 +127,7 @@ it('stops asking when another tab of the site opens or the page is hidden', asyn
 	const whenLeft = await askCount(page);
 	await page.waitForTimeout(1500);
 	expect(await askCount(page)).toBe(whenLeft);
+	expect(await lockCount(page)).toBe(0);
 	await page.close();
 });
 
@@ -158,6 +167,32 @@ it('fills the display with the screen', async () => {
 		document.querySelector('canvas')?.clientWidth
 	]);
 	expect(shown).toBe(Math.min(width ?? 0, height ?? 0));
+	await page.close();
+});
+
+it('offers Allow when the browser allowed SysEx before, but not the rest of MIDI', async () => {
+	const page = await openPage(BIG_SCREEN, 1280, () => {
+		Permissions.prototype.query = (permission: PermissionDescriptor & { sysex?: boolean }) =>
+			Promise.resolve({ state: permission.sysex ? 'granted' : 'prompt' } as PermissionStatus);
+	});
+	await button(page, 'Allow').click();
+	await picture(page).waitFor();
+	await page.close();
+});
+
+it('says when the browser has no Web MIDI', async () => {
+	const page = await openPage(undefined, 1280, () => {
+		Object.defineProperty(Navigator.prototype, 'requestMIDIAccess', { value: undefined });
+	});
+	await page.getByRole('alert').getByText('This browser cannot read the FM-1').waitFor();
+	expect(await button(page, 'Allow').count()).toBe(0);
+	await page.close();
+});
+
+it('says when the firmware answers but sends no picture', async () => {
+	const page = await openPage([mirrorMessage(0x50, [5, 1, 239, 239])]);
+	await button(page, 'Allow').click();
+	await page.getByRole('status').getByText('No picture yet').waitFor();
 	await page.close();
 });
 
