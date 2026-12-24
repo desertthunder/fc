@@ -1,5 +1,12 @@
 # @fc/stepwise-site
 
+## 0.1.8
+
+### Patch Changes
+
+- @fc/stepwise@0.1.8
+  - @fc/ui@0.11.0
+
 ## 0.1.7
 
 ### Patch Changes

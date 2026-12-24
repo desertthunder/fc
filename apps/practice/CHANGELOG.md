@@ -1,5 +1,18 @@
 # @fc/practice
 
+## 0.14.0
+
+### Minor Changes
+
+- 981290d: Read articles from Markdown files, so adding a file to `concepts/articles` adds a page.
+- 981290d: Add Learning a piece quickly to the Library, under a new Practicing topic, with the studies it draws on.
+
+### Patch Changes
+
+- Updated dependencies [64386be]
+  - @fc/audio@0.7.0
+  - @fc/ui@0.11.0
+
 ## 0.13.1
 
 ### Patch Changes
