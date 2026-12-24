@@ -5,22 +5,23 @@ writing, learning and performing live-coded music with [Strudel](https://strudel
 
 ## Layout
 
-| Path                | What it is                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------ |
-| `apps/home`         | The homepage, served at functionalcomposer.dev                                             |
-| `apps/practice`     | Practice drills, served at practice.functionalcomposer.dev                                 |
-| `apps/stepwise`     | Step sequencer, served at step.functionalcomposer.dev                                      |
-| `apps/tonnetz`      | Geometric chord progression map, served at tntz.functionalcomposer.dev                     |
-| `apps/lsdj`         | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
-| `packages/ui`       | Shared Svelte components and design tokens                                                 |
-| `packages/audio`    | Web Audio clock, metronome click, voices and effects                                       |
-| `packages/input`    | Notes from MIDI keyboards and the computer keyboard                                        |
-| `packages/drills`   | Builds practice drills and grades takes                                                    |
-| `packages/stepwise` | The Stepwise grid, screen and players                                                      |
-| `packages/tonnetz`  | The Tonnetz screen, chord path and players                                                 |
-| `packages/strudel`  | Shared Strudel engine setup, voices, samples and export                                    |
-| `packages/theory`   | Scales, chords, progressions and riff seeds                                                |
-| `packages/config`   | Shared ESLint, Prettier and TypeScript settings                                            |
+| Path                 | What it is                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------ |
+| `apps/home`          | The homepage, served at functionalcomposer.dev                                             |
+| `apps/practice`      | Practice drills, served at practice.functionalcomposer.dev                                 |
+| `apps/stepwise`      | Step sequencer, served at step.functionalcomposer.dev                                      |
+| `apps/tonnetz`       | Geometric chord progression map, served at tntz.functionalcomposer.dev                     |
+| `apps/lsdj`          | Turns a MIDI file into the buttons to press in LSDj, served at lsdj.functionalcomposer.dev |
+| `packages/ui`        | Shared Svelte components and design tokens                                                 |
+| `packages/audio`     | Web Audio clock, metronome click, voices and effects                                       |
+| `packages/input`     | Notes from MIDI keyboards and the computer keyboard                                        |
+| `packages/midi-file` | Reads MIDI files, with the bar and time of each beat                                       |
+| `packages/drills`    | Builds practice drills and grades takes                                                    |
+| `packages/stepwise`  | The Stepwise grid, screen and players                                                      |
+| `packages/tonnetz`   | The Tonnetz screen, chord path and players                                                 |
+| `packages/strudel`   | Shared Strudel engine setup, voices, samples and export                                    |
+| `packages/theory`    | Scales, chords, progressions and riff seeds                                                |
+| `packages/config`    | Shared ESLint, Prettier and TypeScript settings                                            |
 
 Each app is a SvelteKit site built to static files and gets its own subdomain. Packages are used
 from source inside the workspace and are not published to npm.

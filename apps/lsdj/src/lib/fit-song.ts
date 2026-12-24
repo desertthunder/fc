@@ -1,3 +1,4 @@
+import type { Note, Song } from '@fc/midi-file';
 import { arrangePhrases } from './arrange-phrases';
 import {
 	type ChannelRows,
@@ -22,7 +23,6 @@ import {
 } from './lsdj-song';
 import { proposeChannels, proposeRowsPerBeat } from './propose-settings';
 import { createRowGrid, nearestRow, type RowGrid } from './row-grid';
-import type { Note, Song } from './song';
 
 export type FitSettings = {
 	/** The channel of each track. A track with no channel is not played. Picked from the song when left out. */

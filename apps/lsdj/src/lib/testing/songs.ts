@@ -1,4 +1,4 @@
-import type { Meter, Note, Song, Tempo } from '../song';
+import type { Meter, Note, Song, Tempo } from '@fc/midi-file';
 
 /** A note for a test, in beats. */
 export const note = (pitch: number, start: number, length = 1): Note => ({ pitch, start, length, channel: 0 });
