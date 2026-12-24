@@ -22,12 +22,17 @@ export const line = (words: TemplateStringsArray, ...values: readonly (string | 
 	return parts;
 };
 
+/** How often to press, such as `, twice`. Empty for one press. */
+export const timesLabel = ({ times = 1 }: Press): string =>
+	times === 1 ? '' : `, ${times === 2 ? 'twice' : `${times} times`}`;
+
 /** A press in words, such as `A + Right, twice`. */
-export const pressLabel = ({ button, hold, times = 1 }: Press): string => {
-	const name = hold ? `${hold} + ${button}` : button;
-	if (times === 1) return name;
-	return `${name}, ${times === 2 ? 'twice' : `${times} times`}`;
-};
+export const pressLabel = (press: Press): string =>
+	`${press.hold ? `${press.hold} + ` : ''}${press.button}${timesLabel(press)}`;
+
+/** A press as an instruction, such as `Hold Select and press Right`. */
+export const pressSentence = (press: Press): string =>
+	`${press.hold ? `Hold ${press.hold} and press` : 'Press'} ${press.button}${timesLabel(press)}`;
 
 export const plainText = (text: StepText): string =>
 	text.map((part) => (typeof part === 'string' ? part : pressLabel(part))).join('');
