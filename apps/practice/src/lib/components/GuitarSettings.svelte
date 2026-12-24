@@ -1,11 +1,11 @@
 <!--
 	@component
-	The guitar view's switches, beside the player: the tuning, a left-handed board, note names, stroke marks and the
+	The guitar view's switches, beside the player: the tuning with a button for the tuner, a left-handed board, note names, stroke marks and the
 	find the note switches. Every switch is saved.
 -->
 <script lang="ts">
 	import { NOTE_NAMES_SHARP, type NoteNames, type Tuning, TUNINGS } from '@fc/theory';
-	import { Toggle } from '@fc/ui';
+	import { Button, Toggle } from '@fc/ui';
 	import { practice } from '../practice.svelte';
 	import { openStrings } from '../guitar';
 	import { type GuitarSettings, setGuitar } from '../progress';
@@ -23,6 +23,8 @@
 		find?: boolean;
 		/** The find switches wait while a take plays, since sharps and flats change the notes asked. */
 		playing?: boolean;
+		/** Open the tuner. */
+		ontune: () => void;
 	};
 
 	let {
@@ -31,7 +33,8 @@
 		names = NOTE_NAMES_SHARP,
 		tuning = TUNINGS.guitar,
 		find = false,
-		playing = false
+		playing = false,
+		ontune
 	}: Props = $props();
 
 	const settings = $derived(practice.data.settings.guitar);
@@ -46,6 +49,7 @@
 <section aria-labelledby="guitar">
 	<h2 id="guitar">Guitar</h2>
 	<p class="tuning"><span>{tuning.name} tuning</span><span>{open}</span></p>
+	<div><Button onclick={ontune}>Tune</Button></div>
 	<div class="switches">
 		<Toggle checked={settings.leftHanded} disabled={!practice.ready} onchange={set('leftHanded')}>Left-handed</Toggle>
 		<Toggle checked={settings.dotNames} disabled={!practice.ready} onchange={set('dotNames')}>

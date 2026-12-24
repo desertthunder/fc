@@ -3,7 +3,7 @@
 	"version": "0.2.0",
 	"private": true,
 	"type": "module",
-	"description": "Notes from MIDI keyboards and the computer keyboard through one interface",
+	"description": "Notes from MIDI keyboards and the computer keyboard through one interface, and sound from an audio input",
 	"license": "AGPL-3.0-only",
 	"exports": {
 		".": "./src/index.ts"
