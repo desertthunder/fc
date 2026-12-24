@@ -24,10 +24,7 @@
 			text: 'Nothing was recorded. Save takes as WAV files and delete them here to make room.'
 		},
 		long: { title: 'The take ended', text: 'It is as long as a WAV file can be. Press Record to go on in a new take.' },
-		storage: {
-			title: 'The takes cannot be opened',
-			text: 'This browser does not let the site keep files. Leave the private window, or allow the site to save data.'
-		},
+		storage: { title: 'The takes cannot be opened', text: 'Leave the private window, or allow the site to save data.' },
 		notes: {
 			title: 'The notes were not saved',
 			text: 'They stay with the take until you leave the Record tab. Press Save MIDI to keep them.'

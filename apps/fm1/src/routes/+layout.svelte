@@ -9,7 +9,7 @@
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
 	import { fm1 } from '#lib/fm1-link.svelte.js';
-	import InstallNotice from '#lib/InstallNotice.svelte';
+	import InstallOffer from '#lib/InstallOffer.svelte';
 	import LinkStatus from '#lib/LinkStatus.svelte';
 	import UpdateNotice from '#lib/UpdateNotice.svelte';
 	import type { LayoutProps } from './$types';
@@ -56,9 +56,11 @@
 	</main>
 
 	<UpdateNotice />
-	<InstallNotice />
 
-	<footer>Songs and takes are saved in this browser. Not connected with M-VAVE.</footer>
+	<footer>
+		<span>Your data lives in your browser. <span class="whole">Not connected with M-VAVE.</span></span>
+		<InstallOffer />
+	</footer>
 </div>
 
 <style>
@@ -121,10 +123,23 @@
 	}
 
 	footer {
+		--fc-control: var(--fc-control-touch);
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--fc-space-2) var(--fc-space-4);
+		/* Room for the install button, which comes after the page has loaded. */
+		min-height: calc(var(--fc-control) + 2 * var(--fc-space-3) + 1px);
 		margin-top: auto;
-		padding: var(--fc-space-4);
+		padding: var(--fc-space-3) var(--fc-space-4);
 		border-top: 1px solid var(--fc-line);
 		color: var(--fc-muted);
 		font-size: var(--fc-text-sm);
+	}
+
+	/* Without it, a phone breaks the line inside "M-VAVE". */
+	.whole {
+		white-space: nowrap;
 	}
 </style>

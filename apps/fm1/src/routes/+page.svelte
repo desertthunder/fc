@@ -225,8 +225,7 @@
 				<Notice
 					tone="warning"
 					title={passage.movedCount === 1 ? '1 note is out of reach' : `${passage.movedCount} notes are out of reach`}>
-					{passage.movedCount === 1 ? 'It is' : 'They are'} shown in another octave. The 27 keys do not reach that far, or
-					getting there takes too many octave presses or too quick a one.
+					{passage.movedCount === 1 ? 'It is' : 'They are'} shown in another octave.
 				</Notice>
 			{/if}
 		</section>

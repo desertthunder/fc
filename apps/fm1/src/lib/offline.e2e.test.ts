@@ -130,7 +130,7 @@ it('passes the install check of Chrome', async () => {
 
 it('offers to install when the browser does', async () => {
 	await open(page);
-	const install = page.getByRole('button', { name: 'Install' });
+	const install = page.getByRole('contentinfo').getByRole('button', { name: 'Install this app' });
 	expect(await install.count()).toBe(0);
 
 	const isBarHeld = await page.evaluate(() => {
@@ -152,14 +152,14 @@ it('keeps an install offer that comes before the app starts', async () => {
 		});
 	});
 	await page.goto(site.url);
-	await page.getByRole('button', { name: 'Install' }).waitFor();
+	await page.getByRole('contentinfo').getByRole('button', { name: 'Install this app' }).waitFor();
 });
 
 it('says how to install on an iPhone', async () => {
 	const phone = await browser.newContext({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)' });
 	const tab = await phone.newPage();
 	await tab.goto(site.url);
-	await tab.getByText('Tap Share, then Add to Home Screen.').waitFor();
+	await tab.getByRole('contentinfo').getByText('tap Share, then Add to Home Screen.').waitFor();
 	await phone.close();
 });
 

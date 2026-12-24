@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Button, Notice } from '@fc/ui';
+	import { Button } from '@fc/ui';
 	import { onMount } from 'svelte';
 	import { keepStorage } from './storage';
 
@@ -42,20 +42,7 @@
 </script>
 
 {#if installPrompt}
-	<div class="install">
-		<Notice title="Install this app">
-			Adds it to the home screen and keeps it on this device.
-			{#snippet actions()}<Button onclick={install}>Install</Button>{/snippet}
-		</Notice>
-	</div>
+	<Button onclick={install}>Install this app</Button>
 {:else if isOnIos}
-	<div class="install">
-		<Notice title="On iPhone and iPad">Tap Share, then Add to Home Screen.</Notice>
-	</div>
+	<span>To install this app, tap Share, then Add to Home Screen.</span>
 {/if}
-
-<style>
-	.install {
-		padding: var(--fc-space-4);
-	}
-</style>

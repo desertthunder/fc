@@ -16,7 +16,7 @@
 	const PROBLEMS: Partial<Record<AudioInputState, { title: string; text: string }>> = {
 		blocked: {
 			title: 'The microphone is blocked',
-			text: "The browser calls the FM-1's USB sound a microphone. Allow it in the browser's settings for this site, then try again."
+			text: "Allow it in the browser's settings for this site, then try again."
 		},
 		none: { title: 'No input was found', text: 'Plug in the FM-1 by USB, then try again.' },
 		failed: { title: 'The input did not open', text: 'Check that no other app is using it, then try again.' },
@@ -30,8 +30,8 @@
 		Use a current version of Chrome, Edge, Firefox or Safari, outside a private window.
 	</Notice>
 {:else if !isAllowed && (state === 'idle' || state === 'asking')}
-	<Notice title="Allow the microphone to record">
-		The browser calls the FM-1's USB sound a microphone. The page records only while the Record tab is open.
+	<Notice>
+		Allow the microphone to record
 		{#snippet actions()}<Button disabled={state === 'asking'} onclick={onopen}>Allow</Button>{/snippet}
 	</Notice>
 {:else if problem}
@@ -41,6 +41,6 @@
 	</Notice>
 {:else if silentInput}
 	<Notice tone="warning" title="No sound is coming from {silentInput}">
-		Check that this firmware sends sound over USB, or pick another input under Sound from.
+		Check the firmware's USB sound, or pick another input.
 	</Notice>
 {/if}

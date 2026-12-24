@@ -70,9 +70,7 @@
 			{/each}
 		</ol>
 		{#if step === 1 && fm1.isSilent}
-			<Notice tone="warning" title="No notes from the FM-1 yet">
-				Some firmware sends notes only when its MIDI out setting is on. Check that setting.
-			</Notice>
+			<Notice tone="warning" title="No notes from the FM-1 yet">Check the firmware's MIDI out setting.</Notice>
 		{/if}
 	{/if}
 
