@@ -17,6 +17,8 @@
 		"test": "vitest run"
 	},
 	"dependencies": {
+		"@fc/audio": "workspace:*",
+		"@fc/midi-file": "workspace:*",
 		"@fc/ui": "workspace:*"
 	},
 	"devDependencies": {

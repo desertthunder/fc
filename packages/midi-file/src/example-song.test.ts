@@ -19,7 +19,7 @@ describe('the example song', () => {
 
 	it('sorts each track the way a file is read', () => {
 		for (const { notes } of EXAMPLE_SONG.tracks) {
-			expect(notes).toEqual(notes.toSorted((one, two) => one.start - two.start || one.pitch - two.pitch));
+			expect(notes).toEqual([...notes].sort((one, two) => one.start - two.start || one.pitch - two.pitch));
 		}
 	});
 });

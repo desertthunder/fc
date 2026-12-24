@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EXAMPLE_SONG } from './example-song';
+import { EXAMPLE_SONG } from '@fc/midi-file';
 import { fitSong } from './fit-song';
 import { listSteps } from './list-steps';
 import { type LsdjScreen, MAP_PLACES } from './lsdj-screen';

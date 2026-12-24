@@ -32,6 +32,12 @@ importers:
 
   apps/fm1:
     dependencies:
+      '@fc/audio':
+        specifier: workspace:*
+        version: link:../../packages/audio
+      '@fc/midi-file':
+        specifier: workspace:*
+        version: link:../../packages/midi-file
       '@fc/ui':
         specifier: workspace:*
         version: link:../../packages/ui

@@ -1,6 +1,5 @@
 import { SvelteMap } from 'svelte/reactivity';
-import { type MidiFileResult, readMidiFile, type Refusal, type Song } from '@fc/midi-file';
-import { EXAMPLE_SONG } from './example-song';
+import { EXAMPLE_SONG, type MidiFileResult, readMidiFile, type Refusal, type Song } from '@fc/midi-file';
 import { DEFAULT_FIT_SETTINGS } from './fit-song';
 import {
 	changeSaved,
