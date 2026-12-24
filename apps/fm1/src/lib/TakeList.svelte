@@ -1,8 +1,9 @@
 <script lang="ts">
+	import { writeMidiFile } from '@fc/midi-file';
 	import { onMount, untrack } from 'svelte';
 	import type { Take } from './take-files';
 	import { library } from './take-library.svelte.js';
-	import { wavFileName, writeSize } from './take-text';
+	import { takeFileName, writeSize } from './take-text';
 	import TakeRow from './TakeRow.svelte';
 
 	let { takes, isRecording }: { takes: readonly Take[]; isRecording: boolean } = $props();
@@ -42,12 +43,19 @@
 		});
 	}
 
-	async function save({ id, name }: Take) {
+	async function saveWav({ id, name }: Take) {
 		const file = await library.open(id);
-		if (!file) return;
+		if (file) download(file, takeFileName(name, 'wav'));
+	}
+
+	function saveMidi({ name, notes }: Take) {
+		download(new Blob([writeMidiFile(name, notes)], { type: 'audio/midi' }), takeFileName(name, 'mid'));
+	}
+
+	function download(file: Blob, name: string) {
 		const link = document.createElement('a');
 		link.href = URL.createObjectURL(file);
-		link.download = wavFileName(name);
+		link.download = name;
 		link.click();
 		// Safari reads the file only after the press is over.
 		setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
@@ -79,7 +87,8 @@
 					isPlaying={playingId === take.id}
 					onplay={() => play(take)}
 					onstop={stop}
-					onsave={() => save(take)}
+					onsavewav={() => saveWav(take)}
+					onsavemidi={() => saveMidi(take)}
 					onrename={(name: string) => library.rename(take.id, name)}
 					onremove={() => remove(take)} />
 			{/each}

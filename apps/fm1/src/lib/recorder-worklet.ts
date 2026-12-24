@@ -7,6 +7,10 @@ export type LevelMessage = {
 	/** The loudest sample, from 0 to 1. */
 	readonly peak: number;
 	readonly frames: number;
+	/** Where the stretch ends, in frames since the audio thread started. */
+	readonly endFrame: number;
+	/** When it ended, on the `Date.now()` clock, which is the only one here that the page shares. */
+	readonly endedAt: number;
 	/** Whether the stretch went into a take. */
 	readonly isRecorded: boolean;
 };
@@ -18,6 +22,8 @@ export type RecorderMessage = { readonly sound: MessagePort } | 'stop';
 declare class AudioWorkletProcessor {
 	readonly port: MessagePort;
 }
+/** The first frame of the sound that `process` gets, in frames since the audio thread started. */
+declare const currentFrame: number;
 declare function registerProcessor(name: string, processor: typeof AudioWorkletProcessor): void;
 
 /** Frames sent at once, about a twentieth of a second. */
@@ -26,6 +32,7 @@ const STRETCH = 2048;
 class RecorderProcessor extends AudioWorkletProcessor {
 	#samples = new Int16Array(STRETCH * CHANNELS);
 	#frames = 0;
+	#endFrame = 0;
 	#peak = 0;
 	#sound: MessagePort | undefined;
 
@@ -46,6 +53,7 @@ class RecorderProcessor extends AudioWorkletProcessor {
 			this.#samples[this.#frames * CHANNELS] = toInt16(left[frame]);
 			this.#samples[this.#frames * CHANNELS + 1] = toInt16(right[frame]);
 			this.#peak = Math.max(this.#peak, Math.abs(left[frame]), Math.abs(right[frame]));
+			this.#endFrame = currentFrame + frame + 1;
 			if (++this.#frames === STRETCH) this.#send();
 		}
 		return true;
@@ -54,7 +62,13 @@ class RecorderProcessor extends AudioWorkletProcessor {
 	#send(): void {
 		const frames = this.#frames;
 		if (frames === 0) return;
-		this.port.postMessage({ peak: this.#peak, frames, isRecorded: !!this.#sound } satisfies LevelMessage);
+		this.port.postMessage({
+			peak: this.#peak,
+			frames,
+			endFrame: this.#endFrame,
+			endedAt: Date.now(),
+			isRecorded: !!this.#sound
+		} satisfies LevelMessage);
 		// A copy, since the worker reads it while the next stretch comes in.
 		const samples: SoundMessage = this.#samples.slice(0, frames * CHANNELS);
 		this.#sound?.postMessage(samples, [samples.buffer]);

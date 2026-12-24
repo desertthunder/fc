@@ -51,17 +51,17 @@ const NOTE_ON = 0x90;
  *
  * Many keyboards send "note on" with velocity 0 instead of "note off", so that counts as off.
  *
- * @example parseMidiMessage([0x90, 60, 100]) // { type: 'on', midi: 60, velocity: 100 }
+ * @example parseMidiMessage([0x90, 60, 100]) // { type: 'on', midi: 60, channel: 0, velocity: 100 }
  */
 export const parseMidiMessage = (
 	data: ArrayLike<number> | null
-): Pick<NoteEvent, 'type' | 'midi' | 'velocity'> | null => {
+): Pick<NoteEvent, 'type' | 'midi' | 'channel' | 'velocity'> | null => {
 	if (!data || data.length < 2) return null;
-	// The low four bits are the channel, which is ignored: notes on any channel count.
 	const command = data[0] & 0xf0;
+	const channel = data[0] & 0x0f;
 	const velocity = data[2] ?? 0;
-	if (command === NOTE_ON && velocity > 0) return { type: 'on', midi: data[1], velocity };
-	if (command === NOTE_ON || command === NOTE_OFF) return { type: 'off', midi: data[1] };
+	if (command === NOTE_ON && velocity > 0) return { type: 'on', midi: data[1], channel, velocity };
+	if (command === NOTE_ON || command === NOTE_OFF) return { type: 'off', midi: data[1], channel };
 	return null;
 };
 

@@ -3,6 +3,8 @@
 	import { onMount } from 'svelte';
 	import InputNotice from '#lib/InputNotice.svelte';
 	import LevelMeter from '#lib/LevelMeter.svelte';
+	import NotesToggle from '#lib/NotesToggle.svelte';
+	import { fm1 } from '#lib/fm1-link.svelte.js';
 	import { Recorder } from '#lib/recorder.svelte.js';
 	import { library, type TakeProblem } from '#lib/take-library.svelte.js';
 	import TakeList from '#lib/TakeList.svelte';
@@ -26,6 +28,10 @@
 			title: 'The takes cannot be opened',
 			text: 'This browser does not let the site keep files. Leave the private window, or allow the site to save data.'
 		},
+		notes: {
+			title: 'The notes were not saved',
+			text: 'They stay with the take until you leave the Record tab. Press Save MIDI to keep them.'
+		},
 		record: { title: 'The take was not saved', text: 'The browser did not let the site write the file. Try again.' },
 		open: { title: 'The take could not be opened', text: 'It may have been deleted in another tab.' },
 		rename: { title: 'The take was not renamed', text: 'It may be open in another tab. Try again.' },
@@ -36,6 +42,7 @@
 	let isReady = $state(false);
 	let canRecord = $state(true);
 	let isAllowed = $state(false);
+	let wantsNotes = $state(true);
 	let press = $state<HTMLElement>();
 	/** Whether to move the focus to Record, since the button that opened the input goes away. */
 	let wantsFocus = false;
@@ -65,6 +72,11 @@
 			// Older browsers do not tell. The page then offers Allow.
 		}
 		isReady = true;
+	}
+
+	function record() {
+		// An FM-1 that is linked during the take has its notes kept from then on.
+		void recorder.start(wantsNotes ? (listener) => fm1.listenToNotes(listener) : undefined);
 	}
 
 	async function openOnPress() {
@@ -110,13 +122,14 @@
 					variant="primary"
 					icon={recorder.isRecording ? 'i-bi-stop-fill' : 'i-bi-record-fill'}
 					disabled={!recorder.isRecording && !(recorder.isReady && library.takes)}
-					onclick={() => (recorder.isRecording ? recorder.stop() : recorder.start())}>
+					onclick={() => (recorder.isRecording ? recorder.stop() : record())}>
 					{recorder.isRecording ? 'Stop' : 'Record'}
 				</Button>
 			</div>
 			<span class="time" role="timer" aria-label="Length of the take">{writeLength(recorder.seconds)}</span>
 			<div class="wave"><Waveform peaks={recorder.recent} count={LIVE_BARS} tone="live" /></div>
 		</div>
+		<NotesToggle bind:isWanted={wantsNotes} isRecording={recorder.isRecording} />
 	</section>
 
 	{#if isReady}
