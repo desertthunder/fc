@@ -22,10 +22,10 @@ export function viewFalling(passage: Passage, place: Place, ahead: number, showO
 	const changes: FallingChange[] = [];
 	visitLaps(passage, time, (offset, lap) => {
 		if (passage.start + offset >= until) return false;
-		for (const { id, key, isMine, ...note } of passage.notes) {
-			const start = note.start + offset;
+		for (const { id, key, isMine, start: startInSong, end: endInSong } of passage.notes) {
+			const start = startInSong + offset;
 			if (start >= until) break;
-			const end = note.end + offset;
+			const end = endInSong + offset;
 			if (key === undefined || end <= time || start < from || !(isMine || showOther)) continue;
 			notes.push({ id: `${lap}-${id}`, start, end, key, isMine });
 		}

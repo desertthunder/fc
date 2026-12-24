@@ -16,7 +16,7 @@
 	type Props = {
 		/** The keys for the player to press now, from 0 at the lowest. */
 		pressed?: readonly number[];
-		/** The keys of the notes the page plays now. */
+		/** The keys the other hand plays now. */
 		played?: readonly number[];
 	};
 
@@ -25,9 +25,9 @@
 	const label = $derived.by(() => {
 		const parts = [`The FM-1's ${KEY_COUNT} keys, F to G.`];
 		const toPress = listKeys(pressed);
-		const pagePlays = listKeys(played);
+		const otherHand = listKeys(played);
 		if (toPress) parts.push(`Press ${toPress}.`);
-		if (pagePlays) parts.push(`The page plays ${pagePlays}.`);
+		if (otherHand) parts.push(`The other hand plays ${otherHand}.`);
 		return parts.join(' ');
 	});
 </script>
@@ -37,7 +37,7 @@
 	{#if pressed.includes(key)}<span class="bar"></span>{/if}
 {/snippet}
 
-<!-- A pressed key has a bar and a key the page plays has a dot, so neither is told by its color alone. -->
+<!-- A pressed key has a bar and a key of the other hand has a dot, so neither is told by its color alone. -->
 <div class="keys" role="img" aria-label={label} style:--whites={WHITE_KEY_COUNT}>
 	{#each BLACK_KEYS as { key, position } (key)}
 		<span class={['key', 'black', { pressed: pressed.includes(key) }]} style:--position={position}>

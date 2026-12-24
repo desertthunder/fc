@@ -1,5 +1,5 @@
 import { keyOfNote, type NoteMap } from './note-map';
-import { octaveAt, type OctaveChange, type PartNote, planOctaves } from './octave-plan';
+import { CHORD_SECONDS, octaveAt, type OctaveChange, type PartNote, planOctaves } from './octave-plan';
 import { isInPart, type Part } from './song-parts';
 import type { TimedBar, Timeline } from './song-timeline';
 
@@ -41,11 +41,11 @@ export type Passage = {
 };
 
 /** A passage shorter than this, in seconds, does not repeat. Only a damaged file has one. */
-const SHORTEST_LOOP = 0.1;
+const SHORTEST_LOOP = 0.5;
 /** How long before the end of a loop its octave press is shown, in seconds, when the last note is held until then. */
 const PRESS_LEAD_SECONDS = 0.05;
-/** How far from a bar line a note may be, in seconds, and still count as on it. */
-const ON_LINE_SECONDS = 0.02;
+/** How far from a bar line a note may be, in seconds, and still count as on it. Recorded playing is often early. */
+const ON_LINE_SECONDS = 0.04;
 
 export function buildPassage(timeline: Timeline, part: Part, map: NoteMap, loop?: BarLoop): Passage {
 	const { tracks } = timeline;
@@ -56,9 +56,10 @@ export function buildPassage(timeline: Timeline, part: Part, map: NoteMap, loop?
 
 	const sounding = tracks.flatMap(({ isDrums, notes }, track) =>
 		notes
-			.filter((note) => note.start >= start && note.start < end)
+			.filter((note) => note.start >= start - ON_LINE_SECONDS && note.start < end - ON_LINE_SECONDS)
 			.map((note) => ({
 				...note,
+				start: Math.max(note.start, start),
 				end: Math.min(note.end, end),
 				isDrums,
 				isMine: isInPart(part, track, isDrums, note.pitch)
@@ -77,7 +78,9 @@ export function buildPassage(timeline: Timeline, part: Part, map: NoteMap, loop?
 	});
 	const last = plan.notes.at(-1);
 	if (loops && last && last.octave !== plan.firstOctave) {
-		const time = Math.max(last.note.start, Math.min(last.note.end, end - PRESS_LEAD_SECONDS));
+		const lastChord = plan.notes.filter(({ note }) => note.start >= last.note.start - CHORD_SECONDS);
+		const lastEnd = Math.max(...lastChord.map(({ note }) => note.end));
+		const time = Math.max(last.note.start, Math.min(lastEnd, end - PRESS_LEAD_SECONDS));
 		changes.push(describeChange({ time, from: last.octave, to: plan.firstOctave }, plan.notes[0].note.start));
 	}
 

@@ -14,7 +14,13 @@ export type Playback = {
 };
 
 /** A sound to schedule, at a time in the song. */
-type Cue = { readonly time: number; readonly sound: (clock: number, bus: Bus) => void };
+type Cue = {
+	readonly time: number;
+	/** When it ends. A drum or a click ends as it starts. */
+	readonly end: number;
+	/** Schedules it at a moment on the audio clock, from `from` on when it started before that. */
+	readonly sound: (clock: number, bus: Bus, from?: number) => void;
+};
 
 /** Time from the press to the first sound, so that it is not late. In seconds, like the times below. */
 const LEAD_IN = 0.05;
@@ -93,6 +99,7 @@ export class SongPlayer {
 		const run = ++this.#run;
 		this.#isPlaying = true;
 		this.#hasFailed = false;
+		this.#place = { time: this.#leadTo(this.#place.from), from: this.#place.from };
 		const canPlay = await this.#startAudio();
 		if (run !== this.#run) return;
 		if (!canPlay) {
@@ -102,10 +109,11 @@ export class SongPlayer {
 		}
 		const { passage, hasCountIn } = this.#playback;
 		const { from } = this.#place;
-		const bar = barAtTime(passage, from);
-		const length = bar.end - bar.start;
-		this.#countIn = hasCountIn ? this.#clicks(bar.beats, -length) : [];
-		this.#start(hasCountIn ? from - length : from, this.#engine.now() + LEAD_IN);
+		const { beats, start, end } = barAtTime(passage, from);
+		this.#countIn = hasCountIn ? this.#clicks(beats, start - end) : [];
+		const lead = this.#leadTo(from);
+		this.#place = { time: lead, from };
+		this.#start(lead, this.#engine.now() + (hasCountIn ? LEAD_IN : 0));
 	}
 
 	/** Stops, and rests at the start of the bar it was in. */
@@ -115,7 +123,8 @@ export class SongPlayer {
 		const { passage } = this.#playback;
 		const { time, from } = this.#place;
 		this.#halt();
-		this.#rest(barAtTime(passage, foldTime(passage, Math.max(time, from)).time).start);
+		const hasEnded = !passage.loops && time >= passage.end;
+		this.#rest(hasEnded ? passage.start : barAtTime(passage, foldTime(passage, Math.max(time, from)).time).start);
 	}
 
 	/** Goes back to the start of the passage, and plays on from there if it was playing. */
@@ -128,30 +137,52 @@ export class SongPlayer {
 
 	/** Takes changed settings, also while it plays. Another song stops it. */
 	update(next: Playback): void {
-		const before = this.#playback;
-		const { start, end, loops, timeline } = next.passage;
-		if (timeline !== before.passage.timeline) this.#halt();
-		const now = this.#engine.now();
-		const time = this.#anchor ? this.#timeAt(now) : this.#place.time;
-		const { from } = this.#place;
-		const folded = foldTime(before.passage, time);
-		this.#playback = next;
-
-		const isInside = Math.max(folded.time, from) >= start && folded.time < end;
-		if (!this.#anchor) {
-			const isNewLoop = loops && start !== before.passage.start;
-			const isKept = timeline === before.passage.timeline && isInside && !isNewLoop;
-			this.#rest(isKept ? from : start);
+		const { passage: before, plays, speed, hasClick } = this.#playback;
+		const { passage } = next;
+		// The count-in is for the next Play, so a change of it leaves what sounds now alone.
+		if (passage === before && plays === next.plays && speed === next.speed && hasClick === next.hasClick) {
+			this.#playback = next;
 			return;
 		}
-		if (isInside) {
-			this.#place = { time: folded.time, from: folded.lap > 0 ? start : Math.max(from, start) };
-			this.#start(folded.time, now);
-		} else {
-			this.#place = { time: start, from: start };
-			this.#countIn = [];
-			this.#start(start, now + LEAD_IN);
+		if (passage.timeline !== before.timeline) {
+			this.#playback = next;
+			this.#halt();
+			this.#rest(passage.start);
+			return;
 		}
+
+		const now = this.#engine.now();
+		const reached = this.#timeAt(now);
+		const { lap, time } = foldTime(before, reached);
+		const from = lap > 0 ? before.start : this.#place.from;
+		this.#playback = next;
+		if (!before.loops && reached >= before.end) {
+			this.#halt();
+			this.#rest(passage.start);
+			return;
+		}
+
+		const isInside = Math.max(time, from) >= passage.start && Math.max(time, from) < passage.end;
+		if (!this.#anchor) {
+			const isNewLoop = passage.loops && passage.start !== before.start;
+			this.#rest(isInside && !isNewLoop ? from : passage.start);
+			return;
+		}
+		if (time >= from || !isInside) this.#countIn = [];
+		if (isInside) {
+			this.#place = { time, from: Math.max(from, passage.start) };
+			this.#start(time, now);
+		} else {
+			this.#rest(passage.start);
+			this.#start(passage.start, now + LEAD_IN);
+		}
+	}
+
+	/** Where playback starts to reach `from`: a bar before it with a count-in, or else just before it. */
+	#leadTo(from: number): number {
+		const { passage, speed, hasCountIn } = this.#playback;
+		const { start, end } = barAtTime(passage, from);
+		return from - (hasCountIn ? end - start : LEAD_IN * speed);
 	}
 
 	#timeAt(clock: number): number {
@@ -189,7 +220,11 @@ export class SongPlayer {
 		const clockOf = (cueTime: number) => clock + (cueTime - time) / speed;
 		for (const cue of this.#countIn) if (cue.time >= time) cue.sound(clockOf(cue.time), bus);
 
-		const first = Math.max(time, this.#place.from);
+		const { from } = this.#place;
+		// A note that sounds when a setting changes goes on for the rest of its length.
+		for (const cue of cues) if (cue.time >= from && cue.time < time && cue.end > time) cue.sound(clock, bus, time);
+
+		const first = Math.max(time, from);
 		let lap = 0;
 		let next = cues.findIndex((cue) => cue.time >= first);
 		if (next === -1) next = cues.length;
@@ -223,10 +258,11 @@ export class SongPlayer {
 		const isPlayed = ({ isMine }: PassageNote) => plays === 'everything' || (plays === 'other' && !isMine);
 		const notes = passage.notes.filter(isPlayed).map(({ start, end, pitch, isMine, isDrums }): Cue => ({
 			time: start,
-			sound: (time, bus) => {
+			end: isDrums ? start : end,
+			sound: (time, bus, from = start) => {
 				if (isDrums) playDrum(pitch, time, bus);
 				else
-					this.#engine.tone(pitch, { time, duration: (end - start) / speed, gain: isMine ? MY_GAIN : OTHER_GAIN, bus });
+					this.#engine.tone(pitch, { time, duration: (end - from) / speed, gain: isMine ? MY_GAIN : OTHER_GAIN, bus });
 			}
 		}));
 		const clicks = hasClick ? passage.bars.flatMap(({ beats }) => this.#clicks(beats)) : [];
@@ -236,6 +272,7 @@ export class SongPlayer {
 	#clicks(beats: readonly number[], offset = 0): Cue[] {
 		return beats.map((beat, index) => ({
 			time: beat + offset,
+			end: beat + offset,
 			sound: (time, bus) => this.#engine.click({ time, strong: index === 0, bus })
 		}));
 	}

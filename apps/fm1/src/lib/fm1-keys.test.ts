@@ -12,10 +12,10 @@ describe('Fm1Keys', () => {
 		expect(names.join('')).toBe('FGABCDEFGABCDEFG');
 	});
 
-	it('says which keys to press and which the page plays', () => {
+	it('says which keys to press and which the other hand plays', () => {
 		expect(labelOf(draw({}))).toBe("The FM-1's 27 keys, F to G.");
 		expect(labelOf(draw({ pressed: [7, 11], played: [1] }))).toBe(
-			"The FM-1's 27 keys, F to G. Press C (key 8), E (key 12). The page plays F sharp (key 2)."
+			"The FM-1's 27 keys, F to G. Press C (key 8), E (key 12). The other hand plays F sharp (key 2)."
 		);
 	});
 

@@ -49,6 +49,25 @@ it('plays the example, lights its first key and clears it on Stop', async () => 
 	await page.close();
 });
 
+it('starts and stops from the keyboard, and clears the keys when it goes back', async () => {
+	const page = await openPage({ viewport: { width: 390, height: 844 } });
+	await button(page, 'Play').press('Space');
+	// The count-in comes first.
+	await expect.poll(() => keys(page).getAttribute('aria-label'), { timeout: 6000 }).toContain('Press');
+	await button(page, 'Back to bar 1').click();
+	expect(await keys(page).getAttribute('aria-label')).not.toContain('Press');
+	for (const part of [keys(page), button(page, 'Stop')]) {
+		const box = await part.boundingBox();
+		expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(844);
+	}
+	await button(page, 'Stop').focus();
+	await page.keyboard.press('Space');
+	await button(page, 'Play').waitFor();
+	await page.keyboard.press('Space');
+	await button(page, 'Stop').waitFor();
+	await page.close();
+});
+
 it('spreads the notes out at a lower speed', async () => {
 	const page = await openPage();
 	const heightOfFirst = async () => (await fallingNotes(page).first().boundingBox())?.height ?? 0;

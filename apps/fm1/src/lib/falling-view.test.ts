@@ -69,6 +69,8 @@ describe('the keys that are lit', () => {
 		const loop = passageOf([[note(F, 0), note(G, 3, 9)]], { loop: { from: 1, to: 1 } });
 		expect(keysAt(loop, at(3.9)).mine).toEqual([2]);
 		expect(keysAt(loop, at(4)).mine).toEqual([0]);
+		// It started past the first note, which plays the next time round.
+		expect(keysAt(loop, at(4.5, 2)).mine).toEqual([0]);
 	});
 });
 

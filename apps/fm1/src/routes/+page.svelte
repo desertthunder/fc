@@ -162,11 +162,13 @@
 			<div class="controls">
 				<OctaveLights {octave} />
 				<div class="transport">
-					{#if player.isPlaying}
-						<Button variant="primary" icon="i-bi-stop-fill" onclick={() => player.stop()}>Stop</Button>
-					{:else}
-						<Button variant="primary" icon="i-bi-play-fill" onclick={() => player.play()}>Play</Button>
-					{/if}
+					<!-- One button, so that it keeps the focus when it changes. -->
+					<Button
+						variant="primary"
+						icon={player.isPlaying ? 'i-bi-stop-fill' : 'i-bi-play-fill'}
+						onclick={() => (player.isPlaying ? player.stop() : player.play())}>
+						{player.isPlaying ? 'Stop' : 'Play'}
+					</Button>
 					<Button onclick={() => player.restart()}>Back to bar {passage.bars[0].number}</Button>
 					<span class="bar">Bar <strong>{bar.number}</strong> of {timeline.bars.length}</span>
 				</div>

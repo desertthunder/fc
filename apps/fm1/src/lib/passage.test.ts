@@ -32,6 +32,16 @@ describe('buildPassage', () => {
 		expect(passage.notes).toMatchObject([{ pitch: HIGH, start: 4, end: 8 }]);
 	});
 
+	it('takes a note played just before the first bar line of the loop, and leaves out the one before the last', () => {
+		const passage = passageOf([[note(60, 3.98), note(62, 7.98)]], { loop: { from: 2, to: 2 } });
+		expect(passage.notes).toMatchObject([{ pitch: 60, start: 4 }]);
+	});
+
+	it('waits for the longest note of the last chord before the octave press', () => {
+		const tracks = [[note(LOW, 0), note(HIGH, 4, 3), note(HIGH + 2, 4, 0.2)]];
+		expect(passageOf(tracks, { loop: { from: 1, to: 2 } }).changes[1].time).toBe(7);
+	});
+
 	it('goes back to the first octave before the loop starts again', () => {
 		const tracks = [[note(LOW, 0), note(HIGH, 4, 4)]];
 		expect(passageOf(tracks).changes).toHaveLength(1);

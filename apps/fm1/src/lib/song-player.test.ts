@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { STOCK_NOTE_MAP } from './note-map';
 import { type BarLoop, buildPassage } from './passage';
 import { type Playback, SongPlayer } from './song-player.svelte';
-import { note, passageOf } from './testing/songs';
+import { DRUMS, note, passageOf } from './testing/songs';
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -45,7 +45,16 @@ function createPlayer(changes: Partial<Playback> = {}) {
 				type === 'triangle' ? Math.round(frequencyToMidi(frequency.value)) : Math.round(frequency.value),
 				Number(calls.find(([method]) => method === 'start')?.[1].toFixed(2))
 			]);
-	return { player, playback, advance, sounding, context: fake.context };
+	/** How long each note that nothing silenced sounds, in seconds. */
+	const lengths = () =>
+		fake
+			.of('oscillator')
+			.filter((oscillator) => oscillator.type === 'triangle' && !isSilenced(oscillator))
+			.map(({ calls }) => {
+				const [start = 0, stop = 0] = ['start', 'stop'].map((name) => calls.find(([method]) => method === name)?.[1]);
+				return stop - start;
+			});
+	return { player, playback, advance, sounding, lengths, of: fake.of, context: fake.context };
 }
 
 /** Whether the bus of a note was faded out. */
@@ -132,6 +141,20 @@ describe('Play', () => {
 	});
 });
 
+it('holds a note for its length at the speed that is set', async () => {
+	const { player, lengths } = createPlayer({ speed: 0.5 });
+	await player.play();
+	expect(lengths()[0]).toBeCloseTo(4, 0);
+});
+
+it('plays a drum as a drum, and not as a note', async () => {
+	const drums = [note(36, 0, 1, DRUMS)];
+	const { player, sounding, of } = createPlayer({ passage: passageOf([[note(60, 0)], drums]) });
+	await player.play();
+	expect(sounding().map(([pitch]) => pitch)).toEqual([60]);
+	expect(of('oscillator')).toHaveLength(2);
+});
+
 describe('Stop', () => {
 	it('silences everything and rests at the start of the bar', async () => {
 		const { player, sounding, advance } = createPlayer();
@@ -163,7 +186,73 @@ describe('Stop', () => {
 	});
 });
 
+it('plays nothing of the bar before in a count-in', async () => {
+	const { player, sounding, advance } = createPlayer({ hasCountIn: true });
+	await player.play();
+	await advance(10);
+	player.stop();
+	expect(player.place.from).toBe(4);
+	await player.play();
+	await advance(3);
+	expect(sounding().map(([pitch]) => pitch)).toEqual([48, 62]);
+	expect(sounding('square')).toHaveLength(4);
+});
+
+it('is back at the start when Stop or a setting comes as the last note fades', async () => {
+	for (const end of ['stop', 'update'] as const) {
+		const { player, playback, advance } = createPlayer();
+		await player.play();
+		await advance(16.2);
+		if (end === 'stop') player.stop();
+		else player.update({ ...playback, hasClick: true });
+		expect(player.isPlaying).toBe(false);
+		expect(player.place).toEqual({ time: 0, from: 0 });
+	}
+});
+
 describe('a change of settings while it plays', () => {
+	it('lets the notes that sound go on for the rest of their length', async () => {
+		const { player, playback, sounding, lengths, advance } = createPlayer();
+		await player.play();
+		await advance(1.05);
+		player.update({ ...playback, hasClick: true });
+		expect(sounding().map(([pitch]) => pitch)).toEqual([48, 60]);
+		expect(lengths()[0]).toBeCloseTo(1, 0);
+	});
+
+	it('changes nothing now when it is the count-in', async () => {
+		const { player, playback, sounding, advance } = createPlayer();
+		await player.play();
+		await advance(1);
+		const before = sounding();
+		player.update({ ...playback, hasCountIn: true });
+		expect(sounding()).toEqual(before);
+	});
+
+	it('counts in once, however often the loop goes round', async () => {
+		const { player, playback, sounding, advance } = createPlayer({ hasCountIn: true });
+		player.update(withLoop({ ...playback }, { from: 1, to: 3 }));
+		await player.play();
+		await advance(4 + 9);
+		player.stop();
+		expect(player.place.from).toBe(8);
+		await player.play();
+		// The count-in, bar 3, and a second of bar 1.
+		await advance(4 + 4 + 1);
+		player.update({ ...withLoop(playback, { from: 1, to: 3 }), speed: 0.9 });
+		await advance(6);
+		expect(sounding('square')).toEqual([]);
+		expect(player.place.from).toBe(0);
+	});
+
+	it('goes on with the count-in', async () => {
+		const { player, playback, sounding, advance } = createPlayer({ hasCountIn: true });
+		await player.play();
+		await advance(1.5);
+		player.update({ ...playback, plays: 'other' });
+		expect(sounding('square').map(([, time]) => time)).toEqual([2.05, 3.05]);
+	});
+
 	it('keeps its place at another speed', async () => {
 		const { player, playback, sounding, advance } = createPlayer();
 		await player.play();
@@ -196,7 +285,8 @@ describe('a change of settings while it plays', () => {
 		// One second into the second time round bar 2, so bar 3 comes three seconds later.
 		expect(player.place.time).toBeCloseTo(5, 0);
 		await advance(3);
-		expect(sounding().map(([pitch]) => pitch)).toEqual([48, 64]);
+		// The notes of bar 2 go on, and those of bar 3 follow.
+		expect(sounding().map(([pitch]) => pitch)).toEqual([48, 62, 48, 64]);
 	});
 
 	it('stops for another song', async () => {
@@ -222,6 +312,8 @@ it('says so when the browser starts no sound', async () => {
 	context.resume = () => Promise.resolve();
 	const started = player.play();
 	expect(player.isPlaying).toBe(true);
+	// No note sounds yet, so none is at the keys.
+	expect(player.place.time).toBeLessThan(player.place.from);
 	await vi.advanceTimersByTimeAsync(2000);
 	await started;
 	expect(player.isPlaying).toBe(false);
