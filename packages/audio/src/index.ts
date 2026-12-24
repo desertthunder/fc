@@ -6,3 +6,4 @@ export * from './effects';
 export * from './scheduler';
 export * from './voices';
 export * from './guitar';
+export * from './pitch';

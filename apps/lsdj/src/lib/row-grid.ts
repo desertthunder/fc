@@ -1,5 +1,5 @@
+import type { Meter, Song } from '@fc/midi-file';
 import type { RowsPerBeat } from './lsdj-song';
-import type { Meter, Song } from './song';
 
 /** A bar of the song on the grid of phrase rows. */
 export type Bar = { readonly beat: number; readonly firstRow: number; readonly rowCount: number };
