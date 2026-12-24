@@ -1,5 +1,11 @@
 # @fc/input
 
+## 0.4.0
+
+### Minor Changes
+
+- 7678893: A note from a MIDI device says its `channel`.
+
 ## 0.3.0
 
 ### Minor Changes
