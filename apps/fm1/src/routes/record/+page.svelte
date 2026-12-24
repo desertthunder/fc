@@ -22,10 +22,7 @@
 			text: 'Nothing was recorded. Save takes as WAV files and delete them here to make room.'
 		},
 		long: { title: 'The take ended', text: 'It is as long as a WAV file can be. Press Record to go on in a new take.' },
-		storage: {
-			title: 'The takes cannot be opened',
-			text: 'This browser does not let the site keep files. Leave the private window, or allow the site to save data.'
-		},
+		storage: { title: 'The takes cannot be opened', text: 'Leave the private window, or allow the site to save data.' },
 		record: { title: 'The take was not saved', text: 'The browser did not let the site write the file. Try again.' },
 		open: { title: 'The take could not be opened', text: 'It may have been deleted in another tab.' },
 		rename: { title: 'The take was not renamed', text: 'It may be open in another tab. Try again.' },
