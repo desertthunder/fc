@@ -5,7 +5,10 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** The tuner is open over the drill, so Back closes it. */
+			tuner?: boolean;
+		}
 		// interface Platform {}
 	}
 }

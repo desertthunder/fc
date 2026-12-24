@@ -14,13 +14,16 @@
 	import { createNoteInput, type MidiStatus, type NoteEvent, type NoteInput } from '@fc/input';
 	import { BeatGrid, Button, DrumPads, PianoKeys, Segmented, Staff, Toggle } from '@fc/ui';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { engine, loadPads, loadPiano, playPad, within } from '#lib/audio.js';
 	import FindView from '#lib/components/FindView.svelte';
 	import GuitarSettings from '#lib/components/GuitarSettings.svelte';
 	import GuitarView from '#lib/components/GuitarView.svelte';
 	import LinkButton from '#lib/components/LinkButton.svelte';
 	import SaveButton from '#lib/components/SaveButton.svelte';
+	import Tuner from '#lib/components/Tuner.svelte';
 	import { formatScore } from '#lib/describe.js';
 	import { clefFor, staffBars } from '#lib/keys-staff.js';
 	import { guitarPart, retuneText } from '#lib/guitar.js';
@@ -79,7 +82,7 @@
 	const bars = $derived(barsOf(built));
 	const grid = $derived(isRhythm ? gridBars(built) : []);
 	const foot = $derived(footSteps(built));
-	/** A guitar drill is drawn on the guitar view and played along with, since the app does not listen to a guitar. */
+	/** A guitar drill is drawn on the guitar view and played along with. Only the tuner listens to a guitar, so nothing is graded. */
 	// svelte-ignore state_referenced_locally
 	const guitar = drill.instrument === 'guitar' && !isRhythm;
 	const tuning = drillTuning(settings);
@@ -120,7 +123,7 @@
 	const bpm = $derived(chosenBpm ?? lastTake(practice.data, drill.id)?.bpm ?? drill.bpm);
 	let metronome = $state(true);
 	let countIn = $state(true);
-	// A pad or guitar drill is played along with on a real instrument, which the app cannot hear: it plays the
+	// A pad or guitar drill is played along with on a real instrument, which a take does not listen to: it plays the
 	// drill and saves the take without a grade. Keys are graded, since a MIDI or computer keyboard can be heard.
 	let guide = $state(isRhythm || guitar);
 	let grade = $state(!isRhythm && !guitar);
@@ -213,6 +216,23 @@
 		halt();
 		result = null;
 	};
+
+	/** The button that opened the tuner, which takes the focus back when it closes. */
+	let tuneButton: Element | null = null;
+	const tunerOpen = $derived(guitar && page.state.tuner === true);
+
+	/** Open the tuner in place of the drill, as a step in the history, so the browser's Back closes it too. */
+	const openTuner = () => {
+		if (playing) stop();
+		tuneButton = document.activeElement;
+		void goto(resolve(`/(app)/play?drill=${drill.id}`), { state: { tuner: true }, shallow: true });
+	};
+
+	$effect(() => {
+		if (tunerOpen) return;
+		if (tuneButton instanceof HTMLElement) tuneButton.focus();
+		tuneButton = null;
+	});
 
 	const finish = () => {
 		halt();
@@ -447,7 +467,12 @@
 	{/if}
 {/snippet}
 
-<main>
+{#if tunerOpen}
+	<Tuner {tuning} onclose={() => history.back()} />
+{/if}
+
+<!-- Kept on the page under the tuner, so the tempo, the switches and the last take are still there after it. -->
+<main hidden={tunerOpen}>
 	<div class="stage">
 		<div class="intro">
 			<nav aria-label="Breadcrumb">
@@ -462,7 +487,7 @@
 		{#if isFind}
 			<FindView drill={built} {beat} title={drill.title}>{@render transport()}</FindView>
 		{:else if part}
-			<GuitarView drill={built} {part} {tuning} {current} {beat} title={drill.title}>
+			<GuitarView drill={built} {part} {tuning} {current} {beat} title={drill.title} ontune={openTuner}>
 				{@render transport()}
 			</GuitarView>
 		{:else if isRhythm}
@@ -630,7 +655,8 @@
 				names={built.names}
 				{tuning}
 				find={isFind}
-				{playing} />
+				{playing}
+				ontune={openTuner} />
 			<section aria-labelledby="along">
 				<h2 id="along">Play-along</h2>
 				<p class="quiet">Guitar is not graded. Finish the take and it is saved.</p>
@@ -685,6 +711,10 @@
 		max-width: 73.75rem;
 		margin: 0 auto;
 		padding: var(--fc-space-6) var(--fc-space-8) var(--fc-space-12);
+	}
+
+	main[hidden] {
+		display: none;
 	}
 
 	.stage {
