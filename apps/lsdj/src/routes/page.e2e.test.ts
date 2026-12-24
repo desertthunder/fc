@@ -317,3 +317,54 @@ it('keeps working when the browser blocks storage, and says that the song is not
 	await page.getByRole('dialog', { name: 'Your data' }).waitFor();
 	await page.close();
 });
+
+it("opens another site's name on hover and on keyboard focus, and keeps this one's open", async () => {
+	const page = await openPage(1280);
+	const nav = page.getByRole('navigation', { name: 'Functional Composer' });
+	const tonnetz = nav.getByRole('link', { name: 'Tonnetz' });
+	const width = async (link = tonnetz) => (await link.boundingBox())?.width ?? 0;
+
+	const here = nav.locator('[aria-current]');
+	expect(await here.textContent()).toContain('MIDI to LSDj');
+	const closed = await width();
+	const open = await width(here);
+	expect(open).toBeGreaterThan(closed * 2);
+
+	await tonnetz.hover();
+	await expect.poll(() => width()).toBeGreaterThan(closed * 2);
+	expect(await width(here)).toBe(open);
+	await page.mouse.move(600, 600);
+	await expect.poll(() => width()).toBe(closed);
+
+	await nav.getByRole('link', { name: 'Stepwise' }).focus();
+	await page.keyboard.press('Tab');
+	await expect.poll(() => width()).toBeGreaterThan(closed * 2);
+	await page.close();
+});
+
+it.each([
+	{ on: 'a phone', options: { viewport: { width: 320, height: 640 }, hasTouch: true } },
+	{ on: 'a wide touch screen', options: { viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true } }
+])('lists the sites by name behind a button on $on', async ({ options }) => {
+	const page = await browser.newPage(options);
+	await page.goto(site, { waitUntil: 'networkidle' });
+	const nav = page.getByRole('navigation', { name: 'Functional Composer' });
+	const button = nav.getByRole('button');
+	const practice = nav.getByRole('link', { name: 'Practice' });
+	expect(await practice.isVisible()).toBe(false);
+
+	await button.tap();
+	await practice.waitFor();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(options.viewport.width);
+	await practice.focus();
+	await page.keyboard.press('Escape');
+	await practice.waitFor({ state: 'hidden' });
+	expect(await button.evaluate((element) => element === document.activeElement)).toBe(true);
+
+	await button.tap();
+	await practice.waitFor();
+	// The end of the header is empty, and the list never covers it.
+	await page.touchscreen.tap(options.viewport.width - 8, 26);
+	await practice.waitFor({ state: 'hidden' });
+	await page.close();
+});

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { RINGS, RingMark } from '@fc/ui';
 	import { resolve } from '$app/paths';
+	import SiteHeader from '#lib/components/SiteHeader.svelte';
 	import { apps, type Link, links } from '#lib/links.js';
 
 	let active = $state<number | null>(null);
@@ -13,6 +14,8 @@
 	<meta property="og:description" content="Frenetic caliente ambiente, written in code by Owais" />
 	<meta property="og:url" content="https://functionalcomposer.dev/" />
 </svelte:head>
+
+<SiteHeader />
 
 <main>
 	<div class="mark">
@@ -70,7 +73,8 @@
 
 <style>
 	main {
-		min-height: 100dvh;
+		/* The header's height is taken off, so the page still fits the window. */
+		min-height: calc(100dvh - 3.25rem - 1px);
 		box-sizing: border-box;
 		display: grid;
 		grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);

@@ -4,7 +4,7 @@
 	import '@fc/ui/tokens.css';
 	import '@fc/ui/base.css';
 	import favicon from '@fc/ui/favicon.svg';
-	import { RingMark } from '@fc/ui';
+	import { SiteNav } from '@fc/ui';
 	import { resolve } from '$app/paths';
 	import { feedbackLink } from '#lib/feedback.js';
 	import type { LayoutProps } from './$types';
@@ -28,18 +28,7 @@
 
 <div class="app">
 	<header>
-		<a class="brand" href={resolve('/')}>
-			<span class="mark"><RingMark /></span>
-			<span class="name">tonnetz</span>
-		</a>
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites -->
-		<nav aria-label="Functional Composer">
-			<a href="https://practice.functionalcomposer.dev">practice</a>
-			<a href="https://step.functionalcomposer.dev">stepwise</a>
-			<a href="https://lsdj.functionalcomposer.dev">midi to lsdj</a>
-			<a class="home" href="https://functionalcomposer.dev">home</a>
-		</nav>
-		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		<SiteNav current="tonnetz" href={resolve('/')} />
 	</header>
 
 	{@render children()}
@@ -64,38 +53,8 @@
 	}
 
 	header {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		justify-content: space-between;
-		gap: var(--fc-space-2) var(--fc-space-6);
-		padding: var(--fc-space-3) var(--fc-space-4);
+		padding: 0.375rem var(--fc-space-4);
 		border-bottom: 1px solid var(--fc-line);
-	}
-
-	.brand {
-		display: flex;
-		align-items: center;
-		gap: var(--fc-space-2);
-		color: var(--fc-fg);
-		text-decoration: none;
-	}
-
-	.mark {
-		width: 1.75rem;
-	}
-
-	.name {
-		font: 500 1.375rem / 1 var(--fc-font-title);
-	}
-
-	nav,
-	footer {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--fc-space-2) var(--fc-space-4);
-		font-size: var(--fc-text-sm);
 	}
 
 	a {
@@ -106,11 +65,12 @@
 		color: var(--fc-fg);
 	}
 
-	.home {
-		font-family: var(--fc-font-mono);
-	}
-
 	footer {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var(--fc-space-2) var(--fc-space-4);
+		font-size: var(--fc-text-sm);
 		margin-top: auto;
 		padding: var(--fc-space-4);
 		border-top: 1px solid var(--fc-line);
@@ -119,11 +79,5 @@
 
 	footer p {
 		margin: 0 auto 0 0;
-	}
-
-	@media (max-width: 40rem) {
-		.home {
-			display: none;
-		}
 	}
 </style>
