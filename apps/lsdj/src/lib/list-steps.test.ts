@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type { Meter, Note, Song } from '@fc/midi-file';
 import { EXAMPLE_SONG } from './example-song';
 import { fitSong } from './fit-song';
 import { listSteps, type Step } from './list-steps';
 import type { LsdjScreen } from './lsdj-screen';
 import { type LsdjSong, noteName } from './lsdj-song';
-import type { Meter, Note, Song } from './song';
 import { plainText } from './step-text';
 
 const note = (pitch: number, start: number, length = 1): Note => ({ pitch, start, length, channel: 0 });

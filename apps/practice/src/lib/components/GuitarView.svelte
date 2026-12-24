@@ -8,7 +8,7 @@
 	import type { Drill } from '@fc/drills';
 	import type { Snippet } from 'svelte';
 	import { type Tuning, TUNINGS } from '@fc/theory';
-	import { Fretboard, TabStrip, type TabView } from '@fc/ui';
+	import { Button, Fretboard, TabStrip, type TabView } from '@fc/ui';
 	import {
 		boardDots,
 		boardHarmonics,
@@ -34,11 +34,13 @@
 		beat: number | null;
 		/** The title of the drill, read before the tab and the fretboard. */
 		title: string;
+		/** Open the tuner. */
+		ontune: () => void;
 		/** Shown between the tab and the fretboard: the transport, in reach of both. */
 		children?: Snippet;
 	};
 
-	let { drill, part, tuning = TUNINGS.guitar, current, beat, title, children }: Props = $props();
+	let { drill, part, tuning = TUNINGS.guitar, current, beat, title, ontune, children }: Props = $props();
 
 	/** The picking-hand fingers, by the letters tab writes over fingerpicked notes. */
 	const FINGERS = [
@@ -93,13 +95,13 @@
 
 <div class="guitar" bind:clientWidth={width}>
 	{#if retune}
-		<!-- TODO: offer the tuner here once the practice site has one. -->
 		<section class="tuning" aria-label="Tuning">
 			<div class="head">
 				<span class="title">{tuning.name} tuning</span>
 				<span class="strings">{openStrings(tuning, drill.names)}</span>
 			</div>
 			<p>{retune}.</p>
+			<div><Button onclick={ontune}>Tune</Button></div>
 		</section>
 	{/if}
 

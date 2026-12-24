@@ -1,5 +1,5 @@
+import type { Song } from '@fc/midi-file';
 import type { Channel, RowsPerBeat } from './lsdj-song';
-import type { Song } from './song';
 
 /** The MIDI channel that General MIDI keeps for drums, counting from 0. */
 const DRUM_CHANNEL = 9;

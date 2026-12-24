@@ -1,8 +1,8 @@
 import { SvelteSet } from 'svelte/reactivity';
+import type { Song } from '@fc/midi-file';
 import { DEFAULT_FIT_SETTINGS, type FitSettings, fitSong } from './fit-song';
 import { listSteps, type Step } from './list-steps';
 import type { LsdjSong } from './lsdj-song';
-import type { Song } from './song';
 
 /** Whether both songs are entered in LSDj with the same presses. */
 const isEnteredTheSame = (one: LsdjSong, two: LsdjSong): boolean => {
