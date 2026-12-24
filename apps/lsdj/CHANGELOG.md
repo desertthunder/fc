@@ -1,5 +1,28 @@
 # @fc/lsdj
 
+## 0.2.0
+
+### Minor Changes
+
+- f6753ae: Save your songs, their settings, the open step and the done marks in the browser. Your data exports them to a file, imports them and removes a song.
+- 21c9c30: Share one row of icons that opens each site's name on hover, and lists the sites on a phone.
+
+### Patch Changes
+
+- ddbb248: Add `@fc/midi-file`: the LSDj site's MIDI file reader as a package, with the bar and the time in seconds of each beat.
+- 42ee1ec: Move the example song, Ode to Joy, from the LSDj site to `@fc/midi-file`.
+- Updated dependencies [5d0951c]
+- Updated dependencies [5592c5a]
+- Updated dependencies [ddbb248]
+- Updated dependencies [42ee1ec]
+- Updated dependencies [42ee1ec]
+- Updated dependencies [ca37276]
+- Updated dependencies [21c9c30]
+- Updated dependencies [457adb8]
+  - @fc/audio@0.8.0
+  - @fc/ui@0.12.0
+  - @fc/midi-file@0.1.0
+
 ## 0.1.0
 
 ### Minor Changes

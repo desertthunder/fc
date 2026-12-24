@@ -1,5 +1,11 @@
 # @fc/audio
 
+## 0.8.0
+
+### Minor Changes
+
+- 5d0951c: Add a guitar tuner to the practice player. Tune, in the Guitar panel, opens it. It listens to a microphone or a guitar-to-USB cable and shows how flat or sharp each string is, in standard tuning and drop D.
+
 ## 0.7.0
 
 ### Minor Changes

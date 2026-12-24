@@ -1,5 +1,24 @@
 # @fc/tonnetz-site
 
+## 0.2.0
+
+### Minor Changes
+
+- 21c9c30: Share one row of icons that opens each site's name on hover, and lists the sites on a phone.
+
+### Patch Changes
+
+- 7400116: Link to MIDI to LSDj.
+- Updated dependencies [5d0951c]
+- Updated dependencies [5592c5a]
+- Updated dependencies [42ee1ec]
+- Updated dependencies [ca37276]
+- Updated dependencies [21c9c30]
+- Updated dependencies [457adb8]
+  - @fc/audio@0.8.0
+  - @fc/ui@0.12.0
+  - @fc/tonnetz@0.1.9
+
 ## 0.1.7
 
 ### Patch Changes

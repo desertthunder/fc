@@ -1,5 +1,13 @@
 # @fc/input
 
+## 0.3.0
+
+### Minor Changes
+
+- 7884f95: `createAudioInput` can ask for two channels with `stereo`, and gives the open input as an audio node in `source`, so a page can record it.
+- 5d0951c: Add a guitar tuner to the practice player. Tune, in the Guitar panel, opens it. It listens to a microphone or a guitar-to-USB cable and shows how flat or sharp each string is, in standard tuning and drop D.
+- 457adb8: A note from a MIDI device says which device sent it.
+
 ## 0.2.0
 
 ### Minor Changes

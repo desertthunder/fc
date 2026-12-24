@@ -1,5 +1,26 @@
 # @fc/practice
 
+## 0.15.0
+
+### Minor Changes
+
+- 5d0951c: Add a guitar tuner to the practice player. Tune, in the Guitar panel, opens it. It listens to a microphone or a guitar-to-USB cable and shows how flat or sharp each string is, in standard tuning and drop D.
+- 21c9c30: Share one row of icons that opens each site's name on hover, and lists the sites on a phone.
+
+### Patch Changes
+
+- Updated dependencies [7884f95]
+- Updated dependencies [5d0951c]
+- Updated dependencies [5592c5a]
+- Updated dependencies [457adb8]
+- Updated dependencies [42ee1ec]
+- Updated dependencies [ca37276]
+- Updated dependencies [21c9c30]
+- Updated dependencies [457adb8]
+  - @fc/input@0.3.0
+  - @fc/audio@0.8.0
+  - @fc/ui@0.12.0
+
 ## 0.14.0
 
 ### Minor Changes
