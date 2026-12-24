@@ -41,6 +41,13 @@ export const apps: readonly Link[] = [
 		ring: 1
 	},
 	{
+		name: 'FM-1',
+		description: 'Play along and record on the M-VAVE FM-1',
+		href: 'https://fm1.functionalcomposer.dev',
+		icon: 'i-bi-keyboard',
+		ring: 2
+	},
+	{
 		name: 'Printable notes',
 		description: 'Music theory PDF',
 		href: 'https://practice.functionalcomposer.dev/pdf/functional-music-theory.pdf',

@@ -16,5 +16,5 @@ export const SITES: readonly Site[] = [
 	{ id: 'stepwise', name: 'Stepwise', href: 'https://step.functionalcomposer.dev' },
 	{ id: 'tonnetz', name: 'Tonnetz', href: 'https://tntz.functionalcomposer.dev' },
 	{ id: 'lsdj', name: 'MIDI to LSDj', href: 'https://lsdj.functionalcomposer.dev' },
-	{ id: 'fm1', name: 'FM-1', href: 'https://fm1.functionalcomposer.dev', isUnreleased: true }
+	{ id: 'fm1', name: 'FM-1', href: 'https://fm1.functionalcomposer.dev' }
 ];
