@@ -1,4 +1,5 @@
 import {
+	type BarRange,
 	type Chain,
 	type Channel,
 	type Phrase,
@@ -16,6 +17,7 @@ type Arrangement = {
 	readonly phrases: readonly Phrase[];
 	readonly chains: readonly Chain[];
 	readonly songRows: readonly SongRow[];
+	readonly songRowBars: readonly BarRange[];
 };
 
 /** Fills the phrase to 16 rows. A shorter one hops to the next phrase on the row after its last. */
@@ -81,5 +83,9 @@ export const arrangePhrases = (
 			songRow[channel] = number;
 		}
 	}
-	return { phrases, chains, songRows };
+	const songRowBars = songRows.map((_, index): BarRange => {
+		const played = slots.slice(index * phrasesPerChain, (index + 1) * phrasesPerChain);
+		return { first: played[0]?.bar ?? firstBar, last: played.at(-1)?.bar ?? firstBar };
+	});
+	return { phrases, chains, songRows, songRowBars };
 };

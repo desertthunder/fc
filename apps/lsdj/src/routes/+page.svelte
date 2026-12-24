@@ -1,7 +1,13 @@
 <script lang="ts">
 	import { Button, Notice, Select } from '@fc/ui';
+	import AboutCard from '#lib/components/AboutCard.svelte';
+	import ChannelsCard from '#lib/components/ChannelsCard.svelte';
 	import Handheld from '#lib/components/Handheld.svelte';
+	import RoomCard from '#lib/components/RoomCard.svelte';
+	import RowsCard from '#lib/components/RowsCard.svelte';
+	import SongTable from '#lib/components/SongTable.svelte';
 	import StepView from '#lib/components/StepView.svelte';
+	import { fitWarnings } from '#lib/describe-fit.js';
 	import { EXAMPLE_SONG } from '#lib/example-song.js';
 	import { readMidiFile, type Refusal } from '#lib/midi-file.js';
 	import { SongSteps } from '#lib/song-steps.svelte.js';
@@ -14,6 +20,7 @@
 	let open = $state(0);
 	let refusal = $state.raw<Refusal>();
 	let picker = $state<HTMLInputElement>();
+	let stepView = $state<{ openStep: (id: string) => void }>();
 
 	const song = $derived(songs[open]);
 	const choices = $derived(songs.map(({ name }, index) => ({ value: String(index), label: name })));
@@ -75,6 +82,9 @@
 	{/if}
 
 	{#if song}
+		{#each fitWarnings(song.fitted.counts) as { title, detail } (title)}
+			<Notice tone="warning" {title}>{detail}</Notice>
+		{/each}
 		<div class="work">
 			<div class="handheld">
 				<Handheld
@@ -83,7 +93,16 @@
 					channel={song.step.channel}
 					press={song.step.press} />
 			</div>
-			<StepView {song} />
+			<StepView {song} bind:this={stepView} />
+		</div>
+		<div class="cards">
+			<ChannelsCard {song} />
+			<RowsCard {song} />
+			<RoomCard fitted={song.fitted} />
+		</div>
+		<div class="cards wide">
+			<SongTable fitted={song.fitted} onopen={(id: string) => stepView?.openStep(id)} />
+			<AboutCard />
 		</div>
 	{/if}
 </main>
@@ -132,6 +151,17 @@
 		grid-template-columns: 22.5rem minmax(0, 1fr);
 		align-items: start;
 		gap: var(--fc-space-8);
+	}
+
+	.cards {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 18.75rem), 1fr));
+		align-items: start;
+		gap: var(--fc-space-4);
+	}
+
+	.wide {
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 26.25rem), 1fr));
 	}
 
 	@media (max-width: 52rem) {

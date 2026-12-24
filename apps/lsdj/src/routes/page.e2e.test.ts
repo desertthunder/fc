@@ -31,7 +31,7 @@ const screenRows = (page: Page) => page.getByRole('img', { name: /tempo \d+/ });
 const goToStep = async (page: Page, title: string) => {
 	await page.getByRole('combobox', { name: 'Go to a step' }).click();
 	await page.getByRole('option', { name: title, exact: true }).click();
-	await expect.poll(() => page.getByRole('heading', { level: 2 }).textContent()).toBe(title);
+	await expect.poll(() => page.locator('#step-title').textContent()).toBe(title);
 };
 
 /** WCAG contrast of two computed colours, such as `rgb(0, 92, 92)`. */
@@ -95,7 +95,7 @@ it('marks a step done, and shows the start of the next one', async () => {
 	await goToStep(page, 'Phrase 00: PU1, bar 1');
 	await page.getByRole('button', { name: 'Done, next' }).click();
 	await expect.poll(() => page.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
-	expect((await page.getByRole('heading', { level: 2 }).boundingBox())?.y).toBeGreaterThan(0);
+	expect((await page.locator('#step-title').boundingBox())?.y).toBeGreaterThan(0);
 	await page.getByRole('combobox', { name: 'Go to a step' }).click();
 	expect(await page.getByRole('option', { name: 'Phrase 00: PU1, bar 1 (done)' }).count()).toBe(1);
 	await page.close();
@@ -132,5 +132,72 @@ it('gives the text and the buttons on the body enough contrast', async () => {
 	expect(contrast(colors.text, colors.body)).toBeGreaterThanOrEqual(4.5);
 	for (const edge of colors.edges) expect(contrast(edge, colors.body)).toBeGreaterThanOrEqual(3);
 	expect(colors.rings).toEqual(['solid', 'solid']);
+	await page.close();
+});
+
+const pick = async (page: Page, label: string, option: string) => {
+	await page.getByRole('combobox', { name: label }).click();
+	await page.getByRole('option', { name: option, exact: true }).click();
+};
+
+it('fits the song again when a setting changes, and clears the done marks', async () => {
+	const page = await openPage(1280);
+	const chains = page.getByRole('button', { name: /^Chain/ });
+	const before = await chains.count();
+	await page.getByRole('button', { name: 'Done, next' }).click();
+	await expect.poll(() => page.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('1');
+
+	await pick(page, 'Drums, 160 notes', 'Not played');
+	await expect.poll(() => page.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('0');
+	expect(await page.getByRole('columnheader', { name: 'NOI' }).count()).toBe(0);
+	expect(await chains.count()).toBeLessThan(before);
+	expect(await page.getByText('78 of 94 notes fit.').count()).toBe(1);
+	await page.close();
+});
+
+it('takes a bar number when it is finished, and puts one outside the song back inside', async () => {
+	const page = await openPage(1280);
+	const last = page.getByRole('spinbutton', { name: 'Last bar' });
+	await last.fill('4');
+	expect(await page.getByRole('cell', { name: '13 to 16' }).count()).toBe(1);
+	await last.press('Enter');
+	await expect.poll(() => page.getByRole('cell', { name: '13 to 16' }).count()).toBe(0);
+	for (const [typed, shown] of [
+		['99', '16'],
+		['99', '16'],
+		['', '16']
+	] as const) {
+		await last.fill(typed);
+		await last.blur();
+		await expect.poll(() => last.inputValue()).toBe(shown);
+	}
+	await page.close();
+});
+
+it('goes from a chain in the song table to its step', async () => {
+	const page = await openPage(390, 700);
+	await page.getByRole('button', { name: /go to song row 01 on WAV/ }).click();
+	const heading = page.locator('#step-title');
+	await expect.poll(() => heading.textContent()).toContain('Song row 01, WAV');
+	const top = (await heading.boundingBox())?.y ?? -1;
+	expect(top).toBeGreaterThan(0);
+	expect(top).toBeLessThan(700);
+	expect(await heading.evaluate((element) => element === document.activeElement)).toBe(true);
+	await page.close();
+});
+
+it.each([320, 390])('stacks the panels with nothing cut off at a width of %i', async (width) => {
+	const page = await openPage(width);
+	const panels = await page
+		.locator('.cards > section')
+		.evaluateAll((sections) =>
+			sections.map((section) => ({
+				left: section.getBoundingClientRect().left,
+				hidden: section.scrollWidth - section.clientWidth
+			}))
+		);
+	expect(new Set(panels.map(({ left }) => left)).size).toBe(1);
+	expect(panels.every(({ hidden }) => hidden <= 0)).toBe(true);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 	await page.close();
 });

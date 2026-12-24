@@ -49,6 +49,9 @@ export type Instrument = {
 	readonly advice: string;
 };
 
+/** Bars of the song, counted from 1. Both ends are in the range. */
+export type BarRange = { readonly first: number; readonly last: number };
+
 /** A count can be over its limit. The song then holds more than LSDj does. */
 export type LimitedCount = { readonly count: number; readonly limit: number };
 
@@ -72,6 +75,10 @@ export type LsdjSong = {
 	/** The channel of each track of the MIDI song. */
 	readonly trackChannels: readonly (Channel | undefined)[];
 	readonly rowsPerBeat: RowsPerBeat;
+	/** The bars that were fitted. */
+	readonly bars: BarRange;
+	/** How many bars the whole MIDI song has. */
+	readonly barCount: number;
 	/** The groove: how many ticks a phrase row lasts. LSDj starts with 6. */
 	readonly ticksPerRow: number;
 	/** The tempo for the Project screen. */
@@ -79,6 +86,8 @@ export type LsdjSong = {
 	readonly phrases: readonly Phrase[];
 	readonly chains: readonly Chain[];
 	readonly songRows: readonly SongRow[];
+	/** The bars each song row plays, in the order of `songRows`. A bar longer than a phrase can cover several rows. */
+	readonly songRowBars: readonly BarRange[];
 	readonly instruments: readonly Instrument[];
 	readonly counts: FitCounts;
 };

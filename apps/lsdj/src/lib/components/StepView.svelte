@@ -15,11 +15,19 @@
 	);
 
 	let view = $state<HTMLElement>();
+	let heading = $state<HTMLElement>();
 
 	/** Opens a step and shows its start. On a phone the buttons are below a long step, so its start can be out of view. */
 	const open = (go: () => void) => {
 		go();
 		if (view && view.getBoundingClientRect().top < 0) view.scrollIntoView({ block: 'start' });
+	};
+
+	/** Opens a step from another part of the page, and moves the focus here with it. */
+	export const openStep = (id: string) => {
+		song.goToStep(id);
+		view?.scrollIntoView({ block: 'start' });
+		heading?.focus({ preventScroll: true });
 	};
 </script>
 
@@ -37,7 +45,7 @@
 		aria-valuemax={count}>
 		<div style:width="{(doneCount / count) * 100}%"></div>
 	</div>
-	<h2 id="step-title" aria-live="polite">{step.title}</h2>
+	<h2 id="step-title" aria-live="polite" tabindex="-1" bind:this={heading}>{step.title}</h2>
 
 	{#each step.text as text, index (index)}
 		<StepLine {text} />
@@ -66,10 +74,7 @@
 		</Button>
 		<Button disabled={song.isLast} onclick={() => open(() => song.goTo(song.index + 1))}>Skip</Button>
 	</div>
-	<Select
-		label="Go to a step"
-		items={choices}
-		bind:value={() => step.id, (id) => open(() => song.goTo(song.steps.findIndex((each) => each.id === id)))} />
+	<Select label="Go to a step" items={choices} bind:value={() => step.id, (id) => open(() => song.goToStep(id))} />
 </section>
 
 <style>
@@ -103,6 +108,11 @@
 		font-size: var(--fc-text-xl);
 		font-weight: 600;
 		line-height: 1.25;
+	}
+
+	/* The focus only moves here to carry on from this place, so there is nothing to press. */
+	h2:focus {
+		outline: none;
 	}
 
 	table {

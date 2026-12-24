@@ -280,3 +280,26 @@ describe('the counts', () => {
 		expect(fit).toMatchObject({ phrases: [], chains: [], songRows: [], instruments: [] });
 	});
 });
+
+describe('the bars of the song rows', () => {
+	it('counts them from the first bar of the song, up to the last chosen one', () => {
+		const fit = fitSong(EXAMPLE_SONG, { firstBar: 3, lastBar: 8 });
+		expect(fit.bars).toEqual({ first: 3, last: 8 });
+		expect(fit.barCount).toBe(16);
+		expect(fit.songRowBars).toEqual([
+			{ first: 3, last: 6 },
+			{ first: 7, last: 8 }
+		]);
+	});
+
+	it('repeats a bar that is longer than its song row', () => {
+		const long = songOf([barNotes([60, 62])]);
+		const fit = fitSong(long, { rowsPerBeat: 8, phrasesPerChain: 1 });
+		expect(fit.songRowBars.map(({ first, last }) => [first, last])).toEqual([
+			[1, 1],
+			[1, 1],
+			[2, 2],
+			[2, 2]
+		]);
+	});
+});
