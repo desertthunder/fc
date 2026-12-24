@@ -33,9 +33,14 @@ export function writeSize(bytes: number): string {
 }
 
 /** A name that every system takes for a file. */
-export function wavFileName(name: string): string {
+export function takeFileName(name: string, ending: 'wav' | 'mid'): string {
 	const safe = name.replaceAll(/[\\/:*?"<>|\p{Cc}]/gu, '-').replace(/^\.+/, '');
-	return `${safe.trim() || 'Take'}.wav`;
+	return `${safe.trim() || 'Take'}.${ending}`;
+}
+
+export function writeNoteCount(count: number): string {
+	if (count === 0) return 'no notes';
+	return count === 1 ? '1 note' : `${count} notes`;
 }
 
 /** The quietest level the meter shows. */

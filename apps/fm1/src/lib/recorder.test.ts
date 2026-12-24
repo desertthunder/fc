@@ -1,7 +1,8 @@
-import type { AudioDevice, AudioInputOptions, AudioInputStatus } from '@fc/input';
+import type { AudioDevice, AudioInputOptions, AudioInputStatus, NoteEvent } from '@fc/input';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { LevelMessage } from './recorder-worklet';
 import { pickInput, Recorder } from './recorder.svelte';
+import type { TakeLibrary } from './take-library.svelte';
 
 const MIC = { id: 'mic', name: 'Built-in Microphone' };
 const HEADSET = { id: 'headset', name: 'Headset' };
@@ -110,9 +111,11 @@ const setupSound = async (...plugged: AudioDevice[]) => {
 			}
 		}
 	);
+	/** How many frames the audio thread has measured. */
+	let sound = 0;
 	let endTake = () => {};
 	const finish = vi.fn(() => Promise.resolve(endTake()));
-	const record = vi.fn(() => new Promise<void>((resolve) => (endTake = resolve)));
+	const record = vi.fn<TakeLibrary['record']>(() => new Promise<void>((resolve) => (endTake = resolve)));
 	let status: AudioInputStatus = { state: 'idle', devices: [] };
 	let source: AudioNode | null = null;
 	let tell: AudioInputOptions['onStatus'];
@@ -158,7 +161,17 @@ const setupSound = async (...plugged: AudioDevice[]) => {
 		close,
 		endTake: () => endTake(),
 		hear: (peak: number, seconds: number) =>
-			nodes.at(-1)?.port.onmessage?.({ data: { peak, frames: seconds * 44_100, isRecorded: true } }),
+			nodes
+				.at(-1)
+				?.port.onmessage?.({
+					data: {
+						peak,
+						frames: seconds * 44_100,
+						endFrame: (sound += seconds * 44_100),
+						endedAt: Date.now(),
+						isRecorded: true
+					}
+				}),
 		plug: (device: AudioDevice) => {
 			plugged.push(device);
 			change({ devices: [...plugged] });
@@ -182,6 +195,27 @@ describe('a take', () => {
 		expect(recorder.seconds).toBe(3);
 		hear(0.5, 1);
 		expect(recorder.isSilent).toBe(false);
+	});
+
+	it('hands over the notes that were played, and stops listening when it ends', async () => {
+		const { recorder, record, hear, endTake } = await setupSound(FM1);
+		const stopListening = vi.fn();
+		let play: (note: NoteEvent) => void = () => {};
+		void recorder.start((listener) => {
+			play = listener;
+			return stopListening;
+		});
+		await vi.waitFor(() => expect(record).toHaveBeenCalled());
+		const time = performance.now();
+		play({ type: 'on', midi: 60, time, source: 'midi' });
+		play({ type: 'off', midi: 60, time: time + 500, source: 'midi' });
+		hear(0.5, 1);
+		void recorder.stop();
+		const notesOf = record.mock.calls[0][2];
+		expect(notesOf(2)).toMatchObject([{ pitch: 60, length: 0.5 }]);
+		expect(stopListening).not.toHaveBeenCalled();
+		endTake();
+		await vi.waitFor(() => expect(stopListening).toHaveBeenCalledOnce());
 	});
 
 	it('is finished when the input is unplugged, since the audio thread cannot end it', async () => {

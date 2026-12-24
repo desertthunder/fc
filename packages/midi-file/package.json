@@ -3,7 +3,7 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-	"description": "Reads MIDI files into notes, tempos and time signatures, with the bar and time of each beat",
+	"description": "Reads MIDI files into notes, tempos and time signatures, with the bar and time of each beat, and writes notes as a MIDI file",
 	"license": "AGPL-3.0-only",
 	"exports": {
 		".": "./src/index.ts"

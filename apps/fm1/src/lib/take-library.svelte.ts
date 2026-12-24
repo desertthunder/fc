@@ -1,3 +1,4 @@
+import type { PlayedNote } from '@fc/midi-file';
 import { keepStorage } from './storage';
 import { type CutShort, type Take, TAKES_FOLDER, wavName } from './take-files';
 import { nextTakeName } from './take-text';
@@ -6,9 +7,9 @@ import TakeWorker from './take-worker.ts?worker';
 
 /**
  * What went wrong with the takes. `storage` when the browser gives the site no room at all, `no-room` when a take could
- * not start for lack of it.
+ * not start for lack of it, `notes` when its notes are only in this page.
  */
-export type TakeProblem = CutShort | 'storage' | 'no-room' | 'record' | 'open' | 'rename' | 'remove';
+export type TakeProblem = CutShort | 'storage' | 'no-room' | 'notes' | 'record' | 'open' | 'rename' | 'remove';
 
 type Waiting = { readonly resolve: (answer: never) => void; readonly reject: (error: Error) => void };
 
@@ -50,8 +51,15 @@ export class TakeLibrary {
 		}
 	}
 
-	/** Records what comes through the port until it ends, and adds it to the list. Never rejects. */
-	async record(sampleRate: number, sound: MessagePort): Promise<void> {
+	/**
+	 * Records what comes through the port until it ends, and adds it to the list. When it has ended, `notesOf` gives the
+	 * notes played in that many seconds. Never rejects.
+	 */
+	async record(
+		sampleRate: number,
+		sound: MessagePort,
+		notesOf: (seconds: number) => readonly PlayedNote[]
+	): Promise<void> {
 		this.#problem = undefined;
 		const take = { id: crypto.randomUUID(), name: nextTakeName(this.#takes ?? []), startedAt: Date.now() };
 		let recorded: Recorded;
@@ -63,8 +71,16 @@ export class TakeLibrary {
 		}
 		this.#problem = recorded.cutShort;
 		if (!recorded.take) return;
-		const { id } = recorded.take;
-		this.#takes = [recorded.take, ...(this.#takes ?? []).filter((each) => each.id !== id)];
+		const { id, seconds } = recorded.take;
+		const notes = notesOf(seconds);
+		if (notes.length > 0) {
+			try {
+				await this.#ask('addNotes', { id, notes });
+			} catch {
+				this.#problem = 'notes';
+			}
+		}
+		this.#takes = [{ ...recorded.take, notes }, ...(this.#takes ?? []).filter((each) => each.id !== id)];
 		void keepStorage();
 	}
 

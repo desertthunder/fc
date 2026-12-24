@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { listTakes, removeTake, renameTake, TakeWriter } from './take-files';
+import { addNotes, listTakes, removeTake, renameTake, TakeWriter } from './take-files';
 import { FakeFolder } from './testing/file-storage';
 import { readWavHeader, WAV_HEADER_BYTES } from './wav';
 
@@ -92,6 +92,30 @@ describe('listTakes', () => {
 		expect(readWavHeader(wavOf('1'))).toEqual({ sampleRate: RATE, dataBytes: 4 * RATE });
 		expect(wavOf('1')).toHaveLength(WAV_HEADER_BYTES + 4 * RATE);
 		expect(await listTakes(folder)).toEqual(mended);
+	});
+});
+
+describe('addNotes', () => {
+	const NOTES = [{ pitch: 60, channel: 0, velocity: 100, start: 0.25, length: 0.5 }];
+	const record = async () => {
+		const writer = await TakeWriter.start(folder, newTake('1'), RATE);
+		writer.add(second());
+		return writer.finish();
+	};
+
+	it('keeps the notes of a take, also when it is renamed', async () => {
+		const take = await record();
+		expect(take?.notes).toEqual([]);
+		await addNotes(folder, '1', NOTES);
+		await renameTake(folder, '1', 'Pads');
+		expect(await listTakes(folder)).toEqual([{ ...take, name: 'Pads', notes: NOTES }]);
+	});
+
+	it('leaves the take as it was when there is no room for them', async () => {
+		const take = await record();
+		storage.room = 0;
+		await expect(addNotes(folder, '1', NOTES)).rejects.toThrow('QuotaExceededError');
+		expect(await listTakes(folder)).toEqual([take]);
 	});
 });
 

@@ -1,3 +1,4 @@
+import type { PlayedNote } from '@fc/midi-file';
 import { PeakTracker } from './take-peaks';
 import { FRAME_BYTES, MAX_DATA_BYTES, readWavHeader, WAV_HEADER_BYTES, writeWavHeader } from './wav';
 
@@ -11,6 +12,8 @@ export type Take = {
 	readonly size: number;
 	/** The loudest sample in each bar of its waveform, from 0 to 1. */
 	readonly peaks: readonly number[];
+	/** The notes played on the FM-1, by when they start. */
+	readonly notes: readonly PlayedNote[];
 };
 
 export type NewTake = Pick<Take, 'id' | 'name' | 'startedAt'>;
@@ -19,7 +22,7 @@ export type NewTake = Pick<Take, 'id' | 'name' | 'startedAt'>;
 export type CutShort = 'full' | 'long';
 
 /** What is kept next to a take's WAV file. A take whose recording was cut off has no `peaks`. */
-type TakeInfo = Partial<Pick<Take, 'name' | 'startedAt' | 'peaks'>>;
+type TakeInfo = Partial<Pick<Take, 'name' | 'startedAt' | 'peaks' | 'notes'>>;
 
 /** Only a worker has it, and TypeScript's types for a page leave it out. */
 type SyncFile = {
@@ -49,6 +52,8 @@ async function writeInfo(folder: FileSystemDirectoryHandle, id: string, info: Ta
 	const file = await openFile(folder, infoName(id), true);
 	try {
 		const bytes = new TextEncoder().encode(JSON.stringify(info));
+		// Without room for more, this fails before what is there is written over.
+		if (bytes.length > file.getSize()) file.truncate(bytes.length);
 		if (file.write(bytes, { at: 0 }) < bytes.length) throw new Error('No room for what is kept about the take');
 		file.truncate(bytes.length);
 	} finally {
@@ -135,11 +140,18 @@ export class TakeWriter {
 	}
 }
 
-const describe = (take: NewTake, sampleRate: number, dataBytes: number, peaks: readonly number[]): Take => ({
+const describe = (
+	take: NewTake,
+	sampleRate: number,
+	dataBytes: number,
+	peaks: readonly number[],
+	notes: readonly PlayedNote[] = []
+): Take => ({
 	...take,
 	seconds: dataBytes / FRAME_BYTES / sampleRate,
 	size: WAV_HEADER_BYTES + dataBytes,
-	peaks
+	peaks,
+	notes
 });
 
 /** Every take, the newest first. One that was cut off when its page closed is mended. */
@@ -155,15 +167,19 @@ async function readTake(folder: FileSystemDirectoryHandle, id: string): Promise<
 	const file = await (await folder.getFileHandle(wavName(id))).getFile();
 	// Another tab is about to record it, or it has no sound.
 	if (file.size <= WAV_HEADER_BYTES) return undefined;
-	const { name = 'Take', startedAt = file.lastModified, peaks } = await readInfo(folder, id);
+	const { name = 'Take', startedAt = file.lastModified, peaks, notes } = await readInfo(folder, id);
 	const take = { id, name, startedAt };
-	if (!peaks) return mendTake(folder, take);
+	if (!peaks) return mendTake(folder, take, notes);
 	const { sampleRate, dataBytes } = readWavHeader(new Uint8Array(await file.slice(0, WAV_HEADER_BYTES).arrayBuffer()));
-	return describe(take, sampleRate, dataBytes, peaks);
+	return describe(take, sampleRate, dataBytes, peaks, notes);
 }
 
 /** Writes what the end of a recording would have written. `undefined` when it cannot be opened. */
-async function mendTake(folder: FileSystemDirectoryHandle, take: NewTake): Promise<Take | undefined> {
+async function mendTake(
+	folder: FileSystemDirectoryHandle,
+	take: NewTake,
+	notes: readonly PlayedNote[] | undefined
+): Promise<Take | undefined> {
 	let file: SyncFile;
 	try {
 		file = await openFile(folder, wavName(take.id));
@@ -193,15 +209,24 @@ async function mendTake(folder: FileSystemDirectoryHandle, take: NewTake): Promi
 	}
 	const bars = peaks.bars();
 	try {
-		await writeInfo(folder, take.id, { name: take.name, startedAt: take.startedAt, peaks: bars });
+		await writeInfo(folder, take.id, { name: take.name, startedAt: take.startedAt, peaks: bars, notes });
 	} catch {
 		// With no room left, the next visit measures the take again.
 	}
-	return describe(take, sampleRate, dataBytes, bars);
+	return describe(take, sampleRate, dataBytes, bars, notes);
 }
 
 export async function renameTake(folder: FileSystemDirectoryHandle, id: string, name: string): Promise<void> {
 	await writeInfo(folder, id, { ...(await readInfo(folder, id)), name });
+}
+
+/** Keeps the notes that were played with a take. */
+export async function addNotes(
+	folder: FileSystemDirectoryHandle,
+	id: string,
+	notes: readonly PlayedNote[]
+): Promise<void> {
+	await writeInfo(folder, id, { ...(await readInfo(folder, id)), notes });
 }
 
 export async function removeTake(folder: FileSystemDirectoryHandle, id: string): Promise<void> {
