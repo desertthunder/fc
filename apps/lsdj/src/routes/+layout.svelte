@@ -34,13 +34,12 @@
 	{@render children()}
 
 	<footer>
-		<p>
-			Part of
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites, and an email -->
-			<a href="https://functionalcomposer.dev">functional composer</a>. LSDj is made by Johan Kotlinski. This site is
-			not connected with LSDj or Nintendo.
-		</p>
-		<a href="https://www.littlesounddj.com">LSDj</a>
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites, and an email -->
+		<div class="about">
+			<p>Part of <a href="https://functionalcomposer.dev">functional composer</a>.</p>
+			<p><a href="https://www.littlesounddj.com/lsd/index.php">LSDj</a> is made by Johan Kotlinski.</p>
+			<p>This site is not connected with LSDj or Nintendo.</p>
+		</div>
 		<a href="https://github.com/desertthunder/fc">GitHub</a>
 		<a href={feedbackLink()}>Feedback</a>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -79,8 +78,11 @@
 		color: var(--fc-muted);
 	}
 
-	footer p {
-		margin: 0 auto 0 0;
-		max-width: 62ch;
+	.about {
+		margin-right: auto;
+	}
+
+	.about p {
+		margin: 0;
 	}
 </style>
