@@ -32,13 +32,15 @@ export type ChannelRows = {
 };
 
 /** `C-2`, the lowest note LSDj names, and `B-8`. */
-const LOWEST_PITCH = 36;
+export const LOWEST_PITCH = 36;
 const HIGHEST_PITCH = 119;
 /** The wave channel sounds an octave below a pulse channel for the same note name. */
 const WAVE_LIFT = 12;
 /** The widest interval one digit of a chord command holds. */
 const WIDEST_CHORD = 15;
 const CHORD_NOTES = 3;
+
+const PULSE_ADVICE = 'The first pair of ENV. holds the note at one level. A higher first digit is louder.';
 
 const PITCHED_INSTRUMENTS: Readonly<Record<PitchedChannel, Instrument>> = {
 	PU1: {
@@ -47,7 +49,8 @@ const PITCHED_INSTRUMENTS: Readonly<Record<PitchedChannel, Instrument>> = {
 		fields: [
 			{ label: 'TYPE', value: 'PULSE' },
 			{ label: 'ENV.', value: 'A0/0/0' }
-		]
+		],
+		advice: PULSE_ADVICE
 	},
 	PU2: {
 		channel: 'PU2',
@@ -55,7 +58,8 @@ const PITCHED_INSTRUMENTS: Readonly<Record<PitchedChannel, Instrument>> = {
 		fields: [
 			{ label: 'TYPE', value: 'PULSE' },
 			{ label: 'ENV.', value: '80/0/0' }
-		]
+		],
+		advice: PULSE_ADVICE
 	},
 	WAV: {
 		channel: 'WAV',
@@ -64,7 +68,9 @@ const PITCHED_INSTRUMENTS: Readonly<Record<PitchedChannel, Instrument>> = {
 			{ label: 'TYPE', value: 'WAVE' },
 			{ label: 'VOLUME', value: '3' },
 			{ label: 'PLAY', value: 'MANUAL' }
-		]
+		],
+		advice:
+			'VOLUME has four levels, 0 to 3, and 3 is the loudest. The same field sets the left and right output, which can stay as it is.'
 	}
 };
 
@@ -74,15 +80,30 @@ type Drum = {
 	readonly envelope: string;
 	/** The General MIDI drum notes it plays. */
 	readonly pitches: readonly number[];
+	readonly advice: string;
 };
 
-const HAT: Drum = { name: 'HAT', note: '38', envelope: 'C1/0/0', pitches: [42, 44] };
+const TUNE_BY_EAR = 'These values are a starting point. Tune the note and ENV. by ear.';
+
+const HAT: Drum = {
+	name: 'HAT',
+	note: '38',
+	envelope: 'C1/0/0',
+	pitches: [42, 44],
+	advice: "Note 38 is the LSDj manual's for a hi-hat. The manual leaves ENV. to you, so tune this one by ear."
+};
 /** When several drums land on one row, the first of these plays. */
 const DRUMS: readonly Drum[] = [
-	{ name: 'KICK', note: '18', envelope: 'F2/0/0', pitches: [35, 36] },
-	{ name: 'SNARE', note: '30', envelope: 'F1/D3/0', pitches: [37, 38, 39, 40] },
-	{ name: 'OPEN', note: '36', envelope: 'C4/0/0', pitches: [46, 49, 51, 52, 53, 55, 57, 59] },
-	{ name: 'TOM', note: '24', envelope: 'F3/0/0', pitches: [41, 43, 45, 47, 48, 50] },
+	{ name: 'KICK', note: '18', envelope: 'F2/0/0', pitches: [35, 36], advice: TUNE_BY_EAR },
+	{
+		name: 'SNARE',
+		note: '30',
+		envelope: 'F1/D3/0',
+		pitches: [37, 38, 39, 40],
+		advice: 'The LSDj manual gives this note and ENV. for a snare.'
+	},
+	{ name: 'OPEN', note: '36', envelope: 'C4/0/0', pitches: [46, 49, 51, 52, 53, 55, 57, 59], advice: TUNE_BY_EAR },
+	{ name: 'TOM', note: '24', envelope: 'F3/0/0', pitches: [41, 43, 45, 47, 48, 50], advice: TUNE_BY_EAR },
 	HAT
 ];
 
@@ -169,14 +190,14 @@ export const writeDrumRows = (
 	for (const [row, group] of groupByRow(notes)) {
 		const hits = group.map((note) => ({ note, drum: drumFor(note.pitch) }));
 		const hit = hits.reduce((best, each) => (DRUMS.indexOf(each.drum) < DRUMS.indexOf(best.drum) ? each : best));
-		const { name, note, envelope } = hit.drum;
+		const { name, note, envelope, advice } = hit.drum;
 		let instrument = numbers.get(hit.drum);
 		if (instrument === undefined) {
 			const fields = [
 				{ label: 'TYPE', value: 'NOISE' },
 				{ label: 'ENV.', value: envelope }
 			];
-			instrument = instruments.push({ channel: 'NOI', name, fields }) - 1;
+			instrument = instruments.push({ channel: 'NOI', name, fields, advice }) - 1;
 			numbers.set(hit.drum, instrument);
 		}
 		rows[row] = { note, instrument };

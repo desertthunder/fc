@@ -45,6 +45,8 @@ export type Instrument = {
 	readonly name: string;
 	/** The fields to change on the Instrument screen, with the values to give them. */
 	readonly fields: readonly { readonly label: string; readonly value: string }[];
+	/** Where the values come from, or what to know when entering them. */
+	readonly advice: string;
 };
 
 /** A count can be over its limit. The song then holds more than LSDj does. */
