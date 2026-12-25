@@ -1,5 +1,11 @@
 # @fc/stepwise
 
+## 0.1.11
+
+### Patch Changes
+
+- 6907b2d: Remove the notice that an empty grid showed. Random and Start from are in the controls above it.
+
 ## 0.1.10
 
 ### Patch Changes
