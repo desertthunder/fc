@@ -1,5 +1,12 @@
 # @fc/home
 
+## 0.9.2
+
+### Patch Changes
+
+- c7c51ea: Keep the text of an app card inside the card, and describe Practice, MIDI to LSDj and FM-1 more plainly.
+- 3644462: Break the description of an app card into lines of even length, so a narrow phone does not split "M-VAVE".
+
 ## 0.9.1
 
 ### Patch Changes
