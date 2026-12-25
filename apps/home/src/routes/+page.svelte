@@ -197,6 +197,10 @@
 		width: 11.5rem;
 	}
 
+	.apps .detail {
+		text-wrap: balance;
+	}
+
 	.links li {
 		flex: 0 0 2.75rem;
 		transition: flex-basis var(--fc-base) var(--fc-ease);
