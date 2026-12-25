@@ -297,6 +297,7 @@
 
 		.apps a {
 			min-height: 3.25rem;
+			padding-inline-end: 0.5rem;
 		}
 
 		.apps .text,
