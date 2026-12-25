@@ -169,6 +169,7 @@
 
 	/* The open app takes the room the others leave, so the row keeps its width whichever one is open. */
 	.apps li {
+		display: flex;
 		flex: 0 0 2.5rem;
 		transition: flex-grow var(--fc-base) var(--fc-ease);
 	}
@@ -177,8 +178,12 @@
 		flex-grow: 1;
 	}
 
+	/* Every tile is as tall as the one with the most text, so none cuts its words off and the row keeps its height. */
 	.apps a {
-		height: 4rem;
+		flex: 1;
+		min-width: 0;
+		min-height: 4rem;
+		padding-block: 0.375rem;
 	}
 
 	.apps .icon {
@@ -291,7 +296,8 @@
 		}
 
 		.apps a {
-			height: 3.25rem;
+			min-height: 3.25rem;
+			padding-inline-end: 0.5rem;
 		}
 
 		.apps .text,
