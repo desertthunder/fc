@@ -14,7 +14,7 @@ export type Link = {
 export const apps: readonly Link[] = [
 	{
 		name: 'Practice',
-		description: 'Drills for keys and pad',
+		description: 'Drills for keys, guitar and pad',
 		href: 'https://practice.functionalcomposer.dev',
 		icon: 'i-bi-music-note-beamed',
 		ring: 5
@@ -35,14 +35,14 @@ export const apps: readonly Link[] = [
 	},
 	{
 		name: 'MIDI to LSDj',
-		description: 'Type a MIDI file into LSDj',
+		description: 'Turns a MIDI file into LSDj button presses',
 		href: 'https://lsdj.functionalcomposer.dev',
 		icon: 'i-bi-controller',
 		ring: 1
 	},
 	{
 		name: 'FM-1',
-		description: 'Play along and record on the M-VAVE FM-1, and show its screen',
+		description: 'Learn songs and record on the M-VAVE FM-1',
 		href: 'https://fm1.functionalcomposer.dev',
 		icon: 'i-bi-keyboard',
 		ring: 2
