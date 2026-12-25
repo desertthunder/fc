@@ -1,5 +1,12 @@
 # @fc/fm1
 
+## 0.3.1
+
+### Patch Changes
+
+- 58aeb69: The last song you opened is open on your next visit, even when another one was opened in the same millisecond.
+- 9f98469: Fix the Screen tab's notices for firmware that answers before it draws, and for a missing or blocked MIDI permission. Fix a picture that stayed incomplete when another page also showed the screen, or kept parts of an earlier one.
+
 ## 0.3.0
 
 ### Minor Changes
