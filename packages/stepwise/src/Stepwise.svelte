@@ -54,8 +54,6 @@
 	/** The step an armed Build starts on. */
 	let build = $state<number | null>(null);
 	let noSound = $state(false);
-	/** Set once anything has been lit, loaded or played, which ends the first visit. */
-	let started = $state(false);
 	let density = $state<Density | ''>('');
 	let cursor = $state({ step: 0, row: 0 });
 	let phoneCursor = $state({ step: 0, row: 0 });
@@ -68,7 +66,6 @@
 	const canBuild = $derived('build' in player);
 	const grid = $derived(song.grid);
 	const names = $derived(rowNames(grid));
-	const firstVisit = $derived(!started && grid.cells.every((rows) => rows.length === 0));
 	const loopStep = $derived(step === null ? null : step % grid.steps);
 	const size = $derived(view === '8' ? 8 : 16);
 	const span = $derived(pageSpan(grid.steps, size, page));
@@ -109,7 +106,6 @@
 			await player.play(song);
 			playing = true;
 			noSound = false;
-			started = true;
 		} catch {
 			playing = false;
 			noSound = true;
@@ -139,17 +135,14 @@
 	const startFrom = (next: string) => {
 		const chosen = DENSITIES.find((item) => item === next) ?? 'balanced';
 		density = chosen;
-		started = true;
 		change({ grid: presetGrid(chosen, grid.key), sound: { ...song.sound, echo: PRESETS[chosen].echo } });
 	};
 
 	const random = () => {
-		started = true;
 		setGrid(randomGrid(grid.key, grid.steps, density || 'balanced'));
 	};
 
 	const light = (at: number, row: number, on: boolean) => {
-		started = true;
 		setGrid(setCell(grid, at, row, on));
 		if (on && !playing) player.preview(song, row);
 	};
@@ -251,20 +244,12 @@
 	</div>
 {/snippet}
 
-{#snippet notices()}
+{#snippet noSoundNotice()}
 	{#if noSound}
 		<Notice tone="warning" title="No sound">
 			<p>On an iPhone, turn the ringer switch on. On a computer, check that this tab is not muted.</p>
 			{#snippet actions()}
 				<Button variant="primary" onclick={play}>Try again</Button>
-			{/snippet}
-		</Notice>
-	{:else if firstVisit}
-		<Notice>
-			<p>Tap a cell to start. Nothing plays until you tap.</p>
-			{#snippet actions()}
-				<Button variant="primary" onclick={() => startFrom('balanced')}>Start from balanced</Button>
-				<Button onclick={random}>Random</Button>
 			{/snippet}
 		</Notice>
 	{/if}
@@ -357,7 +342,7 @@
 
 		{@render transport()}
 		{@render startFromControl()}
-		{@render notices()}
+		{@render noSoundNotice()}
 
 		<div class="toolbar">
 			<Toolbar label="Sound">
@@ -417,7 +402,7 @@
 						</div>
 					</div>
 				</div>
-				{@render notices()}
+				{@render noSoundNotice()}
 			</div>
 			<div class="side">
 				<Panel title="Sound">{@render keyControls()}</Panel>
